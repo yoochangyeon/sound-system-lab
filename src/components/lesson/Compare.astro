@@ -10,9 +10,12 @@ interface Props {
   items: Item[];
 }
 const { items } = Astro.props;
+// 설명은 문장마다 줄을 바꾼다
+const sentences = (s: string) => s.split(/(?<=[.?!])\s+/);
 ---
 
-<div class="compare" style={`--n:${items.length}`}>
+<!-- 넷 이상은 두 줄로 놓아 칸이 너무 좁아지지 않게 한다 -->
+<div class="compare" style={`--n:${items.length > 3 ? 2 : items.length}`}>
   {
     items.map((it) => (
       <div class:list={['item', `is-${it.tone ?? 'plain'}`]}>
@@ -20,7 +23,7 @@ const { items } = Astro.props;
           <span class="tag">{it.tag ?? (it.tone === 'good' ? '이렇게' : '이건 피하기')}</span>
         )}
         <strong>{it.title}</strong>
-        <p>{it.text}</p>
+        <p>{sentences(it.text).map((s, i) => (i ? [<br />, s] : s))}</p>
       </div>
     ))
   }

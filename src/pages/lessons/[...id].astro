@@ -101,7 +101,7 @@ const jsonLd = [
         recall.length > 0 && prev && (
           <section class="lesson-quiz" aria-label="지난 내용 3문제">
             <h2>지난 내용 꺼내 보기</h2>
-            <p class="lesson-quiz-lead">앞 레슨 「{prev.data.title}」에서 배운 것을 떠올린다. 점수는 매기지 않는다.</p>
+            <p class="lesson-quiz-lead">앞 레슨 「{prev.data.title}」에서 배운 것을 떠올린다.<br />점수는 매기지 않는다.</p>
             <QuizRunner client:only="react" mode="recall" questions={recall} figs={figs} eyebrow={`${lessonCode(prev)} 다시 떠올리기`} lessonLinks={links} />
           </section>
         )
@@ -115,7 +115,7 @@ const jsonLd = [
             <hr />
             <section class="lesson-quiz" aria-label="확인 3문제">
               <h2>확인 문제</h2>
-              <p class="lesson-quiz-lead">오늘 배운 것을 세 문제로 확인한다. 틀리면 까닭을 읽고 다시 푼다.</p>
+              <p class="lesson-quiz-lead">오늘 배운 것을 세 문제로 확인한다.<br />틀리면 까닭을 읽고 다시 푼다.</p>
               <QuizRunner client:only="react" mode="check" questions={checks} figs={figs} eyebrow={`${week!.no}주 · ${code} ${lesson.data.title}`} lessonLinks={links} />
             </section>
           </>

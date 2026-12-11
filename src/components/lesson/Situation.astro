@@ -8,6 +8,8 @@ interface Props {
   quote?: string;
 }
 const { scene, who, quote } = Astro.props;
+// 말풍선은 문장마다 줄을 바꿔 말하듯 읽히게 한다
+const lines = quote?.split(/(?<=[.?!])\s+/) ?? [];
 ---
 
 <div class="situation">
@@ -23,7 +25,7 @@ const { scene, who, quote } = Astro.props;
         </span>
         <div class="bubble">
           {who && <small>{who}</small>}
-          <p>{quote}</p>
+          <p>{lines.map((s, i) => (i ? [<br />, s] : s))}</p>
         </div>
       </div>
     )

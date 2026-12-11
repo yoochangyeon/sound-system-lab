@@ -22,7 +22,7 @@ const minutes = (ls: typeof lessons) => ls.reduce((s, l) => s + l.data.minutes, 
     <div class="home-hero-text">
       <p class="eyebrow">6주 · 레슨 {course.length} · 한 편 15분</p>
       <h1>방송실에 처음 앉은<br />사람을 위한 음향 6주</h1>
-      <p class="home-lead">주일 예배에서 겪는 문제에서 출발한다. 그림으로 배우고 퀴즈로 확인한다. <span class="hl">무료이고 로그인이 없다.</span></p>
+      <p class="home-lead">주일 예배에서 겪는 문제에서 출발한다.<br />그림으로 배우고 퀴즈로 확인한다.<br /><span class="hl">무료이고 로그인이 없다.</span></p>
     </div>
     <div class="resume" data-resume>
       <p class="resume-top"><span class="led is-on" aria-hidden="true"></span><span data-resume-label>처음 시작 · 1주 · {lessonCode(first)}</span></p>
@@ -104,7 +104,7 @@ const minutes = (ls: typeof lessons) => ls.reduce((s, l) => s + l.data.minutes, 
     <span>
       <p class="eyebrow">6주를 마치면</p>
       <strong>종합 퀴즈 30문제</strong>
-      <small>주마다 5문제씩 섞어 낸다. 24문제 이상이면 수료다.</small>
+      <small>주마다 5문제씩 섞어 낸다.<br />24문제 이상이면 수료다.</small>
     </span>
     <span class="row-state" data-state>30분</span>
   </a>
@@ -168,7 +168,7 @@ const minutes = (ls: typeof lessons) => ls.reduce((s, l) => s + l.data.minutes, 
       w.classList.add('is-now');
       t?.classList.add('is-now');
       const label = t?.querySelector('[data-trail-label]');
-      if (label) label.textContent += ' · 지금';
+      label?.insertAdjacentHTML('beforeend', '<span class="trail-now"><span class="trail-sep"> · </span>지금</span>');
     }
   }
   // 이어서 보기
@@ -309,6 +309,13 @@ const minutes = (ls: typeof lessons) => ls.reduce((s, l) => s + l.data.minutes, 
   @media (max-width: 640px) {
     .trail-list a span {
       font-size: 12px;
+    }
+    /* 좁은 칸에서는 「지금」을 다음 줄에 둔다 */
+    .trail-list :global(.trail-now) {
+      display: block;
+    }
+    .trail-list :global(.trail-sep) {
+      display: none;
     }
   }
   .home-sec {

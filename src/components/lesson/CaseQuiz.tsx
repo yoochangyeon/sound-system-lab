@@ -71,7 +71,7 @@ export default function CaseQuiz({ id }: { id: string }) {
       {quiz.quote && (
         <div className="cq-quote">
           {quiz.who && <small>{quiz.who}</small>}
-          <span>{quiz.quote}</span>
+          <span>{quiz.quote.split(/(?<=[.?!])\s+/).flatMap((s, i) => (i ? [<br key={i} />, s] : [s]))}</span>
         </div>
       )}
 

@@ -73,11 +73,37 @@ body {
   letter-spacing: -0.01em;
   word-break: keep-all;
   overflow-wrap: break-word;
+  /* 끝줄에 한두 단어만 떨어지지 않게 한다 */
+  text-wrap: pretty;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 a {
   color: var(--accent);
+}
+/* 제목과 짧은 글(설명·범례·단계·퀴즈 문제)은 줄 길이를 고르게 나눈다 */
+h1,
+h2,
+h3,
+h4,
+figcaption,
+.row-title,
+.week-blurb,
+.lesson-summary,
+.fig-legend small,
+.key .body,
+.situation .bubble p,
+.situation .desc,
+.steps .text,
+.term .def,
+.sim-slider-hint,
+.sim-widget-foot,
+.quiz-q,
+.cq-prompt,
+.cq-scene,
+.cq-quote span,
+.compare p {
+  text-wrap: balance;
 }
 button {
   font-family: inherit;

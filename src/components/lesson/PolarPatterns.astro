@@ -35,15 +35,15 @@ const at = (deg: number, r: number) => {
       list.map((p) => (
         <div class="cell">
           <svg viewBox="0 0 120 128" role="img" aria-label={`${p.name} 지향성`}>
-            <circle cx={C} cy={C} r={R} fill="none" stroke="#d1d6db" stroke-dasharray="2 3" />
-            <circle cx={C} cy={C} r={R / 2} fill="none" stroke="#e5e8eb" />
+            <circle cx={C} cy={C} r={R} fill="none" stroke="#cecece" stroke-dasharray="2 3" />
+            <circle cx={C} cy={C} r={R / 2} fill="none" stroke="#e0e0e0" />
             <path d={path(p.a)} fill="rgba(49,130,246,0.16)" stroke="#3182f6" stroke-width="2" />
             {/* 소리 나는 쪽 */}
-            <text x={C} y={11} text-anchor="middle" font-size="11" fill="#4e5968" font-weight="700">
+            <text x={C} y={11} text-anchor="middle" font-size="11" fill="#555b64" font-weight="700">
               앞(입)
             </text>
             {/* 마이크 */}
-            <rect x={C - 4} y={C - 9} width="8" height="18" rx="4" fill="#191f28" />
+            <rect x={C - 4} y={C - 9} width="8" height="18" rx="4" fill="#15171a" />
             {p.nul !== null &&
               [p.nul, ...(p.nul !== 180 ? [360 - p.nul] : [])].map((d) => {
                 const q = at(d, R + 4);

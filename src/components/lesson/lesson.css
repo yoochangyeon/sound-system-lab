@@ -3,7 +3,7 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgb(249 249 249 / 0.94);
   backdrop-filter: saturate(180%) blur(12px);
   -webkit-backdrop-filter: saturate(180%) blur(12px);
 }
@@ -30,32 +30,27 @@
 .lesson-top-title {
   flex: 1;
   min-width: 0;
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 600;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .lesson-count {
-  color: var(--faint);
-  font-size: 14px;
-  font-weight: 600;
+  min-width: 40px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.lesson-progress {
-  height: 3px;
-  background: var(--bg-grey);
+.lesson-seg {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 20px 10px;
 }
-.lesson-progress span {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: var(--accent);
-  border-radius: 0 3px 3px 0;
-  transition: width 0.3s ease;
-}
-
 .lesson {
   max-width: 680px;
   margin: 0 auto;
@@ -64,17 +59,8 @@
 .lesson-intro {
   margin-bottom: 20px;
 }
-.lesson-chip {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 700;
-}
 .lesson-intro h1 {
-  margin: 12px 0 6px;
+  margin: 8px 0 8px;
   font-size: clamp(26px, 7vw, 32px);
   line-height: 1.35;
   letter-spacing: -0.03em;
@@ -83,6 +69,31 @@
 .lesson-summary {
   margin: 0;
   color: var(--muted);
+}
+.lesson-goal {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+.lesson-goal p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 26px;
+}
+.lesson-time {
+  margin: 12px 0 0;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lesson-quiz-lead {
+  color: var(--muted) !important;
+  font-size: 15px;
 }
 
 /* 본문 글자 */
@@ -150,7 +161,7 @@
 .lesson-body hr {
   margin: 40px 0;
   border: 0;
-  border-top: 8px solid var(--bg-grey);
+  border-top: 1px solid var(--line);
 }
 .has-steps .lesson-body .is-off,
 .has-steps .lesson-body hr {
@@ -183,8 +194,9 @@
   right: 0;
   bottom: 0;
   z-index: 20;
-  background: linear-gradient(to top, #fff 70%, rgba(255, 255, 255, 0));
-  padding: 20px 0 calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
 }
 .lesson-nav-in {
   display: flex;

@@ -47,7 +47,7 @@ export default function ClipDemo() {
         <text x={W - 4} y={H / 2 - ceil - 3} textAnchor="end" fontSize="9" fill="#f04452" fontWeight="700">
           0 dBFS 천장
         </text>
-        <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="#e5e8eb" />
+        <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="#e0e0e0" />
         <path d={path} fill="none" stroke="#3182f6" strokeWidth="2" />
         <path d={clipped} fill="none" stroke="#f04452" strokeWidth="5" strokeLinecap="round" />
       </svg>

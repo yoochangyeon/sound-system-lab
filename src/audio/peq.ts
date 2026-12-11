@@ -1,5 +1,5 @@
 // 채널 PEQ: BiquadFilterNode 4개를 직렬로 잇는다(lowshelf, peaking 2, highshelf).
-// HPF는 프리엠프 구역(channel-strip.ts)에 따로 있다. 화면 응답 곡선은 노드가 아니라
+// HPF는 프리앰프 구역(channel-strip.ts)에 따로 있다. 화면 응답 곡선은 노드가 아니라
 // dsp/biquad.ts의 순수 함수로 계산한다(stores/derived.ts).
 
 import type { PeqState } from '../stores/mixer-model';

@@ -52,7 +52,7 @@ export function ResponseGraph({ response, range = 18, color = 'var(--fn-eq)', ma
       {GRID_F.map((f) => (
         <g key={f}>
           <line x1={fx(f)} x2={fx(f)} y1={0} y2={height} stroke="#eef0f2" />
-          <text x={fx(f) + 2} y={height - 3} fill="#8b95a1" fontSize="10">
+          <text x={fx(f) + 2} y={height - 3} fill="#666c75" fontSize="10">
             {f >= 1000 ? `${f / 1000}k` : f}
           </text>
         </g>
@@ -60,7 +60,7 @@ export function ResponseGraph({ response, range = 18, color = 'var(--fn-eq)', ma
       {[-12, -6, 6, 12].map((d) => (
         <line key={d} x1={0} x2={W} y1={height / 2 - (d / range) * (height / 2 - 6)} y2={height / 2 - (d / range) * (height / 2 - 6)} stroke="#f2f4f6" />
       ))}
-      <line x1={0} x2={W} y1={height / 2} y2={height / 2} stroke="#d1d6db" />
+      <line x1={0} x2={W} y1={height / 2} y2={height / 2} stroke="#cecece" />
       {marker && <line x1={fx(marker)} x2={fx(marker)} y1={0} y2={height} stroke="#f04452" strokeDasharray="3 3" />}
       <path d={path} stroke={color} strokeWidth={2.5} fill="none" strokeLinecap="round" />
     </svg>
@@ -89,16 +89,16 @@ export function TransferGraph({ transfer, thresholdDb, current, color = 'var(--f
   return (
     <svg className="sim-graph sim-graph-square" viewBox={`0 0 ${S} ${S}`} role="img" aria-label="입력-출력 전달 곡선">
       <rect width={S} height={S} fill="#fff" />
-      <line x1={0} y1={S} x2={S} y2={0} stroke="#e5e8eb" strokeDasharray="3 3" />
-      <line x1={map(thresholdDb)} x2={map(thresholdDb)} y1={0} y2={S} stroke="#d1d6db" />
+      <line x1={0} y1={S} x2={S} y2={0} stroke="#e0e0e0" strokeDasharray="3 3" />
+      <line x1={map(thresholdDb)} x2={map(thresholdDb)} y1={0} y2={S} stroke="#cecece" />
       <path d={path} stroke={color} strokeWidth={2.5} fill="none" />
       {current !== undefined && Number.isFinite(current) && (
-        <circle cx={map(current)} cy={S - map(transfer(current))} r={4} fill="#191f28" />
+        <circle cx={map(current)} cy={S - map(transfer(current))} r={4} fill="#15171a" />
       )}
-      <text x={4} y={12} fill="#8b95a1" fontSize="10">
+      <text x={4} y={12} fill="#666c75" fontSize="10">
         출력
       </text>
-      <text x={S - 26} y={S - 4} fill="#8b95a1" fontSize="10">
+      <text x={S - 26} y={S - 4} fill="#666c75" fontSize="10">
         입력
       </text>
     </svg>

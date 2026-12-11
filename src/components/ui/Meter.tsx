@@ -60,7 +60,7 @@ export function Meter({ read, active = true, height = 140, width = 14, min = -60
       grad.addColorStop(1, '#f04452');
       g.fillStyle = grad;
       g.fillRect(1, top, width - 2, height - top);
-      g.fillStyle = '#191f28';
+      g.fillStyle = '#15171a';
       g.fillRect(1, y(s.peak) - 1, width - 2, 2);
       g.fillStyle = t - s.clipT < CLIP_HOLD_MS ? '#f04452' : '#f6d5d8';
       g.fillRect(1, 0, width - 2, clipBox - 1);

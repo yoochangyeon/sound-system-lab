@@ -1,0 +1,115 @@
+---
+title: 하울링의 원리
+part: w4
+order: 3
+summary: 스피커 소리가 마이크로 되돌아가 도는 고리를 보고, 하울링이 커지는 조건과 자리 잡는 법을 익힌다.
+goal: 하울링 고리를 그림에서 짚고, 하울링이 커지는 조건 3가지를 고른다.
+topics: ["하울링", "모니터 배치"]
+---
+
+import Situation from '../../../components/lesson/Situation.astro';
+import Key from '../../../components/lesson/Key.astro';
+import Term from '../../../components/lesson/Term.astro';
+import StepList from '../../../components/lesson/StepList.astro';
+import Fig from '../../../components/fig/Fig.astro';
+
+<Situation scene="찬양 중" who="인도자" quote="모니터 좀 더 크게요!">
+  보내는 양을 조금 올리자 "삐-" 소리가 예배당을 채운다. 급히 내리면 인도자가 자기 목소리가 안 들린다고 한다.
+</Situation>
+
+<Key>이런 날은 손잡이보다 **스피커와 마이크의 자리**부터 본다.</Key>
+
+---
+
+## 오늘의 자리
+
+신호 흐름의 끝과 처음이 이어지는 곳이다.
+
+<Fig id="F3" caption="6번 스피커 소리가 공기를 지나 1번 마이크로 되돌아가면 고리가 생긴다" />
+
+---
+
+## 소리가 되돌아오면 하울링
+
+소리는 원래 마이크에서 회중석으로 한 방향으로만 간다. 스피커 소리가 마이크로 되돌아오는 순간 고리가 생긴다.
+
+<Fig id="G16-4" />
+
+<Term name="하울링" en="howling">스피커 소리가 마이크로 되돌아가 돌면서 "삐-" 하고 우는 소리.</Term>
+
+---
+
+## 한 바퀴 돌 때마다 커진다
+
+되돌아온 소리가 다시 키워져 나가고, 또 마이크로 들어간다. 이 고리를 돌 때마다 특정 높이의 소리가 커진다.
+
+<Fig id="G16-3" />
+
+<Term name="피드백" en="feedback">소리가 스피커와 마이크 사이를 도는 고리. 하울링의 다른 이름이다.</Term>
+
+---
+
+## 원인은 세 갈래다
+
+스피커와 마이크의 자리, 벽과 유리의 반사, 너무 높은 게인과 EQ가 흔한 원인이다. 자리부터 보고, EQ는 마지막에 쓴다(5주차).
+
+<Fig id="G16-1" />
+
+---
+
+## 마이크는 앞을 듣는다
+
+보컬 마이크는 앞을 잘 받고 뒤를 흘린다. 가장 덜 받는 방향을 **널**이라고 한다. 머리를 손으로 감싸면 뒤 구멍이 막혀 사방을 받게 되고 하울링이 난다.
+
+<Fig id="G08-4" />
+
+<Term name="널" en="null">마이크가 가장 덜 받는 방향. 보통 보컬 마이크는 뒤쪽이다.</Term>
+
+{/* 출처: https://www.shure.com/en-US/insights/microphone-directionality-polar-pattern-basics (카디오이드 최소 감도 180도, 슈퍼카디오이드 약 125도), 확인 2026-10-20 */}
+
+---
+
+## 메인은 앞에, 모니터는 널에
+
+메인 스피커는 마이크보다 회중석 쪽에 둔다. 모니터는 마이크의 널에 둔다. 사람이 돌아 마이크 머리가 모니터를 향하면 바로 하울링이 난다.
+
+<Fig id="G09-3" />
+
+{/* 출처: https://www.shure.com/en-US/insights/how-to-control-feedback-in-a-sound-system (마이크와 스피커 거리 확보, 지향성 마이크, 열린 마이크 수 줄이기), https://content-files.shure.com/publications/educationalPublications/en/audio-systems-guide-for-meetings-and-conferences.pdf (스피커를 마이크 뒤에 두지 않기, 이동하는 화자가 스피커 앞으로 가지 않기), 확인 2026-10-20 */}
+
+---
+
+## 스피커가 덮는 곳에 들어가지 않는다
+
+메인 스피커는 회중석을 부채꼴로 덮는다. 인도자가 마이크를 들고 그 안으로 걸어 나가면 하울링이 난다.
+
+<Fig id="G09-4" />
+
+<Key label="방송실의 일">리허설 때 "여기보다 앞으로 나가지 마세요" 선을 인도자와 함께 정한다.</Key>
+
+---
+
+## 거리가 여유를 만든다
+
+하울링이 나기 직전까지 올릴 수 있는 크기에는 한계가 있다. 스피커를 마이크에서 두 배로 멀리 두면 약 6 dB 여유가 생긴다. 입을 마이크에 가까이 대면 게인을 덜 올려도 된다.
+
+<Fig id="G04-3" caption="거리가 두 배가 되면 약 6 dB 작아진다. 마이크로 되돌아오는 소리도 그만큼 줄어든다" />
+
+<Term name="하울링 전 한계" en="gain before feedback">하울링이 나기 직전까지 올릴 수 있는 크기.</Term>
+
+{/* 출처: https://soundguys.com/proximity-effect-explained-51333 (거리 두 배마다 약 6 dB 감소), 확인 2026-10-20 */}
+
+---
+
+## 하울링이 커지는 조건
+
+<StepList
+  title="이럴 때 하울링이 쉽게 난다"
+  items={[
+    '**스피커가 마이크 쪽을 향한다**: 마이크 앞에 있거나 가깝다',
+    '**게인을 많이 올렸다**: 입이 마이크에서 멀어 크게 키워야 한다',
+    '**켜 둔 마이크가 많다**: 마이크마다 스피커 소리가 들어갈 길이 하나씩 는다',
+  ]}
+/>
+
+<Key tone="warn" label="그래서">쓰지 않는 마이크는 MUTE한다. 모니터를 올려 달라면 자리와 거리부터 본다.</Key>

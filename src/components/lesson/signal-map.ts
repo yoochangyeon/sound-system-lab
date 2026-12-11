@@ -1,9 +1,9 @@
 // 신호 흐름 지도(SignalMap)의 데이터와 배치 계산.
 // 칸·선마다 처음 배우는 레슨(since)을 적어 두면, 레슨을 넘길수록 지도가 한 칸씩 자란다.
 // 처리 순서는 쉬운 믹서 엔진(src/audio/channel-strip.ts)과 같다:
-// 프리엠프 → HPF → 게이트 → EQ → 컴프 → Insert → 페이더. 모니터 센드는 페이더 앞, FX·그룹·메인은 페이더 뒤.
+// 프리앰프 → HPF → 게이트 → EQ → 컴프 → Insert → 페이더. 모니터 센드는 페이더 앞, FX·그룹·메인은 페이더 뒤.
 
-/** 지도가 자라는 레슨. 강의 순서대로 적는다(signal-map.test.ts가 원고 순서와 대조한다). */
+/** 지도가 자라는 단계. 옛 3장 레슨 id를 단계 이름으로 그대로 쓴다(2026-12-11 개편 뒤로는 심화 레슨만 부른다). */
 export const STEPS = [
   '01-basics/01-signal-flow',
   '02-processing/01-preamp',
@@ -84,7 +84,7 @@ const [S1, PRE, EQB, PEQ, GEQ, COMP, GATE, FX, INS, SC, EXP, BUS] = STEPS;
 const NODES: NodeDef[] = [
   { id: 'mic', name: '마이크', sub: '소리 → 전기', kind: 'src', col: 0, row: 1, since: S1 },
   { id: 'key', name: '목소리 채널', sub: '키로 듣는다', kind: 'src', col: 1, row: 1, since: SC },
-  { id: 'pre', name: '프리엠프', sub: '게인', kind: 'pre', col: 0, row: 2, since: S1 },
+  { id: 'pre', name: '프리앰프', sub: '게인', kind: 'pre', col: 0, row: 2, since: S1 },
   { id: 'ins', name: 'Insert', sub: '나갔다 돌아옴', kind: 'fx', col: 1, row: 3, since: INS },
   { id: 'fader', name: '페이더', sub: '내보낼 크기', kind: 'pre', col: 0, row: 4, since: S1 },
   { id: 'mon', name: '모니터 버스', sub: 'Aux', kind: 'bus', col: 1, row: 4, since: S1 },

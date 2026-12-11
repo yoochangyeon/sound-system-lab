@@ -1,0 +1,124 @@
+---
+// 주간 퀴즈(10문제, 8문제 이상 통과)와 종합 퀴즈(주마다 5문제씩 30문제, 24문제 이상). 점수는 이 브라우저에만 남긴다.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FigDefs from '../../components/fig/FigDefs.astro';
+import QuizRunner from '../../components/quiz/QuizRunner';
+import { WEEKS, courseLessons, lessonCode, lessonHref, quizHref, weekOf } from '../../lib/lessons';
+import { FINAL_COUNT, FINAL_PASS, WEEKLY_PASS, WEEK_QUIZ, figsFor, finalPools } from '../../quiz';
+import '../../components/fig/fig.css';
+
+export function getStaticPaths() {
+  return [...WEEKS.map((w) => ({ params: { week: w.key } })), { params: { week: 'final' } }];
+}
+
+const { week: key } = Astro.params as { week: string };
+const lessons = await courseLessons();
+const links = Object.fromEntries(lessons.map((l) => [lessonCode(l), { href: lessonHref(l), title: l.data.title }]));
+const final = key === 'final';
+const week = WEEKS.find((w) => w.key === key);
+const questions = final ? [] : WEEK_QUIZ[week!.key].weekly;
+const pools = final ? finalPools() : undefined;
+const figs = figsFor(final ? pools!.flat() : questions);
+const title = final ? '종합 퀴즈' : `${week!.no}주 주간 퀴즈 · ${week!.name}`;
+const weekLessons = final ? [] : lessons.filter((l) => weekOf(l)?.key === key);
+const idx = WEEKS.findIndex((w) => w.key === key);
+const nextWeek = final ? null : WEEKS[idx + 1];
+const nextFirst = nextWeek && lessons.find((l) => l.data.part === nextWeek.key);
+---
+
+<BaseLayout title={title} description={final ? '6주 과정 전체를 30문제로 확인한다.' : `${week!.question}. ${week!.no}주에 배운 것을 10문제로 확인한다.`}>
+  <FigDefs />
+  <section class="quiz-page">
+    <p class="eyebrow">{final ? `종합 · ${FINAL_COUNT}문제 · ${FINAL_PASS}문제 이상 통과` : `${week!.no}주 · 주간 퀴즈 · 10문제 · ${WEEKLY_PASS}문제 이상 통과`}</p>
+    <h1>{final ? '종합 퀴즈' : week!.name}</h1>
+    <p class="quiz-lead">
+      {final ? '6주 동안 배운 것을 주마다 5문제씩 섞어 낸다. 풀 때마다 문제가 바뀐다.' : `${week!.question}? 헷갈리기 쉬운 것끼리 섞어 냈다. 틀린 문제는 그 레슨으로 돌아가 다시 본다.`}
+    </p>
+    {
+      (final ? pools!.flat().length : questions.length) === 0 ? (
+        <p class="quiz-empty">문항을 준비하고 있다.</p>
+      ) : final ? (
+        <QuizRunner client:only="react" mode="test" questions={[]} pools={pools} pickEach={5} pass={FINAL_PASS} storeKey="final" figs={figs} lessonLinks={links} eyebrow="종합 퀴즈" />
+      ) : (
+        <QuizRunner client:only="react" mode="test" questions={questions} pass={WEEKLY_PASS} storeKey={key} figs={figs} lessonLinks={links} eyebrow={`${week!.no}주 · ${week!.name}`} />
+      )
+    }
+    {
+      weekLessons.length > 0 && (
+        <nav class="quiz-lessons" aria-label="이 주의 레슨">
+          <h2>이 주의 레슨</h2>
+          <ul>
+            {weekLessons.map((l) => (
+              <li>
+                <a href={lessonHref(l)}>
+                  <span class="quiz-code">{lessonCode(l)}</span> {l.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+    <p class="quiz-next">
+      {nextWeek && nextFirst ? <a class="btn is-soft" href={lessonHref(nextFirst)}>{nextWeek.no}주 {nextWeek.name} 시작하기</a> : !final && !nextWeek ? <a class="btn is-soft" href={quizHref('final')}>종합 퀴즈 풀기</a> : <a class="btn is-soft" href="/">과정 목록으로</a>}
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .quiz-page {
+    padding: 24px 0 64px;
+  }
+  .quiz-page h1 {
+    margin: 8px 0;
+    font-size: clamp(28px, 7vw, 36px);
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+  }
+  .quiz-lead {
+    margin: 0 0 24px;
+    color: var(--muted);
+  }
+  .quiz-empty {
+    padding: 20px;
+    border: 1px dashed var(--line-2);
+    border-radius: var(--radius-s);
+    color: var(--muted);
+  }
+  .quiz-lessons {
+    margin-top: 40px;
+  }
+  .quiz-lessons h2 {
+    margin: 0 0 8px;
+    font-size: 17px;
+  }
+  .quiz-lessons ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .quiz-lessons li {
+    border-top: 1px solid var(--line);
+  }
+  .quiz-lessons a {
+    display: block;
+    padding: 12px 0;
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .quiz-code {
+    display: inline-block;
+    width: 36px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .quiz-next {
+    margin-top: 24px;
+  }
+  .quiz-next .btn {
+    width: 100%;
+  }
+</style>

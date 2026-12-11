@@ -3,7 +3,7 @@
 // 레슨은 카드를 한 장씩 넘기며 카드마다 누른다. 재생 버튼을 누르면 실제로 소리가 나는지 잰다.
 //
 //   node tools/qa/crawl.mjs --base http://127.0.0.1:4329 --out qa-reports/<run> [--viewports desktop,mobile]
-//                           [--only lab] [--engine chromium|webkit] [--card-shots]
+//                           [--only quiz] [--engine chromium|webkit] [--card-shots]
 //
 // 결과: <out>/crawl.json(전체 기록), <out>/crawl-summary.md(사람용 요약), <out>/screens/*.png
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -37,7 +37,7 @@ async function pageList() {
     }
     if (paths.length) return paths;
   } catch {}
-  return ['/', '/lab/', '/credits/'];
+  return ['/', '/quiz/w1/', '/quiz/final/', '/credits/'];
 }
 
 const slug = (p) => p.replace(/^\/|\/$/g, '').replace(/[^a-z0-9]+/gi, '_') || 'home';

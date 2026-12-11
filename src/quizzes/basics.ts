@@ -1,11 +1,11 @@
 // 1장 실전 퀴즈. 수치와 사실은 1장 레슨 원고(출처 주석 포함)를 벗어나지 않는다.
 import type { Quiz } from './types';
 
-const L1 = '01-basics/01-signal-flow';
-const L2 = '01-basics/02-db-gain-staging';
-const L3 = '01-basics/03-frequency';
-const L4 = '01-basics/04-microphones';
-const L5 = '01-basics/05-speakers-monitors';
+const L1 = 'w1/02-booth-tour';
+const L2 = 'w3/02-gain-fader';
+const L3 = 'w5/01-eq';
+const L4 = 'w2/02-microphones';
+const L5 = 'w4/03-feedback';
 
 export const BASICS: Quiz[] = [
   // ---------- 1. 신호 흐름 ----------

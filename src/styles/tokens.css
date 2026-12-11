@@ -1,4 +1,5 @@
-/* 공용 디자인 토큰 (기획서 10장, 2차 개편: 토스식 밝은 화면).
+/* 공용 디자인 토큰 (기획서 10장, 5차 개편 「불빛」).
+   면은 바탕과 먹색 둘뿐이고, 색은 작은 불빛(초록·빨강·노랑)으로만 쓴다.
    레슨·위젯·믹서 모두 같은 밝은 톤이다. */
 @import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 
@@ -6,40 +7,40 @@
   color-scheme: light;
 
   /* 바탕과 글자 */
-  --bg: #ffffff;
-  --bg-grey: #f2f4f6;
+  --bg: #f9f9f9; /* 흰색에 가까운 중립 회백 */
+  --bg-grey: #f0f0f0;
   --surface: #ffffff;
-  --surface-2: #f9fafb;
-  --text: #191f28;
-  --text-2: #333d4b;
-  --muted: #4e5968;
-  --faint: #8b95a1;
-  --line: #e5e8eb;
-  --line-2: #d1d6db;
+  --surface-2: #f9f9f9;
+  --text: #15171a; /* 먹색. 바탕 위 17.1:1 */
+  --text-2: #2d3138;
+  --muted: #555b64;
+  --faint: #666c75; /* 작은 라벨. 바탕 위 5.0:1 */
+  --line: #e0e0e0;
+  --line-2: #cecece;
 
-  /* 강조 */
-  --accent: #3182f6;
-  --accent-press: #1b64da;
-  --accent-soft: #e8f3ff;
-  --red: #f04452;
-  --red-soft: #fff0f1;
-  --green: #0a9f5c;
-  --green-soft: #e5f8ee;
-  --yellow: #ffb400;
+  /* 강조는 파랑이 아니라 먹색이다 */
+  --accent: #15171a;
+  --accent-press: #000000;
+  --accent-soft: #e8e8e8;
+  --red: #f0443c;
+  --red-soft: #fdebe9;
+  --green: #0a7548; /* 글자로도 쓰는 진한 초록. 흰 면 위 5.8:1 */
+  --green-soft: #e2f6eb;
+  --yellow: #ffbe1a;
   --yellow-soft: #fff6e0;
 
-  /* 기능별 색 */
-  --fn-eq: #3182f6; /* EQ 파랑 */
-  --fn-dyn: #fe8c00; /* 다이내믹스(컴프·게이트) 주황 */
-  --fn-preamp: #6b7684; /* 프리엠프 회색 */
-  --fn-bus: #0a9f5c; /* 모니터·버스 초록 */
-  --fn-fx: #8b5cf6; /* 이펙트 보라(4차) */
+  /* 기능별 색: 5차 「불빛」부터 위젯 강조는 먹색 하나로 쓴다(색은 불빛에만). 이름은 위젯 코드가 그대로 쓴다 */
+  --fn-eq: var(--accent);
+  --fn-dyn: var(--accent);
+  --fn-preamp: var(--accent);
+  --fn-bus: var(--accent);
+  --fn-fx: var(--accent);
 
   /* 미터: 초록 → 노랑 → 빨강 */
-  --meter-green: #1bc47d;
-  --meter-yellow: #ffc342;
-  --meter-red: #f04452;
-  --meter-bg: #e9ecef;
+  --meter-green: #14c476;
+  --meter-yellow: #ffbe1a;
+  --meter-red: #f0443c;
+  --meter-bg: #e8e8e8;
 
   /* 1차 장비 패널 변수 이름을 밝은 값으로 이어 쓴다(그래프·미터 공용) */
   --panel-bg: var(--surface);
@@ -51,7 +52,7 @@
 
   --radius-s: 10px;
   --radius: 16px;
-  --radius-l: 24px;
+  --radius-l: 16px;
   --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, monospace;
 }
@@ -86,7 +87,7 @@ svg {
   max-width: 100%;
 }
 
-/* 버튼 */
+/* 버튼: 콘솔 키 모양. 아래 단단한 그림자가 눌리면 사라진다 */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -94,30 +95,100 @@ svg {
   gap: 6px;
   min-height: 52px;
   padding: 0 22px;
-  border: 0;
-  border-radius: var(--radius);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-s);
   background: var(--accent);
   color: #fff;
   font-size: 17px;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.15s, transform 0.1s;
+  box-shadow: 0 2px 0 #000;
+  transition: transform 0.1s, box-shadow 0.1s;
 }
 .btn:active {
-  transform: scale(0.98);
-  background: var(--accent-press);
+  transform: translateY(2px);
+  box-shadow: none;
 }
 .btn.is-soft {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 0 var(--accent);
 }
 .btn.is-grey {
-  background: var(--bg-grey);
-  color: var(--text-2);
+  border-color: var(--line-2);
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: none;
 }
 .btn[disabled],
 .btn.is-disabled {
   opacity: 0.4;
   pointer-events: none;
+}
+.btn-sm {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+
+/* 불빛: 초록은 지나감(맞음·완료), 빨강은 막힘(틀림), 노랑은 주의 */
+.led {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-2);
+  vertical-align: middle;
+}
+.led.is-on {
+  background: var(--meter-green);
+  box-shadow: 0 0 0 3px rgb(20 196 118 / 0.2);
+}
+.led.is-mute {
+  background: var(--meter-red);
+  box-shadow: 0 0 0 3px rgb(240 68 60 / 0.2);
+}
+.led.is-warn {
+  background: var(--meter-yellow);
+  box-shadow: 0 0 0 3px rgb(255 190 26 / 0.28);
+}
+
+/* 칸 진도 막대 */
+.segbar {
+  display: flex;
+  gap: 3px;
+}
+.segbar i {
+  flex: 1;
+  height: 6px;
+  border-radius: 1.5px;
+  background: var(--line);
+}
+.segbar i.is-done {
+  background: var(--meter-green);
+}
+.segbar i.is-miss {
+  background: var(--meter-red);
+}
+.segbar i.is-now {
+  background: var(--text);
+}
+
+/* 모노 머리글(예: 2주 · 2-2) */
+.eyebrow {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--faint);
+}
+
+/* 형광펜 강조 */
+.hl {
+  background: linear-gradient(transparent 56%, var(--yellow-soft) 56%);
+  font-weight: 700;
 }

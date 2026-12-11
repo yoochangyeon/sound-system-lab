@@ -1,8 +1,8 @@
 // 4차 확장 실전 퀴즈. 수치와 사실은 해당 레슨 원고(출처 주석 포함)를 벗어나지 않는다.
 import type { Quiz } from './types';
 
-const RD = '02-processing/07-reverb-delay';
-const IS = '02-processing/08-insert-send';
+const RD = 'advanced/03-reverb-delay';
+const IS = 'advanced/04-insert-send';
 
 export const FX: Quiz[] = [
   // ---------- 7. 리버브·딜레이 ----------

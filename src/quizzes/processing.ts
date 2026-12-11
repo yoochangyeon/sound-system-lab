@@ -1,15 +1,15 @@
 // 2장 실전 퀴즈. 수치와 사실은 2장 레슨 원고(출처 주석 포함)를 벗어나지 않는다.
 import type { Quiz } from './types';
 
-const P1 = '02-processing/01-preamp';
-const P2 = '02-processing/02-eq-basics';
-const P3 = '02-processing/03-peq-hpf';
-const P4 = '02-processing/04-geq-feedback';
-const P5 = '02-processing/05-compressor';
-const P6 = '02-processing/06-gate';
+const P1 = 'w3/02-gain-fader';
+const P2 = 'w5/01-eq';
+const P3 = 'w5/02-eq-controls';
+const P4 = 'w5/02-eq-controls';
+const P5 = 'advanced/01-compressor';
+const P6 = 'advanced/02-gate';
 
 export const PROCESSING: Quiz[] = [
-  // ---------- 1. 프리엠프 ----------
+  // ---------- 1. 프리앰프 ----------
   {
     id: 'pre-faders-uneven',
     lesson: P1,
@@ -21,7 +21,7 @@ export const PROCESSING: Quiz[] = [
         prompt: '가장 먼저 손댈 곳은?',
         options: [
           { text: '건반 EQ에서 고음을 올린다', feedback: '크기 문제를 EQ로 풀면 잡음과 하울링만 늘어난다.' },
-          { text: '채널마다 프리엠프 게인', correct: true, feedback: '맨 앞의 게인이 채널마다 맞지 않으면 페이더가 제각각이 된다. 게인부터 맞추면 페이더가 비슷한 자리에 모인다.' },
+          { text: '채널마다 프리앰프 게인', correct: true, feedback: '맨 앞의 게인이 채널마다 맞지 않으면 페이더가 제각각이 된다. 게인부터 맞추면 페이더가 비슷한 자리에 모인다.' },
           { text: '메인 페이더', feedback: '모든 채널이 같이 움직여 균형은 그대로다.' },
         ],
         clue: '페이더가 제각각 → 게인이 채널마다 안 맞음',

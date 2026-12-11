@@ -1,289 +1,486 @@
 ---
+// 홈: 6주 과정 목록(캔버스 「PC · 홈」, 「휴대폰 · 홈」). 진도는 스크립트가 이 브라우저의 기록(localStorage)으로 채운다.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { CHAPTERS, lessonHref, sortedLessons } from '../lib/lessons';
-import { QUIZZES } from '../quizzes';
-import { MISSIONS } from '../missions';
+import { ADVANCED, WEEKS, lessonCode, lessonHref, quizHref, sortedLessons } from '../lib/lessons';
 import { SITE_NAME } from '../lib/release';
 import { SITE_DESCRIPTION, SITE_TAGLINE, courseJsonLd, websiteJsonLd } from '../lib/seo';
 
 const lessons = await sortedLessons();
-const first = lessons[0];
+const course = lessons.filter((l) => l.data.part !== 'advanced');
+const advanced = lessons.filter((l) => l.data.part === 'advanced');
+const first = course[0];
 const site = Astro.site!;
 const jsonLd = [
   websiteJsonLd(site),
-  courseJsonLd(
-    site,
-    lessons.map((l) => ({ title: l.data.title, url: new URL(lessonHref(l), site).href })),
-  ),
+  courseJsonLd(site, course.map((l) => ({ title: l.data.title, url: new URL(lessonHref(l), site).href }))),
 ];
+const minutes = (ls: typeof lessons) => ls.reduce((s, l) => s + l.data.minutes, 0);
 ---
 
-<BaseLayout title="코스" fullTitle={`${SITE_NAME} · ${SITE_TAGLINE}`} description={SITE_DESCRIPTION} jsonLd={jsonLd}>
-  <section class="hero">
-    <p class="eyebrow">교회 방송실 봉사자를 위한 무료 코스</p>
-    <h1>만지고 들으며<br />배우는 방송실 음향</h1>
-    <p class="lead">하울링이 나거나 설교가 웅웅거릴 때 무엇을 만질지, 카드를 넘기며 그림으로 보고 소리로 확인해요.</p>
-    <div class="hero-stats">
-      <div><strong>{lessons.length}</strong><span>레슨</span></div>
-      <div><strong>{QUIZZES.length}</strong><span>실전 퀴즈</span></div>
-      <div><strong>{MISSIONS.length}</strong><span>실전 미션</span></div>
+<BaseLayout title="과정" fullTitle={`${SITE_NAME} · ${SITE_TAGLINE}`} description={SITE_DESCRIPTION} jsonLd={jsonLd} width="wide">
+  <section class="home-hero">
+    <div class="home-hero-text">
+      <p class="eyebrow">6주 · 레슨 {course.length} · 한 편 15분</p>
+      <h1>방송실에 처음 앉은<br />사람을 위한 음향 6주</h1>
+      <p class="home-lead">주일 예배에서 겪는 문제에서 출발한다. 그림으로 배우고 퀴즈로 확인한다. <span class="hl">무료이고 로그인이 없다.</span></p>
     </div>
-    <a class="btn hero-cta" href={lessonHref(first)}>1장부터 시작하기</a>
+    <div class="resume" data-resume>
+      <p class="resume-top"><span class="led is-on" aria-hidden="true"></span><span data-resume-label>처음 시작 · 1주 · {lessonCode(first)}</span></p>
+      <h2 data-resume-title>{first.data.title}</h2>
+      <p class="resume-goal" data-resume-goal>{first.data.goal ?? first.data.summary}</p>
+      <a class="btn resume-btn" href={lessonHref(first)} data-resume-href><span data-resume-cta>1주부터 시작하기</span> →</a>
+    </div>
   </section>
 
-  {
-    CHAPTERS.map((ch) => {
-      const items = lessons.filter((l) => l.data.chapter === ch.key);
-      return (
-        <section class="chapter" id={ch.key}>
-          <header class="chapter-head">
-            <span class={`chapter-no is-${ch.no}`}>{ch.no}</span>
-            <div>
-              <h2>{ch.name}</h2>
-              <p>{ch.blurb}</p>
-            </div>
-          </header>
-          <ol class="lesson-list">
-            {items.map((l, i) => (
-              <li>
-                <a class="lesson-card" href={lessonHref(l)}>
-                  <span class="lesson-idx">{i + 1}</span>
-                  <span class="lesson-text">
-                    <strong>{l.data.title}</strong>
-                    <small>{l.data.summary}</small>
-                    {l.data.topics.length > 0 && (
-                      <span class={`keys is-${ch.no}`}>
-                        <b>핵심</b> {l.data.topics.join(' · ')}
-                      </span>
-                    )}
-                  </span>
-                  <span class="chev" aria-hidden="true">›</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </section>
-      );
-    })
-  }
-
-  <a class="lab-card" href="/lab/">
-    <div>
-      <p class="eyebrow is-light">실습실</p>
-      <h2>쉬운 믹서로 미션 풀기</h2>
-      <p>{MISSIONS.slice(0, 3).map((m) => m.title).join(', ')} 등 미션 {MISSIONS.length}개</p>
-    </div>
-    <svg class="lab-art" viewBox="0 0 120 80" aria-hidden="true">
+  <section class="trail" aria-label="주차 진도">
+    <p class="eyebrow">신호가 여기까지 왔다</p>
+    <ol class="trail-list">
       {
-        [0, 1, 2, 3, 4].map((i) => (
-          <g>
-            <rect x={10 + i * 22} y="8" width="4" height="64" rx="2" fill="rgba(255,255,255,0.35)" />
-            <rect x={4 + i * 22} y={[40, 22, 48, 30, 36][i]} width="16" height="10" rx="4" fill="#fff" />
-          </g>
+        WEEKS.map((w) => (
+          <li data-trail={w.key}>
+            <span class="trail-dot" aria-hidden="true" />
+            <a href={`#${w.key}`}>
+              <small data-trail-label>{w.no}주</small>
+              <span>{w.name}</span>
+            </a>
+          </li>
         ))
       }
-    </svg>
+    </ol>
+  </section>
+
+  <header class="home-sec">
+    <h2><span class="led is-on" aria-hidden="true"></span>과정 <span class="badge">6주</span></h2>
+    <p>소리가 지나가는 순서대로 배운다</p>
+  </header>
+
+  <div class="weeks">
+    {
+      WEEKS.map((w) => {
+        const items = course.filter((l) => l.data.part === w.key);
+        return (
+          <section class="week" id={w.key} data-week={w.key}>
+            <header class="week-head">
+              <span class="week-no" data-week-no>{String(w.no).padStart(2, '0')}</span>
+              <div>
+                <p class="eyebrow">
+                  {w.no}주 · 레슨 {items.length} · {minutes(items)}분
+                </p>
+                <h3>{w.name}</h3>
+                <p class="week-blurb">{w.blurb}</p>
+              </div>
+            </header>
+            <ul class="week-list">
+              {items.map((l) => (
+                <li>
+                  <a href={lessonHref(l)} data-lesson-row={l.id}>
+                    <span class="row-code">{lessonCode(l)}</span>
+                    <span class="row-title">{l.data.title}</span>
+                    <span class="row-state" data-state>
+                      {l.data.minutes}분
+                    </span>
+                    <span class="row-arrow" aria-hidden="true">→</span>
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a href={quizHref(w.key)} data-quiz-row={w.key} class="is-quiz">
+                  <span class="row-code">퀴즈</span>
+                  <span class="row-title">주간 퀴즈 10문제</span>
+                  <span class="row-state" data-state>
+                    10분
+                  </span>
+                  <span class="row-arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+            </ul>
+          </section>
+        );
+      })
+    }
+  </div>
+
+  <a class="final" href={quizHref('final')} data-quiz-row="final">
+    <span>
+      <p class="eyebrow">6주를 마치면</p>
+      <strong>종합 퀴즈 30문제</strong>
+      <small>주마다 5문제씩 섞어 낸다. 24문제 이상이면 수료다.</small>
+    </span>
+    <span class="row-state" data-state>30분</span>
   </a>
+
+  {
+    advanced.length > 0 && (
+      <section class="advanced" id="advanced">
+        <header class="home-sec">
+          <h2>{ADVANCED.name}</h2>
+          <p>{ADVANCED.blurb}</p>
+        </header>
+        <ul class="week-list">
+          {advanced.map((l) => (
+            <li>
+              <a href={lessonHref(l)} data-lesson-row={l.id}>
+                <span class="row-title">{l.data.title}</span>
+                <span class="row-state" data-state />
+                <span class="row-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 </BaseLayout>
 
+<script>
+  import { loadProgress } from '../lib/progress';
+
+  const p = loadProgress();
+  const setState = (el: Element | null, html: string, cls = '') => {
+    const s = el?.querySelector('[data-state]');
+    if (!s) return;
+    s.innerHTML = html;
+    s.className = `row-state ${cls}`;
+  };
+  // 레슨 줄: 완료 / 이어서 n / m
+  for (const a of document.querySelectorAll<HTMLElement>('[data-lesson-row]')) {
+    const r = p.lessons[a.dataset.lessonRow!];
+    if (r?.done) setState(a, '<span class="led is-on"></span>완료', 'is-done');
+    else if (r) setState(a, `이어서 ${r.card} / ${r.total}`, 'is-now');
+  }
+  for (const a of document.querySelectorAll<HTMLElement>('[data-quiz-row]')) {
+    const q = p.quizzes[a.dataset.quizRow!];
+    if (q) setState(a, `<span class="led ${q.passed ? 'is-on' : 'is-warn'}"></span>${q.best} / ${q.total}`, q.passed ? 'is-done' : 'is-now');
+  }
+  // 주차: 레슨을 다 보고 퀴즈를 통과하면 완료, 하나라도 손댔으면 지금
+  let current = '';
+  for (const w of document.querySelectorAll<HTMLElement>('[data-week]')) {
+    const key = w.dataset.week!;
+    const rows = Array.from(w.querySelectorAll<HTMLElement>('[data-lesson-row]')).map((a) => p.lessons[a.dataset.lessonRow!]);
+    const done = rows.every((r) => r?.done) && p.quizzes[key]?.passed;
+    const touched = rows.some(Boolean) || p.quizzes[key];
+    const t = document.querySelector(`[data-trail="${key}"]`);
+    if (done) {
+      w.classList.add('is-done');
+      t?.classList.add('is-done');
+    } else if (touched && !current) {
+      current = key;
+      w.classList.add('is-now');
+      t?.classList.add('is-now');
+      const label = t?.querySelector('[data-trail-label]');
+      if (label) label.textContent += ' · 지금';
+    }
+  }
+  // 이어서 보기
+  if (p.last) {
+    const r = p.lessons[p.last.id];
+    const card = document.querySelector('[data-resume]');
+    if (card) {
+      card.querySelector('[data-resume-label]')!.textContent = `이어서 보기 · ${p.last.code}${r && !r.done ? ` · ${r.card} / ${r.total}` : ''}`;
+      card.querySelector('[data-resume-title]')!.textContent = p.last.title;
+      card.querySelector('[data-resume-goal]')!.textContent = p.last.goal ?? '';
+      card.querySelector<HTMLAnchorElement>('[data-resume-href]')!.href = p.last.href;
+      card.querySelector('[data-resume-cta]')!.textContent = '이어서 보기';
+    }
+  }
+</script>
+
 <style>
-  .hero {
-    padding: 28px 0 12px;
-  }
-  .eyebrow {
-    margin: 0 0 8px;
-    color: var(--accent);
-    font-weight: 700;
-    font-size: 15px;
-  }
-  .eyebrow.is-light {
-    color: rgba(255, 255, 255, 0.85);
-  }
-  .hero h1 {
-    margin: 0;
-    font-size: clamp(30px, 8vw, 40px);
-    line-height: 1.3;
-    letter-spacing: -0.03em;
-    font-weight: 800;
-  }
-  .lead {
-    margin: 14px 0 0;
-    color: var(--muted);
-    font-size: 17px;
-  }
-  .hero-stats {
+  .home-hero {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin: 24px 0;
+    gap: 24px;
+    padding: 32px 0 24px;
   }
-  .hero-stats div {
-    padding: 14px 8px;
-    border-radius: var(--radius);
-    background: var(--bg-grey);
-    text-align: center;
+  @media (min-width: 900px) {
+    .home-hero {
+      grid-template-columns: minmax(0, 1fr) 400px;
+      align-items: center;
+      gap: 48px;
+      padding: 56px 0 40px;
+    }
   }
-  .hero-stats strong {
-    display: block;
-    font-size: 24px;
+  .home-hero h1 {
+    margin: 12px 0;
+    font-size: clamp(30px, 6vw, 48px);
+    line-height: 1.22;
+    letter-spacing: -0.035em;
     font-weight: 800;
-    color: var(--text);
   }
-  .hero-stats span {
+  .home-lead {
+    margin: 0;
+    color: var(--text-2);
+  }
+  .resume {
+    padding: 20px;
+    border-radius: var(--radius);
+    background: var(--text);
+    color: #fff;
+  }
+  .resume-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: rgb(255 255 255 / 0.72);
+  }
+  .resume h2 {
+    margin: 10px 0 6px;
+    font-size: 24px;
+    line-height: 1.35;
+    font-weight: 800;
+  }
+  .resume-goal {
+    margin: 0 0 16px;
+    color: rgb(255 255 255 / 0.78);
+    font-size: 15px;
+    line-height: 24px;
+  }
+  .resume-btn {
+    width: 100%;
+    border-color: #fff;
+    background: #fff;
+    color: var(--text);
+    box-shadow: 0 2px 0 rgb(255 255 255 / 0.35);
+  }
+  .trail {
+    padding: 20px 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .trail-list {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .trail-list li {
+    position: relative;
+    padding-top: 22px;
+  }
+  .trail-list li::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--line);
+  }
+  .trail-list li.is-done::before {
+    background: var(--meter-green);
+  }
+  .trail-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--line-2);
+  }
+  .is-done .trail-dot,
+  .is-now .trail-dot {
+    background: var(--meter-green);
+  }
+  .trail-list a {
+    display: flex;
+    flex-direction: column;
+    padding-right: 6px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .trail-list small {
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .trail-list .is-done small,
+  .trail-list .is-now small {
+    color: var(--green);
+  }
+  @media (max-width: 640px) {
+    .trail-list a span {
+      font-size: 12px;
+    }
+  }
+  .home-sec {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    margin: 48px 0 20px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--text);
+  }
+  .home-sec h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+  }
+  .home-sec p {
+    margin: 0;
     color: var(--muted);
     font-size: 14px;
   }
-  .hero-cta {
-    width: 100%;
+  .badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--text);
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 12px;
   }
-  .chapter {
-    margin-top: 40px;
-    /* 경로 표시(/#basics)로 들어오면 고정 머리말에 가리지 않게 */
-    scroll-margin-top: 72px;
-  }
-  .chapter-head {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 12px;
-  }
-  .chapter-no {
-    flex: none;
+  .weeks {
     display: grid;
-    place-items: center;
+    gap: 16px;
+  }
+  @media (min-width: 900px) {
+    .weeks {
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+  }
+  .week {
+    padding: 24px 24px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    scroll-margin-top: 24px;
+  }
+  .week-head {
+    display: flex;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .week-no {
+    flex: none;
     width: 44px;
     height: 44px;
-    border-radius: 14px;
+    border-radius: 10px;
+    background: var(--bg-grey);
+    font-family: var(--mono);
+    font-size: 16px;
     font-weight: 800;
-    font-size: 20px;
+    display: grid;
+    place-items: center;
   }
-  .chapter-no.is-1 {
-    background: var(--accent-soft);
-    color: var(--accent);
+  .week.is-now .week-no {
+    background: var(--text);
+    color: #fff;
   }
-  .chapter-no.is-2 {
-    background: #fff3e0;
-    color: var(--fn-dyn);
-  }
-  .chapter-no.is-3 {
+  .week.is-done .week-no {
     background: var(--green-soft);
     color: var(--green);
   }
-  .chapter-head h2 {
-    margin: 0;
-    font-size: 22px;
-    letter-spacing: -0.02em;
+  .week h3 {
+    margin: 4px 0;
+    font-size: 21px;
+    font-weight: 800;
   }
-  .chapter-head p {
+  .week-blurb {
     margin: 0;
-    color: var(--faint);
-    font-size: 14px;
-    line-height: 1.4;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 24px;
   }
-  .lesson-list {
-    list-style: none;
+  .week-list {
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: 8px;
+    list-style: none;
   }
-  .lesson-card {
+  .week-list li + li {
+    border-top: 1px solid var(--line);
+  }
+  .week-list a {
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 16px;
-    border-radius: var(--radius);
-    background: var(--surface-2);
-    border: 1px solid var(--line);
+    min-height: 52px;
     color: var(--text);
     text-decoration: none;
-    transition: background 0.15s;
   }
-  .lesson-card:hover {
-    background: var(--bg-grey);
-  }
-  .lesson-idx {
+  .row-code {
     flex: none;
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: #fff;
-    border: 1px solid var(--line-2);
-    color: var(--muted);
-    font-size: 14px;
+    width: 34px;
+    font-family: var(--mono);
+    font-size: 13px;
     font-weight: 700;
   }
-  .lesson-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+  .is-quiz .row-code {
+    color: var(--muted);
+    font-family: var(--font);
+  }
+  .row-title {
     flex: 1;
-  }
-  .lesson-text strong {
-    font-size: 16px;
-    line-height: 1.45;
-  }
-  .lesson-text small {
-    color: var(--faint);
-    font-size: 14px;
-    line-height: 1.45;
-    margin-top: 2px;
-  }
-  .keys {
-    margin-top: 6px;
-    font-size: 13px;
+    min-width: 0;
     font-weight: 600;
+    font-size: 16px;
+  }
+  .row-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--faint);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .row-state.is-now {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--text);
+    color: #fff;
+    font-weight: 700;
+  }
+  .row-state.is-done {
     color: var(--muted);
   }
-  .keys b {
-    margin-right: 2px;
-    font-weight: 800;
+  .row-arrow {
+    color: var(--muted);
   }
-  .keys.is-1 b {
-    color: var(--accent);
-  }
-  .keys.is-2 b {
-    color: #d97400;
-  }
-  .keys.is-3 b {
-    color: var(--green);
-  }
-  .chev {
-    color: var(--faint);
-    font-size: 24px;
-  }
-  .lab-card {
-    position: relative;
+  .final {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-top: 40px;
-    padding: 24px;
-    border-radius: var(--radius-l);
-    background: linear-gradient(135deg, #3182f6, #1b64da);
-    color: #fff;
+    gap: 16px;
+    margin-top: 20px;
+    padding: 20px 24px;
+    border: 1.5px solid var(--text);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
     text-decoration: none;
-    overflow: hidden;
+    box-shadow: 0 2px 0 var(--text);
   }
-  .lab-card h2 {
-    margin: 0;
-    font-size: 22px;
+  .final strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 20px;
   }
-  .lab-card p:last-child {
-    margin: 6px 0 0;
-    opacity: 0.85;
-    font-size: 15px;
+  .final small {
+    color: var(--muted);
+    font-size: 14px;
   }
-  .lab-art {
-    flex: none;
-    width: 110px;
+  .advanced .week-list {
+    padding: 4px 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
   }
-  @media (max-width: 420px) {
-    .lab-art {
-      display: none;
-    }
+  .advanced {
+    margin-bottom: 48px;
   }
 </style>

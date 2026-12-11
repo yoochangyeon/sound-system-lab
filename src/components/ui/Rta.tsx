@@ -68,7 +68,7 @@ export function Rta({ read, active = true, height = 120, first = 0, last = GEQ_F
       g.fillStyle = k === hot ? '#f04452' : '#1bc47d';
       g.fillRect(k * bw + 1, y, Math.max(1, bw - 2), height - 12 - y);
     });
-    g.fillStyle = '#8b95a1';
+    g.fillStyle = '#666c75';
     g.font = '10px Pretendard Variable, system-ui';
     g.textAlign = 'center';
     for (let i = first; i <= last; i += 3) g.fillText(formatHz(GEQ_FREQS[i]), (i - first + 0.5) * bw, height - 2);

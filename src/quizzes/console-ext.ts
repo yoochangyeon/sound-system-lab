@@ -1,10 +1,10 @@
 // 4차 확장 실전 퀴즈. 수치와 사실은 해당 레슨 원고(출처 주석 포함)를 벗어나지 않는다.
 import type { Quiz } from './types';
 
-const C3 = '03-consoles/03-channel-config';
-const C4 = '03-consoles/04-buses-dca';
-const C5 = '03-consoles/05-solo-tools';
-const C6 = '03-consoles/06-scenes';
+const C3 = 'advanced/07-channel-config';
+const C4 = 'w6/01-groups-reverb';
+const C5 = 'w6/03-scenes-check';
+const C6 = 'w6/03-scenes-check';
 
 export const CONSOLE_EXT: Quiz[] = [
   // ---------- 채널 설정: 극성·채널 딜레이·센드 탭 ----------

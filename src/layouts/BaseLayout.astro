@@ -37,7 +37,7 @@ const imageUrl = new URL(image, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#f9f9f9" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -69,18 +69,19 @@ const imageUrl = new URL(image, Astro.site);
           <div class="site-header-in">
             <a class="brand" href="/">
               <span class="brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22">
-                  <rect x="3" y="9" width="3" height="6" rx="1.5" fill="currentColor" />
-                  <rect x="8.5" y="5" width="3" height="14" rx="1.5" fill="currentColor" />
-                  <rect x="14" y="7" width="3" height="10" rx="1.5" fill="currentColor" />
-                  <rect x="19.5" y="10" width="3" height="4" rx="1.5" fill="currentColor" />
+                <svg viewBox="0 0 64 64" width="26" height="26">
+                  <rect x="20.5" y="11.5" width="23" height="19" rx="4.5" fill="none" stroke="currentColor" stroke-width="7" />
+                  <rect x="10" y="39" width="44" height="7" rx="2" fill="currentColor" />
+                  <rect x="21" y="42" width="7" height="16" rx="2" fill="currentColor" />
+                  <rect x="36" y="42" width="7" height="16" rx="2" fill="currentColor" />
+                  <circle class="brand-led" cx="32" cy="21" r="3.8" />
                 </svg>
               </span>
               {SITE_NAME}
             </a>
             <nav>
-              <a href="/">코스</a>
-              <a href="/lab/">실습실</a>
+              <a href="/#w1">과정</a>
+              <a href="/quiz/final/">종합 퀴즈</a>
             </nav>
           </div>
         </header>
@@ -90,8 +91,8 @@ const imageUrl = new URL(image, Astro.site);
     {
       !bare && (
         <footer class="site-footer">
+          <span>교회 방송실 봉사자를 위한 무료 음향 학습 사이트 · 로그인 없음</span>
           <a href="/credits/">음원 출처</a>
-          <span>무료 학습 사이트 · 로그인 없음</span>
         </footer>
       )
     }
@@ -141,18 +142,13 @@ const imageUrl = new URL(image, Astro.site);
     text-decoration: none;
     letter-spacing: -0.02em;
   }
+  /* 로고 「뮤」: ㅁ은 MUTE 키, 가운데 점은 초록 불빛(도형은 tools/make-brand.py와 같다) */
   .brand-mark {
     display: inline-grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    background: var(--accent);
-    color: #fff;
   }
-  .brand-mark svg {
-    width: 20px;
-    height: 20px;
+  .brand-led {
+    fill: var(--meter-green);
   }
   .site-header nav {
     display: flex;
@@ -172,10 +168,12 @@ const imageUrl = new URL(image, Astro.site);
   .site-footer {
     display: flex;
     flex-wrap: wrap;
+    justify-content: space-between;
     gap: 6px 16px;
-    max-width: 680px;
+    max-width: 1120px;
     margin: 0 auto;
     padding: 24px 20px 48px;
+    border-top: 1px solid var(--line);
     color: var(--faint);
     font-size: 14px;
   }

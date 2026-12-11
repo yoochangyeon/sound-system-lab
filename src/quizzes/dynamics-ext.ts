@@ -1,8 +1,8 @@
 // 4차 확장 실전 퀴즈. 수치와 사실은 해당 레슨 원고(출처 주석 포함)를 벗어나지 않는다.
 import type { Quiz } from './types';
 
-const SC = '02-processing/09-sidechain-deesser';
-const EX = '02-processing/10-expander';
+const SC = 'advanced/05-sidechain-deesser';
+const EX = 'advanced/06-expander';
 
 export const DYNAMICS_EXT: Quiz[] = [
   // 사이드체인·덕킹·디에서

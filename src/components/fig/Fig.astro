@@ -1,0 +1,43 @@
+---
+// 캔버스 그림(tools/figs/export.py가 만든 src/figures/figures.json)을 레슨에 넣는다.
+// 목록은 src/figures/README.md. 그라디언트·그림자는 FigDefs가 페이지에 한 번 넣는다.
+import figures from '../../figures/figures.json';
+import './fig.css';
+
+interface Props {
+  /** 그림 id(예: G13-2, D1) */
+  id: string;
+  /** 그림 아래 한 줄. 없으면 그림의 캡션, false면 숨긴다 */
+  caption?: string | false;
+  /** 한 장짜리 도감(F3, D1~D5)의 번호표 풀이를 아래에 붙인다 */
+  legend?: boolean;
+}
+const { id, caption, legend = false } = Astro.props;
+type Figure = { svg: string; cap: string; alt: string; legend?: { name: string; en: string; desc: string }[] };
+const f = (figures as Record<string, Figure>)[id];
+if (!f) throw new Error(`그림 ${id}이 없다. src/figures/README.md에서 id를 확인한다`);
+const cap = caption === false ? '' : (caption ?? f.cap);
+// 그림에 번호표가 없으면(D4·D5) 풀이에도 번호를 달지 않는다. 번호가 가리킬 곳이 없다
+const numbered = f.svg.includes('class="bn"');
+---
+
+<figure class="fig" data-fig={id}>
+  <div class="fig-art" set:html={f.svg} />
+  {cap && <figcaption>{cap}</figcaption>}
+  {
+    legend && f.legend && (
+      <ol class="fig-legend">
+        {f.legend.map((l, i) => (
+          <li>
+            {numbered && <span class="fig-n">{i + 1}</span>}
+            <span>
+              <b>{l.name}</b>
+              {l.en && <span class="fig-en"> {l.en}</span>}
+              <small>{l.desc}</small>
+            </span>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</figure>

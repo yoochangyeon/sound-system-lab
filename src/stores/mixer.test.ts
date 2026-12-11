@@ -95,7 +95,7 @@ describe('신호 경로', () => {
     expect(channelReachesMain(snapshot(st), 0)).toBe(false);
   });
 
-  it('입력 피크 추정 = 스템 피크 + 프리엠프 게인', () => {
+  it('입력 피크 추정 = 스템 피크 + 프리앰프 게인', () => {
     const st = makeStore();
     st.getState().actions.setPreamp(0, { gainDb: 6 });
     expect(inputPeakDb(snapshot(st), 0)).toBeCloseTo(stemById(inputs[0].stemId!)!.peakDb + 6, 9);

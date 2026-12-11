@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-음향 시스템 학습 사이트. 기초 이론은 그림 위주의 카드로 짧게, 디지털 믹서의 처리 기능(PEQ·GEQ·컴프레서·게이트 등)은 화면에서 직접 만지고 소리 변화를 들으며 배운다. 마지막에 8채널 '쉬운 믹서'에서 현장 문제(미션)를 푼다.
+음향 시스템 학습 사이트. 6주 과정(주마다 15분 레슨 3편 + 주간 퀴즈 10문제, 마지막에 종합 퀴즈)으로, 그림 위주의 카드로 배우고 퀴즈로 확인한다(2026-12-11 개편, 과정 정본은 `docs/curriculum.md`). 실습실(쉬운 믹서)과 미션은 사이트에서 뺐다. 과정 밖의 처리기는 「심화(선택)」 레슨으로 남는다.
 
 완전 무료 학습 사이트다. 로그인·진도 저장·결제는 만들지 않는다.
 
@@ -9,8 +9,8 @@
 - 대상은 교회 방송실 봉사자처럼 음향을 전공하지 않고 현장에서 일하는 사람이다. 이론보다 "주일 예배에서 이 소리가 나면 무엇을 만지나"처럼 현장 상황에서 출발한다.
 - 용어는 처음 나올 때 한 줄로 풀어 쓴다.
 - 문서는 '~한다' 체로 쓴다.
-- 강의 원고는 휴대폰에서도 읽히게, 쉬운 믹서는 휴대폰에서도 열리되 가로 태블릿 이상을 권장한다.
-- 화면은 토스처럼 밝고 친근하게 만든다(흰 바탕, Pretendard, 둥근 카드, 파란 강조). 토큰은 `src/styles/tokens.css`.
+- 레슨과 퀴즈는 휴대폰에서 먼저 읽히게 만든다.
+- 화면은 밝고 깔끔하게 만들되 토스를 닮지 않게 한다(5차 「불빛」: 회백 바탕 #f9f9f9, Pretendard, 먹색 글자와 버튼, 색은 초록·빨강·노랑 불빛으로만, 파란 강조 없음). 규칙은 `docs/prd.md` 10장, 토큰은 `src/styles/tokens.css`.
 - 레슨은 카드형이다. 원고의 `---`(앞뒤 빈 줄)로 카드를 나누고, 카드 하나에 개념 하나, 글은 2~3줄 안쪽으로 쓴다. 설명은 `src/components/lesson/`의 그림 컴포넌트(신호 흐름도, 주파수 지도, 비교 카드, O/X 퀴즈 등)를 먼저 쓴다.
 
 ## 스택
@@ -21,7 +21,7 @@
 | 인터랙티브 UI | React 아일랜드 | 조작은 가로 슬라이더·스위치(노브 없음), 채널 페이더는 SVG, 매 프레임 바뀌는 RTA·미터는 Canvas |
 | 믹서 상태 | Zustand | 채널×파라미터를 React 밖 저장소 하나에 두고 UI와 오디오 엔진이 같이 구독한다 |
 | 신호 처리 | Web Audio API + AudioWorklet(TS) | 성능이 모자라다고 측정되면 그 처리기만 WASM으로 옮긴다 |
-| 테스트 | Vitest + 브라우저 모드(Playwright Chromium·WebKit) | unit(Node): DSP 순수 함수·믹서 상태·미션 판정. browser: OfflineAudioContext로 실제 그래프·워클릿 |
+| 테스트 | Vitest + 브라우저 모드(Playwright Chromium·WebKit) | unit(Node): DSP 순수 함수·믹서 상태·문항 데이터. browser: OfflineAudioContext로 실제 그래프·워클릿 |
 
 진도·설정처럼 사용자별로 남길 값이 생기면 `localStorage`로만 처리한다.
 
@@ -29,22 +29,25 @@
 
 | 경로 | 내용 |
 |---|---|
-| `docs/prd.md` | 서비스 기획서(대상, 범위, 화면, 미션, 디자인 가이드). 기획이 바뀌면 이 문서를 먼저 고치고 개발 스펙(GitHub 이슈)을 맞춘다 |
+| `docs/prd.md` | 서비스 기획서(대상, 범위, 화면, 디자인 가이드). 과정 구성은 `docs/curriculum.md`가 정본이다. 기획이 바뀌면 이 문서를 먼저 고치고 개발 스펙(GitHub 이슈)을 맞춘다 |
 | `docs/agents/` | supermatt 스킬 설정(이슈 트래커, 라벨, 외부 피어) |
-| `src/content/lessons/<장>/` | 강의 원고(MDX). 장: `01-basics`, `02-processing`, `03-consoles`. 스키마는 `src/content.config.ts` |
+| `src/content/lessons/<주>/` | 강의 원고(MDX). 폴더: `w1`~`w6`(주마다 3편), `advanced`(심화). 스키마는 `src/content.config.ts`, 주 목록은 `src/lib/lessons.ts`. 옛 주소는 `astro.config.mjs`의 redirects |
+| `docs/curriculum.md` | 6주 과정 정본: 주차별 목표·개념·그림·퀴즈 형식·수료 기준 |
 | `src/audio/` | 오디오 엔진(프레임워크 무관 TS). UI 코드를 넣지 않는다 |
 | `src/audio/dsp/` | 샘플 단위 처리 순수 함수(검출기, 게인 계산 등). Web Audio에 의존하지 않아 Vitest로 바로 검사한다 |
 | `src/audio/worklets/` | `dsp/` 함수를 감싼 `AudioWorkletProcessor` |
 | `src/audio/fx/` | 이펙트(리버브·딜레이·코러스). FX 버스(Send/Return)와 채널 인서트가 같이 쓴다 |
 | `src/stores/` | Zustand 저장소 |
-| `src/components/lesson/` | 레슨 카드용 그림 컴포넌트(Astro)와 O/X 퀴즈·클리핑 체험(React) |
+| `src/components/lesson/` | 레슨 카드용 컴포넌트(Situation·Key·Term·Compare·StepList 등)와 옛 그림·클리핑 체험 |
+| `src/components/fig/` | `<Fig id>`: 캔버스 그림을 레슨에 넣는다. 그림 데이터 `src/figures/`는 `tools/figs/export.py`가 캔버스 보드에서 만든다(직접 고치지 않는다, 목록은 `src/figures/README.md`) |
+| `src/quiz/`, `src/components/quiz/` | 6주 과정 문항(주마다 `wN.ts`: 레슨별 확인 3문제 + 주간 10문제)과 퀴즈 화면(고르기·O/X·순서·짝짓기·듣고 고르기). 사실·수치는 레슨 원고를 벗어나지 않는다 |
 | `src/components/sim/` | 처리기 하나씩 만지는 React 위젯(PEQ, GEQ, Comp, Gate…). MDX에서 `client:only="react"`로 불러 쓴다 |
-| `src/mixer/` | 실습실 쉬운 믹서와 미션 카드. 기본 보기(8채널, 모니터 2, 메인)와 전체 보기(그룹·FX·매트릭스, DCA·뮤트 그룹·솔로·씬·오실레이터). 버스 배치는 `mixer-state.ts`. `audio/` 엔진과 `stores/` 저장소를 쓴다 |
-| `src/missions/` | 미션 데이터(시작 상태, 판정, 힌트, 해설) |
-| `src/quizzes/` | 레슨별 실전 시나리오 퀴즈 데이터(쉬움·보통·어려움 방탈출형). 원고에서 `<CaseQuiz client:load id="..." />`로 부른다. 레슨 원고의 사실·수치를 벗어나지 않는다 |
-| `public/audio/songs/<곡 id>/` | 실습 곡의 소스(역할별 m4a)와 정답 믹스(`reference.m4a`) |
+| `src/quizzes/` | 옛 실전 시나리오 퀴즈(쉬움·보통·어려움 방탈출형). 지금은 심화 레슨이 `<CaseQuiz client:load id="..." />`로 부른다 |
+| `public/audio/songs/<곡 id>/` | 「보고 듣기」·듣고 고르기에 쓰는 곡의 소스(역할별 m4a)와 정답 믹스(`reference.m4a`) |
 | `src/audio/library/` | 음원 라이브러리: 곡 매니페스트(소스·역할·구간·출처·믹서 배치). 곡 추가는 `docs/audio-pipeline.md` |
 | `tools/make-song.py`, `tools/songs/` | 멀티트랙에서 곡 소스를 만드는 도구와 곡별 설정(구간·묶음) |
+| `tools/make-brand.py` | 로고 「뮤」로 파비콘·홈 화면 아이콘·OG 이미지를 만드는 도구. 헤더 마크(`BaseLayout.astro`)는 같은 도형을 직접 적어 둔다 |
+| `video/` | 인스타그램 릴스 영상(HyperFrames + 일레븐랩스 나레이션). 사이트 빌드와 따로 돈다. 작업 규칙은 `video/CLAUDE.md` |
 
 파일·폴더 이름은 영문 소문자와 하이픈(kebab-case)으로 짓는다. 한글 파일명은 쓰지 않는다. 내용(본문·제목)은 한국어로 쓴다.
 
@@ -55,18 +58,18 @@
 - PEQ·GEQ는 `BiquadFilterNode`(GEQ는 31밴드 peaking)로 만든다.
 - 다이내믹스(컴프레서·게이트·익스팬더·리미터·디에서)는 `DynamicsCompressorNode`를 쓰지 않고 AudioWorklet으로 직접 만든다. 내장 노드로는 사이드체인, Peak/RMS 검출, 홀드 같은 콘솔 기본 기능을 보여줄 수 없다. 워클릿 입력 1이 키(사이드체인)다.
 - 리버브 잔향(IR)은 파일 없이 `dsp/reverb.ts`가 코드로 만든다. 외부 IR 파일을 넣지 않는다.
-- DCA·뮤트 그룹은 엔진에 소리 경로가 없다. `stores/derived.ts`의 `effectiveChannel`이 실효 페이더·뮤트를 계산하고 엔진과 미션 판정이 같이 쓴다.
+- DCA·뮤트 그룹은 엔진에 소리 경로가 없다. `stores/derived.ts`의 `effectiveChannel`이 실효 페이더·뮤트를 계산한다.
 - 그래프(주파수 응답, GR 미터)는 엔진이 숫자를 내주고 UI가 그린다.
 
 ## 실제 기기 표기 규칙
 
-- 쉬운 믹서는 실제 기종을 재현하지 않는다(2차 개편, 2026-10-20). 실제 기기 UI·제조사 스크린샷·로고를 쓰지 않는다.
+- 위젯은 실제 기종을 재현하지 않는다(2차 개편, 2026-10-20). 실제 기기 UI·제조사 스크린샷·로고를 쓰지 않는다. 그림은 대표 기종(SM58, X32 계열 등)의 생김새를 참고하되 로고·모델명·화면 UI는 그리지 않는다(2026-12-11).
 - 레슨에서 실제 콘솔 이야기를 할 때 기기명은 "X32 계열"처럼 설명 목적으로만 쓰고, 확인한 매뉴얼·날짜를 원고 주석에 남긴다(조사 기록은 `docs/research/console-params.md`).
 
 ## 음원
 
 - 저작권과 이용 조건이 확인된 음원만 `public/audio/`에 넣고, 출처와 조건을 곡 매니페스트와 `public/audio/SOURCES.md`에 적는다.
-- 실습 음원은 곡 단위다. 위젯·미션은 곡이 아니라 소스의 **역할**(리드 보컬, 스네어 등)로 소스를 찾으므로, 곡을 추가해도 코드를 고치지 않는다.
+- 음원은 곡 단위다. 위젯·퀴즈는 곡이 아니라 소스의 **역할**(리드 보컬, 스네어 등)로 소스를 찾으므로, 곡을 추가해도 코드를 고치지 않는다.
 - 지금 곡은 Cambridge-MT의 Actions "Devil's Words"(무료·교육용·비상업, FAQ상 비영리 수업·시연 가능, 2026-10-20 확인). 그래서 사이트에 광고나 유료 기능을 넣지 않는다. 링크는 ZIP이 아니라 라이브러리 항목으로 건다.
 
 ## 명령
@@ -92,8 +95,8 @@ Astro 문서: https://docs.astro.build
 
 | 에이전트 | 관점 | 보는 것 |
 |---|---|---|
-| `qa-engineer` | QA 엔지니어 | 모든 조작 요소를 눌러 보고, 퀴즈를 다 풀고, 미션을 화면으로 풀어 화면 깨짐·오류·소리 동작·기획서 대조 |
-| `curriculum-reviewer` | 교수·교수설계자 | 기준표 C1~C11: 개념 순서와 첫 설명, 용어 표기(개념은 한국어+영어 원어, 실습·퀴즈의 조작 라벨은 영어), 사실·수치 일관성, 퀴즈·미션 설계 |
+| `qa-engineer` | QA 엔지니어 | 모든 조작 요소를 눌러 보고, 레슨 확인·주간·종합 퀴즈를 다 풀어 화면 깨짐·오류·소리 동작·기획서 대조 |
+| `curriculum-reviewer` | 교수·교수설계자 | 기준표 C1~C11: 개념 순서와 첫 설명, 용어 표기(개념은 한국어+영어 원어, 실습·퀴즈의 조작 라벨은 영어), 사실·수치 일관성, 퀴즈 설계 |
 | `student-reviewer` | 수강생(비전공 봉사자 페르소나) | 코드·정답을 보지 않고 직접 수강하며 막힌 곳·모르는 말·불편을 증거와 함께 |
 
 - 도구는 `tools/qa/`에 있다. 미리보기 서버(`npx astro preview --port 4329 --host 127.0.0.1`)를 대상으로 돈다. 사용법은 각 파일 맨 위 주석.
@@ -101,6 +104,13 @@ Astro 문서: https://docs.astro.build
   - `crawl.mjs`: 전체 순회 · `quizzes.mjs`: 퀴즈 전부 풀기 · `quiz-stats.mjs`: 정답 위치·길이 쏠림 통계
   - `walk.mjs`: 레슨을 카드 순서대로 화면·글로 저장 · `play.mjs`: 조작 목록을 재생하며 화면·글·소리 기록
 - 조작 요소의 접근성 이름(`aria-label` 또는 글자)이 없으면 QA가 결함으로 잡는다. 새 버튼·스위치에는 이름을 붙인다.
+
+## 릴스 영상
+
+- 레슨 내용을 30~60초 세로 영상으로 만들어 인스타그램에 올린다(주 1~2편). 영상 작업을 할 때는 **먼저 `video/CLAUDE.md`를 읽고 그 규칙을 따른다**(폴더 구조, 화면·애니메이션 규칙, 나레이션 만드는 법, 렌더·검수 순서). 기획은 `video/planning.md`(구성 틀, 레퍼런스에서 배운 것, 캐릭터 「뮤」).
+- 서브에이전트: `video-planner`(레슨 → 승인용 `script.md`), `video-producer`(승인된 원고 → 나레이션·장면·렌더·자체 검수). 둘 다 게시·커밋은 하지 않는다.
+- 영상의 사실·수치는 레슨 원고를 벗어나지 않는다. 사이트처럼 무료·비상업이므로 광고·협찬을 넣지 않는다.
+- 렌더 결과(`video/out/`)는 Git·배포에 넣지 않는다.
 
 ## 배포
 

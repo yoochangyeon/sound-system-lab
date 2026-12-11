@@ -1,0 +1,123 @@
+---
+title: EQ의 손잡이 세 개
+part: w5
+order: 2
+summary: 주파수·게인·Q 세 손잡이로 한 대역을 다듬고, RTA로 하울링 주파수를 찾아 그래픽 EQ에서 그 한 곳만 깎는다.
+goal: EQ 곡선 그림에서 주파수·게인·Q 중 무엇이 바뀌었는지 고르고, RTA 그림에서 하울링 주파수를 짚는다.
+topics: ["주파수·게인·Q", "RTA·GEQ"]
+---
+
+import Situation from '../../../components/lesson/Situation.astro';
+import Key from '../../../components/lesson/Key.astro';
+import Term from '../../../components/lesson/Term.astro';
+import Compare from '../../../components/lesson/Compare.astro';
+import StepList from '../../../components/lesson/StepList.astro';
+import Fig from '../../../components/fig/Fig.astro';
+import GeqWidget from '../../../components/sim/GeqWidget';
+
+<Situation scene="찬양이 무르익을 무렵" who="인도자 쪽 모니터" quote="삐————">
+  급하게 모니터 전체를 내리면 하울링은 멈추지만, 인도자는 자기 목소리가 안 들린다며 손짓을 한다.
+</Situation>
+
+<Key>EQ 한 자리는 손잡이 세 개로 정한다. 하울링도 전체를 내리지 말고 **유독 잘 도는 한 높이**만 깎는다.</Key>
+
+---
+
+## 오늘의 자리
+
+채널의 EQ와, 믹서에서 스피커로 나가는 출력에 거는 EQ를 함께 본다.
+
+<Fig id="F3" caption="4번 믹서 안의 EQ가 오늘 배우는 곳이다. 하울링을 잡는 그래픽 EQ는 믹서에서 나가는 출력에 건다" />
+
+---
+
+## 손잡이 세 개: 어디를, 얼마나, 얼마나 넓게
+
+<Compare
+  items={[
+    { title: '주파수', text: '종 모양의 가운데를 어느 높이에 둘지', tag: '어디를' },
+    { title: '게인', text: '그 높이를 몇 dB 올리거나 깎을지. 0이면 그대로다', tag: '얼마나' },
+    { title: 'Q', text: '종 모양의 폭. 숫자가 클수록 좁다', tag: '얼마나 넓게' },
+  ]}
+/>
+
+<Term name="파라메트릭 EQ" en="parametric EQ, PEQ">주파수·게인·Q를 직접 정해 원하는 대역만 다듬는 EQ.</Term>
+
+---
+
+## 깎기가 먼저다
+
+같은 결과라면 깎는 쪽이 안전하다. 올리면 하울링이 쉬워지고 여유(헤드룸)가 준다. "따뜻하게"를 원하면 200\~500 Hz를 올리기 전에 2\~4 kHz를 살짝 내려 본다.
+
+<Key tone="warn" label="기억하기">먹먹하면 깎을 자리를 찾고, 또렷함이 모자랄 때만 조금 올린다.</Key>
+
+---
+
+## Q: 콕 집을까, 넓게 바꿀까
+
+**Q**가 크면 종이 좁아 한 높이만 콕 집는다. 작으면 넓어서 소리의 색 전체가 바뀐다.
+
+<Compare
+  items={[
+    { title: 'Q 크게(좁게)', text: '거슬리는 한 음, 하울링 주파수만 집어 깎을 때', tag: '뾰족' },
+    { title: 'Q 작게(넓게)', text: '"따뜻하게", "밝게"처럼 전체 색을 살짝 바꿀 때', tag: '완만' },
+  ]}
+/>
+
+<Term name="Q" en="quality factor">EQ 종 모양의 폭. 숫자가 클수록 좁다.</Term>
+
+---
+
+## 하울링은 한 높이에서 먼저 터진다
+
+방과 장비 때문에 잘 도는 한두 높이가 먼저 운다. **RTA** 화면에서 유난히 튀어나온 막대가 그 높이다. 전체를 내리면 그 막대는 여전히 가장 높고 소리만 작아진다.
+
+<Fig id="G15-1" />
+
+<Term name="RTA" en="real-time analyzer, 실시간 분석기">지금 나는 소리를 높이별 막대로 보여 주는 화면.</Term>
+
+---
+
+## 좁은 종으로 쓸어서 찾는다
+
+Q를 크게(좁게) 하고 살짝 올린 채 주파수를 옆으로 옮긴다. 우는 높이에서 소리가 확 커진다. 찾았으면 그 자리를 깎는다.
+
+<Fig id="G15-2" />
+
+---
+
+## 그래픽 EQ: 높이마다 슬라이더 하나
+
+**그래픽 EQ**는 높이마다 슬라이더가 하나씩 있다. 31밴드면 31개다. 보통 모니터나 메인 출력에 건다.
+
+<Fig id="G15-3" />
+
+<Term name="그래픽 EQ" en="graphic EQ, GEQ">정해진 높이마다 슬라이더가 하나씩 있는 EQ.</Term>
+
+---
+
+## 우는 소리로 높이를 짐작한다
+
+"우웅" 낮은 울림은 250~500 Hz, "삐-" 노래하듯 우는 소리는 1 kHz 근처, "끼익" 날카로운 소리는 2 kHz 위인 경우가 많다. 짐작한 뒤 RTA로 정확한 높이를 확인한다.
+
+<Fig id="G15-4" />
+
+{/* 출처: https://www.shure.com/en-US/insights/how-to-control-feedback-in-a-sound-system (hoot/howl 250~500 Hz, singing 약 1 kHz, whistle/screech 2 kHz 이상, 찾은 주파수를 GEQ로 약 3 dB 깎고 반복, 과도한 EQ 피하기, EQ만으로 해결하지 말 것), 확인 2026-10-20 */}
+
+<Key tone="warn" label="먼저">스피커·마이크 자리, 마이크 거리, 쓰지 않는 마이크 끄기가 먼저다. 예배 전에 우는 밴드를 찾아 3 dB쯤 미리 깎아 두는 일을 **링아웃**이라고 한다.</Key>
+
+---
+
+## 보고 듣기: RTA로 찾고 GEQ로 깎기
+
+보컬 마이크에서 무대 모니터로 가는 길이다. GEQ는 모니터 출력에 걸려 있다.
+
+<GeqWidget client:only="react" />
+
+<StepList
+  items={[
+    '볼륨을 작게 하고 **들어 보기** → **하울링 일으키기**를 누른다',
+    'RTA에서 빨갛게 튀어나온 막대의 주파수를 읽고, 같은 주파수의 GEQ 슬라이더를 내린다',
+    '옆 밴드를 내려 보거나 여러 개를 크게 내려 보며 정확한 한 밴드만 깎을 때와 비교한다',
+  ]}
+/>

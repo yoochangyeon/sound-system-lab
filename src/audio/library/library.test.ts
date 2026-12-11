@@ -1,7 +1,6 @@
 // 곡 매니페스트 검사: 새 곡을 넣을 때 빠뜨리기 쉬운 것들.
 import { describe, expect, it } from 'vitest';
 import { SONGS, STEMS, stemsFor } from '.';
-import { buildMissions } from '../../missions';
 
 describe.each(SONGS)('곡 매니페스트: $title', (song) => {
   it('소스 키가 겹치지 않고, 파일이 곡 폴더 아래에 있다', () => {
@@ -27,10 +26,6 @@ describe.each(SONGS)('곡 매니페스트: $title', (song) => {
       expect(s.peakDb).toBeLessThanOrEqual(0);
       expect(s.rmsDb).toBeLessThan(s.peakDb);
     }
-  });
-
-  it('미션 8종(4차 포함)에 필요한 역할이 모두 있다', () => {
-    expect(buildMissions(song).map((m) => m.id)).toEqual(['howl', 'sermon', 'gain', 'no-sound', 'dry-vocal', 'dca-band', 'find-noise', 'scene-sermon']);
   });
 
   it('역할로 고르면 역할 순서대로 나온다', () => {

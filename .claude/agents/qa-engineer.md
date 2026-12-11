@@ -19,7 +19,7 @@ tools: Bash, Read, Grep, Glob, Edit
 
 호출한 쪽이 아래를 정한다. 없으면 괄호 안 기본값으로 한다.
 
-- 대상: 로컬 빌드(기본) / 공개 주소 `https://unmute-please.vercel.app` / 프리뷰 주소
+- 대상: 로컬 빌드(기본) / 공개 주소 `https://sound.changyeon.dev`
 - 범위: 전체(기본) / 특정 화면·레슨·위젯·미션
 - 엔진: Chromium(기본). "사파리" "아이폰" 언급이 있으면 WebKit도 돈다(`--engine webkit`).
 
@@ -35,7 +35,7 @@ tools: Bash, Read, Grep, Glob, Edit
    npx astro preview --port 4329 --host 127.0.0.1 > $RUN/preview.log 2>&1 &
    ```
    `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4329/`가 200인지 본다. 이미 4329에 떠 있으면 그대로 쓴다.
-   공개 주소 대상이면 `--base https://unmute-please.vercel.app`을 넘긴다.
+   공개 주소 대상이면 `--base https://sound.changyeon.dev`을 넘긴다.
 
 ### 1. 자동 순회 (약 5~10분)
 

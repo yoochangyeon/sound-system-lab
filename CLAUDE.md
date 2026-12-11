@@ -104,13 +104,16 @@ Astro 문서: https://docs.astro.build
 
 ## 배포
 
-- 공개 주소: https://unmute-please.vercel.app (2026-10-20 사이트 이름 변경, #47). 옛 주소 `sound-system-lab.vercel.app`은 프로젝트에서 뺐다(넘겨 주지 않고 404). 주소를 바꾸면 `astro.config.mjs`의 `SITE`와 `public/robots.txt`도 같이 고친다.
-- Vercel 프로젝트: https://vercel.com/changyeon1/unmute-please (팀 changyeon1, 2026-10-20 sound-system-lab에서 이름 변경). Git 연동 없이 CLI로 직접 배포한다. 빌드 설정은 `vercel.json`(Astro, `dist`)이 정한다.
-- 2026-10-20 공개(#23). 배포 명령(저장소 루트에서):
-  `/Users/a-/Repository/claude-course/tools/env/node_modules/.bin/vercel deploy --prod --yes --scope changyeon1`
-- 레슨 파일을 새로 만들거나 이름을 바꾼 배포는 `--force`를 붙인다. Vercel이 되살린 빌드 캐시의 콘텐츠 저장소가 옛 레슨 목록을 들고 있어 새 레슨이 404가 된 적이 있다(2026-10-20, #40).
-- 확인용 프리뷰는 `--prod` 없이 배포한다. 프리뷰는 Vercel 인증으로 보호된다(비로그인 302). 내용 확인은 `vercel curl / --deployment <프리뷰 URL> --scope changyeon1`.
-- `vercel link`가 만드는 `.env.local`(단기 토큰)은 지운다. 로그인이 풀렸으면 사용자에게 `cd /Users/a-/Repository/claude-course/tools/env && npx vercel login`을 부탁한다.
+- 공개 주소: https://sound.changyeon.dev (2026-12-11 Vercel `unmute-please.vercel.app`에서 옮겼다. 옛 주소는 넘겨 주지 않고 Vercel 프로젝트째 지웠다). 주소를 바꾸면 `astro.config.mjs`의 `SITE`와 `public/robots.txt`도 같이 고친다.
+- 인프라는 `course` 저장소 `infra/`의 공용 구성(CloudFront 정액 Free 플랜 + 비공개 S3 `sites/sound/`)이다. 새 자원은 없다. 강의 사이트와 달리 검색에 열어 두므로 응답 함수(`infra/web.yaml`)가 `sound.` 호스트에는 `noindex`를 붙이지 않는다.
+- 배포 명령(저장소 루트에서, AWS 프로필 `claude-admin`):
+
+  ```bash
+  npm run build && aws s3 sync dist/ s3://changyeon-sites-179686849380/sites/sound/ --delete --cache-control "public, max-age=300" --profile claude-admin
+  ```
+
+- 고친 내용은 캐시 때문에 최대 5분 뒤에 보인다. 급하면 `aws cloudfront create-invalidation --distribution-id E2YN5JNNKFNNG3 --paths "/*" --profile claude-admin`(월 1,000경로 무료, 다른 사이트와 나눠 쓴다).
+- 정액 Free 플랜의 월 요청 100만·전송 100GB를 다른 `changyeon.dev` 사이트와 나눠 쓴다. 넘어도 요금은 없고 속도가 조정된다.
 - 배포 뒤 공개 주소에서 페이지가 200으로 열리는지, `/.env.local`·`/CLAUDE.md`가 404인지 확인한다.
 
 ## Agent skills

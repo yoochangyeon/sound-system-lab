@@ -1,5 +1,0 @@
-.env*
-node_modules
-dist
-.astro
-qa-reports

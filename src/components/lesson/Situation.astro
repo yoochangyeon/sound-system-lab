@@ -8,6 +8,8 @@ interface Props {
   quote?: string;
 }
 const { scene, who, quote } = Astro.props;
+// 말풍선은 문장마다 줄을 바꿔 말하듯 읽히게 한다
+const lines = quote?.split(/(?<=[.?!])\s+/) ?? [];
 ---
 
 <div class="situation">
@@ -23,7 +25,7 @@ const { scene, who, quote } = Astro.props;
         </span>
         <div class="bubble">
           {who && <small>{who}</small>}
-          <p>{quote}</p>
+          <p>{lines.map((s, i) => (i ? [<br />, s] : s))}</p>
         </div>
       </div>
     )
@@ -32,11 +34,9 @@ const { scene, who, quote } = Astro.props;
 </div>
 
 <style>
+  /* 불빛 「상황」: 상자 없이 바탕에 둔다. 장면 한 줄, 회색 말풍선 하나, 설명 */
   .situation {
-    margin: 0 0 16px;
-    padding: 18px;
-    border-radius: var(--radius-l);
-    background: var(--bg-grey);
+    margin: 0 0 20px;
   }
   .scene {
     display: inline-flex;
@@ -44,46 +44,36 @@ const { scene, who, quote } = Astro.props;
     gap: 6px;
     color: var(--muted);
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 600;
   }
   .bubble-row {
-    display: flex;
-    gap: 10px;
-    align-items: flex-end;
-    margin-top: 12px;
+    margin-top: 10px;
   }
   .avatar {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: #dfe3e8;
-    color: #8b95a1;
+    display: none;
   }
   .bubble {
-    position: relative;
-    padding: 12px 16px;
-    border-radius: 20px 20px 20px 6px;
-    background: #fff;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    display: inline-block;
+    padding: 12px 18px;
+    border-radius: 16px;
+    background: #ececec;
   }
   .bubble small {
     display: block;
-    color: var(--faint);
+    color: var(--muted);
     font-size: 13px;
     font-weight: 600;
   }
   .bubble p {
     margin: 0;
     color: var(--text);
-    font-size: 18px;
-    font-weight: 700;
+    font-size: 20px;
+    font-weight: 800;
     line-height: 1.45;
+    letter-spacing: -0.02em;
   }
   .desc {
-    margin-top: 12px;
+    margin-top: 14px;
   }
   .desc :global(p) {
     margin: 0;

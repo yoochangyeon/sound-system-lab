@@ -2,9 +2,11 @@
 import { SITE_NAME } from './release';
 
 /** 이름에 '음향'이 없어서 홈 제목과 공유 문구에 붙이는 검색어 */
+/** 릴스를 올리는 인스타그램 계정 */
+export const INSTAGRAM_URL = 'https://www.instagram.com/unmute_please_/';
 export const SITE_TAGLINE = '교회 방송실 음향 기초';
 export const SITE_DESCRIPTION =
-  '교회 방송실 봉사자를 위한 무료 음향 학습 사이트. 게인, EQ, 컴프레서, 게이트를 브라우저에서 직접 만지고 소리가 바뀌는 것을 들으며 배운다.';
+  '교회 방송실 봉사자를 위한 무료 음향 6주 과정. 소리와 방송실 장비, 연결, 믹서, 모니터와 하울링, EQ와 컴프레서, 예배 운용을 그림으로 배우고 퀴즈로 확인한다.';
 export const DEFAULT_OG_IMAGE = '/og/default.png';
 export const OG_IMAGE_ALT = `${SITE_NAME} — ${SITE_TAGLINE}`;
 

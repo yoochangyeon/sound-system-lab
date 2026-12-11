@@ -77,7 +77,7 @@ export function channelStem(s: MixerState, ch: number): Stem | null {
   return id ? (stemById(id) ?? null) : null;
 }
 
-/** 채널 입력 피크 추정(dBFS) = 스템 피크 + 프리엠프 게인. 프리엠프 입력 미터와 같은 지점이다. */
+/** 채널 입력 피크 추정(dBFS) = 스템 피크 + 프리앰프 게인. 프리앰프 입력 미터와 같은 지점이다. */
 export function inputPeakDb(s: MixerState, ch: number): number {
   const stem = channelStem(s, ch);
   if (!stem) return NEG_INF;
@@ -143,7 +143,7 @@ export function mainPathProblems(s: MixerState, ch: number): string[] {
 }
 
 /**
- * 센드 경로 게인(c→a, dB) = 프리엠프 게인 + (post면 채널 페이더) + 센드 레벨 + Aux 페이더.
+ * 센드 경로 게인(c→a, dB) = 프리앰프 게인 + (post면 채널 페이더) + 센드 레벨 + Aux 페이더.
  * 채널 EQ는 들어 있지 않다(주파수마다 다르므로 loopGainDb가 더한다. pre-eq 센드에는 더하지 않는다).
  * 채널·Aux 뮤트, 끝까지 내린 페이더·센드, 패치 없음이면 -∞.
  */

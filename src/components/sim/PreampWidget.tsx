@@ -1,4 +1,4 @@
-// 프리엠프 위젯(#9, 2차 개편 #35). 게인 슬라이더 하나. 너무 올리면 입력 미터에 클리핑이 켜지고 실제로 깨진 소리가 난다.
+// 프리앰프 위젯(#9, 2차 개편 #35). 게인 슬라이더 하나. 너무 올리면 입력 미터에 클리핑이 켜지고 실제로 깨진 소리가 난다.
 import { useMemo } from 'react';
 import { useStore } from 'zustand';
 import { inputPeakDb } from '../../stores/derived';
@@ -19,7 +19,7 @@ export default function PreampWidget() {
 
   return (
     <WidgetShell
-      title="프리엠프 (게인)"
+      title="프리앰프 (게인)"
       accent="var(--fn-preamp)"
       store={store}
       footer="미터 맨 위 빨간 칸이 켜지면 0 dBFS를 넘은 것이다. 한 번 깨진 소리는 뒤에서 페이더를 내려도 돌아오지 않는다."

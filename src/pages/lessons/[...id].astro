@@ -1,18 +1,22 @@
 ---
-// 카드형 레슨(기획서 S02). 원고의 `---`(가로줄)로 카드를 나누고, 스크립트가 한 장씩 보여 준다.
-// 스크립트가 없으면 모든 카드가 세로로 이어진다.
+// 카드형 레슨(커리큘럼 6장 「레슨 한 편의 틀」). 원고의 `---`(가로줄)로 카드를 나누고, 스크립트가 한 장씩 보여 준다.
+// 6주 과정 레슨은 앞에 「지난 내용 3문제」, 끝에 「확인 3문제」 카드를 붙인다. 스크립트가 없으면 모든 카드가 세로로 이어진다.
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { chapterOf, lessonHref, sortedLessons, type Lesson } from '../../lib/lessons';
+import FigDefs from '../../components/fig/FigDefs.astro';
+import QuizRunner from '../../components/quiz/QuizRunner';
+import { ADVANCED, lessonCode, lessonHref, quizHref, sortedLessons, weekOf, type Lesson } from '../../lib/lessons';
 import { SITE_NAME } from '../../lib/release';
 import { breadcrumbJsonLd, lessonJsonLd } from '../../lib/seo';
+import { checksFor, figsFor } from '../../quiz';
 import '../../components/lesson/lesson.css';
+import '../../components/fig/fig.css';
 
 export async function getStaticPaths() {
   const lessons = await sortedLessons();
   return lessons.map((lesson, i) => ({
     params: { id: lesson.id },
-    props: { lesson, prev: lessons[i - 1] ?? null, next: lessons[i + 1] ?? null },
+    props: { lesson, prev: lessons[i - 1] ?? null, next: lessons[i + 1] ?? null, all: lessons },
   }));
 }
 
@@ -20,60 +24,111 @@ interface Props {
   lesson: Lesson;
   prev: Lesson | null;
   next: Lesson | null;
+  all: Lesson[];
 }
-const { lesson, prev, next } = Astro.props;
+const { lesson, prev, next, all } = Astro.props;
 const { Content } = await render(lesson);
-const chapter = chapterOf(lesson);
-const nextHref = next ? lessonHref(next) : '/lab/';
-const nextTitle = next ? next.data.title : '실습실에서 미션 풀기';
+const week = weekOf(lesson);
+const code = lessonCode(lesson);
+const advanced = !week;
+
+// 지난 내용: 같은 과정 안 바로 앞 레슨의 확인 문제. 확인: 이 레슨의 확인 문제
+const recall = !advanced && prev && weekOf(prev) ? checksFor(lessonCode(prev)) : [];
+const checks = advanced ? [] : checksFor(code);
+const figs = figsFor([...recall, ...checks]);
+const links = Object.fromEntries(all.filter((l) => weekOf(l)).map((l) => [lessonCode(l), { href: lessonHref(l), title: l.data.title }]));
+
+// 끝 버튼: 주의 마지막 레슨이면 주간 퀴즈로
+const weekEnd = week && (!next || next.data.part !== lesson.data.part);
+const finish = weekEnd
+  ? { href: quizHref(week.key), label: `${week.no}주 주간 퀴즈` }
+  : next
+    ? { href: lessonHref(next), label: '다음 레슨' }
+    : { href: '/', label: '과정 목록으로' };
+const crumb = week ? `${week.no}주 · ${week.name}` : ADVANCED.name;
 
 const site = Astro.site!;
 const url = new URL(lessonHref(lesson), site).href;
 const jsonLd = [
-  lessonJsonLd(site, {
-    title: lesson.data.title,
-    summary: lesson.data.summary,
-    url,
-    topics: lesson.data.topics,
-  }),
+  lessonJsonLd(site, { title: lesson.data.title, summary: lesson.data.summary, url, topics: lesson.data.topics }),
   breadcrumbJsonLd([
     { name: SITE_NAME, url: new URL('/', site).href },
-    { name: chapter.label, url: new URL(`/#${chapter.key}`, site).href },
+    { name: crumb, url: new URL(week ? `/#${week.key}` : '/#advanced', site).href },
     { name: lesson.data.title, url },
   ]),
 ];
 ---
 
 <BaseLayout title={lesson.data.title} description={lesson.data.summary} ogType="article" jsonLd={jsonLd} bare>
+  <FigDefs />
   <div class="lesson-top">
     <div class="lesson-top-in">
-      <a class="lesson-back" href="/" aria-label="코스 목록으로">
+      <a class="lesson-back" href={week ? `/#${week.key}` : '/#advanced'} aria-label="과정 목록으로">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
       </a>
-      <span class="lesson-top-title">{chapter.short} · {chapter.name}</span>
+      <span class="lesson-top-title">{lesson.data.title}</span>
       <span class="lesson-count" data-count></span>
     </div>
-    <div class="lesson-progress" aria-hidden="true"><span data-progress></span></div>
+    <div class="segbar lesson-seg" aria-hidden="true" data-seg></div>
   </div>
 
-  <article class="lesson" data-lesson>
+  <article
+    class="lesson"
+    data-lesson={lesson.id}
+    data-href={lessonHref(lesson)}
+    data-code={code}
+    data-title={lesson.data.title}
+    data-goal={lesson.data.goal ?? lesson.data.summary}
+  >
     <div class="lesson-body" data-body>
       <header class="lesson-intro">
-        <span class="lesson-chip">{chapter.short} {chapter.name}</span>
+        <p class="eyebrow">{week ? `${week.no}주 · ${code}` : ADVANCED.name}</p>
         <h1>{lesson.data.title}</h1>
         <p class="lesson-summary">{lesson.data.summary}</p>
+        {
+          lesson.data.goal && (
+            <div class="lesson-goal">
+              <span class="led is-on" aria-hidden="true" />
+              <p>
+                <b>이 레슨이 끝나면</b> {lesson.data.goal}
+              </p>
+            </div>
+          )
+        }
+        <p class="lesson-time">약 {lesson.data.minutes}분</p>
       </header>
+      {
+        recall.length > 0 && prev && (
+          <section class="lesson-quiz" aria-label="지난 내용 3문제">
+            <h2>지난 내용 꺼내 보기</h2>
+            <p class="lesson-quiz-lead">앞 레슨 「{prev.data.title}」에서 배운 것을 떠올린다.<br />점수는 매기지 않는다.</p>
+            <QuizRunner client:only="react" mode="recall" questions={recall} figs={figs} eyebrow={`${lessonCode(prev)} 다시 떠올리기`} lessonLinks={links} />
+          </section>
+        )
+      }
+      {/* 첫 카드: 제목과 지난 내용 3문제(있으면). 지난 내용이 없으면 제목이 원고 첫 카드와 한 장이 된다 */}
+      {recall.length > 0 && <hr />}
       <Content />
+      {
+        checks.length > 0 && (
+          <>
+            <hr />
+            <section class="lesson-quiz" aria-label="확인 3문제">
+              <h2>확인 문제</h2>
+              <p class="lesson-quiz-lead">오늘 배운 것을 세 문제로 확인한다.<br />틀리면 까닭을 읽고 다시 푼다.</p>
+              <QuizRunner client:only="react" mode="check" questions={checks} figs={figs} eyebrow={`${week!.no}주 · ${code} ${lesson.data.title}`} lessonLinks={links} />
+            </section>
+          </>
+        )
+      }
     </div>
   </article>
 
   <nav class="lesson-nav" aria-label="카드 넘기기" data-nav hidden>
     <div class="lesson-nav-in">
-      <button type="button" class="btn is-grey lesson-prev" data-prev>이전</button>
+      <button type="button" class="btn is-soft lesson-prev" data-prev>이전</button>
       <button type="button" class="btn lesson-next" data-next>다음</button>
-      <a class="btn lesson-next" data-finish href={nextHref} hidden>
-        <span class="finish-label">{next ? '다음 레슨' : '실습실로'}</span>
-      </a>
+      <a class="btn lesson-next" data-finish href={finish.href} hidden>{finish.label}</a>
     </div>
   </nav>
 
@@ -88,18 +143,21 @@ const jsonLd = [
         <span />
       )
     }
-    <a href={nextHref} class="is-next">
+    <a href={finish.href} class="is-next">
       <small>다음</small>
-      <span>{nextTitle}</span>
+      <span>{finish.label}</span>
     </a>
   </nav>
 </BaseLayout>
 
 <script>
+  import { markLesson } from '../../lib/progress';
+
   function setup() {
     const body = document.querySelector<HTMLElement>('[data-body]');
     const nav = document.querySelector<HTMLElement>('[data-nav]');
-    if (!body || !nav || body.dataset.ready) return;
+    const art = document.querySelector<HTMLElement>('[data-lesson]');
+    if (!body || !nav || !art || body.dataset.ready) return;
     body.dataset.ready = '1';
 
     // 가로줄(hr)마다 카드로 나눈다. 위젯 아일랜드가 다시 붙지 않도록 노드를 옮기지 않고 표시만 바꾼다.
@@ -115,10 +173,13 @@ const jsonLd = [
     document.documentElement.classList.add('has-steps');
     nav.hidden = false;
     const count = document.querySelector<HTMLElement>('[data-count]')!;
-    const bar = document.querySelector<HTMLElement>('[data-progress]')!;
+    const seg = document.querySelector<HTMLElement>('[data-seg]')!;
+    seg.innerHTML = steps.map(() => '<i></i>').join('');
+    const bars = Array.from(seg.children) as HTMLElement[];
     const prevBtn = nav.querySelector<HTMLButtonElement>('[data-prev]')!;
     const nextBtn = nav.querySelector<HTMLButtonElement>('[data-next]')!;
     const finish = nav.querySelector<HTMLAnchorElement>('[data-finish]')!;
+    const { lesson: id, href, code, title, goal } = art.dataset as Record<string, string>;
 
     let index = 0;
     const show = (i: number, scroll = true) => {
@@ -130,11 +191,12 @@ const jsonLd = [
         el.classList.add('step-in');
       }
       count.textContent = `${index + 1} / ${steps.length}`;
-      bar.style.width = `${((index + 1) / steps.length) * 100}%`;
+      bars.forEach((b, k) => (b.className = k < index ? 'is-done' : k === index ? 'is-now' : ''));
       prevBtn.classList.toggle('is-disabled', index === 0);
       const last = index === steps.length - 1;
       nextBtn.hidden = last;
       finish.hidden = !last;
+      markLesson(id, index + 1, steps.length, { id, href, code, title, goal });
       history.replaceState(null, '', index === 0 ? location.pathname : `#${index + 1}`);
       if (scroll) window.scrollTo({ top: 0 });
       // 카드가 바뀌면 숨어 있던 그래프가 폭을 다시 재고, 재생 중인 위젯은 멈춘다.

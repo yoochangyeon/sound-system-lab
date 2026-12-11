@@ -31,3 +31,7 @@ pnpm-debug.log*
 
 # QA 에이전트 실행 결과
 qa-reports/
+
+# 릴스 영상: 렌더 결과와 HyperFrames 작업 파일
+video/out/
+video/episodes/*/.hyperframes/

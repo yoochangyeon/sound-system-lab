@@ -16,26 +16,35 @@ const { name, en } = Astro.props;
 </div>
 
 <style>
+  /* 불빛 「용어」: 위아래 선 사이 두 칸(이름·원어 | 풀이) */
   .term {
-    margin: 0 0 10px;
-    padding: 14px 16px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: #fff;
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 4px 16px;
+    margin: 0;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .term + .term {
+    border-top: 0;
   }
   .name {
-    font-weight: 800;
-    font-size: 17px;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 24px;
   }
   .name small {
-    margin-left: 6px;
-    color: var(--faint);
-    font-weight: 600;
+    display: block;
+    color: var(--muted);
+    font-weight: 500;
     font-size: 13px;
+    line-height: 20px;
   }
   .def :global(p) {
-    margin: 2px 0 0;
-    color: var(--muted);
+    margin: 0;
+    color: var(--text-2);
     font-size: 16px;
+    line-height: 24px;
   }
 </style>

@@ -1,0 +1,127 @@
+---
+title: 묶기와 울림
+part: w6
+order: 1
+summary: 여러 채널을 한 번에 다루는 그룹·DCA·뮤트 그룹을 구분하고, 리버브 울림이 센드와 리턴으로 섞이는 길을 본다.
+goal: 상황 글을 읽고 DCA, 그룹, 뮤트 그룹 중 맞는 것을 고르고, 리버브가 섞이는 길을 그림에서 짚는다.
+topics: ["DCA·그룹", "리버브"]
+---
+
+import Situation from '../../../components/lesson/Situation.astro';
+import Key from '../../../components/lesson/Key.astro';
+import Term from '../../../components/lesson/Term.astro';
+import Compare from '../../../components/lesson/Compare.astro';
+import StepList from '../../../components/lesson/StepList.astro';
+import Fig from '../../../components/fig/Fig.astro';
+import FxSendWidget from '../../../components/sim/FxSendWidget';
+
+<Situation scene="찬양 마지막 곡" who="인도자" quote="기도하는 동안 반주는 잔잔하게 깔아 주세요.">
+  드럼·베이스·기타 여섯 채널을 같이 내려야 하는데 손은 두 개뿐이다.
+</Situation>
+
+<Key>여러 채널은 **모으거나**(그룹), **페이더만 묶거나**(DCA), **한 번에 끈다**(뮤트 그룹). 울림은 따로 보내서 섞는다.</Key>
+
+---
+
+## 오늘의 자리
+
+믹서 안에서 채널을 묶고, 울림을 만들어 더한다.
+
+<Fig id="F3" caption="4번 믹서가 오늘 배우는 곳이다" />
+
+---
+
+## 그룹: 소리를 한 통에 모은다
+
+여러 채널의 소리를 한 버스에 모아 메인으로 보낸다. 소리가 실제로 지나가므로 그룹에도 EQ와 컴프를 건다. 그룹으로만 보낼 채널은 메인으로 바로 가는 길을 끈다.
+
+<Fig id="G20-1" caption="위가 그룹, 아래가 DCA다" />
+
+<Term name="그룹" en="group bus">여러 채널을 한 버스에 모아 함께 다듬는 길. 서브그룹이라고도 한다.</Term>
+
+{/* 출처: https://emastered.com/blog/vca-tracks (서브그룹은 신호를 모아 그룹 페이더로 보내고, 모은 소리에 처리를 걸 수 있다. VCA(DCA)는 소리가 지나가지 않고 묶인 채널의 크기만 조절한다), 확인 2026-10-20 */}
+
+---
+
+## DCA: 페이더만 같이 움직인다
+
+DCA에는 소리가 지나가지 않는다. DCA를 −8 dB로 내리면 묶인 채널이 모두 8 dB씩 내려가고, 채널 사이 균형은 그대로다.
+
+<Compare
+  items={[
+    { title: '그룹', text: '소리가 모인다. EQ·컴프를 걸 수 있다', tag: '소리를 모음' },
+    { title: 'DCA', text: '소리는 각자 메인으로 간다. EQ·컴프는 못 건다', tag: '페이더만 묶음' },
+  ]}
+/>
+
+<Term name="DCA">묶인 채널들의 페이더를 한 손으로 같이 움직이는 페이더.</Term>
+
+---
+
+## 뮤트 그룹: 한 번에 끈다
+
+미리 묶어 둔 채널을 버튼 하나로 한꺼번에 끈다. 설교가 시작되면 밴드를 모두 끄는 식이다.
+
+<Fig id="D3" caption="5번 구역에 DCA 페이더가, 9번 구역에 뮤트 그룹 버튼이 있다" />
+
+<Term name="뮤트 그룹" en="mute group">정해 둔 여러 채널을 한꺼번에 끄는 스위치.</Term>
+
+<Key label="고르기">줄이기는 DCA, 끄기는 뮤트 그룹, 묶음에 EQ·컴프가 필요하면 그룹이다. 기도 중 반주처럼 계속 들려야 하면 DCA다.</Key>
+
+---
+
+## 울림은 벽에 튄 소리다
+
+스피커 소리는 곧바로도 오고 벽에 튀어서도 온다. 여러 번 튄 소리가 뭉쳐 소리가 멈춘 뒤에도 남는 것이 잔향이다. 믹서의 **리버브**는 이런 울림을 만들어 더한다.
+
+<Fig id="F30-1" />
+
+<Term name="리버브" en="reverb">소리 뒤에 남는 울림(잔향)을 만들어 더하는 이펙트.</Term>
+
+{/* 출처: https://en.wikipedia.org/wiki/Reverberation (반사음이 쌓여 소리가 멈춘 뒤에도 남는 것이 잔향), 확인 2026-10-20 */}
+
+---
+
+## 보내고, 돌려받는다
+
+AUX처럼 채널마다 복사본을 FX 버스로 **보내고**, 리버브를 거친 울림만 **돌려받아** 원래 소리에 더한다. 리버브는 페이더 뒤(포스트)에서 떼어, 페이더를 내리면 울림도 같이 준다.
+
+<Fig id="G18-1" />
+
+<Term name="센드와 리턴" en="send · return">리버브로 소리를 보내는 길과, 울림이 믹스로 돌아오는 길.</Term>
+
+---
+
+## 드라이와 웨트
+
+리버브를 거치지 않은 원래 소리가 드라이, 리버브를 거친 울림이 웨트다. 리턴을 올릴수록 말 뒤 꼬리가 길어진다.
+
+<Fig id="G18-3" />
+
+<Term name="드라이 · 웨트" en="dry · wet">드라이는 원래 소리, 웨트는 리버브를 거친 울림.</Term>
+
+---
+
+## 보고 듣기: 리버브
+
+<FxSendWidget client:only="react" fx="reverb" />
+
+<StepList
+  items={[
+    '**들어 보기**. 원음 미터 옆에 잔향 미터가 따로 움직인다',
+    '**처리 켜짐**(리턴)을 껐다 켠다. 꺼도 원래 소리(드라이)는 그대로, 울림(웨트)만 빠진다',
+    '**보내는 양**을 올리면 울림이 커진다. 가사가 흐려지기 직전이 한계다',
+  ]}
+/>
+
+---
+
+## 예배당은 이미 울린다
+
+스피커로 내보낸 울림 위에 방 울림이 한 번 더 얹힌다. 그래서 리버브는 **적게, 짧게** 쓰고, 설교에는 보통 넣지 않는다.
+
+<Fig id="G23-4" />
+
+<Key tone="warn" label="주의">울림이 길면 앞 음절의 꼬리가 다음 음절을 덮어 가사가 안 들린다. 설교로 넘어갈 때 설교 마이크의 리버브 센드가 남아 있지 않은지 본다.</Key>
+
+{/* 출처: https://violetrecording.com/how-to-use-reverb-live/ (방에는 이미 자연 잔향이 있어 거기에 더하는 것이다, 울리는 방일수록 리버브를 적게, 짧거나 중간 길이로, 긴 꼬리는 가사를 뭉갠다), https://en.wikipedia.org/wiki/Reverberation (말을 쓰는 방은 보통 더 짧은 잔향이 필요하다, 잔향은 말소리 명료도를 떨어뜨린다), 확인 2026-10-20 */}

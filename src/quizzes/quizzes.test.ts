@@ -41,14 +41,15 @@ describe('실전 퀴즈 데이터', () => {
     for (const i of [0, 1, 2]) expect(share(i)).toBeLessThan(0.5);
   });
 
-  it.each(lessons)('$id: 퀴즈가 쉬움·보통·어려움으로 있고, 원고가 모두 부른다', ({ id, text }) => {
+  // 심화 레슨은 옛 레슨을 그대로 옮겨 실전 퀴즈 세 단계를 다 둔다. 6주 레슨은 필요한 것만 골라 부른다.
+  it.each(lessons.filter((l) => l.id.startsWith('advanced/')))('$id: 퀴즈가 쉬움·보통·어려움으로 있고, 원고가 모두 부른다', ({ id, text }) => {
     const qs = quizzesOf(id);
     expect(qs.length).toBeGreaterThanOrEqual(3);
     expect(new Set(qs.map((q) => q.level))).toEqual(new Set([1, 2, 3]));
     for (const q of qs) expect(text).toContain(`<CaseQuiz client:load id="${q.id}"`);
   });
 
-  it('레슨 원고를 모두 읽었다', () => expect(lessons.length).toBe(21));
+  it('심화 레슨 원고를 모두 읽었다', () => expect(lessons.filter((l) => l.id.startsWith('advanced/')).length).toBe(7));
 
   it('원고가 부르는 퀴즈 id는 모두 데이터에 있다', () => {
     for (const { text } of lessons)

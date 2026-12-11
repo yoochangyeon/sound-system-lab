@@ -1,0 +1,79 @@
+/* 그림 카드(디자인 시스템 「불빛」 레슨 카드의 그림 칸). 그림 안 글자 규칙은 캔버스 보드와 같다 */
+.fig {
+  margin: 16px 0;
+}
+.fig-art {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.fig-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+}
+.fig-art svg text {
+  font-family: var(--font);
+}
+.fig-art svg .c { font-size: 12px; font-weight: 600; fill: #6b7684; }
+.fig-art svg .l { font-size: 13px; font-weight: 600; fill: #4e5968; }
+.fig-art svg .b { font-weight: 800; fill: #191f28; }
+.fig-art svg .a { fill: #1b64da; }
+.fig-art svg .w { fill: #ffffff; }
+.fig-art svg .n { font-size: 16px; font-weight: 700; fill: #191f28; letter-spacing: -0.01em; }
+.fig-art svg .bn { font-size: 13px; font-weight: 800; fill: #fff; }
+.fig-art svg .bl { font-size: 13px; font-weight: 800; fill: #191f28; }
+.fig-art svg .fl { font-size: 14px; font-weight: 700; fill: #1b64da; }
+.fig-art svg .bx { font-size: 15px; font-weight: 700; fill: #191f28; }
+.fig-art svg .silk { font-size: 6.5px; font-weight: 700; fill: #b7bdc4; letter-spacing: 0.06em; }
+.fig figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.fig-legend {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.fig-legend li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 22px;
+}
+.fig-legend b {
+  color: var(--text);
+}
+.fig-legend small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+.fig-en {
+  color: var(--muted);
+  font-size: 13px;
+}
+.fig-n {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--text);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

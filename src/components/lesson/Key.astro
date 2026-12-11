@@ -1,5 +1,5 @@
 ---
-// 한 줄 핵심. tone: info(파랑) · warn(빨강) · good(초록)
+// 한 줄 핵심(불빛: 굵은 먹색 선 하나로 알린다). tone: info(먹) · warn(빨강) · good(초록)
 interface Props {
   label?: string;
   tone?: 'info' | 'warn' | 'good';
@@ -14,26 +14,25 @@ const { label = '핵심', tone = 'info' } = Astro.props;
 
 <style>
   .key {
-    margin: 0 0 16px;
-    padding: 16px 18px;
-    border-radius: var(--radius);
-    background: var(--accent-soft);
+    margin: 4px 0 16px;
+    padding: 14px 0 2px;
+    border-top: 2px solid var(--text);
   }
   .key.is-warn {
-    background: var(--red-soft);
+    border-top-color: var(--red);
   }
   .key.is-good {
-    background: var(--green-soft);
+    border-top-color: var(--green);
   }
   .label {
     display: block;
     margin-bottom: 4px;
-    color: var(--accent);
+    color: var(--text);
     font-size: 14px;
     font-weight: 800;
   }
   .is-warn .label {
-    color: var(--red);
+    color: #b42318;
   }
   .is-good .label {
     color: var(--green);
@@ -41,9 +40,10 @@ const { label = '핵심', tone = 'info' } = Astro.props;
   .body :global(p) {
     margin: 0;
     color: var(--text);
-    font-size: 18px;
-    font-weight: 700;
+    font-size: 19px;
+    font-weight: 800;
     line-height: 1.5;
+    letter-spacing: -0.02em;
   }
   .body :global(p + p),
   .body :global(ul) {

@@ -69,7 +69,7 @@ describe('엔진: 채널 스트립', () => {
     }
   });
 
-  it('프리엠프 게인을 과하게 올려도 클리핑 지점 출력은 ±1을 넘지 않는다', async () => {
+  it('프리앰프 게인을 과하게 올려도 클리핑 지점 출력은 ±1을 넘지 않는다', async () => {
     const ctx = new OfflineAudioContext({ numberOfChannels: 1, length: SR / 4, sampleRate: SR });
     await ensureWorklets(ctx);
     const { ChannelStrip } = await import('./channel-strip');

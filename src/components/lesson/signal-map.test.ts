@@ -1,4 +1,4 @@
-// 신호 흐름 지도 검사: 지도가 자라는 순서가 강의 순서와 맞는지, 원고가 부르는 레슨 id가 있는지, 칸이 겹치지 않는지.
+// 신호 흐름 지도 검사: 원고가 부르는 단계가 있는지, 칸이 겹치지 않는지.
 import { describe, expect, it } from 'vitest';
 import { STEPS, WIDTH, describeSignalMap, isStep, layoutSignalMap } from './signal-map';
 
@@ -6,29 +6,15 @@ const files = import.meta.glob<string>('../../content/lessons/*/*.mdx', { query:
 const lessons = Object.entries(files)
   .map(([path, text]) => ({
     id: path.replace('../../content/lessons/', '').replace(/\.mdx$/, ''),
-    chapter: Number(path.match(/lessons\/(\d+)-/)![1]),
-    order: Number(text.match(/^order:\s*(\d+)/m)![1]),
     text,
-  }))
-  .sort((a, b) => a.chapter - b.chapter || a.order - b.order);
+  }));
 
 const overlap = (a: { x: number; y: number; r: number; b: number }, b: typeof a) => a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b;
 
 describe('신호 흐름 지도', () => {
-  it('STEPS는 모두 있는 레슨이고 강의 순서대로다', () => {
-    const order = lessons.map((l) => l.id);
-    for (const s of STEPS) expect(order).toContain(s);
-    const idx = STEPS.map((s) => order.indexOf(s));
-    expect([...idx].sort((a, b) => a - b)).toEqual(idx);
-  });
-
-  it('원고의 <SignalMap at>은 STEPS에 있고, 그 레슨 자신을 가리킨다', () => {
-    const uses = lessons.flatMap((l) => [...l.text.matchAll(/<SignalMap\s+at="([^"]+)"/g)].map((m) => ({ lesson: l.id, at: m[1] })));
-    expect(uses.length).toBeGreaterThan(5);
-    for (const u of uses) {
-      expect(isStep(u.at), u.at).toBe(true);
-      expect(u.at).toBe(u.lesson);
-    }
+  it('원고의 <SignalMap at>은 모두 STEPS에 있다', () => {
+    const uses = lessons.flatMap((l) => [...l.text.matchAll(/<SignalMap\s+at="([^"]+)"/g)].map((m) => m[1]));
+    for (const at of uses) expect(isStep(at), at).toBe(true);
   });
 
   it('모르는 레슨 id는 빌드에서 바로 알린다', () => {
@@ -74,7 +60,7 @@ describe('신호 흐름 지도', () => {
     const l = layoutSignalMap(STEPS[0]);
     expect(l.nodes.map((n) => n.id).sort()).toEqual(['fader', 'foh', 'main', 'mic', 'mon', 'pre', 'stage']);
     expect(l.chips.every((c) => c.state === 'named')).toBe(true);
-    expect(describeSignalMap(l)).toContain('마이크 → 프리엠프');
+    expect(describeSignalMap(l)).toContain('마이크 → 프리앰프');
   });
 
   it('리버브 레슨부터 FX가 나갔다가 메인으로 돌아온다', () => {

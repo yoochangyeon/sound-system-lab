@@ -26,7 +26,7 @@ const VIEWS = { todo: '할 일', eps: '영상', topics: '주제', talk: '대화'
 const SLOT = { todo: 0, eps: 1, topics: 3, talk: 4 }; // 탭 바 다섯 칸. 가운데(2)는 「시키기」 버튼
 const ACTION_LABEL = { approve: '승인', revise: '고쳐 달라', 'allow-post': '게시 승인', note: '메모', drop: '만들지 않음', restore: '후보로 되살림', agent: '고침' };
 const FILE_LABEL = { 'script.md': '기획서', 'storyboard.html': '스토리보드', mp4: '영상', 'cover.png': '커버', 'cover.grid.png': '격자', 'caption.txt': '캡션' };
-const PLATFORM = { instagram: ['인스타그램', 'instagramUrl'], youtube: ['유튜브', 'youtubeUrl'] };
+const PLATFORM = { instagram: ['인스타그램', 'instagramUrl', '인스타'], youtube: ['유튜브', 'youtubeUrl', '유튜브'] };
 const NOTE_TITLE = { revise: '무엇을 고칠까요?', drop: '왜 안 만드나요?', note: '메모 남기기' };
 const NOTE_HINT = { revise: '고칠 곳을 적어 주세요', drop: '까닭을 적어 주세요', note: 'Claude가 읽습니다' };
 const ICON = {
@@ -455,12 +455,14 @@ function commentCard(c, ep) {
       /^https:\/\//.test(url || '') ? h('a', { class: 'bb md gray press', href: url, target: '_blank', rel: 'noopener noreferrer' }, '열기') : null,
       h('button', { type: 'button', class: 'bb md x2 press', onclick: () => seeComment(c) }, '확인')));
 }
+// 올라간 곳 뱃지: 게시한 편에, 주소가 적힌 곳만
+const postedOn = (e) => e.status !== 'posted' ? [] : Object.values(PLATFORM).filter(([, key]) => /^https:\/\//.test(e[key] || '')).map(([, , short]) => h('span', { class: 'pf' }, short));
 function epRow(e) {
   return h('button', { type: 'button', class: 'row press press-soft', onclick: () => openDetail('episode', e.id) },
     lead(e),
     h('span', { class: 'row-m' },
       h('span', { class: 'row-t' }, e.title),
-      h('span', { class: 'row-s' }, dot(e.status), `${label(e.status)} · ${e.status === 'posted' ? e.postedAt || '' : e.updatedAt || ''}`)),
+      h('span', { class: 'row-s' }, dot(e.status), `${label(e.status)} · ${e.status === 'posted' ? e.postedAt || '' : e.updatedAt || ''}`, postedOn(e))),
     icon(ICON.right, 'ic chev'));
 }
 function topicRow(t) {

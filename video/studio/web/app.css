@@ -114,6 +114,7 @@ img { display: block; }
 .row-m { display: grid; min-width: 0; flex: 1; gap: 2px; }
 .row-t { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 17px; line-height: 24px; font-weight: 600; color: var(--text); }
 .row-s { display: flex; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--sub); font-variant-numeric: tabular-nums; }
+.pf { flex: none; padding: 0 6px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line-2); font-size: 11px; line-height: 16px; font-weight: 600; color: var(--body); }
 .ibox { display: flex; width: 44px; height: 44px; flex: none; align-items: center; justify-content: center; overflow: hidden; border-radius: 12px; background: var(--fill); font-size: 15px; font-weight: 700; color: var(--body); font-variant-numeric: tabular-nums; }
 .ibox.pic { height: 58px; background: var(--green); }
 .ibox.lg { width: 64px; height: 64px; border-radius: 16px; font-size: 22px; }

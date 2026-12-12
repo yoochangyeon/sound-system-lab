@@ -16,6 +16,12 @@
       "port": 4330
     },
     {
+      "name": "studio-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["video/studio/dev.mjs"],
+      "port": 4331
+    },
+    {
       "name": "site-preview",
       "runtimeExecutable": "npx",
       "runtimeArgs": [

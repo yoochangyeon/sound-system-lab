@@ -151,7 +151,7 @@
     },
     {
       "id": "dca-keep-balance",
-      "status": "candidate",
+      "status": "picked",
       "addedAt": "2026-12-12",
       "title": "말하는 동안 반주만 한 번에 줄이려면요?",
       "why": "노래가 끝나고 말이 시작될 때 악기 페이더 여럿을 한꺼번에 내려야 하는데 손은 둘뿐이다. 유튜브 Attaway Audio의 DCA·그룹 차이 영상이 조회 37,496이고 댓글 15개 가운데 1개가 「팀에 설명하려던 바로 그것」이라는 반응이다. 「이간사」의 DCA 설명(조회 12,347)에는 연습 때 음향을 맡은 중학생의 질문이 있다(2026-12-12)",
@@ -162,12 +162,12 @@
         { "url": "https://www.youtube.com/watch?v=mFDVp_JA2tw", "platform": "youtube", "account": "이간사", "note": "「한 번에 올리기는 쉬워도 같이 내리기는 어렵다」는 불편에서 출발하는 4분 21초 구성. 화면은 특정 콘솔 조작이라 가져오지 않는다", "checkedAt": "2026-12-12" },
         { "url": "https://www.instagram.com/reel/DgpKjQ1SDER/", "platform": "instagram", "account": "flo.d_proaudio", "note": "「드럼 페이더 여덟 개를 다 내려야 하나」로 열어 버스와 DCA를 견주는 39초 릴스(좋아요 471, 조회수 안 보임). 캡션·길이만 봤고 화면은 확인 못 함", "checkedAt": "2026-12-12" }
       ],
-      "episode": null,
+      "episode": "12-dca-keep-balance",
       "notes": "제목은 교회 말(기도 중 반주)을 피해 썼다. 레슨의 상황은 기도 중 반주다. 레슨 수치: DCA를 −8 dB로 내리면 묶인 채널이 모두 8 dB씩 내려가고 채널 사이 균형은 그대로다. DCA에 채널을 묶는 조작은 기종마다 달라 다루지 않는다. 그룹·뮤트 그룹과의 비교는 한 편에 넣지 않고 따로 나눈다"
     },
     {
       "id": "livestream-headphone-check",
-      "status": "candidate",
+      "status": "picked",
       "addedAt": "2026-12-12",
       "title": "현장은 괜찮은데 온라인 소리가 이상하대요",
       "why": "온라인으로 본 사람이 「악기가 안 들린다, 울린다」고 알려 올 때 방송실에서는 멀쩡하게 들린다. 유튜브 「교회음향청년」의 같은 주제 두 편이 올린 지 한 달 안팎에 조회 9,039와 9,090이고, 댓글에 「현장 소리는 잘 들리는데 유튜브 소리가 울리고 잡음이 난다」는 글이 있다. `video/benchmark.md`가 꼽은 두 플랫폼 공통 인기 주제다(2026-12-12)",
@@ -178,19 +178,19 @@
         { "url": "https://www.youtube.com/watch?v=D35SP6bca0E", "platform": "youtube", "account": "Audio University Clips", "note": "「현장에서는 좋았는데 송출은 나쁘다」는 불만에서 출발해 현장 믹스와 송출 믹스가 다른 까닭을 3분 35초 대담으로 푼다(조회 521, 2026-12-01 게시). 댓글 2개 중 1개가 「결국 할 일을 안 알려 준다」는 불만이다", "checkedAt": "2026-12-12" },
         { "url": "https://www.instagram.com/reel/DgkOr9FSbPe/", "platform": "instagram", "account": "flo.d_proaudio", "note": "「공연장에서는 좋았는데 영상으로 보면 왜 밋밋한가」를 49초에 푸는 릴스(좋아요 219, 조회수 안 보임). 캡션·길이만 봤고 화면은 확인 못 함", "checkedAt": "2026-12-12" }
       ],
-      "episode": null,
+      "episode": "10-livestream-headphone-check",
       "notes": "레슨에 있는 것: 회중석에는 스피커 소리에 무대 생소리와 벽 반사가 더해지고 시청자에게는 믹서에서 나온 소리만 간다, 무대에서 이미 큰 악기는 메인에 적게 넣으니 송출에는 그만큼 채운다, 헤드폰으로 확인한다, 매트릭스의 뜻. 레퍼런스의 OBS 설정·리미터·음량(LUFS)·회중 마이크는 레슨에 없으므로 쓰지 않는다. 송출용 믹스를 따로 만드는 조작은 기종마다 달라 「헤드폰으로 듣고 확인」까지만 할 일로 잡았다. 귀가 듣는 소리 셋(스피커 + 생소리 + 반사) 대 송출 한 줄을 나란히 그리는 그림이 핵심이다"
     },
     {
       "id": "masking-turn-down",
-      "status": "candidate",
+      "status": "picked",
       "addedAt": "2026-12-12",
       "title": "\"제 소리 좀 더 주세요\"",
       "why": "모니터에서 \"더 주세요\"를 받을 때마다 겪는다. 내 소리가 안 들리는 까닭은 내 소리가 작아서가 아니라 다른 소리가 그 소리를 가리고 있어서일 때가 많다(마스킹 효과). 그 소리를 더 올리기보다 가리는 소리를 줄이는 쪽이 낫다는 것을 보여 준다",
       "action": "\"더 주세요\"를 받으면 그 소리를 올리기 전에, 그 모니터에서 그 소리를 가리는 다른 소리부터 줄여 본다",
       "lessons": ["src/content/lessons/w4/02-monitors.mdx", "src/content/lessons/w6/02-rehearsal.mdx", "src/content/lessons/w5/02-eq-controls.mdx"],
       "references": [],
-      "episode": null,
+      "episode": "11-masking-turn-down",
       "notes": "2026-12-12 사용자가 방향을 바꿨다: AUX 센드로 더 주는 법이 아니라, 마스킹 효과로 '올리기보다 가리는 소리를 줄이기'를 알려 주는 편(옛 id 05-monitor-send). 마스킹이라는 말과 설명은 아직 레슨 원고에 없다. 레슨에 있는 근거는 '악기는 목소리가 묻히지 않을 만큼'(w6/02), '깎기가 먼저다'(w5/02), 올리면 하울링이 나기 쉽다(w5/01)뿐이라, 기획 전에 레슨에 마스킹을 먼저 넣을지 정해야 한다. 2026-12-12 「기획 대기」 상태를 없애면서 편(05-masking-turn-down)에서 주제 후보로 되돌렸다"
     }
   ]

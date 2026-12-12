@@ -64,7 +64,7 @@
     },
     {
       "id": "08-snare-polarity",
-      "status": "drafted",
+      "status": "editing",
       "updatedAt": "2026-12-12",
       "title": "마이크 둘인데 왜 얇아질까요?",
       "explains": "스네어를 치면 가죽이 위 마이크에서는 멀어지고 아래 마이크 쪽으로는 다가와 두 마이크의 파형이 서로 거꾸로다. 그대로 섞으면 낮은 소리가 서로 지워져 얇아지고, 아래 마이크의 극성 반전(위상 반전이라고 부르는 믹서도 있다)을 켜면 더해져 몸통이 돌아온다. 위 마이크만, 그대로 섞은 소리, 극성 반전을 끈 소리와 켠 소리를 차례로 들려준다",
@@ -79,7 +79,7 @@
     },
     {
       "id": "09-mic-grip",
-      "status": "rendered",
+      "status": "editing",
       "updatedAt": "2026-12-12",
       "title": "마이크, 어떻게 잡아야 할까요?",
       "explains": "마이크를 드는 사람에게 방송실이 부탁하는 네 가지(몸통을 잡는다, 머리는 입으로, 거리는 주먹 하나, 머리를 모니터 쪽으로 기울이지 않는다)를 마이크가 소리를 받는 범위 그림 하나로 보여 준다. 손과 마이크가 움직일 때마다 받는 범위와 방송실에 들어오는 소리가 같이 바뀐다",
@@ -91,6 +91,51 @@
       "youtubeUrl": null,
       "replaces": null,
       "notes": "주제 후보 mic-cupping에서 올렸다(2026-12-12 사용자가 웹 상황판에서 골랐다. 메모: 싱어팀에게 보내 주는 느낌으로, 잡는 법·각도·거리·머리 감싸기·모니터 쪽 기울이기). 각도·거리의 수치와 팝 소리, 무선 마이크 안테나는 레슨에 없어 쓰지 않는다"
+    },
+    {
+      "id": "10-livestream-headphone-check",
+      "status": "drafted",
+      "updatedAt": "2026-12-12",
+      "title": "현장은 괜찮은데 온라인은 왜?",
+      "explains": "현장에 앉은 사람의 귀에는 메인 스피커 소리에 무대 생소리와 벽 반사가 더해지지만, 온라인으로 보는 사람에게는 믹서에서 나온 소리(송출)만 간다. 무대에서 이미 큰 드럼·기타는 메인에 적게 넣으므로 송출에서는 작게 들린다",
+      "action": "온라인 소리가 작다고 하면 송출을 방송실 스피커가 아니라 헤드폰으로 따로 들어 보고, 무대에서 이미 큰 드럼·기타가 송출에서 작지 않은지 확인한다",
+      "lessons": ["src/content/lessons/w6/02-rehearsal.mdx"],
+      "folder": "video/episodes/10-livestream-headphone-check",
+      "postedAt": null,
+      "instagramUrl": null,
+      "youtubeUrl": null,
+      "replaces": null,
+      "notes": "주제 후보 livestream-headphone-check에서 올렸다(2026-12-12 사용자가 웹 상황판에서 「이 주제를 다음 영상으로 올려 기획해 줘」). 송출용 믹스를 따로 만드는 조작(매트릭스 자리)은 기종마다 달라 영상에서 짚지 않는다. OBS 설정·리미터·LUFS는 레슨에 없어 쓰지 않는다"
+    },
+    {
+      "id": "11-masking-turn-down",
+      "status": "planning",
+      "updatedAt": "2026-12-12",
+      "title": "\"제 소리 좀 더 주세요\"",
+      "explains": "모니터에서 내 목소리가 안 들리는 것은 목소리가 작아서가 아니라 드럼·기타 같은 다른 소리에 묻혀서일 수 있다. 목소리를 더 올리면 모두가 같이 커지고 하울링이 나기 쉬우니, 그 모니터에서 가리는 소리를 줄이는 쪽을 보여 준다",
+      "action": "\"더 주세요\"를 받으면 그 소리를 올리기 전에, 그 모니터에서 그 소리를 가리는 다른 소리부터 줄여 본다",
+      "lessons": ["src/content/lessons/w4/02-monitors.mdx", "src/content/lessons/w6/02-rehearsal.mdx", "src/content/lessons/w5/02-eq-controls.mdx"],
+      "folder": "video/episodes/11-masking-turn-down",
+      "postedAt": null,
+      "instagramUrl": null,
+      "youtubeUrl": null,
+      "replaces": null,
+      "notes": "주제 후보 masking-turn-down에서 올렸다(2026-12-12 사용자가 웹 상황판에서 「이 주제를 다음 영상으로 올려 기획해 줘」). 마스킹이라는 말은 레슨에 없어 영상에서 쓰지 않는다"
+    },
+    {
+      "id": "12-dca-keep-balance",
+      "status": "drafted",
+      "updatedAt": "2026-12-12",
+      "title": "반주만 한 번에 줄이려면요?",
+      "explains": "DCA는 묶어 둔 채널의 페이더를 한 손으로 같이 움직이는 페이더다. DCA를 −8 dB 내리면 묶인 채널이 모두 8 dB씩 내려가 채널 사이 균형은 그대로이고, DCA에는 소리가 지나가지 않아 소리는 채널마다 메인으로 간다",
+      "action": "반주 악기를 DCA 하나에 묶어 두고, 말이 시작되면 그 DCA 페이더 하나만 내린다",
+      "lessons": ["src/content/lessons/w6/01-groups-reverb.mdx"],
+      "folder": "video/episodes/12-dca-keep-balance",
+      "postedAt": null,
+      "instagramUrl": null,
+      "youtubeUrl": null,
+      "replaces": null,
+      "notes": "주제 후보 dca-keep-balance에서 올렸다(2026-12-12 사용자가 웹 상황판에서 「이 주제를 다음 영상으로 올려 기획해 줘」). DCA에 채널을 묶는 조작은 기종마다 달라 다루지 않는다. 그룹·뮤트 그룹 비교는 넣지 않는다"
     }
   ]
 }

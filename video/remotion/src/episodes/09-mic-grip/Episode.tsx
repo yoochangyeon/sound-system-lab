@@ -32,8 +32,8 @@ const SFX: [string, number, number][] = [
   ['click', 3, 9.2],
   ['click', 4, 8.9],
   ['whoosh', 5, -0.35],
-  ['ding', 5, 1.8],
-  ['ding', 5, 5.65],
+  ['ding', 5, 3.0],
+  ['ding', 5, 8.86],
 ];
 
 type Step = [at: number, dur: number, to: number, ease?: string];
@@ -124,7 +124,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       [t5 + 9.2, 'r'],
       [t5 + 10.4, 'R'],
       [t5 + 11.9, 'k'],
-      [t6 + 3.8, null],
+      [t6 + 7.0, null],
     ])[1];
 
   // 방송실 콘솔: 손·마이크가 움직인 순간 막대가 0.4초에 따라간다
@@ -163,7 +163,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   ]);
 
   const problem = inAny(t, [[0, 2.6], [t2 + 4.2, t2 + 11.95], [t3 + 3.9, t3 + 6.6], [t4 + 3.94, t4 + 7.54], [t4 + 10.4, t4 + 11.6], [t5 + 3.1, t5 + 4.3], [t5 + 8.86, t5 + 11.6]]);
-  const monDy = -10 * (bump(t, t5 + 0.25, 0.3) + bump(t, t6 + 2.7, 0.3));
+  const monDy = -10 * (bump(t, t5 + 0.25, 0.3) + bump(t, t6 + 3.9, 0.3));
 
   // 그림 위 번호: 빈 고리(s1) → 제 장면에서 켜짐 → 작게 켜진 채 남음 → s6에서 넷이 차례로 반짝
   const nums = [0, 1, 2, 3].map((i): [NumState, number] => {
@@ -171,7 +171,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     const spot = 3.0 + 0.25 * i;
     if (t < spot) return ['none', 1];
     if (t < on) return ['off', pop(t, spot)];
-    const flash = t6 + 1.8 + 0.3 * i;
+    const flash = t6 + 3.0 + 0.3 * i;
     if (t >= t6 && t >= flash) return t < flash + 1.2 ? ['on', pop(t, flash)] : ['lit', 1];
     if (t < S[i + 2] || (i === 3 && t < t6)) return ['on', pop(t, on)];
     return ['lit', 1];
@@ -195,8 +195,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   );
 
   const fist = Math.min(tween(t, t4 + 1.65, 0.35, 0, 1, 'power2.out'), tween(t, t4 + 3.6, 0.3, 1, 0));
-  const sendOn = t >= t6 + 3.84 && t < t7;
-  const sendX = tween(t, t6 + 3.84, 0.4, 40, 130, 'power2.out') + 20 * (bump(t, t6 + 4.4, 0.3) + bump(t, t6 + 4.75, 0.3));
+  const sendOn = t >= t6 + 7.05 && t < t7;
+  const sendX = tween(t, t6 + 7.05, 0.4, 40, 130, 'power2.out') + 20 * (bump(t, t6 + 7.61, 0.3) + bump(t, t6 + 7.96, 0.3));
 
   const overlays = (
     <>
@@ -321,7 +321,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
 
       {/* s6: 게인 손잡이 둘레의 노란 고리(「그대로」), 번호 옆 딱지, 보내기 화살표 */}
       {t >= t6 + 1.0 && t < t6 + 1.7 ? <circle cx={900} cy={1214} r={44 + 60 * ((t - t6 - 1.0) / 0.7)} fill="none" stroke={YEL} strokeWidth={7} opacity={1 - (t - t6 - 1.0) / 0.7} /> : null}
-      {t >= t6 + 1.8 && t < t7
+      {t >= t6 + 3.0 && t < t7
         ? (
             [
               [630, 712, '몸통'],
@@ -330,12 +330,12 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
               [655, 790, '모니터는 뒤에'],
             ] as [number, number, string][]
           ).map(([x, y, s], i) => {
-            const at = t6 + 1.8 + 0.3 * i;
+            const at = t6 + 3.0 + 0.3 * i;
             return t >= at ? <Tag key={s} x={x - 30 * (1 - tween(t, at, 0.25, 0, 1, 'power2.out'))} y={y} text={s} scale={pop(t, at)} /> : null;
           })
         : null}
       {sendOn ? (
-        <g className="s3" transform={`translate(${sendX} -510) translate(590 1015) scale(${pop(t, t6 + 3.84)}) translate(-590 -1015)`}>
+        <g className="s3" transform={`translate(${sendX} -510) translate(590 1015) scale(${pop(t, t6 + 7.05)}) translate(-590 -1015)`}>
           <path d="M510 990 H660 V965 L735 1015 L660 1065 V1040 H510Z" fill={YEL} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
           <text x={590} y={1027} fontSize={34} fontWeight={800} fill={INK} textAnchor="middle">
             보내기
@@ -352,7 +352,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const zoom = z1 > 0 ? {cx: 420, cy: 770, k: 1 + 0.45 * z1} : z2 > 0 ? {cx: 370, cy: 740, k: 1 + 0.4 * z2} : undefined;
 
   const ventFlash = bump(t, t2 + 4.0, 0.4) + bump(t, 2.9, 0.4);
-  const squeeze = bump(t, t2 + 2.1, 0.15) + bump(t, t6 + 1.8, 0.15);
+  const squeeze = bump(t, t2 + 2.1, 0.15) + bump(t, t6 + 3.0, 0.15);
 
   const [captionAt, caption] = pick<React.ReactNode>(t, [
     [0, <><span>마이크 드는 분들께</span><span>방송실의 <mark>부탁 네 가지</mark></span></>],
@@ -368,8 +368,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [t5, <><span>머리를 <mark>모니터</mark> 쪽으로</span><span>기울이지 마세요</span></>],
     [t5 + 4.89, <><span>모니터는 마이크가</span><span><mark>덜 받는 뒤쪽</mark>에 둬요</span></>],
     [t5 + 8.86, <><span>머리가 모니터를 향하면</span><span>바로 <mark>삐-</mark></span></>],
-    [t6, <><span>손잡이보다</span><span><mark>잡는 법</mark>이 먼저예요</span></>],
-    [t6 + 3.84, <><span>마이크 드는 분들께</span><span>이 영상을 <mark>보내 주세요</mark></span></>],
+    [t6, <><span>방송실 조절도 중요하지만</span><span><mark>제대로 잡기</mark>가 먼저예요</span></>],
+    [t6 + 7.05, <><span>마이크 드는 분들께</span><span>이 영상을 <mark>보내 주세요</mark></span></>],
     [t7, <><span>궁금한 주제가 있으면</span><span><mark>댓글</mark>로 남겨 주세요</span></>],
   ]);
 

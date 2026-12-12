@@ -19,20 +19,20 @@ import {chain, P1_MAP, VocalP1} from './Vocal';
 // 모든 값은 시각 t의 식이다. 타임라인은 끝 화면에서 판째로 가라앉는 움직임만 맡는다. 장면 안 시각은 나레이션의 쉼(silencedetect)에 맞췄다.
 
 const A = 'episodes/11-masking-turn-down/assets/';
-// 시험음 셋은 같은 크기로 넣는다(A·B·C 차이를 그대로 둔다). 0.65 = 옛 시험음과 같은 약 -22 LUFS
-const TV = 0.65;
+// 예시 소리(시험음)는 넣지 않는다(2026-12-13 사용자: 예쁜 소리가 나지 않아 필요 없다).
+// s6·s7은 나레이션 뒤 딱지를 읽을 틈을 length로 둔다(0.25 + 나레이션 + 0.35에 더한 초)
 export const SCRIPT: SceneSpec[] = [
   {id: 's1', voice: A + 'voice/s1.mp3'},
-  {id: 's2', voice: A + 'voice/s2.mp3', tone: A + 'tone/A.wav', toneVolume: TV},
+  {id: 's2', voice: A + 'voice/s2.mp3'},
   {id: 's3', voice: A + 'voice/s3.mp3'},
   {id: 's4', voice: A + 'voice/s4.mp3'},
   {id: 's5', voice: A + 'voice/s5.mp3'},
-  {id: 's6', voice: A + 'voice/s6.mp3', tone: A + 'tone/A-then-B.wav', toneVolume: TV},
-  {id: 's7', voice: A + 'voice/s7.mp3', tone: A + 'tone/C.wav', toneVolume: TV},
+  {id: 's6', voice: A + 'voice/s6.mp3', length: 7.9},
+  {id: 's7', voice: A + 'voice/s7.mp3', length: 7.2},
   {id: 's8', voice: A + 'voice/s8.mp3'},
   {id: 's9', voice: A + 'voice/s9.mp3', length: 3.3},
 ];
-// 효과음: [파일, 장면 번호(0부터), 장면 시작부터 초]. 시험음 앞뒤 0.3초에는 두지 않는다
+// 효과음: [파일, 장면 번호(0부터), 장면 시작부터 초]
 const SFX: [string, number, number][] = [
   ['pop', 0, 0],
   ['whoosh', 1, 2.0],
@@ -58,8 +58,6 @@ function pick<T>(t: number, list: [number, T][]): [number, T | null] {
 const inAny = (t: number, ws: [number, number][]) => ws.some(([a, b]) => t >= a && t < b);
 const win = (t: number, ws: [number, number][], up = 0.3, down = 0.25) => Math.max(0, ...ws.map(([a, b]) => Math.min(tween(t, a, up, 0, 1, 'power2.out'), tween(t, b, down, 1, 0, 'power2.in'))));
 const wob = (t: number, at: number, dur: number, deg: number) => (t < at || t > at + dur ? 0 : deg * Math.sin((4 * Math.PI * (t - at)) / dur) * (1 - (t - at) / dur));
-/** 타(hits)마다 튀었다가 잦아드는 값(0~1) */
-const hit = (t: number, hits: number[], k = 6, len = 0.4) => Math.max(0, ...hits.map((h) => (t >= h && t < h + len ? Math.exp(-k * (t - h)) : 0)));
 
 /** 손가락(07·08편과 같은 그림). 끝이 (x, y)에 오고 손은 오른쪽 아래로 빠진다 */
 const Finger: React.FC<{x: number; y: number; on: number}> = ({x, y, on}) => (
@@ -118,10 +116,6 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   );
   if (!ready) return <div className="ep aa e11" ref={scope} />;
   const [S0, S1, S2, S3, S4, S5, S6, S7, S8] = S;
-  const tA = scenes[1].toneFrom / fps; // 시험음 A(1.6초)
-  const tAB = scenes[5].toneFrom / fps; // 시험음 A 1.6초 → 쉼 0.3초 → B 1.6초
-  const tB = tAB + 1.9;
-  const tC = scenes[6].toneFrom / fps; // 시험음 C(1.6초)
 
   // ---------------------------------------------------------------- 확대 정도(0 = A, 1 = 다음 그림)
   const zB = kf(t, 0, [[S1 + 2.0, 0.6, 1], [S5, 0.5, 0]]);
@@ -138,26 +132,25 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const tv = 0.4 + liveW.reduce((a, [w0, w1]) => a + Math.min(Math.max(t - w0, 0), w1 - w0), 0);
 
   // ---------------------------------------------------------------- 보컬 귀에 들리는 소리(지도 셋이 같이 그린다)
-  // 한 순간에 움직이는 것은 나레이션이 말하는 것 하나다: 언덕은 하나씩 차례로 솟고, 시험음 동안은 그 소리를 내는 언덕만 뛴다
-  const scrape = hit(t, [0, 0.4, 0.8, 1.2].map((d) => tA + d)); // 시험음 A의 기타 긁기
-  const note = hit(t, [0, 0.45, 0.9].map((d) => tC + d), 5, 0.45); // 시험음 C의 목소리 음 셋
+  // 한 순간에 움직이는 것은 나레이션이 말하는 것 하나다: 언덕은 하나씩 차례로 솟고, 「악기에 묻혀요」에서 악기 언덕이 한 번 부푼다
+  const swell = bump(t, S1 + 3.9, 0.9);
   const instFill = kf(t, 1, [[S2 + 2.7, 0.5, 0]]);
   const gFill = t < S3 ? instFill : kf(t, 0, [[S3 + 0.8, 0.5, 1]]);
   const kFill = t < S3 ? instFill : kf(t, 0, [[S3 + 1.8, 0.5, 1]]);
-  const gdn = kf(t, 0, [[S5 + 4.4, 0.6, 1], [S5 + 7.0, 0.4, 0], [tAB + 1.6, 0.3, 1], [S6, 0.4, 0], [S7, 0.4, 1]]);
-  const kdn = kf(t, 0, [[S5 + 5.2, 0.6, 1], [S5 + 7.0, 0.4, 0], [tAB + 1.6, 0.3, 1], [S6, 0.4, 0], [S7, 0.4, 1]]);
+  const gdn = kf(t, 0, [[S5 + 4.4, 0.6, 1], [S6, 0.4, 0], [S7, 0.4, 1]]);
+  const kdn = kf(t, 0, [[S5 + 5.2, 0.6, 1], [S6, 0.4, 0], [S7, 0.4, 1]]);
   const aG = kf(t, 1, [[S6 + 3.4, 0.5, 0]]);
   const aK = kf(t, 1, [[S6 + 4.1, 0.5, 0]]);
-  const vk = kf(t, 1, [[S4 + 0.5, 0.5, 1.6], [S4 + 3.0, 0.5, 1]]) + 0.12 * note;
+  const vk = kf(t, 1, [[S4 + 0.5, 0.5, 1.6], [S4 + 3.0, 0.5, 1]]);
   const fixed = t >= S7;
   const map: MapS = {
     ...MAP0,
     vk,
-    g: {h: 1 + 0.15 * bump(t, S3 + 0.8, 0.7) + 0.07 * scrape, fill: gFill, dn: gdn, vol: 0.6 + 0.4 * aG},
-    k: {h: 1 + 0.15 * bump(t, S3 + 1.8, 0.7) + 0.07 * scrape, fill: kFill, dn: kdn, vol: 0.6 + 0.4 * aK},
+    g: {h: 1 + 0.15 * bump(t, S3 + 0.8, 0.7) + 0.07 * swell, fill: gFill, dn: gdn, vol: 0.6 + 0.4 * aG},
+    k: {h: 1 + 0.15 * bump(t, S3 + 1.8, 0.7) + 0.07 * swell, fill: kFill, dn: kdn, vol: 0.6 + 0.4 * aK},
     band: kf(t, 0, [[S2 + 4.4, 0.5, 1, 'power2.out']]),
     red: inAny(t, [[S3 + 3.0, S4]]) ? 1 : 0,
-    glow: win(t, [[S2 + 5.3, S3 + 0.8], [S5 + 5.9, S5 + 7.0], [S7 + 0.7, S8]]),
+    glow: win(t, [[S2 + 5.3, S3 + 0.8], [S5 + 5.9, S6], [S6 + 4.6, S8]]),
     ghostV: bump(t, S3 + 7.8, 0.9),
     cut: kf(t, 0, [[S3 + 8.85, 0.6, 1], [S4, 0.4, 0]]),
     lit: t >= S3 + 12.0 && t < S4 + 0.4 ? [{i: 6, o: pop(t, S3 + 12.0)}, {i: 2, o: pop(t, S3 + 13.0)}, {i: 3, o: pop(t, S3 + 13.1)}] : [],
@@ -203,7 +196,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const auxOn = t < S6 ? 0 : tween(t, S6 + 0.7, 0.3, 0, 1, 'power2.out');
   const dS: DS = {
     map,
-    title: inAny(t, [[tAB, tAB + 3.7], [tC, tC + 1.8]]) ? '지금 들리는 소리' : '보컬 귀에 들리는 소리',
+    title: '보컬 귀에 들리는 소리',
     eq: eqOn,
     gdn,
     kdn,
@@ -276,7 +269,6 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   );
   const tagSets: [number, TagItem[]][] = [
     [0, []],
-    [S1 + 4.6, [['목소리·기타·건반을 본떠 만든 소리', '', S1 + 4.6, tagW(18)]]],
     [S2, []],
     [S2 + 1.9, [[term('대역', ': 소리 높이의 한 구간'), '', S2 + 1.9, tagW(15)]]],
     [S2 + 4.9, []],
@@ -284,9 +276,6 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S3 + 8.85, []],
     [S5 + 2.2, [[term('EQ', ': 높이별로 크기를 바꾸는 손잡이'), '', S5 + 2.2, tagW(19)]]],
     [S5 + 6.0, [['채널 EQ는 메인 스피커에도 같이 걸려요', '', S5 + 6.0, tagW(20)]]],
-    [tAB - 0.25, [['깎기 전', 'off', tAB - 0.25, 200], ['깎은 뒤', 'off', tAB - 0.15, 200]]],
-    [tAB, [['깎기 전', 'red', 0, 200], ['깎은 뒤', 'off', 0, 200]]],
-    [tB, [['깎기 전', 'off', 0, 200], ['깎은 뒤', 'green', 0, 200]]],
     [S6, [['이번엔 EQ는 평평하게 두고', '', S6, tagW(15)]]],
     [S6 + 1.4, [[term('AUX 샌드', ': 그 모니터로 따로 보내는 양'), '', S6 + 1.4, tagW(22)]]],
     [S6 + 4.5, [['메인 스피커로 가는 양은 그대로', '', S6 + 4.5, tagW(17)]]],
@@ -316,17 +305,15 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S4, cap('목소리를 올리면', <><mark>하울링</mark>이 나기 쉬워요</>)],
     [S4 + 3.08, cap('그 전에 악기가', <>자리를 <mark>양보</mark>해요</>)],
     [S5, cap('① 기타·건반 EQ에서', <><mark>2~4 kHz</mark>를 조금 깎아요</>)],
-    [tAB, cap('깎기 전', <>목소리가 <mark>묻혀요</mark></>)],
-    [tB, cap('깎은 뒤', <>목소리가 <mark>또렷해요</mark></>)],
     [S6, cap('② 그 모니터로 보내는', <>기타·건반 <mark>AUX 샌드</mark>를 줄여요</>)],
-    [tC, cap('크기로 양보해도', <>목소리가 <mark>또렷해요</mark></>)],
+    [S6 + 5.2, cap('크기로 양보해도', <>목소리가 <mark>또렷해요</mark></>)],
     [S7, cap('“더 주세요”를 받으면', <mark>올리기 전에</mark>)],
     [S7 + 3.0, cap('같은 대역의 악기부터', <><mark>양보</mark>하게 해요</>)],
     [S8, null],
     [S8 + 0.25, cap('궁금한 주제가 있으면', <><mark>댓글</mark>로 남겨 주세요</>)],
   ]);
 
-  const problem = inAny(t, [[tA, S2], [S3 + 3.0, S4 + 3.0], [tAB, tAB + 1.75]]);
+  const problem = inAny(t, [[S1 + 3.9, S2], [S3 + 3.0, S4 + 3.0]]);
   const qm = t >= S0 + 5.6 && t < S1 + 0.3 ? Math.min(pop(t, S0 + 5.6), tween(t, S1, 0.3, 1, 0)) : 0;
 
   return (

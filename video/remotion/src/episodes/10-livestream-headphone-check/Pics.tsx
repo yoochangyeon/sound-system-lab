@@ -6,11 +6,11 @@ import {
   Cap,
   Check,
   DrumKit,
+  Go,
   GRN,
   GRY,
   Hand,
   Headphones,
-  hitAt,
   inAny,
   INK,
   kf,
@@ -56,16 +56,14 @@ const EAR_R: P = [564, 755];
 /** 그림 A 전체: 현장(벽 안)과 벽 밖 휴대폰 */
 export const PicA: React.FC<PicProps> = ({t, S}) => {
   const [s1, s2, s3, s4, s5, s6, , s8, s9] = S;
-  const hit = hitAt(t);
   const booth = t >= s8; // D에서 돌아온 뒤 방송실 자리에 헤드폰이 남는다
   // 알갱이 굵기
   const spk = kf(t, 12, [[s2 + 0.2, 0.3, 20], [s2 + 2.4, 0.4, 12], [s5, 0.01, 8], [s6, 0.01, 12]]);
   const outPre = spk;
   const fill = tween(t, s8 + 5.0, 0.6, 0, 1, 'power2.inOut'); // s8 송출 믹스 손잡이
   const outPost = outPre + (24 - outPre) * fill;
-  const phoneG = 25 + 135 * fill + 1.5 * hit;
+  const phoneG = 25 + 135 * fill;
   const hpG = (25 + 135 * fill) * (134 / 240);
-  const roomTop = 5 * hit;
   // 상태
   const phoneRed = inAny(t, [[s1 + 3.4, s3], [s4, s4 + 2.9], [s5 + 5.0, s6], [s8 + 0.4, s8 + 5.6]]);
   const phoneGreen = t >= s8 + 5.6;
@@ -73,10 +71,9 @@ export const PicA: React.FC<PicProps> = ({t, S}) => {
   const cmp = Math.max(Math.min(tween(t, s1 + 5.2, 0.4, 0, 1), tween(t, s3, 0.01, 1, 0)), t >= s5 + 5.0 && t < s6 ? tween(t, s5 + 5.0, 0.4, 0, 1) : 0, t >= s8 + 5.6 ? tween(t, s8 + 5.6, 0.4, 0, 1) : 0);
   const names = tween(t, s2 + 2.8, 0.4, 1, 0);
   const sendRise = booth ? tween(t, s8 + 4.6, 0.3, 0, 1, 'power2.out') : 0;
-  const hpTilt = 10 * Math.sin(2 * Math.PI * (t - s8 - 3.0) / 0.5) * (bump(t, s8 + 3.0, 0.5) > 0 ? 1 : 0);
-  // 물결: 무대·스피커·반사가 앉은 사람의 귀로 온다. s4 처음에는 생소리가 벽으로 가서 막힌다
-  const toWall = t >= s4 && t < s4 + 2.9;
-  const room = !toWall;
+  const hpTilt = 10 * Math.sin((2 * Math.PI * (t - s8 - 2.7)) / 0.5) * (t >= s8 + 2.7 && t < s8 + 3.2 ? 1 : 0);
+  // 움직이는 것은 지금 말하는 것 하나뿐이다: 소리 길마다 구슬 하나(Go), 물결은 한 갈래씩
+  const OUT = 'M430 1212 H860 V1010';
   return (
     <g>
       {/* 벽(현장)과 무대 바닥 */}
@@ -85,18 +82,18 @@ export const PicA: React.FC<PicProps> = ({t, S}) => {
       <rect x={60} y={600} width={330} height={12} rx={6} fill={WALL} />
 
       {/* 홈: 드럼 → 믹서, 앰프 → 믹서, 믹서 → 메인 스피커, 믹서 → 송출 → 벽 밖 휴대폰, 송출 → 헤드폰(s8) */}
-      <Line d="M150 612 V1060" t={t} amt={14} />
-      <Line d="M310 612 V1060" t={t} amt={14} />
-      <Line d="M412 1060 V520 H588" t={t} amt={spk} />
-      <Line d="M430 1212 H540" t={t} amt={outPre} />
-      <Line d="M540 1212 H860 V1010" t={t} amt={outPost} />
-      {booth ? <Line d="M658 1212 V1076" t={t} amt={outPost} /> : null}
+      <Line d="M150 612 V1060" amt={14} />
+      <Line d="M310 612 V1060" amt={14} />
+      <Line d="M412 1060 V520 H588" amt={spk} />
+      <Line d="M430 1212 H540" amt={outPre} />
+      <Line d="M540 1212 H860 V1010" amt={outPost} />
+      {booth ? <Line d="M658 1212 V1076" amt={outPost} /> : null}
 
-      <DrumKit x={70} y={450} hit={hit} />
-      <Amp x={250} y={470} hit={hit} />
-      <PA x={590} y={430} s={1} hit={hitAt(t - 0.15)} />
+      <DrumKit x={70} y={450} hit={0} />
+      <Amp x={250} y={470} hit={0} />
+      <PA x={590} y={430} s={1} hit={0} />
       <Seated cx={520} cy={752} s={0.9} />
-      <Meter x={ROOM_BOX[0]} y={ROOM_BOX[1]} w={ROOM_BOX[2]} h={ROOM_BOX[3]} segs={[[25, GRN], [110, INK], [25 + roomTop, GRY]]} />
+      <Meter x={ROOM_BOX[0]} y={ROOM_BOX[1]} w={ROOM_BOX[2]} h={ROOM_BOX[3]} segs={[[25, GRN], [110, INK], [25, GRY]]} />
 
       {/* 방송실 믹서 */}
       <MixerBody x={70} y={1060} w={360} h={190} strips={[106, 8, 41, 1082, 1192]} />
@@ -141,36 +138,25 @@ export const PicA: React.FC<PicProps> = ({t, S}) => {
         </g>
       ) : null}
 
-      {/* 물결 */}
-      {room ? (
-        <>
-          {waves(t, {from: [232, 540], to: EAR_L, color: INK, w: 11, size: 100, on: -9}, 'r1')}
-          {waves(t, {from: [372, 566], to: [EAR_L[0], EAR_L[1] + 6], color: INK, w: 11, size: 84, on: -9, phase: 0.25}, 'r2')}
-          {waves(t, {from: [612, 612], to: EAR_R, color: GRN, w: 10, size: 80, on: -9, travel: 0.7, phase: 0.15}, 'sp')}
-          {waves(t, {from: [736, 672], to: [EAR_R[0] + 4, EAR_R[1] - 4], color: GRY, dash: true, w: 8, size: 76, on: -9, travel: 0.8, phase: 0.35}, 'rf')}
-        </>
-      ) : null}
-      {toWall ? (
-        <>
-          {waves(t, {from: [372, 580], to: [728, 820], color: INK, w: 11, size: 110, on: s4 - 1, travel: 1.0}, 'w1')}
-          {waves(t, {from: [232, 560], to: [728, 900], color: INK, w: 11, size: 110, on: s4 - 1, travel: 1.2, phase: 0.25}, 'w2')}
-          <path d="M744 780 V940" stroke={RED} strokeWidth={8 + 4 * hitAt(t - 0.05)} strokeLinecap="round" opacity={tween(t, s4 + 0.6, 0.3, 0, 1)} />
-        </>
-      ) : null}
+      {/* 소리 길 표시: s1 스피커 → 사람, s1 송출 → 휴대폰, s2 같은 믹서에서 두 길로 차례로, s5·s8 송출 */}
+      <Go d="M412 1060 V520 H588" t={t} go={[[s1 + 0.2, s1 + 3.4], [s2 + 0.2, s2 + 1.3]]} />
+      <Go d={OUT} t={t} go={[[s1 + 3.4, s2], [s2 + 1.3, s2 + 2.4], [s5 + 4.9, s6 - 0.45], [s8 + 5.0, s8 + 6.6]]} />
+      <Go d="M658 1212 V1076" t={t} go={[[s8 + 3.2, s8 + 4.6]]} />
+      {waves(t, {from: [612, 612], to: EAR_R, color: GRN, w: 11, size: 90, on: s1 + 0.3, off: s1 + 3.2, travel: 0.7}, 'sp')}
+      {/* s4: 생소리가 벽까지 가서 막힌다(한 갈래) */}
+      {waves(t, {from: [372, 580], to: [728, 840], color: INK, w: 12, size: 120, on: s4 - 0.6, off: s4 + 2.4, travel: 1.0}, 'w1')}
+      {t >= s4 && t < s4 + 2.9 ? <path d="M744 780 V940" stroke={RED} strokeWidth={9} strokeLinecap="round" opacity={tween(t, s4 + 0.6, 0.3, 0, 1)} /> : null}
 
       {/* 딱지 */}
       <Tag x={700} y={1030} text="악기가 작아요" bg={RED} scale={life(t, s1 + 3.5, s2)} />
-      <Tag x={110} y={980} text="같은 믹서" scale={life(t, s2 + 0.2, s2 + 2.6)} />
       {t >= s2 + 2.4 && t < s3 ? (
-        <g className="s3" transform={`translate(750 712) scale(${pop(t, s2 + 2.4)}) translate(0 ${-6 * bump(t, s2 + 3.6, 0.4)})`}>
+        <g className="s3" transform={`translate(750 712) scale(${pop(t, s2 + 2.4)}) translate(0 0)`}>
           <circle r={40} fill={YEL} />
           <text y={20} fontSize={56} fontWeight={900} fill={INK} textAnchor="middle">
             ?
           </text>
         </g>
       ) : null}
-      <Tag x={700} y={1030} text="작게 들려요" bg={RED} scale={life(t, s5 + 6.6, s6 - 0.5)} />
-      <Tag x={700} y={1030} text="악기가 작아요" bg={RED} scale={life(t, s8 + 0.8, s8 + 2.5)} />
       <Check x={906} y={TOP160} r={26} scale={pop(t, s8 + 6.6)} />
 
       {pointer(t, [
@@ -196,7 +182,6 @@ const CEIL: P = [700, 428];
 const WALLP: P = [1016, 960];
 export const PicB: React.FC<PicProps> = ({t, S}) => {
   const s3 = S[2];
-  const hit = hitAt(t);
   const g = kf(t, 0, [[s3 + 1.2, 0.3, 30]]);
   const k = kf(t, 0, [[s3 + 4.0, 0.3, 132]]);
   const r = kf(t, 0, [[s3 + 6.6, 0.3, 30]]);
@@ -214,10 +199,10 @@ export const PicB: React.FC<PicProps> = ({t, S}) => {
       <Lbl x={930} y={1070} text="벽" color={LBL} />
       <rect x={58} y={1080} width={392} height={92} rx={8} fill="#e4e7eb" />
       <Lbl x={70} y={1150} text="무대" color={LBL} anchor="start" />
-      <DrumKit x={74} y={870} s={1.4} hit={hit} />
-      <Amp x={310} y={938} s={1.08} hit={hit} />
+      <DrumKit x={74} y={870} s={1.4} hit={0} />
+      <Amp x={310} y={938} s={1.08} hit={0} />
       <rect x={461} y={424} width={8} height={48} fill={GRY} />
-      <PA x={380} y={470} s={1.3} hit={hitAt(t - 0.15)} />
+      <PA x={380} y={470} s={1.3} hit={0} />
       <Lbl x={300} y={600} text="메인 스피커" anchor="end" />
       <Seated cx={720} cy={860} s={1.2} />
       <Lbl x={720} y={1112} text="앉은 사람" />
@@ -225,20 +210,18 @@ export const PicB: React.FC<PicProps> = ({t, S}) => {
       <Meter x={840} y={492} w={64} h={240} segs={[[g, GRN], [k, INK], [r, GRY]]} />
 
       {/* 물결 */}
-      {waves(t, {from: [480, 720], to: B_EAR_L, color: GRN, w: 11, size: 120, on: s3 + 0.6, travel: 0.9}, 'bs')}
-      {waves(t, {from: [270, 960], to: [B_EAR_L[0], B_EAR_L[1] + 10], color: INK, w: 12, size: 130, on: s3 + 3.5, travel: 1.1}, 'br1')}
-      {waves(t, {from: [440, 1000], to: [B_EAR_L[0], B_EAR_L[1] + 20], color: INK, w: 12, size: 100, on: s3 + 3.5, travel: 0.8, phase: 0.25}, 'br2')}
+      {waves(t, {from: [480, 720], to: B_EAR_L, color: GRN, w: 11, size: 120, on: s3 + 0.6, off: s3 + 3.3, travel: 0.9}, 'bs')}
+      {waves(t, {from: [270, 960], to: [B_EAR_L[0], B_EAR_L[1] + 10], color: INK, w: 12, size: 130, on: s3 + 3.5, off: s3 + 5.5, travel: 1.1}, 'br1')}
       {seg([548, 520], CEIL, R0)}
-      {seg(CEIL, B_EAR_L, R0 + 0.3)}
-      {seg([552, 660], WALLP, R0 + 0.6)}
-      {seg(WALLP, B_EAR_R, R0 + 0.9)}
-      {dot(CEIL, R0 + 0.3)}
-      {dot(WALLP, R0 + 0.9)}
-      {waves(t, {from: CEIL, to: B_EAR_L, color: GRY, dash: true, w: 8, size: 100, on: R0 + 0.6, travel: 0.7}, 'bf1')}
-      {waves(t, {from: WALLP, to: B_EAR_R, color: GRY, dash: true, w: 8, size: 100, on: R0 + 1.2, travel: 0.6, phase: 0.2}, 'bf2')}
+      {seg(CEIL, B_EAR_L, R0 + 0.25)}
+      {seg([552, 660], WALLP, R0 + 1.3)}
+      {seg(WALLP, B_EAR_R, R0 + 1.55)}
+      {dot(CEIL, R0 + 0.25)}
+      {dot(WALLP, R0 + 1.55)}
+      {/* 반사는 천장 길 → 벽 길 차례로 한 갈래씩 */}
+      {waves(t, {from: CEIL, to: B_EAR_L, color: GRY, dash: true, w: 9, size: 110, on: R0 + 0.5, off: R0 + 1.2, travel: 0.6}, 'bf1')}
+      {waves(t, {from: WALLP, to: B_EAR_R, color: GRY, dash: true, w: 9, size: 110, on: R0 + 1.8, off: R0 + 2.7, travel: 0.6}, 'bf2')}
 
-      <Tag x={560} y={640} text="스피커" bg="#0a7548" scale={life(t, s3 + 1.0, s3 + 3.5)} />
-      <Tag x={330} y={810} text="생소리" scale={life(t, s3 + 3.9, s3 + 5.7)} />
       <Tag x={806} y={756} text="반사" scale={life(t, s3 + 6.7, S[3])} />
       {pointer(t, [
         [s3 + 0.6, [366, 456, 198, 274]],
@@ -282,18 +265,18 @@ export const PicC: React.FC<PicProps> = ({t, S}) => {
           <g key={x}>
             {faders ? (
               <>
-                <Line d={`M${x} 462 V${fy}`} t={t} amt={a} />
-                <Line d={`M${x} ${fy} V1052`} t={t} amt={b} />
+                <Line d={`M${x} 462 V${fy}`} amt={a} />
+                <Line d={`M${x} ${fy} V1052`} amt={b} />
               </>
             ) : (
-              <Line d={`M${x} 462 V1052`} t={t} amt={14} />
+              <Line d={`M${x} 462 V1052`} amt={14} />
             )}
           </g>
         );
       })}
-      <Line d="M152 1052 H520" t={t} amt={bus} />
-      <Line d="M520 1052 H812 V1150" t={t} amt={bus} />
-      <Line d="M616 1052 V862" t={t} amt={spk} />
+      <Line d="M152 1052 H520" amt={bus} />
+      <Line d="M520 1052 H812 V1150" amt={bus} />
+      <Line d="M616 1052 V862" amt={spk} />
       <Lbl x={290} y={1150} text="방송실 믹서" color="#fff" size={32} />
       {['드럼', '기타', '보컬'].map((n, i) => (
         <Lbl key={n} x={C_X[i] + 22} y={502} text={n} size={30} anchor="start" />
@@ -308,26 +291,27 @@ export const PicC: React.FC<PicProps> = ({t, S}) => {
           ))
         : null}
 
-      <PA x={556} y={680} s={0.95} hit={hitAt(t - 0.15)} />
+      <PA x={556} y={680} s={0.95} hit={0} />
       <Lbl x={692} y={1030} text="송출" />
       <Phone x={800} y={820} w={156} h={360} />
       <circle cx={846} cy={890} r={6} fill={RED} />
       <Lbl x={886} y={900} text="온라인" size={26} />
-      <Meter x={854} y={918} w={48} h={226} segs={[[30 + 1.5 * hitAt(t), GRN]]} rim={phoneRed ? RED : undefined} />
+      <Meter x={854} y={918} w={48} h={226} segs={[[30, GRN]]} rim={phoneRed ? RED : undefined} />
 
       {/* 생소리: 현장 쪽에서 벽까지 오다 멈춘다 */}
       {t >= s4 + 3.2 && t < s5 ? (
         <>
-          {waves(t, {from: [560, 470], to: [748, 560], color: INK, w: 12, size: 110, on: s4 + 3.0, travel: 0.9}, 'cr')}
-          <path d="M752 500 V620" stroke={RED} strokeWidth={8 + 4 * hitAt(t - 0.05)} strokeLinecap="round" />
+          {waves(t, {from: [560, 470], to: [748, 560], color: INK, w: 12, size: 110, on: s4 + 3.0, off: s4 + 4.6, travel: 0.9}, 'cr')}
+          <path d="M752 500 V620" stroke={RED} strokeWidth={9} strokeLinecap="round" />
         </>
       ) : null}
 
+      {/* 소리 길 표시: 송출 길(s4), 드럼·기타 줄(s5 「이미 큰」) */}
+      <Go d="M520 1052 H812 V1150" t={t} go={[[s4 + 3.6, s5]]} />
+      <Go d="M152 462 V1052" t={t} go={[[s5 + 0.5, s5 + 2.6]]} />
+      <Go d="M302 462 V1052" t={t} go={[[s5 + 0.5, s5 + 2.6]]} />
       <Tag x={576} y={604} text="생소리" scale={life(t, s4 + 3.8, s4 + 7.0)} />
-      <Tag x={540} y={1096} text="믹서 소리만" bg="#0a7548" scale={life(t, s4 + 4.2, s4 + 7.1)} />
       <Tag x={530} y={1096} text="송출: 온라인 방송·녹화" scale={life(t, s4 + 7.2, s5)} />
-      <Tag x={540} y={1096} text="이미 큰 소리" scale={life(t, s5 + 0.6, s5 + 2.7)} />
-      <Tag x={540} y={1096} text="메인에 적게" scale={life(t, s5 + 2.75, s5 + 4.4)} />
       {pointer(t, [
         [s4 + 3.5, [788, 808, 180, 384]],
         [s4 + 7.0, [512, 1024, 312, 56]],
@@ -353,14 +337,14 @@ export const PicD: React.FC<PicProps> = ({t, S}) => {
   const dPos = kf(t, 0, [[s7 + 3.6, 0.6, 0.9, 'power2.inOut']]);
   const gPos = kf(t, 0, [[s7 + 4.6, 0.6, 0.9, 'power2.inOut']]);
   const post = 12 + 6 * (dPos / 0.9) + 6 * (gPos / 0.9);
-  const hpG = kf(t, 0, [[s6 + 3.7, 0.3, 30], [s7 + 3.6, 0.6, 110, 'power2.inOut'], [s7 + 4.6, 0.6, 194, 'power2.inOut']]) + (plugged ? 1.5 * hitAt(t) : 0);
+  const hpG = kf(t, 0, [[s6 + 3.7, 0.3, 30], [s7 + 3.6, 0.6, 110, 'power2.inOut'], [s7 + 4.6, 0.6, 194, 'power2.inOut']]);
   const hpRed = t >= s7 && t < s7 + 5.2;
   const hpGreen = t >= s7 + 5.2;
-  const blink = Math.max(bump(t, s7 + 0.2, 0.3), bump(t, s7 + 0.6, 0.3), bump(t, s7 + 5.2, 0.3));
+  const blink = Math.max(bump(t, s7 + 0.2, 0.3), bump(t, s7 + 0.6, 0.3));
   const line = tween(t, s6 + 3.9, 0.4, 0, 1);
   const send = tween(t, s7 + 3.2, 0.3, 0, 1, 'power2.out');
   const main = tween(t, s7 + 5.9, 0.3, 0, 1, 'power2.out');
-  const tilt = 8 * Math.sin((2 * Math.PI * (t - s7 - 0.5)) / 0.5) * (t >= s7 + 0.5 && t < s7 + 1.0 ? 1 : 0);
+  const tilt = 8 * Math.sin((2 * Math.PI * (t - s7 - 1.0)) / 0.5) * (t >= s7 + 1.0 && t < s7 + 1.5 ? 1 : 0);
   // 손: 드럼 손잡이 → 기타 손잡이. 손가락 끝이 손잡이 위에 있다
   const handOn = Math.min(tween(t, s7 + 3.35, 0.25, 0, 1), tween(t, s7 + 5.5, 0.25, 1, 0));
   const capX = (p: number) => 556 + p * 136;
@@ -373,10 +357,15 @@ export const PicD: React.FC<PicProps> = ({t, S}) => {
       <rect x={50} y={1170} width={980} height={12} rx={6} fill={WALL} />
       <Lbl x={60} y={1224} text="방송실 책상" color={LBL} anchor="start" />
       <Monitor x={520} y={500} desk={1170} fold={fold} />
+      {/* 현장의 메인 스피커: 방송실까지 들려오는 현장 소리가 나오는 곳 */}
+      <Lbl x={149} y={452} text="현장" color={LBL} />
+      <PA x={100} y={470} s={0.75} hit={0} />
 
-      <Line d="M420 990 H730" t={t} amt={12} />
-      <Line d="M730 990 H1040" t={t} amt={post} />
-      {hpOn ? <Line d="M770 990 V724" t={t} amt={plugged ? post : 0} draw={cable} /> : null}
+      <Line d="M420 990 H730" amt={12} />
+      <Line d="M730 990 H1040" amt={post} />
+      {hpOn ? <Line d="M770 990 V724" amt={plugged ? post : 0} draw={cable} /> : null}
+      {/* 송출 길 → 헤드폰: 꽂은 뒤 「따로 들어 보세요」 동안만 */}
+      <Go d="M420 990 H770 V724" t={t} go={[[s6 + 3.5, s7]]} />
 
       <MixerBody x={60} y={820} w={360} h={340} strips={[196, 4, 40, 846, 1080]} />
       <Lbl x={240} y={1136} text="방송실 믹서" color="#fff" size={32} />
@@ -385,7 +374,7 @@ export const PicD: React.FC<PicProps> = ({t, S}) => {
       {main > 0 ? (
         <g transform={`translate(0 1086) scale(1 ${main}) translate(0 -1086)`}>
           <Lbl x={126} y={874} text="메인" color="#fff" />
-          <Meter x={100} y={886} w={52} h={200} segs={[[118 + 2 * hitAt(t), GRN]]} />
+          <Meter x={100} y={886} w={52} h={200} segs={[[118, GRN]]} />
         </g>
       ) : null}
 
@@ -430,14 +419,12 @@ export const PicD: React.FC<PicProps> = ({t, S}) => {
       {/* 현장 소리(생소리·반사)가 왼쪽에서 방송실 스피커까지 밀려온다 */}
       {t < s6 + 3.2 ? (
         <>
-          {waves(t, {from: [70, 540], to: [516, 586], color: INK, w: 12, size: 130, on: s6 + 0.3, travel: 1.0}, 'dr')}
-          {waves(t, {from: [70, 700], to: [516, 640], color: GRY, dash: true, w: 9, size: 110, on: s6 + 0.3, travel: 1.0, phase: 0.25}, 'df')}
+          {waves(t, {from: [190, 560], to: [516, 596], color: INK, w: 12, size: 130, on: s6 + 0.3, off: s6 + 2.7, travel: 0.9}, 'dr')}
         </>
       ) : null}
 
-      <Tag x={110} y={724} text="현장 소리도 같이" scale={life(t, s6 + 1.2, s6 + 2.9)} />
-      <Tag x={430} y={770} text="드럼·기타 작다" bg={RED} scale={life(t, s7 + 0.4, s7 + 3.3)} />
-      <Tag x={170} y={756} text="메인은 그대로" bg="#0a7548" scale={life(t, s7 + 6.1, s8)} />
+      <Tag x={90} y={680} text="현장 소리도 같이" scale={life(t, s6 + 1.2, s6 + 2.9)} />
+
       {pointer(t, [
         [s6 + 0.7, [506, 486, 178, 218]],
         [s6 + 3.0, [686, 466, 256, 278]],

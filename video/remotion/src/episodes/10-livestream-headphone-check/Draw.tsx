@@ -77,13 +77,29 @@ export const Tag: React.FC<{x: number; y: number; text: string; bg?: string; fg?
   );
 };
 
-/** 홈(신호 길)과 그 안을 흐르는 초록 알갱이. amt = 알갱이 굵기(보내는 양), draw = 홈이 그려진 정도 */
-export const Line: React.FC<{d: string; t: number; amt: number; draw?: number}> = ({d, t, amt, draw = 1}) => (
+/** 홈(신호 길)과 그 안의 초록 신호(멈춰 있다). amt = 신호 굵기(보내는 양), draw = 홈이 그려진 정도 */
+export const Line: React.FC<{d: string; amt: number; draw?: number}> = ({d, amt, draw = 1}) => (
   <g>
     <path d={d} fill="none" stroke={GUT} strokeWidth={24} strokeLinecap="round" strokeLinejoin="round" pathLength={draw < 1 ? 1 : undefined} strokeDasharray={draw < 1 ? `${Math.max(0, draw)} 1` : undefined} />
-    {amt > 0.5 && draw >= 1 ? <path d={d} fill="none" stroke={GRN} strokeWidth={amt} strokeLinejoin="round" strokeDasharray="26 18" strokeDashoffset={-((t * 110) % 44)} /> : null}
+    {amt > 0.5 && draw >= 1 ? <path d={d} fill="none" stroke={GRN} strokeWidth={amt} strokeLinecap="round" strokeLinejoin="round" /> : null}
   </g>
 );
+
+/** 소리가 가는 방향 표시: 길(d)을 따라 구슬 하나가 period초에 한 번 처음부터 끝까지 간다. go 구간에만 움직이고 나머지는 그리지 않는다
+ *  (2026-12-13 사용자 결정: 한 화면에서 움직이는 것은 지금 말하는 것 하나, 소리 흐름은 길 하나에 표시 하나) */
+export function Go({d, t, go, period = 1.2}: {d: string; t: number; go: [number, number][]; period?: number}) {
+  const w = go.find(([a, b]) => t >= a && t < b);
+  if (!w) return null;
+  const f = ((t - w[0]) / period) % 1;
+  const op = Math.min(1, f / 0.08, (1 - f) / 0.08, (t - w[0]) / 0.15, (w[1] - t) / 0.15);
+  const dash = {pathLength: 1, strokeDasharray: '0.0001 2', strokeDashoffset: -f, strokeLinecap: 'round' as const, fill: 'none'};
+  return (
+    <g opacity={Math.max(0, op)}>
+      <path d={d} stroke="#0a7548" strokeWidth={42} {...dash} />
+      <path d={d} stroke="#fff" strokeWidth={18} {...dash} />
+    </g>
+  );
+}
 
 /** 세로 크기 막대. segs = [높이, 색] 아래부터 쌓는다 */
 export const Meter: React.FC<{x: number; y: number; w: number; h: number; segs: [number, string][]; rim?: string; rimW?: number}> = ({x, y, w, h, segs, rim, rimW = 5}) => {

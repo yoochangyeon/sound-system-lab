@@ -62,7 +62,7 @@ type Rect = [number, number, number, number];
 const R: Record<string, Rect> = {
   topMic: [52, 458, 224, 134],
   botMic: [52, 1008, 224, 134],
-  snare: [36, 656, 336, 270],
+  snare: [36, 616, 600, 400],
   mix: [650, 700, 394, 200],
   botWave: [650, 970, 394, 180],
   faderTile: [376, 932, 126, 236],

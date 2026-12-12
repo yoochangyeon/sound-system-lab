@@ -16,8 +16,8 @@
   .mic svg { position: absolute; left: 0; top: 0; }
   .lamp { position: absolute; left: 161px; top: 5px; width: 26px; height: 26px; border-radius: 50%; border: 5px solid #b9bdc4; background: #fff; }
   .lamp i { position: absolute; left: -5px; top: -5px; width: 26px; height: 26px; border-radius: 50%; background: #14c476; border: 3px solid #15171a; }
-  .tung { left: 70px; top: 740px; width: 268px; height: 100px; text-align: center; line-height: 100px; font-weight: 900; }
-  .dname { left: 70px; top: 860px; width: 268px; text-align: center; font-size: 28px; font-weight: 700; color: #555b64; }
+  .tung { left: 372px; top: 688px; width: 250px; height: 100px; text-align: center; line-height: 100px; font-weight: 900; }
+  .dname { left: 372px; top: 792px; width: 250px; text-align: center; font-size: 28px; font-weight: 700; color: #555b64; }
   .okdot { left: 916px; top: 720px; width: 28px; height: 28px; border-radius: 50%; background: #14c476; border: 3px solid #15171a; }
   .mrg { width: 34px; height: 34px; border-radius: 50%; background: #ffbe1a; color: #15171a; font-size: 18px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
 

@@ -1,7 +1,7 @@
 import React from 'react';
 
 // 08 위아래 파형 그림(흰 판 x 30~1050, y 390~1290). 좌표는 화면(1080×1920) 그대로이고 스토리보드의 값을 옮겼다.
-// 왼쪽: 위 마이크, 잘라 본 스네어(벽 둘 + 가죽 하나), 아래 마이크. 가운데: 홈과 알갱이(신호), 필요한 컷에만 조작부 칸.
+// 왼쪽: 위 마이크, 스네어 드럼(스탠드 위), 아래 마이크. 가운데: 홈과 알갱이(신호), 필요한 컷에만 조작부 칸.
 // 오른쪽: 파형 칸 셋(위 마이크 → 섞은 소리 → 아래 마이크)과 크기 막대. 영상(Episode.tsx)과 커버(Cover.tsx)가 같이 쓴다.
 // 모든 값은 Episode가 시각 t의 식으로 계산해 넘긴다(그림은 받은 값만 그린다).
 
@@ -124,14 +124,24 @@ const Mic: React.FC<{y: number; label: string; down: boolean; f: number; flash: 
   return (
     <div className="part mic" style={{left: 64, top: y, transform: `rotate(${4 * Math.sin(wiggle * Math.PI * 4)}deg)`}}>
       <svg width={194} height={104}>
-        <g transform={down ? '' : 'translate(0 104) scale(1 -1)'}>
-          <rect x={30} y={10} width={22} height={44} rx={7} fill={INK} />
-          <rect x={27} y={50} width={28} height={10} rx={3} fill="#555b64" />
-          <ellipse cx={41} cy={76} rx={22} ry={20} fill={GROOVE} stroke={INK} strokeWidth={4} />
-          <line x1={23} y1={70} x2={59} y2={70} stroke={INK} strokeWidth={2.5} />
-          <line x1={22} y1={80} x2={60} y2={80} stroke={INK} strokeWidth={2.5} />
+        <g transform={down ? 'translate(-8 0)' : 'translate(-8 104) scale(1 -1)'}>
+          {/* 악기용 다이내믹 마이크(로고 없음): 위에서부터 커넥터, 몸통, 고리, 망. 빛은 왼쪽 위 */}
+          <rect x={35} y={3} width={18} height={9} rx={2} fill="#8a9099" stroke={INK} strokeWidth={2} />
+          <path d="M33 12H55L57.5 50H30.5Z" fill="#2c3138" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+          <path d="M37 14H41L39.5 48H35Z" fill="#555c66" />
+          <path d="M50 14H54L56 48H52.5Z" fill="#1c2025" />
+          <rect x={28} y={50} width={32} height={8} rx={2} fill="#b4bac2" stroke={INK} strokeWidth={2.5} />
+          <path d="M27 58H61V84Q61 99 44 99Q27 99 27 84Z" fill="#c9ced4" stroke={INK} strokeWidth={3} />
+          <path d="M51 59H60V84Q60 97 48 98Q53 92 53 84Z" fill="#9aa1aa" />
+          <path d="M30 60H35V86Q35 94 39 97Q30 95 30 86Z" fill="#eef1f4" />
+          {[64, 70, 76, 82, 88, 94].map((y) => (
+            <line key={y} x1={28.5} y1={y} x2={59.5} y2={y} stroke="#6d747d" strokeWidth={1.4} />
+          ))}
+          {[33, 38, 44, 50, 55].map((x) => (
+            <line key={x} x1={x} y1={59} x2={x} y2={96} stroke="#6d747d" strokeWidth={1.4} />
+          ))}
         </g>
-        <text x={128} y={64} textAnchor="middle" fontSize={28} fontWeight={800} fill={INK} fontFamily={FONT}>
+        <text x={126} y={63} textAnchor="middle" fontSize={26} fontWeight={800} fill={INK} fontFamily={FONT}>
           {label}
         </text>
       </svg>
@@ -140,6 +150,105 @@ const Mic: React.FC<{y: number; label: string; down: boolean; f: number; flash: 
         <i style={{transform: `scale(${f})`, opacity: lit ? 1 : 0}} />
       </div>
     </div>
+  );
+};
+
+/** 스네어 드럼(14인치 × 5.5인치 비례, 조금 위에서 본 모습). 위 가죽 가운데 y 685가 기준이다.
+ *  위에서부터: 스틱, 위 후프와 가죽, 셸(옆면 세 톤), 러그와 텐션 로드, 스트레이너, 아래 후프, 스내피 줄, 바스켓 스탠드.
+ *  스틱이 치면 가죽 단면 선이 아래로 휜다(가운데 = 685 + bend, 자의 끝과 같은 자리) */
+const CX = 204;
+const RX = 150;
+const RY = 30;
+const TOP = 685;
+const BOT = 815;
+const LUGS = [20, 56, 90, 124, 160]; // 앞쪽에 보이는 러그 다섯(전체 열 개 중), 각도
+const front = (deg: number) => [CX - RX * Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)] as const;
+const Snare: React.FC<{bend: number; stick: number; headYellow: boolean}> = ({bend, stick, headYellow}) => {
+  const L = CX - RX;
+  const R = CX + RX;
+  const shell = `M${L} ${TOP}A${RX} ${RY} 0 0 0 ${R} ${TOP}L${R} ${BOT}A${RX} ${RY} 0 0 1 ${L} ${BOT}Z`;
+  const band = (y: number, h: number) => `M${L} ${y}A${RX} ${RY} 0 0 0 ${R} ${y}L${R} ${y + h}A${RX} ${RY} 0 0 1 ${L} ${y + h}Z`;
+  const metal = {light: '#eef1f4', mid: '#c3c9d0', dark: '#8d959f'};
+  return (
+    <g>
+      <defs>
+        <clipPath id="e08-shell">
+          <path d={shell} />
+        </clipPath>
+        <clipPath id="e08-head">
+          <ellipse cx={CX} cy={TOP} rx={RX - 4} ry={RY - 3} />
+        </clipPath>
+      </defs>
+      {/* 바스켓 스탠드: 받침 팔 셋이 아래 후프를 잡고, 기둥과 다리 셋이 바닥까지 */}
+      <g stroke={INK} strokeLinecap="round" fill="none">
+        <line x1={CX} y1={985} x2={128} y2={1004} strokeWidth={7} />
+        <line x1={CX} y1={985} x2={280} y2={1004} strokeWidth={7} />
+        <line x1={CX} y1={985} x2={CX + 6} y2={1000} strokeWidth={6} />
+        <line x1={CX} y1={892} x2={CX} y2={990} strokeWidth={9} />
+        <line x1={CX} y1={892} x2={CX} y2={990} strokeWidth={3} stroke="#8d959f" />
+        <path d={`M${CX} 892L96 ${BOT + 26}M${CX} 892L312 ${BOT + 26}M${CX} 892L${CX + 10} ${BOT + 30}`} strokeWidth={6} />
+      </g>
+      <rect x={CX - 14} y={884} width={28} height={18} rx={5} fill="#555c66" stroke={INK} strokeWidth={2.5} />
+      <circle cx={CX + 20} cy={893} r={7} fill="#8d959f" stroke={INK} strokeWidth={2.5} />
+      {/* 셸: 왼쪽 그늘, 가운데 밝은 면, 오른쪽 중간 톤 */}
+      <path d={shell} fill={metal.mid} />
+      <g clipPath="url(#e08-shell)">
+        <rect x={L} y={TOP - RY} width={34} height={BOT - TOP + 2 * RY + 4} fill={metal.dark} />
+        <rect x={L + 70} y={TOP - RY} width={58} height={BOT - TOP + 2 * RY + 4} fill={metal.light} />
+        <rect x={R - 44} y={TOP - RY} width={44} height={BOT - TOP + 2 * RY + 4} fill={metal.dark} />
+        {/* 셸 가운데 띠(비드) */}
+        <path d={band(TOP + 62, 6)} fill={metal.dark} opacity={0.6} />
+      </g>
+      <path d={shell} fill="none" stroke={INK} strokeWidth={3} />
+      {/* 러그와 텐션 로드 */}
+      {LUGS.map((deg) => {
+        const [x, sn] = front(deg);
+        const w = 8 + 12 * sn;
+        const yHoopTop = TOP + RY * sn + 10;
+        const yHoopBot = BOT + RY * sn - 9;
+        return (
+          <g key={deg}>
+            <line x1={x} y1={yHoopTop} x2={x} y2={TOP + 30 + RY * sn * 0.6} stroke="#6d747d" strokeWidth={4} />
+            <line x1={x} y1={TOP + 78 + RY * sn * 0.6} x2={x} y2={yHoopBot} stroke="#6d747d" strokeWidth={4} />
+            <rect x={x - w / 2} y={TOP + 28 + RY * sn * 0.6} width={w} height={52} rx={w / 2} fill={metal.light} stroke={INK} strokeWidth={2.5} />
+            <rect x={x - w / 2 + w * 0.55} y={TOP + 32 + RY * sn * 0.6} width={w * 0.3} height={44} rx={w * 0.15} fill={metal.dark} />
+          </g>
+        );
+      })}
+      {/* 스트레이너(스내피를 켜고 끄는 손잡이)와 맞은편 받침 */}
+      <rect x={R - 30} y={TOP + 44} width={20} height={40} rx={4} fill="#555c66" stroke={INK} strokeWidth={2.5} />
+      <rect x={R - 26} y={TOP + 30} width={8} height={22} rx={3} fill={metal.light} stroke={INK} strokeWidth={2} />
+      {/* 아래 후프 */}
+      <path d={band(BOT - 10, 10)} fill="#7d858f" stroke={INK} strokeWidth={2.5} />
+      {/* 스내피 줄: 아래 가죽에 붙은 철사 묶음이 후프 밑으로 보인다 */}
+      <g stroke="#6d747d" strokeWidth={1.6}>
+        {Array.from({length: 22}, (_, i) => {
+          const x = 92 + i * 10.6;
+          const y = BOT + RY * Math.sin(Math.acos((x - CX) / RX)) + 1;
+          return <line key={i} x1={x} y1={y} x2={x} y2={y + 9} />;
+        })}
+      </g>
+      <path d={`M88 ${BOT + 19}Q${CX} ${BOT + RY + 22} 320 ${BOT + 19}`} fill="none" stroke="#6d747d" strokeWidth={2} />
+      {/* 위 가죽과 후프 */}
+      <ellipse cx={CX} cy={TOP} rx={RX} ry={RY} fill="#f6f3ec" />
+      <g clipPath="url(#e08-head)">
+        <ellipse cx={CX - 34} cy={TOP - 6} rx={70} ry={10} fill="#fffdf8" />
+        {bend > 0.5 ? <ellipse cx={CX} cy={TOP + bend * 0.45} rx={40 + 2.8 * bend} ry={2 + 0.55 * bend} fill="#dcd6c8" /> : null}
+        {bend > 0.5 || headYellow ? (
+          <path d={`M${L + 10} ${TOP}Q${CX} ${TOP + 2 * bend} ${R - 10} ${TOP}`} fill="none" stroke={headYellow ? YELLOW : INK} strokeWidth={headYellow ? 8 : 4} strokeLinecap="round" />
+        ) : null}
+      </g>
+      <ellipse cx={CX} cy={TOP} rx={RX} ry={RY} fill="none" stroke={headYellow ? YELLOW : '#4b525b'} strokeWidth={7} />
+      <path d={band(TOP, 10)} fill="#7d858f" stroke={INK} strokeWidth={2.5} />
+      <ellipse cx={CX} cy={TOP} rx={RX + 3} ry={RY + 1} fill="none" stroke={INK} strokeWidth={2.5} />
+      {/* 스틱: 나무 몸통과 끝 알 */}
+      <g transform={`translate(0 ${stick})`}>
+        <line x1={300} y1={656} x2={402} y2={630} stroke={INK} strokeWidth={17} strokeLinecap="round" />
+        <line x1={300} y1={656} x2={402} y2={630} stroke="#d9b48a" strokeWidth={11} strokeLinecap="round" />
+        <line x1={318} y1={648} x2={398} y2={628} stroke="#f0d6b2" strokeWidth={3} strokeLinecap="round" />
+        <ellipse cx={296} cy={657} rx={8} ry={6} fill="#e8c9a0" stroke={INK} strokeWidth={2.5} />
+      </g>
+    </g>
   );
 };
 
@@ -174,15 +283,9 @@ export const Board: React.FC<{s: BoardState; children?: React.ReactNode}> = ({s,
         <Groove y={CY.top} f={s.topF} t={t} bundles={s.bundles[0]} />
         <Groove y={CY.bot} f={s.botF} t={t} bundles={s.bundles[1]} />
 
-        {/* 잘라 본 스네어: 벽 둘과 가죽 하나. 스틱이 치면 가죽이 아래로 휜다 */}
-        <rect x={54} y={690} width={16} height={220} rx={6} fill={INK} />
-        <rect x={338} y={690} width={16} height={220} rx={6} fill={INK} />
-        <path d={`M54 685Q204 ${685 + 2 * s.bend} 354 685`} fill="none" stroke={s.headYellow ? YELLOW : INK} strokeWidth={10} strokeLinecap="round" />
-        <g transform={`translate(0 ${stick})`}>
-          <line x1={300} y1={664} x2={392} y2={640} stroke="#555b64" strokeWidth={14} strokeLinecap="round" />
-        </g>
+        <Snare bend={s.bend} stick={stick} headYellow={!!s.headYellow} />
         {(s.rings ?? []).map(([u, size], i) => (
-          <circle key={i} cx={204} cy={headC + 40} r={40 + 120 * size * u} fill="none" stroke={INK} strokeWidth={6} opacity={0.6 * (1 - u)} />
+          <circle key={i} cx={204} cy={headC} r={40 + 120 * size * u} fill="none" stroke={INK} strokeWidth={6} opacity={0.6 * (1 - u)} />
         ))}
 
         {/* 파형 칸 셋. 그림자 없음(바닥에 붙은 것) */}
@@ -224,10 +327,10 @@ export const Board: React.FC<{s: BoardState; children?: React.ReactNode}> = ({s,
           )),
         )}
 
-        {/* 크기 막대 여덟 칸: 섞은 소리가 얼마나 두꺼운가 */}
+        {/* 크기 막대 여덟 칸: 섞은 소리가 얼마나 두꺼운가. 휴대폰 앱 버튼 기둥(x 940~)에 가리지 않게 칸 안 아래에 가로로 둔다 */}
         <g opacity={s.barOn}>
           {Array.from({length: 8}, (_, i) => (
-            <rect key={i} x={962} y={860 - 18 * i} width={26} height={14} rx={4} fill={i < Math.round(s.lit) ? (s.red ? RED : INK) : '#d5d8dd'} />
+            <rect key={i} x={684 + 30 * i} y={866} width={24} height={12} rx={4} fill={i < Math.round(s.lit) ? (s.red ? RED : INK) : '#d5d8dd'} />
           ))}
         </g>
       </svg>

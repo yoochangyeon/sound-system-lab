@@ -1,0 +1,85 @@
+/* 릴스 공용 테마: 사이트(src/styles/tokens.css)와 같은 토스식 밝은 화면.
+   1080×1920 기준. 글자는 릴스 안전 영역(위 300px ~ 아래 1240px, 좌우 120px 안쪽) 안에만 둔다.
+   그 밖은 인스타그램 상단바·하단 캡션·오른쪽 버튼이 덮는다. 검사: npx hyperframes check --safe-zone reels */
+@font-face {
+  font-family: 'Pretendard Variable';
+  src: url('./fonts/PretendardVariable.woff2') format('woff2');
+  font-weight: 45 920;
+  font-display: block;
+}
+
+:root {
+  --bg: #ffffff;
+  --bg-grey: #f2f4f6;
+  --text: #191f28;
+  --text-2: #333d4b;
+  --muted: #4e5968;
+  --faint: #8b95a1;
+  --line: #e5e8eb;
+  --accent: #3182f6;
+  --accent-soft: #e8f3ff;
+  /* 대역 색: 낮음 파랑, 가운데 초록, 높음 주황 */
+  --low: #3182f6;
+  --mid: #0a9f5c;
+  --high: #d9480f;
+  --font: 'Pretendard Variable', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+
+#root { position: relative; width: 100%; height: 100%; font-family: var(--font); color: var(--text); }
+
+/* 장면: 300~1000px. 1030~1240px은 자막 자리.
+   .scene.center는 그림을 칸의 위아래 가운데에 둔다(짧은 장면이 위로 쏠려 보이지 않게, 2026-12-11 검수) */
+.scene {
+  position: absolute; left: 0; top: 300px; width: 1080px; height: 700px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+}
+.scene.center { justify-content: center; }
+
+.kicker { font-size: 64px; font-weight: 800; letter-spacing: -0.03em; text-align: center; }
+
+/* 자막: 소리를 끄고 보는 사람을 위해 나레이션 요지를 늘 띄운다 */
+.caption {
+  position: absolute; left: 120px; width: 840px; bottom: 680px; /* 아래 끝을 안전 영역 경계(1240px)에 붙인다 */
+  padding: 28px 36px; border-radius: 40px; background: var(--text); color: #fff;
+  font-size: 50px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; text-align: center;
+}
+
+.end-card {
+  margin-top: 64px; padding: 32px 56px; border-radius: 40px; background: var(--accent); color: #fff;
+  font-size: 56px; font-weight: 800; text-align: center; letter-spacing: -0.02em;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.end-card small { font-size: 32px; font-weight: 600; opacity: 0.85; letter-spacing: 0; }
+
+/* ── 배경·전환 (2026-12-11 개편: 흰 바탕만으로는 밋밋하다는 검수 의견) ── */
+/* 배경: 옅은 그라데이션 + 흐릿한 색 덩어리 + 흐르는 파형 줄. 색은 장면의 대역 색을 따라간다(motion.js background) */
+.bg { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, #f7f9fc 0%, #ecf1f8 100%); }
+.bg .blob { position: absolute; width: 900px; height: 900px; border-radius: 50%; filter: blur(140px); opacity: 0.3; background: var(--accent); }
+.bg .b1 { left: -320px; top: -160px; }
+.bg .b2 { right: -360px; top: 640px; }
+.bg .b3 { left: -220px; bottom: -320px; }
+.bg-waves { position: absolute; inset: 0; }
+.bg-waves path { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; opacity: 0.16; }
+
+/* 카드는 흰 판 + 그림자로 배경 위에 띄운다 */
+.panel { background: #fff; box-shadow: 0 24px 60px rgba(25, 31, 40, 0.1); }
+
+/* 장면 전환: 비스듬한 색 띠가 화면을 쓸고 지나간다(motion.js wipe). 장면이 바뀌는 순간 띠가 화면을 덮는다 */
+.wipe { position: absolute; top: 0; left: -1900px; width: 1800px; height: 1920px; z-index: 50; background: var(--accent); }
+
+/* 시험음이 나는 동안 퍼지는 동심원(motion.js rings) */
+.ring {
+  position: absolute; left: 50%; top: 50%; width: 360px; height: 360px; margin: -180px 0 0 -180px;
+  border-radius: 50%; border: 6px solid currentColor; opacity: 0; pointer-events: none;
+}
+
+.caption { z-index: 40; }
+.end-card { position: relative; }
+.end-card .shine-wrap { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.end-card .shine {
+  position: absolute; top: -20%; left: -40%; width: 30%; height: 140%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+}

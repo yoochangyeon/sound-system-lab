@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>01-v2 커버</title>
+    <link rel="stylesheet" href="shared/theme.css" />
+    <style>
+      /* 릴스 커버(1080×1920). 프로필 격자는 가운데 3:4(y 240~1680)만 보이므로 모든 내용을 그 안에 둔다.
+         그림·색은 index.html 1장면과 같다(「불빛」 초록 --green #0a7548 단색: 격자에서 흰 바탕이 묻혀 2026-12-12 사용자 요청으로 바꿈). */
+      html, body { margin: 0; width: 1080px; height: 1920px; background: #0a7548; overflow: hidden; }
+      body { position: relative; font-family: "Pretendard Variable", Pretendard, sans-serif; color: #15171a; }
+      .abs { position: absolute; }
+      .lab { left: 120px; top: 330px; display: flex; align-items: center; gap: 16px; font-size: 40px; font-weight: 700; color: #cfeadd; }
+      .dot { width: 22px; height: 22px; border-radius: 50%; background: #ffbe1a; box-shadow: 0 0 0 7px rgba(255, 190, 26, 0.3); }
+      .q { left: 120px; top: 400px; font-size: 118px; font-weight: 800; line-height: 1.18; letter-spacing: -0.04em; white-space: nowrap; color: #fff; }
+      .u { color: #ffbe1a; }
+      .board { left: 60px; top: 760px; width: 960px; height: 560px; border-radius: 52px; background: #fff; border: 1px solid #e0e0e0; }
+      .chip { position: absolute; top: 56px; width: 260px; height: 220px; border-radius: 44px; background: #f1f1ef; border: 1px solid #e0e0e0;
+        display: flex; align-items: center; justify-content: center; font-size: 104px; font-weight: 800; letter-spacing: -0.04em; }
+      .chip .qm { position: absolute; right: -16px; top: -24px; width: 72px; height: 72px; border-radius: 50%; background: #ffbe1a;
+        border: 4px solid #15171a; font-size: 48px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+      .ico { position: absolute; top: 310px; width: 210px; height: 210px; display: block; overflow: visible; }
+      .mue { left: 640px; top: 1350px; width: 300px; height: 283px; }
+      .mue svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute"><defs>
+<!-- shared/character/*.svg 내용 그대로 -->
+        <symbol id="mue-base" viewBox="-6 0 212 200"><ellipse cx="100" cy="190" rx="54" ry="6" fill="#e0e0e0"/><ellipse cx="25" cy="112" rx="9" ry="13" fill="#15171a"/><ellipse cx="175" cy="112" rx="9" ry="13" fill="#15171a"/><rect x="64" y="160" width="22" height="22" rx="8" fill="#15171a"/><rect x="114" y="160" width="22" height="22" rx="8" fill="#15171a"/><rect x="30" y="28" width="140" height="140" rx="34" fill="#15171a"/><rect x="41" y="44" width="118" height="114" rx="25" fill="#c9c9c9"/><rect x="41" y="38" width="118" height="110" rx="25" fill="#f6f6f6"/><rect x="74" y="51" width="52" height="10" rx="5" fill="#14c476"/><ellipse cx="84.4" cy="95.0" rx="6.1" ry="7.9" fill="#15171a"/><circle cx="85.8" cy="92.6" r="2.3" fill="#fff"/><ellipse cx="115.6" cy="95.0" rx="6.1" ry="7.9" fill="#15171a"/><circle cx="117.1" cy="92.6" r="2.3" fill="#fff"/><path d="M93.6 107.0 Q100.0 113.4 106.4 107.0" fill="none" stroke="#15171a" stroke-width="2.9" stroke-linecap="round"/><ellipse cx="72.4" cy="103.3" rx="5.5" ry="3.1" fill="#ffb4a8" opacity=".75"/><ellipse cx="127.6" cy="103.3" rx="5.5" ry="3.1" fill="#ffb4a8" opacity=".75"/><text x="100" y="138" text-anchor="middle" font-family="Pretendard Variable,sans-serif" font-size="12.5" font-weight="800" letter-spacing="2" fill="#8a8a8a">MUTE</text></symbol>
+        <symbol id="mue-question" viewBox="-6 0 212 200"><ellipse cx="100" cy="190" rx="54" ry="6" fill="#e0e0e0"/><g transform="rotate(-7 100 182)"><ellipse cx="25" cy="112" rx="9" ry="13" fill="#15171a"/><ellipse cx="175" cy="112" rx="9" ry="13" fill="#15171a"/><rect x="64" y="160" width="22" height="22" rx="8" fill="#15171a"/><rect x="114" y="160" width="22" height="22" rx="8" fill="#15171a"/><rect x="30" y="28" width="140" height="140" rx="34" fill="#15171a"/><rect x="41" y="44" width="118" height="114" rx="25" fill="#c9c9c9"/><rect x="41" y="38" width="118" height="110" rx="25" fill="#f6f6f6"/><rect x="74" y="51" width="52" height="10" rx="5" fill="#f0443c"/><ellipse cx="84.4" cy="95.0" rx="6.1" ry="7.9" fill="#15171a"/><circle cx="86.4" cy="92.1" r="2.3" fill="#fff"/><ellipse cx="115.6" cy="95.0" rx="6.1" ry="7.9" fill="#15171a"/><circle cx="117.7" cy="92.1" r="2.3" fill="#fff"/><ellipse cx="101.8" cy="108.8" rx="3.3" ry="4.0" fill="#15171a"/><ellipse cx="72.4" cy="103.3" rx="5.5" ry="3.1" fill="#ffb4a8" opacity=".75"/><ellipse cx="127.6" cy="103.3" rx="5.5" ry="3.1" fill="#ffb4a8" opacity=".75"/><text x="100" y="138" text-anchor="middle" font-family="Pretendard Variable,sans-serif" font-size="12.5" font-weight="800" letter-spacing="2" fill="#8a8a8a">MUTE</text></g><text x="176" y="44" text-anchor="middle" font-family="Pretendard Variable,sans-serif" font-size="40" font-weight="900" fill="#ffbe1a" stroke="#15171a" stroke-width="2.5" paint-order="stroke">?</text></symbol>
+        <symbol id="mue-joy" viewBox="-6 0 212 200"><ellipse cx="100" cy="190" rx="46" ry="6" fill="#e0e0e0"/><g transform="translate(0 -6)"><ellipse cx="25" cy="96" rx="9" ry="13" fill="#15171a"/><ellipse cx="175" cy="96" rx="9" ry="13" fill="#15171a"/><rect x="64" y="160" width="22" height="22" rx="8" fill="#15171a"/><rect x="114" y="160" width="22" height="22" rx="8" fill="#15171a"/><rect x="30" y="28" width="140" height="140" rx="34" fill="#15171a"/><rect x="41" y="44" width="118" height="114" rx="25" fill="#c9c9c9"/><rect x="41" y="38" width="118" height="110" rx="25" fill="#f6f6f6"/><rect x="74" y="51" width="52" height="10" rx="5" fill="#14c476"/><path d="M77.9 96.8 Q84.4 87.6 90.8 96.8" fill="none" stroke="#15171a" stroke-width="3.3" stroke-linecap="round"/><path d="M109.2 96.8 Q115.6 87.6 122.1 96.8" fill="none" stroke="#15171a" stroke-width="3.3" stroke-linecap="round"/><path d="M89.9 105.1 Q100.0 122.6 110.1 105.1 Z" fill="#15171a"/><path d="M95.4 112.5 Q100.0 109.7 104.6 112.5 Q100.0 116.2 95.4 112.5 Z" fill="#f0443c"/><ellipse cx="72.4" cy="103.3" rx="5.5" ry="3.1" fill="#ffb4a8" opacity=".75"/><ellipse cx="127.6" cy="103.3" rx="5.5" ry="3.1" fill="#ffb4a8" opacity=".75"/><text x="100" y="138" text-anchor="middle" font-family="Pretendard Variable,sans-serif" font-size="12.5" font-weight="800" letter-spacing="2" fill="#8a8a8a">MUTE</text></g><path d="M12 58 Q4 70 12 82" fill="none" stroke="#14c476" stroke-width="5" stroke-linecap="round"/><path d="M188 58 Q196 70 188 82" fill="none" stroke="#14c476" stroke-width="5" stroke-linecap="round"/></symbol>
+        <symbol id="ico-kick" viewBox="0 0 200 210">
+          <path d="M45 170 L22 205 M155 170 L178 205" stroke="#15171a" stroke-width="8" stroke-linecap="round" />
+          <circle cx="100" cy="100" r="92" fill="#15171a" />
+          <circle cx="100" cy="100" r="76" fill="#f6f6f6" />
+          <circle cx="100" cy="100" r="56" fill="none" stroke="#dcdcd8" stroke-width="4" />
+          <g fill="#c9c9c9"><circle cx="100" cy="16" r="6"/><circle cx="184" cy="100" r="6"/><circle cx="100" cy="184" r="6"/><circle cx="16" cy="100" r="6"/><circle cx="159" cy="41" r="6"/><circle cx="159" cy="159" r="6"/><circle cx="41" cy="159" r="6"/><circle cx="41" cy="41" r="6"/></g>
+          <rect x="88" y="186" width="24" height="20" rx="5" fill="#15171a" />
+        </symbol>
+        <symbol id="ico-bass" viewBox="0 0 140 320">
+          <rect x="58" y="0" width="24" height="38" rx="7" fill="#15171a" />
+          <g fill="#15171a"><circle cx="50" cy="9" r="6"/><circle cx="50" cy="27" r="6"/><circle cx="90" cy="9" r="6"/><circle cx="90" cy="27" r="6"/></g>
+          <rect x="62" y="34" width="16" height="160" fill="#c9c9c9" stroke="#15171a" stroke-width="3" />
+          <g stroke="#8a8a8a" stroke-width="2"><path d="M62 70 H78 M62 100 H78 M62 126 H78 M62 150 H78 M62 172 H78"/></g>
+          <path d="M72 168 C40 150 12 178 24 214 C32 240 14 266 36 296 C56 320 92 318 110 296 C130 270 110 244 120 216 C132 180 104 152 72 168 Z" fill="#15171a" />
+          <rect x="50" y="222" width="40" height="12" rx="3" fill="#f6f6f6" />
+          <rect x="50" y="252" width="40" height="12" rx="3" fill="#f6f6f6" />
+          <rect x="52" y="284" width="36" height="8" rx="2" fill="#c9c9c9" />
+          <g stroke="#8a8a8a" stroke-width="1.4"><path d="M66 10 V288 M69.5 10 V288 M73 10 V288 M76.5 10 V288"/></g>
+        </symbol>
+        <!-- 일반 마이크 스탠드(세 발 + 곧은 대 + 손잡이 마이크). 로고·모델명 없음 -->
+        <symbol id="ico-mic" viewBox="0 0 200 240">
+          <path d="M100 104 V206 M100 200 L44 236 M100 200 L156 236 M100 200 V236" stroke="#15171a" stroke-width="8" stroke-linecap="round" />
+          <rect x="91" y="94" width="18" height="16" rx="4" fill="#3a3d42" />
+          <g transform="rotate(-22 100 96)">
+            <path d="M86 44 L114 44 L107 102 L93 102 Z" fill="#15171a" />
+            <rect x="80" y="2" width="40" height="46" rx="20" fill="#c9c9c9" stroke="#15171a" stroke-width="5" />
+            <path d="M84 18 H116 M83 30 H117" stroke="#8a8a8a" stroke-width="2.5" />
+          </g>
+        </symbol>
+        <symbol id="ico-bubble" viewBox="0 0 160 120">
+          <path d="M22 8 H138 Q152 8 152 22 V68 Q152 82 138 82 H62 L36 110 L42 82 H22 Q8 82 8 68 V22 Q8 8 22 8 Z" fill="#fff" stroke="#15171a" stroke-width="6" stroke-linejoin="round" />
+          <rect x="30" y="28" width="100" height="10" rx="5" fill="#15171a" /><rect x="30" y="52" width="66" height="10" rx="5" fill="#15171a" />
+        </symbol>
+        <symbol id="ico-cymbal" viewBox="0 0 200 240">
+          <path d="M100 60 V196 M100 190 L52 236 M100 190 L148 236 M100 190 V236" stroke="#15171a" stroke-width="7" stroke-linecap="round" />
+          <g transform="rotate(-8 100 60)">
+            <ellipse cx="100" cy="62" rx="94" ry="20" fill="#ffbe1a" stroke="#15171a" stroke-width="5" />
+            <ellipse cx="100" cy="62" rx="62" ry="12" fill="none" stroke="#15171a" stroke-width="2" opacity="0.3" />
+            <ellipse cx="100" cy="54" rx="20" ry="10" fill="#ffbe1a" stroke="#15171a" stroke-width="5" />
+            <rect x="95" y="36" width="10" height="14" rx="3" fill="#15171a" />
+          </g>
+        </symbol>
+        <symbol id="ico-speaker" viewBox="0 0 160 220">
+          <rect x="8" y="4" width="144" height="212" rx="16" fill="#15171a" />
+          <circle cx="80" cy="50" r="22" fill="#c9c9c9" /><circle cx="80" cy="50" r="9" fill="#15171a" />
+          <circle cx="80" cy="142" r="56" fill="#3a3d42" /><circle cx="80" cy="142" r="44" fill="#c9c9c9" /><circle cx="80" cy="142" r="17" fill="#15171a" />
+        </symbol>
+        <symbol id="ico-cloud" viewBox="0 0 300 180">
+          <g fill="#f0443c"><circle cx="80" cy="104" r="58"/><circle cx="150" cy="76" r="70"/><circle cx="222" cy="104" r="58"/><rect x="80" y="100" width="142" height="62" rx="10"/></g>
+          <text x="150" y="132" text-anchor="middle" font-family="Pretendard Variable,sans-serif" font-size="68" font-weight="900" fill="#fff">웅웅</text>
+        </symbol>
+    </defs></svg>
+    <div class="abs lab"><span class="dot"></span>EQ 숫자 읽기</div>
+    <div class="abs q">EQ의 <span class="u">100·1k·10k</span><br />무슨 숫자?</div>
+    <div class="abs board">
+      <div class="chip" style="left:45px">100<div class="qm">?</div></div>
+      <div class="chip" style="left:350px">1k<div class="qm">?</div></div>
+      <div class="chip" style="left:655px">10k<div class="qm">?</div></div>
+      <svg class="ico" style="left:70px"><use href="#ico-kick" /></svg>
+      <svg class="ico" style="left:375px"><use href="#ico-mic" /></svg>
+      <svg class="ico" style="left:680px"><use href="#ico-cymbal" /></svg>
+    </div>
+    <div class="abs mue"><svg viewBox="-6 0 212 200"><use href="#mue-question" /></svg></div>
+  </body>
+</html>

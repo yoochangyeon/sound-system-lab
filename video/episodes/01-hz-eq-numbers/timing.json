@@ -1,0 +1,13 @@
+{
+  "lead": 0.25,
+  "tail": 0.35,
+  "toneGap": 0.2,
+  "scenes": [
+    { "id": "s1", "voice": "a-s1" },
+    { "id": "s2", "voice": "a-s2" },
+    { "id": "s3", "voice": "a-s3", "tone": "a-100hz" },
+    { "id": "s4", "voice": "a-s4", "tone": "a-1khz" },
+    { "id": "s5", "voice": "a-s5", "tone": "a-10khz" },
+    { "id": "s6", "voice": "a-s6", "tail": 0.8 }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "01-hz-eq-numbers-v2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "HYPERFRAMES_NO_TELEMETRY=1 npx --yes hyperframes@0.10.34 preview",
+    "check": "HYPERFRAMES_NO_TELEMETRY=1 npx --yes hyperframes@0.10.34 check",
+    "render": "HYPERFRAMES_NO_TELEMETRY=1 npx --yes hyperframes@0.10.34 render --resolution portrait-1440p --video-bitrate 16M --include-outside-files"
+  }
+}

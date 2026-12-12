@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>01-v2 Hz와 EQ 숫자</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="shared/motion.js"></script>
+    <link rel="stylesheet" href="shared/theme.css" />
+    <style>
+      /* 「불빛」(docs/prd.md 10장). shared/theme.css는 01편이 쓰므로 이 편에서만 덮어쓴다(원고 「확인할 것」 4).
+         바탕은 #f9f9f9 단색 한 장, 판은 흰 면 + 1px 선 또는 먹색 면, 그림자 없음(video/CLAUDE.md 「화면 규칙」).
+         영역: 위 데드존 0~220 / 제목 240~360 / 주 그림 400~1280(무게중심 y 900 언저리) / 자막 1310~1450 / 아래 데드존 1480~ */
+      :root { --text: #15171a; --text-2: #15171a; --muted: #55595f; --green: #0a7548; --green-hi: #14c476; --red: #f0443c; --yellow: #ffbe1a; }
+      html, body { background: #f9f9f9; }
+      .panel { background: #fff; box-shadow: none; border: 1px solid #e0e0e0; }
+      .ink { background: var(--text); color: #fff; border: none; }
+      .abs { position: absolute; }
+      section.sc { position: absolute; inset: 0; }
+      .pan { position: absolute; inset: 0; }
+      svg.ico { display: block; overflow: visible; }
+
+      /* 제목 A안: 띠 없이 글자만. 위 줄 불빛 점 + 라벨, 아래 질문(핵심 단어에 노랑 밑줄) */
+      #title { position: absolute; left: 0; top: 0; width: 1080px; height: 380px; z-index: 30; }
+      #title .lab { position: absolute; left: 120px; top: 244px; height: 32px; display: flex; align-items: center; gap: 12px;
+        font-size: 30px; font-weight: 700; color: #555b64; }
+      #tdot { width: 16px; height: 16px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 5px rgba(240, 68, 60, 0.18); }
+      #title .q { position: absolute; left: 120px; top: 288px; font-size: 60px; font-weight: 800; color: var(--text); letter-spacing: -0.03em; white-space: nowrap; }
+      #title .u { background: linear-gradient(transparent 62%, var(--yellow) 62%, var(--yellow) 92%, transparent 92%); }
+
+      /* 자막: 바탕 위 먹색 글자 두 줄, 핵심 단어만 노랑 형광펜 */
+      .caption { position: absolute; left: 120px; width: 840px; top: 1310px; bottom: auto; height: 140px; padding: 2px 0 0; border-radius: 0;
+        background: none; color: var(--text); font-size: 52px; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; text-align: center; z-index: 40; }
+      .caption mark { color: var(--text); background: linear-gradient(var(--yellow), var(--yellow)) no-repeat 0 0 / 100% 100%; padding: 0 8px; border-radius: 10px; }
+
+      .mue { position: absolute; }
+      .mue svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+      #strip { position: absolute; left: 120px; top: 1140px; width: 840px; height: 110px; z-index: 6; }
+
+      /* 1 */
+      #eqboard { left: 120px; top: 430px; width: 840px; height: 540px; border-radius: 48px; }
+      .chip { position: absolute; top: 50px; width: 220px; height: 220px; border-radius: 44px; background: #f1f1ef; border: 1px solid #e0e0e0;
+        display: flex; align-items: center; justify-content: center; font-size: 92px; font-weight: 800; letter-spacing: -0.04em; }
+      .chip .qm { position: absolute; right: -18px; top: -24px; width: 68px; height: 68px; border-radius: 50%; background: var(--yellow);
+        border: 4px solid var(--text); font-size: 46px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+      .sil { position: absolute; top: 300px; width: 200px; height: 200px; opacity: 0.3; }
+
+      /* 2 */
+      #wv2 { left: 60px; top: 420px; width: 960px; height: 310px; border-radius: 44px; }
+      .card { position: absolute; top: 770px; height: 260px; border-radius: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .card .big { font-size: 104px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+      .card .sub { font-size: 46px; font-weight: 700; margin-top: 14px; }
+
+      /* 3~5: 먹색 판 하나로 통일, 대역 색은 작은 불빛 점 */
+      .wv { left: 60px; top: 410px; width: 960px; height: 210px; border-radius: 40px; }
+      .wv .lamp { position: absolute; left: 48px; top: 52px; width: 34px; height: 34px; border-radius: 50%; }
+      .wv .hz { position: absolute; left: 100px; top: 30px; font-size: 76px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; }
+      .wv .per { position: absolute; left: 102px; top: 124px; font-size: 40px; font-weight: 700; color: #c9c9c9; }
+      .wv svg { position: absolute; left: 450px; top: 30px; }
+      .pill { position: absolute; padding: 10px 28px; border-radius: 999px; background: #fff; border: 3px solid var(--text); color: var(--text); font-size: 36px; font-weight: 800; z-index: 8; white-space: nowrap; }
+      .rings { position: absolute; width: 0; height: 0; }
+      .rings .ring { width: 340px; height: 340px; margin: -170px 0 0 -170px; border-width: 8px; }
+
+      /* 6~7 */
+      .eqp { border-radius: 40px; }
+      .eqp svg { position: absolute; left: 0; top: 0; }
+      #ctl { left: 60px; top: 880px; width: 650px; height: 290px; border-radius: 40px; }
+      #ctl .lab { position: absolute; left: 215px; top: 40px; font-size: 54px; font-weight: 900; }
+      #tog { position: absolute; left: 345px; top: 40px; width: 130px; height: 76px; border-radius: 38px; background: #c9c9c9; }
+      #tog i { position: absolute; left: 7px; top: 7px; width: 62px; height: 62px; border-radius: 50%; background: #fff; }
+      #readout { position: absolute; left: 492px; top: 50px; white-space: nowrap; font-size: 42px; font-weight: 800; }
+      #track { position: absolute; left: 240px; top: 200px; width: 400px; height: 16px; border-radius: 8px; background: #dcdcd8; }
+      #fill { position: absolute; left: 0; top: 0; width: 0; height: 16px; border-radius: 8px; background: var(--green-hi); }
+      #thumb { position: absolute; left: -26px; top: -18px; width: 52px; height: 52px; border-radius: 50%; background: #fff; border: 7px solid var(--text); }
+
+      /* 8 */
+      .lohi { position: absolute; top: 1010px; font-size: 48px; font-weight: 800; }
+    </style>
+  </head>
+  <body>
+    <!-- 뮤(video/shared/character/*.svg 그대로)와 물건 그림. 로고·모델명 없음 -->
+    <svg width="0" height="0" style="position:absolute">
+      <defs>
+<!-- shared/character/*.svg 내용 그대로 -->
+        <symbol id="mue-base" viewBox="-6 0 212 200"><ellipse cx="100" cy="190" rx="54" ry="6" fill="#e0e0e0"/><ellipse cx="25" cy="112" rx="9" ry="13" fill="#15171a"/><ellipse cx="175" cy="112" rx="9" ry="13" fill="#15171a"/><rect x="64" y="160" width="22" height="22" rx="8" fill="#15171a"/><rect x="114" y="160" width="22" height="22" rx="8" fill="#15171a"/><rect x="30" y="28" width="140" height="140" rx="34" fill="#15171a"/><rect x="41" y="44" width="118" height="114" rx="25" fill="#c9c9c9"/><rect x="41" y="38" width="118" height="110" rx="25" fill="#f6f6f6"/><rect x="74" y="51" width="52" height="10" rx="5" fill="#14c476"/><ellipse cx="84.4" cy="95.0" rx="6.1" ry="7.9" fill="#15171a"/><circle cx="85.8" cy="92.6" r="2.3" fill="#fff"/><ellipse cx="115.6" cy="95.0" rx="6.1" ry="7.9" fill="#15171a"/><circle cx="117.1" cy="92.6" r="2.3" fill="#fff"/><path d="M93.6 107.0 Q100.0 113.4 106.4 107.0" fill="none" stroke="#15171a" stroke-width="2.9" stroke-linecap="round"/><ellipse cx="72.4" cy="103.3" rx="5.5" ry="3.1" fill="#ffb4a8" opacity=".75"/><ellipse cx="127.6" cy="103.3" rx="5.5" ry="3.1" fill="#ffb4a8" opacity=".75"/><text x="100" y="138" text-anchor="middle" font-family="Pretendard Variable,sans-serif" font-size="12.5" font-weight="800" letter-spacing="2" fill="#8a8a8a">MUTE</text></symbol>
+        <symbol id="mue-question" viewBox="-6 0 212 200"><ellipse cx="100" cy="190" rx="54" ry="6" fill="#e0e0e0"/><g transform="rotate(-7 100 182)"><ellipse cx="25" cy="112" rx="9" ry="13" fill="#15171a"/><ellipse cx="175" cy="112" rx="9" ry="13" fill="#15171a"/><rect x="64" y="160" width="22" height="22" rx="8" fill="#15171a"/><rect x="114" y="160" width="22" height="22" rx="8" fill="#15171a"/><rect x="30" y="28" width="140" height="140" rx="34" fill="#15171a"/><rect x="41" y="44" width="118" height="114" rx="25" fill="#c9c9c9"/><rect x="41" y="38" width="118" height="110" rx="25" fill="#f6f6f6"/><rect x="74" y="51" width="52" height="10" rx="5" fill="#f0443c"/><ellipse cx="84.4" cy="95.0" rx="6.1" ry="7.9" fill="#15171a"/><circle cx="86.4" cy="92.1" r="2.3" fill="#fff"/><ellipse cx="115.6" cy="95.0" rx="6.1" ry="7.9" fill="#15171a"/><circle cx="117.7" cy="92.1" r="2.3" fill="#fff"/><ellipse cx="101.8" cy="108.8" rx="3.3" ry="4.0" fill="#15171a"/><ellipse cx="72.4" cy="103.3" rx="5.5" ry="3.1" fill="#ffb4a8" opacity=".75"/><ellipse cx="127.6" cy="103.3" rx="5.5" ry="3.1" fill="#ffb4a8" opacity=".75"/><text x="100" y="138" text-anchor="middle" font-family="Pretendard Variable,sans-serif" font-size="12.5" font-weight="800" letter-spacing="2" fill="#8a8a8a">MUTE</text></g><text x="176" y="44" text-anchor="middle" font-family="Pretendard Variable,sans-serif" font-size="40" font-weight="900" fill="#ffbe1a" stroke="#15171a" stroke-width="2.5" paint-order="stroke">?</text></symbol>
+        <symbol id="mue-joy" viewBox="-6 0 212 200"><ellipse cx="100" cy="190" rx="46" ry="6" fill="#e0e0e0"/><g transform="translate(0 -6)"><ellipse cx="25" cy="96" rx="9" ry="13" fill="#15171a"/><ellipse cx="175" cy="96" rx="9" ry="13" fill="#15171a"/><rect x="64" y="160" width="22" height="22" rx="8" fill="#15171a"/><rect x="114" y="160" width="22" height="22" rx="8" fill="#15171a"/><rect x="30" y="28" width="140" height="140" rx="34" fill="#15171a"/><rect x="41" y="44" width="118" height="114" rx="25" fill="#c9c9c9"/><rect x="41" y="38" width="118" height="110" rx="25" fill="#f6f6f6"/><rect x="74" y="51" width="52" height="10" rx="5" fill="#14c476"/><path d="M77.9 96.8 Q84.4 87.6 90.8 96.8" fill="none" stroke="#15171a" stroke-width="3.3" stroke-linecap="round"/><path d="M109.2 96.8 Q115.6 87.6 122.1 96.8" fill="none" stroke="#15171a" stroke-width="3.3" stroke-linecap="round"/><path d="M89.9 105.1 Q100.0 122.6 110.1 105.1 Z" fill="#15171a"/><path d="M95.4 112.5 Q100.0 109.7 104.6 112.5 Q100.0 116.2 95.4 112.5 Z" fill="#f0443c"/><ellipse cx="72.4" cy="103.3" rx="5.5" ry="3.1" fill="#ffb4a8" opacity=".75"/><ellipse cx="127.6" cy="103.3" rx="5.5" ry="3.1" fill="#ffb4a8" opacity=".75"/><text x="100" y="138" text-anchor="middle" font-family="Pretendard Variable,sans-serif" font-size="12.5" font-weight="800" letter-spacing="2" fill="#8a8a8a">MUTE</text></g><path d="M12 58 Q4 70 12 82" fill="none" stroke="#14c476" stroke-width="5" stroke-linecap="round"/><path d="M188 58 Q196 70 188 82" fill="none" stroke="#14c476" stroke-width="5" stroke-linecap="round"/></symbol>
+        <symbol id="ico-kick" viewBox="0 0 200 210">
+          <path d="M45 170 L22 205 M155 170 L178 205" stroke="#15171a" stroke-width="8" stroke-linecap="round" />
+          <circle cx="100" cy="100" r="92" fill="#15171a" />
+          <circle cx="100" cy="100" r="76" fill="#f6f6f6" />
+          <circle cx="100" cy="100" r="56" fill="none" stroke="#dcdcd8" stroke-width="4" />
+          <g fill="#c9c9c9"><circle cx="100" cy="16" r="6"/><circle cx="184" cy="100" r="6"/><circle cx="100" cy="184" r="6"/><circle cx="16" cy="100" r="6"/><circle cx="159" cy="41" r="6"/><circle cx="159" cy="159" r="6"/><circle cx="41" cy="159" r="6"/><circle cx="41" cy="41" r="6"/></g>
+          <rect x="88" y="186" width="24" height="20" rx="5" fill="#15171a" />
+        </symbol>
+        <symbol id="ico-bass" viewBox="0 0 140 320">
+          <rect x="58" y="0" width="24" height="38" rx="7" fill="#15171a" />
+          <g fill="#15171a"><circle cx="50" cy="9" r="6"/><circle cx="50" cy="27" r="6"/><circle cx="90" cy="9" r="6"/><circle cx="90" cy="27" r="6"/></g>
+          <rect x="62" y="34" width="16" height="160" fill="#c9c9c9" stroke="#15171a" stroke-width="3" />
+          <g stroke="#8a8a8a" stroke-width="2"><path d="M62 70 H78 M62 100 H78 M62 126 H78 M62 150 H78 M62 172 H78"/></g>
+          <path d="M72 168 C40 150 12 178 24 214 C32 240 14 266 36 296 C56 320 92 318 110 296 C130 270 110 244 120 216 C132 180 104 152 72 168 Z" fill="#15171a" />
+          <rect x="50" y="222" width="40" height="12" rx="3" fill="#f6f6f6" />
+          <rect x="50" y="252" width="40" height="12" rx="3" fill="#f6f6f6" />
+          <rect x="52" y="284" width="36" height="8" rx="2" fill="#c9c9c9" />
+          <g stroke="#8a8a8a" stroke-width="1.4"><path d="M66 10 V288 M69.5 10 V288 M73 10 V288 M76.5 10 V288"/></g>
+        </symbol>
+        <!-- 일반 마이크 스탠드(세 발 + 곧은 대 + 손잡이 마이크). 로고·모델명 없음 -->
+        <symbol id="ico-mic" viewBox="0 0 200 240">
+          <path d="M100 104 V206 M100 200 L44 236 M100 200 L156 236 M100 200 V236" stroke="#15171a" stroke-width="8" stroke-linecap="round" />
+          <rect x="91" y="94" width="18" height="16" rx="4" fill="#3a3d42" />
+          <g transform="rotate(-22 100 96)">
+            <path d="M86 44 L114 44 L107 102 L93 102 Z" fill="#15171a" />
+            <rect x="80" y="2" width="40" height="46" rx="20" fill="#c9c9c9" stroke="#15171a" stroke-width="5" />
+            <path d="M84 18 H116 M83 30 H117" stroke="#8a8a8a" stroke-width="2.5" />
+          </g>
+        </symbol>
+        <symbol id="ico-bubble" viewBox="0 0 160 120">
+          <path d="M22 8 H138 Q152 8 152 22 V68 Q152 82 138 82 H62 L36 110 L42 82 H22 Q8 82 8 68 V22 Q8 8 22 8 Z" fill="#fff" stroke="#15171a" stroke-width="6" stroke-linejoin="round" />
+          <rect x="30" y="28" width="100" height="10" rx="5" fill="#15171a" /><rect x="30" y="52" width="66" height="10" rx="5" fill="#15171a" />
+        </symbol>
+        <symbol id="ico-cymbal" viewBox="0 0 200 240">
+          <path d="M100 60 V196 M100 190 L52 236 M100 190 L148 236 M100 190 V236" stroke="#15171a" stroke-width="7" stroke-linecap="round" />
+          <g transform="rotate(-8 100 60)">
+            <ellipse cx="100" cy="62" rx="94" ry="20" fill="#ffbe1a" stroke="#15171a" stroke-width="5" />
+            <ellipse cx="100" cy="62" rx="62" ry="12" fill="none" stroke="#15171a" stroke-width="2" opacity="0.3" />
+            <ellipse cx="100" cy="54" rx="20" ry="10" fill="#ffbe1a" stroke="#15171a" stroke-width="5" />
+            <rect x="95" y="36" width="10" height="14" rx="3" fill="#15171a" />
+          </g>
+        </symbol>
+        <symbol id="ico-speaker" viewBox="0 0 160 220">
+          <rect x="8" y="4" width="144" height="212" rx="16" fill="#15171a" />
+          <circle cx="80" cy="50" r="22" fill="#c9c9c9" /><circle cx="80" cy="50" r="9" fill="#15171a" />
+          <circle cx="80" cy="142" r="56" fill="#3a3d42" /><circle cx="80" cy="142" r="44" fill="#c9c9c9" /><circle cx="80" cy="142" r="17" fill="#15171a" />
+        </symbol>
+        <symbol id="ico-cloud" viewBox="0 0 300 180">
+          <g fill="#f0443c"><circle cx="80" cy="104" r="58"/><circle cx="150" cy="76" r="70"/><circle cx="222" cy="104" r="58"/><rect x="80" y="100" width="142" height="62" rx="10"/></g>
+          <text x="150" y="132" text-anchor="middle" font-family="Pretendard Variable,sans-serif" font-size="68" font-weight="900" fill="#fff">웅웅</text>
+        </symbol>
+      </defs>
+    </svg>
+
+    <div id="root" data-composition-id="main" data-start="0" data-duration="56.66" data-width="1080" data-height="1920">
+      <!-- 제목(A안): 불빛 점은 빨강으로 시작해 8장면 정리 끝에 초록 -->
+      <div id="title"><div class="lab"><span id="tdot"></span>EQ 숫자 읽기</div><div class="q">EQ의 <span class="u">100 · 1k · 10k</span>, 무슨 숫자?</div></div>
+
+      <!-- 주파수 띠: 20 Hz ~ 20 kHz, 점이 지금 다루는 칸으로 옮겨 간다 -->
+      <svg id="strip" viewBox="0 0 840 110">
+        <rect x="10" y="30" width="820" height="60" rx="30" fill="#fff" stroke="#e0e0e0" stroke-width="1" />
+        <g id="cells"></g>
+        <circle id="sdot" cx="217" cy="12" r="12" fill="#15171a" />
+      </svg>
+
+      <!-- 뮤(2~5·8 장면) -->
+      <div id="mueR" class="mue"><svg viewBox="-6 0 212 200"><use href="#mue-base" /></svg></div>
+
+      <!-- 1. 질문 -->
+      <section id="s1" class="clip sc" data-start="0.00" data-duration="5.48">
+        <div id="eqboard" class="abs panel">
+          <div class="chip" style="left:50px">100<div class="qm">?</div></div>
+          <div class="chip" style="left:310px">1k<div class="qm">?</div></div>
+          <div class="chip" style="left:570px">10k<div class="qm">?</div></div>
+          <svg class="sil ico" style="left:60px"><use href="#ico-kick" /></svg>
+          <svg class="sil ico" style="left:320px"><use href="#ico-mic" /></svg>
+          <svg class="sil ico" style="left:580px"><use href="#ico-cymbal" /></svg>
+        </div>
+        <div id="mue1" class="mue" style="left:640px; top:930px; width:318px; height:300px"><svg viewBox="-6 0 212 200"><use href="#mue-question" /></svg></div>
+      </section>
+      <div id="c1" class="clip caption" data-start="0.00" data-duration="5.48">EQ에 적힌 <mark>100 · 1k · 10k</mark><br />무슨 숫자일까요?</div>
+
+      <!-- 2. Hz와 k -->
+      <section id="s2" class="clip sc" data-start="5.48" data-duration="6.20">
+        <div class="pan">
+          <div id="wv2" class="abs panel">
+            <svg width="880" height="190" viewBox="0 0 880 190" style="position:absolute;left:40px;top:26px;overflow:visible">
+              <line x1="0" y1="95" x2="880" y2="95" stroke="#e0e0e0" stroke-width="3" />
+              <path id="w2path" fill="none" stroke="#15171a" stroke-width="9" stroke-linecap="round" />
+            </svg>
+            <svg width="880" height="50" viewBox="0 0 880 50" style="position:absolute;left:40px;top:236px;overflow:visible" data-layout-allow-occlusion>
+              <path d="M2 4 V36 M878 4 V36 M2 20 H350 M530 20 H878" stroke="#55595f" stroke-width="4" />
+              <text x="440" y="36" text-anchor="middle" font-family="Pretendard Variable,sans-serif" font-size="44" font-weight="800" fill="#15171a">1초</text>
+            </svg>
+          </div>
+          <div id="k-hz" class="card panel" style="left:60px; width:500px"><div class="big">Hz</div><div class="sub">1초에 떠는 횟수</div></div>
+          <div id="k-k" class="card panel" style="left:590px; width:250px"><div class="big">1k</div><div class="sub">= 1,000</div></div>
+        </div>
+      </section>
+      <div id="c2" class="clip caption" data-start="5.48" data-duration="6.20"><mark>Hz</mark>: 1초에 떠는 횟수<br /><mark>k</mark>: 천(1k = 1,000 Hz)</div>
+
+      <!-- 3~5. 대역마다 물건 그림 -->
+      <section id="s3" class="clip sc band" data-start="11.68" data-duration="7.76" data-band="low">
+        <div class="pan">
+          <div class="wv abs ink"><div class="lamp" style="background:#fff"></div><div class="hz">100 Hz</div><div class="per">1초에 100번</div><svg width="480" height="150" viewBox="0 0 480 150"><path fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" /></svg></div>
+          <div class="pill" style="left:540px; top:378px">이어폰으로 들어 보세요</div>
+          <svg class="ico obj abs" style="left:110px; top:650px; width:420px; height:441px"><use href="#ico-kick" /></svg>
+          <svg class="ico obj abs" style="left:580px; top:680px; width:160px; height:366px; transform:rotate(16deg)"><use href="#ico-bass" /></svg>
+          <div class="rings" style="left:320px; top:860px; color:#15171a"><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+        </div>
+      </section>
+      <div id="c3" class="clip caption" data-start="11.68" data-duration="7.76"><mark>100</mark> = 1초에 100번<br />킥 드럼·베이스의 <mark>낮은 소리</mark></div>
+
+      <section id="s4" class="clip sc band" data-start="19.44" data-duration="7.04" data-band="mid">
+        <div class="pan">
+          <div class="wv abs ink"><div class="lamp" style="background:#14c476"></div><div class="hz">1k Hz</div><div class="per">1초에 1,000번</div><svg width="480" height="150" viewBox="0 0 480 150"><path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" /></svg></div>
+          <div class="pill" style="left:740px; top:378px">들어 보세요</div>
+          <svg class="ico obj abs" style="left:110px; top:650px; width:370px; height:444px"><use href="#ico-mic" /></svg>
+          <svg class="ico obj abs" style="left:480px; top:660px; width:280px; height:210px"><use href="#ico-bubble" /></svg>
+          <div class="rings" style="left:295px; top:800px; color:#0a7548"><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+        </div>
+      </section>
+      <div id="c4" class="clip caption" data-start="19.44" data-duration="7.04"><mark>1k</mark> = 1,000 Hz<br />말이 또렷해지는 <mark>중음역대</mark></div>
+
+      <section id="s5" class="clip sc band" data-start="26.48" data-duration="7.36" data-band="high">
+        <div class="pan">
+          <div class="wv abs ink"><div class="lamp" style="background:#ffbe1a"></div><div class="hz">10k Hz</div><div class="per">1초에 10,000번</div><svg width="480" height="150" viewBox="0 0 480 150"><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" /></svg></div>
+          <div class="pill" style="left:740px; top:378px">들어 보세요</div>
+          <svg class="ico obj abs" style="left:120px; top:660px; width:420px; height:504px"><use href="#ico-cymbal" /></svg>
+          <div class="rings" style="left:330px; top:790px; color:#ffbe1a"><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+        </div>
+      </section>
+      <div id="c5" class="clip caption" data-start="26.48" data-duration="7.36"><mark>10k</mark> = 10,000 Hz<br />심벌이 반짝이는 <mark>고음역대</mark></div>
+
+      <!-- 6. 현장: 말씀이 웅웅 -->
+      <section id="s6" class="clip sc" data-start="33.84" data-duration="6.36">
+        <div class="pan">
+          <svg id="cloud6" class="ico abs" style="left:70px; top:420px; width:420px; height:252px"><use href="#ico-cloud" /></svg>
+          <div id="eq6" class="eqp abs panel" style="left:520px; top:430px; width:480px; height:250px"><svg class="eqsvg" width="480" height="250" viewBox="0 0 800 417"></svg></div>
+          <svg class="ico abs" style="left:80px; top:720px; width:340px; height:408px"><use href="#ico-mic" /></svg>
+          <svg id="spk6" class="ico abs" style="left:430px; top:800px; width:230px; height:316px"><use href="#ico-speaker" /></svg>
+          <div class="rings" style="left:545px; top:960px; color:#f0443c"><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+          <div id="mue6" class="mue" style="left:660px; top:830px; width:300px; height:283px"><svg viewBox="-6 0 212 200"><use href="#mue-question" /></svg></div>
+        </div>
+      </section>
+      <div id="c6" class="clip caption" data-start="33.84" data-duration="6.36">목소리가 <mark>웅웅</mark>거리면<br /><mark>100 Hz 아래</mark>가 너무 많은 것</div>
+
+      <!-- 7. 현장: HPF로 100 아래를 깎는다 -->
+      <section id="s7" class="clip sc" data-start="40.20" data-duration="9.00">
+        <div class="pan">
+          <div id="eq7" class="eqp abs panel" style="left:60px; top:420px; width:960px; height:420px"><svg class="eqsvg" width="960" height="420" viewBox="0 0 800 350"></svg></div>
+          <svg id="cloud7" class="ico abs" style="left:110px; top:440px; width:240px; height:144px"><use href="#ico-cloud" /></svg>
+          <div id="ctl" class="abs panel">
+            <svg class="ico abs" style="left:36px; top:40px; width:170px; height:204px"><use href="#ico-mic" /></svg>
+            <div class="lab">HPF</div>
+            <div id="tog"><i></i></div>
+            <div id="readout">꺼짐</div>
+            <div id="track"><div id="fill"></div><div id="thumb"></div></div>
+          </div>
+          <div class="rings" style="left:181px; top:1022px; color:#0a7548"><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+          <div id="mue7q" class="mue" style="left:710px; top:940px; width:230px; height:217px"><svg viewBox="-6 0 212 200"><use href="#mue-question" /></svg></div>
+          <div id="mue7j" class="mue" style="left:710px; top:940px; width:230px; height:217px"><svg viewBox="-6 0 212 200"><use href="#mue-joy" /></svg></div>
+        </div>
+      </section>
+      <div id="c7" class="clip caption" data-start="40.20" data-duration="9.00"><mark>HPF</mark> 켜고 100 아래 깎기<br />HPF: 아래를 통째로 깎는 스위치</div>
+
+      <!-- 8. 정리: 주파수 띠가 가운데로 올라오고 칸 위에 물건 -->
+      <section id="s8" class="clip sc" data-start="49.20" data-duration="5.96">
+        <svg class="ico abs" style="left:237px; top:600px; width:200px; height:210px"><use href="#ico-kick" /></svg>
+        <svg class="ico abs" style="left:497px; top:580px; width:186px; height:223px"><use href="#ico-mic" /></svg>
+        <svg class="ico abs" style="left:744px; top:570px; width:200px; height:240px"><use href="#ico-cymbal" /></svg>
+        <svg id="arrow8" class="abs" style="left:120px; top:950px" width="840" height="50" viewBox="0 0 840 50">
+          <path id="arrowLine" d="M20 25 H800" stroke="#15171a" stroke-width="10" stroke-linecap="round" fill="none" />
+          <path id="arrowHead" d="M780 5 L815 25 L780 45" stroke="#15171a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+        </svg>
+        <div class="lohi" style="left:130px">낮은 소리</div>
+        <div class="lohi" style="right:130px">높은 소리</div>
+      </section>
+      <div id="c8" class="clip caption" data-start="49.20" data-duration="5.96">숫자가 작으면 <mark>낮은 소리</mark><br />크면 <mark>높은 소리</mark></div>
+
+      <!-- 9. 끝 화면: 뮤와 계정 이름만(사이트 주소 없음) -->
+      <section id="s9" class="clip sc" data-start="55.16" data-duration="1.50">
+        <div id="mue9" class="mue" style="left:290px; top:560px; width:500px; height:472px"><svg viewBox="-6 0 212 200"><use href="#mue-base" /></svg></div>
+      </section>
+      <div id="c9" class="clip caption" data-start="55.16" data-duration="1.50">뮤트 좀 풀어주세요<br />unmute_please_</div>
+
+      <div id="wipe" class="wipe"></div>
+
+      <!-- 소리. 시각은 tools/timing.py가 채운다 -->
+      <audio id="a-s1" src="assets/voice/v3/s1.mp3" data-start="0.25" data-duration="4.88"></audio>
+      <audio id="a-s2" src="assets/voice/v3/s2.mp3" data-start="5.73" data-duration="5.60"></audio>
+      <audio id="a-s3" src="assets/voice/v3/s3.mp3" data-start="11.93" data-duration="5.76"></audio>
+      <audio id="a-100hz" src="assets/tone/100hz.mp3" data-volume="0.45" data-start="17.89" data-duration="1.20"></audio>
+      <audio id="a-s4" src="assets/voice/v3/s4.mp3" data-start="19.69" data-duration="5.04"></audio>
+      <audio id="a-1khz" src="assets/tone/1khz.mp3" data-volume="0.3" data-start="24.93" data-duration="1.20"></audio>
+      <audio id="a-s5" src="assets/voice/v3/s5.mp3" data-start="26.73" data-duration="5.36"></audio>
+      <audio id="a-10khz" src="assets/tone/10khz.mp3" data-volume="0.55" data-start="32.29" data-duration="1.20"></audio>
+      <audio id="a-s6" src="assets/voice/v3/s6.mp3" data-start="34.09" data-duration="5.76"></audio>
+      <audio id="a-s7" src="assets/voice/v3/s7.mp3" data-start="40.45" data-duration="8.40"></audio>
+      <audio id="a-s8" src="assets/voice/v3/s8.mp3" data-start="49.45" data-duration="5.36"></audio>
+      <!-- 효과음: 나레이션 기준으로 미리 맞춘 파일이라 볼륨 1. 시험음 앞뒤 0.3초에는 두지 않는다 -->
+      <audio id="x-pop1" src="assets/sfx/pop.mp3" data-start="3.00" data-duration="0.48"></audio>
+      <audio id="x-whoosh1" src="assets/sfx/whoosh.mp3" data-start="5.08" data-duration="2.00"></audio>
+      <audio id="x-pop2" src="assets/sfx/pop.mp3" data-start="6.38" data-duration="0.48"></audio>
+      <audio id="x-pop3" src="assets/sfx/pop.mp3" data-start="9.33" data-duration="0.48"></audio>
+      <audio id="x-whoosh2" src="assets/sfx/whoosh.mp3" data-start="33.69" data-duration="2.00"></audio>
+      <audio id="x-click1" src="assets/sfx/click.mp3" data-start="41.20" data-duration="0.48"></audio>
+      <audio id="x-click2" src="assets/sfx/click.mp3" data-start="42.40" data-duration="0.48"></audio>
+      <audio id="x-whoosh3" src="assets/sfx/whoosh.mp3" data-start="48.80" data-duration="2.00"></audio>
+      <audio id="x-ding" src="assets/sfx/ding.mp3" data-start="54.00" data-duration="2.00"></audio>
+    </div>
+
+    <script>
+      const INK = '#15171a', GREEN = '#0a7548', GREEN_HI = '#14c476', RED = '#f0443c', YELLOW = '#ffbe1a';
+      const BAND = { low: { f: 100, cycles: 3, fill: INK, txt: '#fff' }, mid: { f: 1000, cycles: 9, fill: GREEN, txt: '#fff' }, high: { f: 10000, cycles: 30, fill: YELLOW, txt: INK } };
+      const ORDER = ['low', 'mid', 'high'], LABEL = { low: '100', mid: '1k', high: '10k' };
+      const ns = 'http://www.w3.org/2000/svg';
+      const mk = (parent, tag, attrs, text) => {
+        const e = document.createElementNS(ns, tag);
+        for (const k in attrs) e.setAttribute(k, attrs[k]);
+        if (text) e.textContent = text;
+        parent.appendChild(e);
+        return e;
+      };
+      const FONT = 'Pretendard Variable,sans-serif';
+
+      // 주파수 띠: 20 Hz ~ 20 kHz를 로그로 편다
+      const sx = (f) => 40 + 760 * Math.log10(f / 20) / 3;
+      const cells = document.getElementById('cells');
+      for (const b of ORDER) {
+        const x = sx(BAND[b].f);
+        mk(cells, 'rect', { id: 'cell-' + b, x: x - 92, y: 34, width: 184, height: 52, rx: 26, fill: '#f1f1ef' });
+        mk(cells, 'text', { id: 'ct-' + b, x, y: 72, 'text-anchor': 'middle', 'font-size': 36, 'font-weight': 800, fill: INK, 'font-family': FONT }, LABEL[b]);
+      }
+      mk(cells, 'text', { x: 14, y: 108, 'font-size': 28, 'font-weight': 700, fill: '#55595f', 'font-family': FONT }, '20');
+      mk(cells, 'text', { x: 826, y: 108, 'text-anchor': 'end', 'font-size': 28, 'font-weight': 700, fill: '#55595f', 'font-family': FONT }, '20k');
+
+      // EQ 곡선: p = 0이면 100 아래가 솟아 있고(웅웅), p = 1이면 HPF로 꺾여 내려간다
+      const eqx = (f) => 30 + 740 * Math.log10(f / 20) / 3;
+      function eqPanel(svg, h, fs) {
+        const mid = (h - fs - 20) / 2 + 10;
+        mk(svg, 'line', { x1: 30, y1: mid, x2: 770, y2: mid, stroke: '#e0e0e0', 'stroke-width': 3 });
+        for (const b of ORDER) {
+          const x = eqx(BAND[b].f);
+          mk(svg, 'line', { x1: x, y1: 20, x2: x, y2: h - fs - 24, stroke: '#efefed', 'stroke-width': 3 });
+          mk(svg, 'text', { x, y: h - 16, 'text-anchor': 'middle', 'font-size': fs, 'font-weight': 800, fill: '#55595f', 'font-family': FONT }, LABEL[b]);
+        }
+        const path = mk(svg, 'path', { fill: 'none', stroke: RED, 'stroke-width': 9, 'stroke-linecap': 'round' });
+        const top = 30, bottom = h - fs - 34;
+        return (p) => {
+          let d = '';
+          for (let i = 0; i <= 120; i++) {
+            const f = 20 * Math.pow(1000, i / 120);
+            const low = 1 / (1 + Math.pow(f / 110, 3));
+            const y = mid + (-(mid - top) * (1 - p) + (bottom - mid) * p) * low;
+            d += (i ? 'L' : 'M') + eqx(f).toFixed(1) + ' ' + y.toFixed(1);
+          }
+          path.setAttribute('d', d);
+          path.setAttribute('stroke', gsap.utils.interpolate(RED, GREEN, p));
+        };
+      }
+      const draw6 = eqPanel(document.querySelector('#eq6 .eqsvg'), 417, 50);
+      const draw7 = eqPanel(document.querySelector('#eq7 .eqsvg'), 350, 40);
+      draw6(0); draw7(0);
+      // 100 Hz 아래 칸 표시(6: 빨강 = 많다, 7: 초록 = 깎았다)
+      const lowZone = (svg, h, fs, color, label, id) => {
+        const g = mk(svg, 'g', { id, opacity: 0 });
+        mk(g, 'rect', { x: 30, y: 20, width: eqx(100) - 30, height: h - fs - 44, rx: 14, fill: color, 'fill-opacity': 0.14 });
+        if (label) mk(g, 'text', { x: (30 + eqx(100)) / 2, y: 70, 'text-anchor': 'middle', 'font-size': 36, 'font-weight': 800, fill: color, 'font-family': FONT }, label);
+      };
+      lowZone(document.querySelector('#eq6 .eqsvg'), 417, 50, RED, '', 'zone6');
+      lowZone(document.querySelector('#eq7 .eqsvg'), 350, 40, GREEN, '깎임', 'zone7');
+
+      const S = (sel) => parseFloat(document.querySelector(sel).dataset.start);
+      const D = (sel) => parseFloat(document.querySelector(sel).dataset.duration);
+      const [t1, t2, t3, t4, t5, t6, t7, t8, t9] = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => S('#s' + i));
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const pop = { opacity: 0, y: 40, duration: 0.4, ease: 'power3.out' };
+
+      // 주제가 바뀌는 곳만 먹색 띠가 쓸고, 같은 흐름은 옆으로 밀린다
+      UP.wipe(tl, '#wipe', t2, INK);
+      UP.wipe(tl, '#wipe', t6, INK);
+      UP.wipe(tl, '#wipe', t8, INK);
+
+      gsap.set(['#strip', '#mueR', '#mue7j'], { autoAlpha: 0 });
+
+      // 장면 사이 밀기: 나가는 장면은 왼쪽으로, 들어오는 장면은 오른쪽에서 반쯤 보인 채 들어온다
+      const slideIn = (id, t) => tl.fromTo(id + ' .pan', { x: 260, opacity: 0.35 }, { x: 0, opacity: 1, duration: 0.4, ease: 'power3.out', immediateRender: false }, t);
+      const slideOut = (id, t) => tl.to(id + ' .pan', { x: -260, opacity: 0.35, duration: 0.3, ease: 'power2.in' }, t - 0.3);
+
+      // 1: 0초부터 제목·칩·실루엣·뮤(갸웃)가 보인다(썸네일) → 칩 통통 → 물음표 → 뮤 깡충
+      tl.to('#mue1', { rotation: -6, transformOrigin: '50% 95%', duration: 0.5, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 0.3);
+      tl.to('#s1 .chip', { y: -30, duration: 0.22, yoyo: true, repeat: 1, stagger: 0.28, ease: 'power2.out' }, 1.5);
+      tl.to('#s1 .sil', { opacity: 0.6, duration: 0.3, stagger: 0.28 }, 1.6);
+      tl.fromTo('#s1 .qm', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, stagger: 0.12, ease: 'back.out(3)', immediateRender: true }, 3.0);
+      tl.to('#mue1', { y: -36, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.out' }, 4.4);
+
+      // 2: 1초 칸 안에서 파형이 떤다 → Hz 카드 → 1k 카드(「케이는」에 맞춤) → 주파수 띠
+      const w2 = { ph: 0 }, w2path = document.getElementById('w2path');
+      const drawW2 = () => w2path.setAttribute('d', UP.wavePath(8, w2.ph, 75, 880, 190));
+      tl.to(w2, { ph: -Math.PI * 14, duration: D('#s2'), ease: 'none', onUpdate: drawW2 }, t2);
+      drawW2();
+      tl.from('#k-hz', { ...pop, x: -60 }, t2 + 0.9);
+      tl.to('#mueR', { y: -20, duration: 0.18, yoyo: true, repeat: 1, ease: 'power2.out' }, t2 + 2.4);
+      tl.from('#k-k', { ...pop, x: 60, scale: 0.8 }, t2 + 3.85);
+      tl.set("#mueR", { left: 848, top: 830, width: 160, height: 151 }, t2);
+      tl.to('#mueR', { autoAlpha: 1, duration: 0.01 }, t2);
+      tl.fromTo('#strip', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power3.out', immediateRender: false }, t2 + 5.0);
+      slideOut('#s2', t3);
+
+      // 3~5: 점이 칸으로 → 물건 그림 → 「1초에 N번」 → 시험음 동안 파형이 커지고 동심원
+      tl.set('#mueR', { left: 770, top: 930, width: 200, height: 189 }, t3);
+      [['#s3', '#a-100hz', 'low'], ['#s4', '#a-1khz', 'mid'], ['#s5', '#a-10khz', 'high']].forEach(([id, toneId, b], k) => {
+        const t0 = S(id), tone = S(toneId), len = D(id), B = BAND[b];
+        const path = document.querySelector(id + ' .wv path');
+        const st = { ph: 0, amp: 42 };
+        const draw = () => path.setAttribute('d', UP.wavePath(B.cycles, st.ph, st.amp, 480, 150));
+        tl.to(st, { ph: -Math.PI * 10, duration: len, ease: 'none', onUpdate: draw }, t0);
+        draw();
+        slideIn(id, t0);
+        tl.to('#sdot', { attr: { cx: sx(B.f) }, duration: 0.6, ease: 'power3.inOut' }, t0);
+        tl.to('#cell-' + b, { attr: { fill: B.fill }, duration: 0.3 }, t0 + 0.3);
+        tl.to('#ct-' + b, { attr: { fill: B.txt }, duration: 0.3 }, t0 + 0.3);
+        tl.from(id + ' .obj', { opacity: 0, y: 50, scale: 0.8, duration: 0.45, stagger: 0.2, ease: 'back.out(1.8)' }, t0 + 0.6);
+        tl.from(id + ' .per', { opacity: 0, x: -30, duration: 0.35, ease: 'power2.out' }, t0 + 1.9);
+        tl.to('#mueR', { y: -20, duration: 0.18, yoyo: true, repeat: 1, ease: 'power2.out' }, t0 + 2.0);
+        tl.to(id + ' .obj', { y: -24, duration: 0.2, yoyo: true, repeat: 1, stagger: 0.15, ease: 'power2.out' }, t0 + 3.5);
+        tl.from(id + ' .pill', { opacity: 0, scale: 0.6, duration: 0.35, ease: 'back.out(2)' }, tone - 0.6);
+        tl.to(st, { amp: 68, duration: 0.25, ease: 'power2.out', onUpdate: draw }, tone);
+        tl.to(st, { amp: 42, duration: 0.3, ease: 'power2.in', onUpdate: draw }, tone + 0.95);
+        tl.to(id + ' .obj', { scale: 1.05, duration: 0.25, yoyo: true, repeat: 3, ease: 'sine.inOut' }, tone);
+        UP.rings(tl, id + ' .ring', tone);
+        if (k < 2) slideOut(id, t0 + len);
+      });
+
+      // 6: 먹색 띠가 쓸고 → 마이크·스피커·뮤(갸웃) → 웅웅 구름이 부풀고 스피커가 떤다 → 솟은 곡선 → 100 아래 칸이 빨갛게
+      tl.set(['#strip', '#mueR'], { autoAlpha: 0 }, t6);
+      tl.from('#cloud6', { opacity: 0, scale: 0.3, transformOrigin: '50% 80%', duration: 0.5, ease: 'back.out(2)' }, t6 + 0.5);
+      tl.to('#cloud6', { scale: 1.1, x: 8, duration: 0.15, yoyo: true, repeat: 7, ease: 'sine.inOut' }, t6 + 1.1);
+      tl.to('#spk6', { scale: 1.05, duration: 0.15, yoyo: true, repeat: 7, ease: 'sine.inOut' }, t6 + 1.1);
+      UP.rings(tl, '#s6 .ring', t6 + 1.1);
+      tl.from('#eq6', { opacity: 0, x: 80, duration: 0.4, ease: 'power3.out' }, t6 + 2.4);
+      tl.to('#zone6', { opacity: 1, duration: 0.3, yoyo: true, repeat: 3, ease: 'sine.inOut' }, t6 + 3.6);
+      tl.to('#mue6', { rotation: 5, transformOrigin: '50% 95%', duration: 0.2, yoyo: true, repeat: 5, ease: 'sine.inOut' }, t6 + 4.2);
+      slideOut('#s6', t7);
+
+      // 7(9초): 밀려 들어와 → 1.0 HPF 켜기 → 2.2 슬라이더와 곡선 꺾임 → 3.4 100 Hz → 4.6 구름 사라짐 → 5.8 뮤 기쁨 → 7.0 「깎임」 칸
+      slideIn('#s7', t7);
+      const eqs = { p: 0 };
+      tl.to('#tog', { backgroundColor: GREEN_HI, duration: 0.25 }, t7 + 1.0);
+      tl.to('#tog i', { x: 54, duration: 0.25, ease: 'power2.out' }, t7 + 1.0);
+      tl.set('#readout', { textContent: '켜짐' }, t7 + 1.0);
+      tl.to('#thumb', { x: 215, duration: 1.2, ease: 'power2.inOut' }, t7 + 2.2);
+      tl.to('#fill', { width: 215, duration: 1.2, ease: 'power2.inOut' }, t7 + 2.2);
+      tl.to(eqs, { p: 1, duration: 1.2, ease: 'power2.inOut', onUpdate: () => draw7(eqs.p) }, t7 + 2.2);
+      tl.set('#readout', { textContent: '100 Hz' }, t7 + 3.4);
+      tl.from('#readout', { scale: 0.6, duration: 0.3, ease: 'back.out(3)', immediateRender: false }, t7 + 3.4);
+      tl.to('#cloud7', { scale: 0, opacity: 0, duration: 0.5, ease: 'back.in(2)' }, t7 + 4.6);
+      tl.to('#mue7q', { autoAlpha: 0, duration: 0.15 }, t7 + 5.8);
+      tl.fromTo('#mue7j', { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, transformOrigin: '50% 95%', duration: 0.4, ease: 'back.out(2.5)', immediateRender: false }, t7 + 5.8);
+      UP.rings(tl, '#s7 .ring', t7 + 5.8);
+      tl.to('#zone7', { opacity: 1, duration: 0.4, ease: 'power2.out' }, t7 + 7.0);
+
+      // 8: 먹색 띠가 쓸고 → 주파수 띠가 가운데로, 칸 위에 물건 → 화살표·「낮은 소리」 → 물건 통통 → 「높은 소리」 → 제목 불빛 초록(딩)
+      tl.set('#strip', { autoAlpha: 1, y: -310 }, t8);
+      tl.set('#mueR', { autoAlpha: 1, left: 741, top: 1088, width: 200, height: 189 }, t8);
+      tl.fromTo('#arrowLine', { attr: { 'stroke-dasharray': 800, 'stroke-dashoffset': 800 } }, { attr: { 'stroke-dashoffset': 0 }, duration: 1.4, ease: 'power2.inOut', immediateRender: true }, t8 + 1.2);
+      tl.from('#arrowHead', { opacity: 0, x: -30, duration: 0.3, immediateRender: true }, t8 + 2.5);
+      tl.from('#s8 .lohi', { opacity: 0, y: 20, duration: 0.3, stagger: 2.5, immediateRender: true }, t8 + 1.2);
+      tl.to('#s8 .ico', { y: -24, duration: 0.2, yoyo: true, repeat: 1, stagger: 0.2, ease: 'power2.out' }, t8 + 2.6);
+      tl.to('#tdot', { backgroundColor: GREEN_HI, boxShadow: '0 0 0 5px rgba(20,196,118,0.22)', duration: 0.25 }, t8 + 4.8);
+      tl.fromTo('#tdot', { scale: 1 }, { scale: 1.8, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, t8 + 4.8);
+      tl.to('#mueR', { y: -24, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.out' }, t8 + 4.8);
+
+      // 9: 제목을 걷고, 뮤가 가운데
+      tl.to('#title', { y: -40, autoAlpha: 0, duration: 0.3, ease: 'power2.in' }, t9);
+      tl.set(['#strip', '#mueR'], { autoAlpha: 0 }, t9);
+      tl.from('#mue9', { scale: 0.8, y: 30, transformOrigin: '50% 95%', duration: 0.45, ease: 'back.out(2.5)', immediateRender: false }, t9);
+
+      // 자막: 살짝 올라오고 형광펜이 왼쪽에서 칠해진다. 첫 자막은 썸네일이므로 0초에 다 칠해져 있다
+      document.querySelectorAll('.caption:not(#c1)').forEach((c) => {
+        const t = parseFloat(c.dataset.start);
+        tl.from(c, { opacity: 0, y: 24, duration: 0.3, ease: 'power2.out', immediateRender: false }, t);
+        const m = c.querySelectorAll('mark');
+        if (m.length) tl.fromTo(m, { backgroundSize: '0% 100%' }, { backgroundSize: '100% 100%', duration: 0.35, stagger: 0.3, ease: 'power2.out', immediateRender: false }, t + 0.35);
+      });
+
+      window.__timelines['main'] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

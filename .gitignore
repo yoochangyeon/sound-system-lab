@@ -35,3 +35,6 @@ qa-reports/
 # 릴스 영상: 렌더 결과와 HyperFrames 작업 파일
 video/out/
 video/episodes/*/.hyperframes/
+
+# 릴스 영상: 버린 녹음·음악(video/CLAUDE.md 「파일과 용량」)
+video/episodes/*/assets/_unused/

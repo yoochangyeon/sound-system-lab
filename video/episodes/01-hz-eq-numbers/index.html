@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>01 Hz와 EQ 숫자</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="shared/motion.js"></script>
+    <link rel="stylesheet" href="shared/theme.css" />
+    <style>
+      /* 1. 훅 */
+      .chips { display: flex; gap: 24px; margin-top: 56px; }
+      .chip {
+        width: 240px; height: 240px; border-radius: 44px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        font-size: 96px; font-weight: 800; letter-spacing: -0.04em; color: var(--text);
+      }
+      .chip small { font-size: 34px; font-weight: 700; color: var(--muted); margin-top: 6px; letter-spacing: 0; }
+      .q { font-size: 180px; font-weight: 800; color: var(--accent); margin-top: 24px; line-height: 1; }
+
+      /* 2. Hz와 k */
+      .wave-card { position: relative; width: 840px; padding: 28px 30px; border-radius: 44px; color: var(--accent); }
+      .wave-card svg { display: block; overflow: visible; }
+      .peak-count {
+        position: absolute; right: 34px; bottom: 14px; font-size: 56px; font-weight: 800; color: var(--accent);
+        letter-spacing: -0.03em;
+      }
+      .eq-line { font-size: 68px; font-weight: 800; letter-spacing: -0.03em; margin-top: 44px; text-align: center; }
+      .eq-line b { color: var(--accent); }
+      .s2-body { position: relative; display: flex; flex-direction: column; align-items: center; }
+      .k-cards { position: absolute; top: 20px; display: flex; flex-direction: column; gap: 24px; }
+      .k-card { width: 720px; padding: 26px 0; border-radius: 40px; text-align: center; }
+      .k-card .big { font-size: 104px; line-height: 1.1; font-weight: 800; color: var(--accent); letter-spacing: -0.04em; }
+      .k-card .sub { font-size: 52px; font-weight: 700; color: var(--text-2); margin-top: 4px; }
+
+      /* 3~6. 주파수 지도: 장면 3부터 끝까지 맨 위에 남고, 점이 낮은 쪽에서 높은 쪽으로 옮겨 간다 */
+      .map { position: absolute; left: 120px; top: 300px; width: 840px; z-index: 5; }
+      .pan { display: flex; flex-direction: column; align-items: center; margin-top: 190px; }
+      .band-label { margin-top: 32px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+      .band-label .hz { font-size: 130px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
+      .band-label .what { font-size: 52px; font-weight: 700; color: var(--text-2); }
+      .listen {
+        position: absolute; right: 24px; top: -30px; padding: 14px 32px; border-radius: 999px; font-size: 38px; font-weight: 700;
+        background: var(--text); color: #fff; z-index: 2;
+      }
+      .outro-line { font-size: 72px; font-weight: 800; letter-spacing: -0.03em; text-align: center; line-height: 1.3; margin-top: 230px; }
+      .outro-line .lo { color: var(--low); }
+      .outro-line .hi { color: var(--high); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="44.25" data-width="1080" data-height="1920">
+      <!-- 배경: 영상 내내 깔린다 -->
+      <div id="bg" class="bg">
+        <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+        <svg class="bg-waves" width="1080" height="1920" viewBox="0 0 1080 1920"><path /><path /><path /><path /></svg>
+      </div>
+
+      <!-- 1. 훅: EQ 숫자 -->
+      <section id="s1" class="clip scene center" data-start="0.00" data-duration="6.12">
+        <div class="kicker">EQ에 적힌 이 숫자들</div>
+        <div class="chips">
+          <div class="chip panel"><span>100</span><small>LOW</small></div>
+          <div class="chip panel"><span>1k</span><small>MID</small></div>
+          <div class="chip panel"><span>10k</span><small>HIGH</small></div>
+        </div>
+        <div class="q">?</div>
+      </section>
+      <div id="c1" class="clip caption" data-start="0.00" data-duration="6.12">EQ에 적힌 100, 1k, 10k<br />무슨 숫자일까요?</div>
+
+      <!-- 2. Hz와 k: 1초 동안 파형을 그리며 떨린 횟수를 센다 -->
+      <section id="s2" class="clip scene center" data-start="6.12" data-duration="8.12">
+        <div class="kicker">Hz(헤르츠) = 1초에 떨리는 횟수</div>
+        <div class="s2-body">
+        <div class="wave-card panel" style="margin-top: 40px">
+          <svg id="w2" width="780" height="220" viewBox="0 0 780 220">
+            <line x1="0" y1="100" x2="780" y2="100" stroke="#d1d6db" stroke-width="3" />
+            <path id="w2path" fill="none" stroke="#3182f6" stroke-width="8" stroke-linecap="round" />
+            <circle id="w2dot" cx="0" cy="100" r="0" fill="#3182f6" />
+            <line x1="0" y1="205" x2="780" y2="205" stroke="#8b95a1" stroke-width="3" />
+            <line x1="2" y1="193" x2="2" y2="217" stroke="#8b95a1" stroke-width="3" />
+            <line x1="778" y1="193" x2="778" y2="217" stroke="#8b95a1" stroke-width="3" />
+          </svg>
+          <div style="text-align:center;font-size:40px;font-weight:700;color:var(--muted);margin-top:8px">← 1초 →</div>
+          <div id="pc" class="peak-count">0번</div>
+        </div>
+        <div id="s2line" class="eq-line">1초에 8번 떨리면 <b>8 Hz</b></div>
+        <div id="s2k" class="k-cards">
+          <div class="k-card panel"><div class="big">1k</div><div class="sub">= 1,000 Hz</div></div>
+          <div class="k-card panel"><div class="big">10k</div><div class="sub">= 10,000 Hz</div></div>
+        </div>
+        </div>
+      </section>
+      <div id="c2" class="clip caption" data-start="6.12" data-duration="8.12">Hz는 1초에 떨리는 횟수<br />k는 천, 1k = 1,000 Hz</div>
+
+      <!-- 3~5. 대역별 -->
+      <div id="map" class="map"><svg class="axis" width="840" height="160" viewBox="0 0 960 170"></svg></div>
+
+      <section id="s3" class="clip scene band" data-start="14.24" data-duration="8.32" data-band="low">
+        <div class="pan">
+          <div class="wave-card panel" style="color: var(--low)"><svg class="bw" width="780" height="200" viewBox="0 0 880 300" preserveAspectRatio="none"><path fill="none" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke" /></svg><div class="listen">♪ 100 Hz 들어 보세요</div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+          <div class="band-label"><div class="hz" style="color: var(--low)">0 Hz</div><div class="what">킥 드럼 · 베이스</div></div>
+        </div>
+      </section>
+      <div id="c3" class="clip caption" data-start="14.24" data-duration="8.32">1초에 100번<br />묵직한 낮은 소리</div>
+
+      <section id="s4" class="clip scene band" data-start="22.56" data-duration="7.12" data-band="mid">
+        <div class="pan">
+          <div class="wave-card panel" style="color: var(--mid)"><svg class="bw" width="780" height="200" viewBox="0 0 880 300" preserveAspectRatio="none"><path fill="none" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke" /></svg><div class="listen">♪ 1 kHz 들어 보세요</div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+          <div class="band-label"><div class="hz" style="color: var(--mid)">0 Hz</div><div class="what">1 kHz · 목소리의 가운데</div></div>
+        </div>
+      </section>
+      <div id="c4" class="clip caption" data-start="22.56" data-duration="7.12">1초에 1,000번<br />목소리가 자리 잡은 가운데 높이</div>
+
+      <section id="s5" class="clip scene band" data-start="29.68" data-duration="7.20" data-band="high">
+        <div class="pan">
+          <div class="wave-card panel" style="color: var(--high)"><svg class="bw" width="780" height="200" viewBox="0 0 880 300" preserveAspectRatio="none"><path fill="none" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke" /></svg><div class="listen">♪ 10 kHz 들어 보세요</div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+          <div class="band-label"><div class="hz" style="color: var(--high)">0 Hz</div><div class="what">10 kHz · 심벌의 반짝임</div></div>
+        </div>
+      </section>
+      <div id="c5" class="clip caption" data-start="29.68" data-duration="7.20">1초에 10,000번<br />반짝이는 높은 소리</div>
+
+      <!-- 6. 정리 -->
+      <section id="s6" class="clip scene" data-start="36.88" data-duration="7.37">
+        <div class="outro-line">숫자가 작으면 <span class="lo">낮은 소리</span><br />크면 <span class="hi">높은 소리</span></div>
+        <div class="end-card">뮤트 좀 풀어주세요<small>unmute-please.vercel.app</small><span class="shine-wrap"><span class="shine"></span></span></div>
+      </section>
+      <div id="c6" class="clip caption" data-start="36.88" data-duration="7.37">이것만 알아도<br />EQ가 보이기 시작해요</div>
+
+      <!-- 장면 전환 띠 -->
+      <div id="wipe" class="wipe"></div>
+
+      <!-- 소리: 나레이션과 확인용 톤. 시각은 tools/timing.py가 채운다 -->
+      <audio id="a-s1" src="assets/voice/s1.mp3" data-start="0.25" data-duration="5.52"></audio>
+      <audio id="a-s2" src="assets/voice/s2.mp3" data-start="6.37" data-duration="7.52"></audio>
+      <audio id="a-s3" src="assets/voice/s3.mp3" data-start="14.49" data-duration="6.32"></audio>
+      <audio id="a-100hz" src="assets/tone/100hz.mp3" data-volume="0.45" data-start="21.01" data-duration="1.20"></audio>
+      <audio id="a-s4" src="assets/voice/s4.mp3" data-start="22.81" data-duration="5.12"></audio>
+      <audio id="a-1khz" src="assets/tone/1khz.mp3" data-volume="0.3" data-start="28.13" data-duration="1.20"></audio>
+      <audio id="a-s5" src="assets/voice/s5.mp3" data-start="29.93" data-duration="5.20"></audio>
+      <audio id="a-10khz" src="assets/tone/10khz.mp3" data-volume="0.4" data-start="35.33" data-duration="1.20"></audio>
+      <audio id="a-s6" src="assets/voice/s6.mp3" data-start="37.13" data-duration="6.32"></audio>
+    </div>
+
+    <script>
+      const COLORS = { low: '#3182f6', mid: '#0a9f5c', high: '#d9480f' };
+      const BANDS = { low: { f: 100, cycles: 3 }, mid: { f: 1000, cycles: 10 }, high: { f: 10000, cycles: 34 } };
+      const ORDER = ['low', 'mid', 'high'];
+      const LABEL = { low: '100', mid: '1k', high: '10k' };
+
+      // 로그 주파수 지도(20 Hz ~ 20 kHz). 점·글자는 장면 3~6이 같이 쓴다
+      const fx = (f) => 40 + ((Math.log10(f) - Math.log10(20)) / 3) * 880;
+      (function drawAxis(svg) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const el = (tag, attrs, text) => {
+          const e = document.createElementNS(ns, tag);
+          for (const k in attrs) e.setAttribute(k, attrs[k]);
+          if (text) e.textContent = text;
+          svg.appendChild(e);
+          return e;
+        };
+        el('rect', { x: 40, y: 70, width: 880, height: 20, rx: 10, fill: '#dde3ea' });
+        el('text', { x: 40, y: 150, 'font-size': 32, fill: '#4e5968', 'font-weight': 700 }, '← 낮은 소리');
+        el('text', { x: 920, y: 150, 'font-size': 32, fill: '#4e5968', 'font-weight': 700, 'text-anchor': 'end' }, '높은 소리 →');
+        for (const b of ORDER) {
+          const x = fx(BANDS[b].f);
+          el('text', { x, y: 36, 'font-size': 34, fill: '#4e5968', 'font-weight': 800, 'text-anchor': 'middle', id: 'lab-' + b }, LABEL[b]);
+          el('circle', { cx: x, cy: 80, r: 0, fill: COLORS[b], id: 'ghost-' + b });
+        }
+        el('circle', { cx: fx(100), cy: 80, r: 0, fill: COLORS.low, id: 'mdot' });
+      })(document.querySelector('#map .axis'));
+      document.querySelectorAll('.band').forEach((s) => s.querySelector('.bw path').setAttribute('stroke', COLORS[s.dataset.band]));
+
+      // 시각은 장면·소리의 data-start에서 읽는다. 시간표는 tools/timing.py가 timing.json대로 고친다
+      const S = (sel) => parseFloat(document.querySelector(sel).dataset.start);
+      const D = (sel) => parseFloat(document.querySelector(sel).dataset.duration);
+      const total = D('#root');
+      const t2 = S('#s2'), t3 = S('#s3'), t4 = S('#s4'), t5 = S('#s5'), t6 = S('#s6');
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const pop = { opacity: 0, y: 40, duration: 0.45, ease: 'power3.out' };
+
+      // 배경: 장면마다 대역 색과 파형 빽빽함이 바뀐다
+      UP.background(tl, total, [
+        { t: 0, color: '#3182f6', cycles: 3 },
+        { t: t2, color: '#3182f6', cycles: 5 },
+        { t: t3, color: COLORS.low, cycles: 2 },
+        { t: t4, color: COLORS.mid, cycles: 6 },
+        { t: t5, color: COLORS.high, cycles: 16 },
+        { t: t6, color: '#3182f6', cycles: 4 },
+      ]);
+
+      // 전환: 1→2, 2→3, 5→6은 띠가 쓸고 지나간다. 3→4→5는 화면이 옆으로 넘어간다
+      UP.wipe(tl, '#wipe', t2, '#3182f6');
+      UP.wipe(tl, '#wipe', t3, COLORS.low);
+      UP.wipe(tl, '#wipe', t6, '#3182f6');
+
+      // 1: 첫 프레임이 썸네일이므로 제목·숫자 칩은 0초부터 보인다
+      tl.to('#s1 .chip', { y: -14, duration: 0.9, yoyo: true, repeat: 5, stagger: 0.18, ease: 'sine.inOut' }, 0);
+      tl.to('#s1 .chip', { scale: 1.12, backgroundColor: '#e8f3ff', color: '#3182f6', duration: 0.3, yoyo: true, repeat: 1, stagger: 0.55, ease: 'power2.out' }, 1.1);
+      tl.from('#s1 .q', { opacity: 0, scale: 0.3, rotation: -25, duration: 0.6, ease: 'back.out(2.5)' }, 3.6);
+      tl.to('#s1 .q', { rotation: 8, duration: 0.25, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 4.3);
+
+      // 2: 펜 끝 점이 1초 길이를 지나가며 파형을 그리고, 떨린 횟수를 센다
+      const w2 = { p: 0 };
+      const w2path = document.getElementById('w2path'), w2dot = document.getElementById('w2dot'), pc = document.getElementById('pc');
+      const drawW2 = () => {
+        w2path.setAttribute('d', UP.wavePath(8, 0, 80, 780, 200, w2.p));
+        w2dot.setAttribute('cx', (w2.p * 780).toFixed(1));
+        w2dot.setAttribute('cy', (100 - 80 * Math.sin(2 * Math.PI * 8 * w2.p)).toFixed(1));
+        // 마루(위 꼭짓점)를 지날 때마다 1번
+        pc.textContent = Math.max(0, Math.min(8, Math.floor((w2.p - 1 / 32) * 8) + 1)) + '번';
+      };
+      tl.from('#s2 .kicker', pop, t2 + 0.05);
+      tl.from('#s2 .wave-card', { ...pop, scale: 0.92 }, t2 + 0.2);
+      tl.fromTo(w2dot, { attr: { r: 0 } }, { attr: { r: 16 }, duration: 0.3, ease: 'back.out(2)', immediateRender: false }, t2 + 0.5);
+      tl.fromTo(w2, { p: 0 }, { p: 1, duration: 2.4, ease: 'none', onUpdate: drawW2 }, t2 + 0.64);
+      tl.from('#pc', { opacity: 0, scale: 0.5, duration: 0.3, ease: 'back.out(2)' }, t2 + 0.64);
+      tl.to('#pc', { scale: 1.25, duration: 0.2, yoyo: true, repeat: 1 }, t2 + 3.04);
+      tl.from('#s2line', pop, t2 + 3.1);
+      tl.to(['#s2 .wave-card', '#s2line'], { opacity: 0, y: -40, duration: 0.35, ease: 'power2.in' }, t2 + 4.5);
+      tl.from('#s2k .k-card', { opacity: 0, x: (i) => (i ? 300 : -300), duration: 0.5, ease: 'power3.out', stagger: 0.25 }, t2 + 4.8);
+
+      // 3~6: 지도
+      tl.fromTo('#map', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, t3);
+      tl.from('#map', { y: -30, duration: 0.5, ease: 'power3.out' }, t3 + 0.05);
+      tl.fromTo('#mdot', { attr: { r: 0 } }, { attr: { r: 26 }, duration: 0.5, ease: 'back.out(2.5)', immediateRender: false }, t3 + 0.3);
+      tl.to('#lab-low', { attr: { fill: '#191f28' }, scale: 1.2, svgOrigin: fx(100) + ' 36', duration: 0.3 }, t3 + 0.3);
+      // 점이 다음 대역으로 미끄러지고, 지나온 자리에 작은 점이 남는다
+      [[t4, 'low', 'mid'], [t5, 'mid', 'high']].forEach(([t, from, to]) => {
+        tl.fromTo('#mdot', { attr: { cx: fx(BANDS[from].f) }, fill: COLORS[from] },
+          { attr: { cx: fx(BANDS[to].f) }, fill: COLORS[to], duration: 0.7, ease: 'power3.inOut', immediateRender: false }, t);
+        tl.fromTo('#ghost-' + from, { attr: { r: 0 } }, { attr: { r: 14 }, duration: 0.3, immediateRender: false }, t + 0.1);
+        tl.to('#lab-' + to, { attr: { fill: '#191f28' }, scale: 1.2, svgOrigin: fx(BANDS[to].f) + ' 36', duration: 0.3 }, t + 0.5);
+      });
+
+      // 3~5: 파형 → 숫자가 올라감 → 톤 구간에 파형이 커지고 동심원이 퍼진다
+      [['#s3', '#a-100hz', 'low'], ['#s4', '#a-1khz', 'mid'], ['#s5', '#a-10khz', 'high']].forEach(([id, toneId, b], k) => {
+        const t0 = S(id), tone = S(toneId), len = D(id);
+        const path = document.querySelector(id + ' .bw path');
+        const st = { drift: 0, ph: 0, amp: 0 };
+        const draw = () => path.setAttribute('d', UP.wavePath(BANDS[b].cycles, st.drift + st.ph, st.amp));
+        tl.to(st, { drift: -Math.PI * 12, duration: len, ease: 'none', onUpdate: draw }, t0);
+        draw();
+        // 들어오기: 첫 대역은 띠 뒤에서, 다음 대역은 오른쪽에서 밀려 들어온다
+        if (k === 0) tl.from(id + ' .wave-card', { ...pop, scale: 0.9 }, t0 + 0.1);
+        else tl.from(id + ' .pan', { x: 420, opacity: 0, duration: 0.5, ease: 'power3.out' }, t0);
+        tl.to(st, { amp: 110, duration: 0.8, ease: 'power2.out', onUpdate: draw }, t0 + 0.6);
+        tl.from(id + ' .band-label', pop, t0 + 1.0);
+        UP.countUp(tl, document.querySelector(id + ' .hz'), BANDS[b].f, t0 + 1.0, 1.4, (v) => v.toLocaleString('en-US') + ' Hz');
+        tl.from(id + ' .listen', { opacity: 0, scale: 0.6, duration: 0.4, ease: 'back.out(2)' }, tone - 0.5);
+        // 톤: 파형이 커지고 흐르며, 카드가 숨 쉬고, 동심원이 퍼지고, 배경이 밝아진다
+        tl.to(st, { amp: 140, duration: 0.25, ease: 'power2.out', onUpdate: draw }, tone);
+        tl.to(st, { ph: -Math.PI * 8, duration: 1.2, ease: 'none', onUpdate: draw }, tone);
+        tl.to(st, { amp: 110, duration: 0.35, ease: 'power2.in', onUpdate: draw }, tone + 1.0);
+        tl.to(id + ' .wave-card', { scale: 1.06, duration: 0.3, yoyo: true, repeat: 3, ease: 'sine.inOut' }, tone);
+        tl.to(id + ' .listen', { scale: 1.1, duration: 0.3, yoyo: true, repeat: 3, ease: 'sine.inOut' }, tone);
+        UP.rings(tl, id + ' .ring', tone);
+        tl.to('#bg .blob', { opacity: 0.48, duration: 0.3, yoyo: true, repeat: 3, ease: 'sine.inOut' }, tone);
+        // 나가기: 다음 대역이 있으면 왼쪽으로 밀려 나간다
+        if (k < 2) tl.to(id + ' .pan', { x: -420, opacity: 0, duration: 0.35, ease: 'power2.in' }, t0 + len - 0.35);
+      });
+
+      // 6: 세 점이 다 켜지고, 정리 문장과 끝 카드
+      tl.fromTo('#ghost-mid', { attr: { r: 0 } }, { attr: { r: 14 }, duration: 0.3, immediateRender: false }, t6 + 0.1);
+      tl.fromTo(['#ghost-low', '#ghost-mid', '#mdot'], { attr: { r: 14 } }, { attr: { r: 26 }, duration: 0.4, ease: 'back.out(3)', stagger: 0.2, immediateRender: false }, t6 + 0.5);
+      tl.from('#s6 .outro-line', { ...pop, scale: 0.9 }, t6 + 0.6);
+      tl.from('#s6 .end-card', { opacity: 0, y: 60, scale: 0.8, duration: 0.6, ease: 'back.out(2)' }, t6 + 3.6);
+      tl.fromTo('#s6 .shine', { xPercent: 0 }, { xPercent: 600, duration: 0.9, ease: 'power2.inOut', immediateRender: false }, t6 + 4.4);
+
+      // 자막: 장면마다 살짝 올라오며 나타난다
+      // 첫 자막(#c1)은 썸네일에 보이도록 0초부터 띄운다
+      document.querySelectorAll('.caption:not(#c1)').forEach((c) => tl.from(c, { opacity: 0, y: 24, duration: 0.35, ease: 'power2.out' }, parseFloat(c.dataset.start)));
+
+      window.__timelines['main'] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

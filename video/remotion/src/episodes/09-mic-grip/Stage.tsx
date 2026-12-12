@@ -20,8 +20,9 @@ const ELBOW: P = [390, 1010];
 const FLOOR = 1064;
 const JACK: P = [520, 1110];
 const KNOB: P = [900, 1214];
-const BX = 440;
-const BW = 250;
+// 콘솔은 판 왼쪽 끝(x 60)부터 놓는다(판 안의 뮤를 뺀 자리를 막대가 쓴다)
+const BX = 250;
+const BW = 380;
 
 const rad = (d: number) => (d * Math.PI) / 180;
 export const along = (p: P, deg: number, d: number): P => [p[0] + Math.cos(rad(deg)) * d, p[1] + Math.sin(rad(deg)) * d];
@@ -314,17 +315,17 @@ export const Stage: React.FC<{s: StageState}> = ({s}) => {
 
         {/* 방송실 콘솔: 들어온 소리(목소리·낮은 소리 막대)와 게인 손잡이 */}
         <g className="s2">
-          <rect x={270} y={1110} width={740} height={158} rx={26} fill={INK} stroke={INK} strokeWidth={3} />
+          <rect x={60} y={1110} width={950} height={158} rx={26} fill={INK} stroke={INK} strokeWidth={3} />
         </g>
         <circle cx={JACK[0]} cy={JACK[1] + 2} r={10} fill="#8a9097" />
-        <text x={300} y={1150} fontSize={28} fontWeight={700} fill="#cfeadd">
+        <text x={90} y={1150} fontSize={28} fontWeight={700} fill="#cfeadd">
           방송실에 들어온 소리
         </text>
-        <text x={300} y={1198} fontSize={28} fontWeight={700} fill="#fff">
+        <text x={90} y={1198} fontSize={28} fontWeight={700} fill="#fff">
           목소리
         </text>
         {bar(1177, s.voice, mix(GRN, RED, s.voiceRed), 1 - 0.55 * s.faded)}
-        <text x={300} y={1247} fontSize={28} fontWeight={700} fill="#fff">
+        <text x={90} y={1247} fontSize={28} fontWeight={700} fill="#fff">
           낮은 소리
         </text>
         {bar(1226, s.low, mix(GRN, RED, s.lowRed), 1, s.lowShake)}

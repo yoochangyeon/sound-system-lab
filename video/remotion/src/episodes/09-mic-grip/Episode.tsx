@@ -20,7 +20,8 @@ export const SCRIPT: SceneSpec[] = [
   {id: 's4', voice: A + 'voice/s4.mp3'},
   {id: 's5', voice: A + 'voice/s5.mp3'},
   {id: 's6', voice: A + 'voice/s6.mp3'},
-  {id: 's7', length: 2.6},
+  // 끝 화면 + 댓글을 청하는 말. 말이 끝난 뒤 0.6초 더 계정 이름을 보여 준다
+  {id: 's7', voice: A + 'voice/s7.mp3', length: 3.8},
 ];
 // 효과음: [파일, 장면 번호(0부터), 장면 시작부터 초]
 const SFX: [string, number, number][] = [
@@ -363,24 +364,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [t5 + 8.86, <><span>머리가 모니터를 향하면</span><span>바로 <mark>삐-</mark></span></>],
     [t6, <><span>손잡이보다</span><span><mark>잡는 법</mark>이 먼저예요</span></>],
     [t6 + 3.84, <><span>마이크 드는 분들께</span><span>이 영상을 <mark>보내 주세요</mark></span></>],
-    [t7, null],
+    [t7, <><span>궁금한 주제가 있으면</span><span><mark>댓글</mark>로 남겨 주세요</span></>],
   ]);
 
-  // 뮤: 갸웃(문제) → 기본 → 웃음. 표정이 바뀔 때 한 번 튄다
-  const [mueAt, face] = pick<string>(t, [
-    [0, 'question'],
-    [2.6, 'base'],
-    [t2 + 4.4, 'question'],
-    [t2 + 11.95, 'base'],
-    [t3 + 3.9, 'question'],
-    [t3 + 6.6, 'base'],
-    [t4 + 10.4, 'question'],
-    [t4 + 11.6, 'base'],
-    [t5 + 8.9, 'question'],
-    [t5 + 11.7, 'base'],
-    [t6 + 5.65, 'joy'],
-  ]);
-  const flinch = [t2 + 4.4, t5 + 10.4].some((at) => t >= at && t < at + 0.5) ? -7 * Math.sin((2 * Math.PI * (t - (t < t5 ? t2 + 4.4 : t5 + 10.4))) / 0.5) : 0;
   const shown = t < t7;
   const titleOn = tween(t, t7, 0.3, 1, 0);
 
@@ -430,15 +416,10 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
               children: overlays,
             }}
           />
-          <div className="mue" style={{left: 64, top: 1108, width: 176, height: 166, transform: `rotate(${flinch}deg) scale(${1 + 0.12 * bump(t, mueAt)})`}}>
-            <svg viewBox="-6 0 212 200">
-              <use href={`#mue-${face}`} />
-            </svg>
-          </div>
         </>
       ) : null}
 
-      {/* 7. 끝 화면: 뮤와 계정 이름만(사이트 주소 없음) */}
+      {/* 7. 끝 화면: 뮤와 계정 이름만(사이트 주소 없음). 자막은 댓글을 청하는 말 */}
       {t >= t7 ? (
         <>
           <div className="mue" style={{left: 350, top: 620, width: 380, height: 358, transform: `translateY(${tween(t, t7, 0.45, 30, 0, 'power2.out')}px) scale(${tween(t, t7, 0.45, 0.8, 1, 'back.out(2.5)')})`}}>

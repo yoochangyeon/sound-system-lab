@@ -1,4 +1,5 @@
 import React from 'react';
+import {Arm, Singer} from './Person';
 
 // 09 받는 범위 그림: 흰 판 한 장(x 30~1050, y 380~1290)의 단면도. 바닥 선(y 1064) 위는 무대, 아래는 방송실.
 // 좌표와 생김새는 스토리보드(video/episodes/09-mic-grip/storyboard.html)를 그린 값 그대로다.
@@ -10,13 +11,11 @@ export const RED = '#f0443c';
 export const YEL = '#ffbe1a';
 export const GRN = '#14c476';
 const GRY = '#9aa0a8';
-const SKIN = '#ffd9b8';
 const CABLE = '#3a3d42';
 
 export type P = [number, number];
 export const M: P = [300, 700]; // 입
 export const C: P = [828, 978]; // 모니터 앞면 가운데
-const ELBOW: P = [390, 1010];
 const FLOOR = 1064;
 const JACK: P = [520, 1110];
 const KNOB: P = [900, 1214];
@@ -193,14 +192,6 @@ export const Stage: React.FC<{s: StageState}> = ({s}) => {
     'Z';
   const rcol = mix(YEL, RED, s.red);
 
-  // 손: 몸통을 쥘 때 작게(92×96), 머리를 감쌀 때 넓게(140×132)
-  const h = Math.min(1, Math.max(0, (135 - s.handS) / 115));
-  const hw = 92 + 48 * h;
-  const hh = 96 + 36 * h;
-  const hcx = s.handS + 3;
-  const gap = 23 + 11 * h;
-  const hp = along(head, pose.deg, s.handS);
-  const sq = 1 - 0.06 * s.squeeze;
   const monOn = !!s.monAt(t);
   const vib = monOn ? (monNow === 'k' ? 3 : 7) * Math.abs(Math.sin(2 * Math.PI * 4 * t)) : 0;
   const ventCol = s.ventFlash > 0.3 ? YEL : s.ventRed ? RED : INK;
@@ -249,6 +240,26 @@ export const Stage: React.FC<{s: StageState}> = ({s}) => {
       <div className="panel" />
       <svg className="pic" viewBox="0 0 1080 1920" width={1080} height={1920}>
         <defs>
+          <linearGradient id="e09-body" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#5d636a" />
+            <stop offset="0.3" stopColor="#33373d" />
+            <stop offset="0.72" stopColor="#1c1f23" />
+            <stop offset="1" stopColor="#0e1012" />
+          </linearGradient>
+          <linearGradient id="e09-metal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#f4f6f8" />
+            <stop offset="0.45" stopColor="#c6ccd2" />
+            <stop offset="1" stopColor="#7c848c" />
+          </linearGradient>
+          <radialGradient id="e09-grille" cx="0.36" cy="0.32" r="0.75">
+            <stop offset="0" stopColor="#ffffff" />
+            <stop offset="0.35" stopColor="#e2e6ea" />
+            <stop offset="0.8" stopColor="#a9b0b8" />
+            <stop offset="1" stopColor="#868e97" />
+          </radialGradient>
+          <pattern id="e09-mesh" width="0.07" height="0.07" patternContentUnits="objectBoundingBox">
+            <path d="M0 0 L0.07 0.07 M0.07 0 L0 0.07" stroke="#5f666e" strokeWidth="0.011" strokeOpacity="0.55" />
+          </pattern>
           <clipPath id="e09-floor">
             <rect x={30} y={380} width={1020} height={FLOOR - 380} rx={40} />
           </clipPath>
@@ -273,12 +284,8 @@ export const Stage: React.FC<{s: StageState}> = ({s}) => {
           {monArcs}
         </g>
 
-        {/* 노래하는 사람(옆모습): 몸과 머리. 입이 오른쪽(x 300, y 700)을 향한다 */}
-        <g className="s2">
-          <path d="M110 1060 V880 Q110 800 190 790 H230 Q290 800 290 880 V1060Z" fill="#eef0f2" stroke={INK} strokeWidth={3} />
-          <path d="M205 545 A105 105 0 1 0 250 745 L300 716 L278 700 L302 690 L300 672 L326 662 L300 628 A105 105 0 0 0 205 545Z" fill="#fff" stroke={INK} strokeWidth={3} />
-          <path d="M248 622 Q262 612 276 622" fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" />
-        </g>
+        {/* 노래하는 사람(옆모습): Person.tsx */}
+        <Singer />
 
         {/* 모니터 스피커: 바닥에 놓인 쐐기 꼴. 소리를 낼 때 진동판이 떨린다 */}
         <g className="s2" transform={`translate(0 ${f1(s.monDy)})`}>
@@ -291,24 +298,28 @@ export const Stage: React.FC<{s: StageState}> = ({s}) => {
 
         {s.under}
 
-        {/* 마이크: 그물 머리 + 뒤쪽 구멍 고리 + 먹색 몸통 */}
+        {/* 마이크: 그물 머리(위 왼쪽에서 빛) + 뒤쪽 구멍 고리 + 먹색 몸통 + 꼬리 단자. 로고·모델명은 그리지 않는다 */}
         <g className="s2">
           <g transform={`translate(${f1(head[0])} ${f1(head[1])}) rotate(${f1(pose.deg)})`}>
-            <path d="M48 -24 L240 -17 Q250 0 240 17 L48 24Z" fill="#2a2d32" stroke={INK} strokeWidth={3} />
-            <rect x={46} y={-26} width={42} height={52} rx={6} fill="#eef0f2" stroke={s.ventRed ? RED : INK} strokeWidth={3} />
-            {[58, 68, 78].flatMap((x) => [-12, 0, 12].map((y) => <circle key={`${x}${y}`} cx={x} cy={y} r={4 + 2 * s.ventFlash} fill={ventCol} />))}
-            <circle r={50} fill="#d5d9de" stroke={INK} strokeWidth={3} />
-            <path d="M-50 0H50 M0 -50V50 M-36 -34Q0 -10 36 -34 M-36 34Q0 10 36 34 M-34 -36Q-10 0 -34 36 M34 -36Q10 0 34 36" fill="none" stroke="#8a9097" strokeWidth={3} />
+            <path d="M86 -23 L232 -17 Q240 0 232 17 L86 23Z" fill="url(#e09-body)" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+            <path d="M96 -14 L226 -10" stroke="#ffffff" strokeOpacity={0.22} strokeWidth={4} strokeLinecap="round" />
+            <rect x={228} y={-19} width={16} height={38} rx={5} fill="url(#e09-metal)" stroke={INK} strokeWidth={2.5} />
+            <rect x={44} y={-27} width={46} height={54} rx={7} fill="url(#e09-metal)" stroke={s.ventRed ? RED : INK} strokeWidth={3} />
+            {[56, 67, 78].flatMap((x) => [-13, 0, 13].map((y) => <rect key={`${x}${y}`} x={x - 3.2 - s.ventFlash} y={y - 3.2 - s.ventFlash} width={6.4 + 2 * s.ventFlash} height={6.4 + 2 * s.ventFlash} rx={2} fill={ventCol} />))}
+            <path d="M14 -48 Q24 0 14 48" fill="none" stroke="#7d858e" strokeWidth={3} />
+          </g>
+          <g transform={`translate(${f1(head[0])} ${f1(head[1])})`}>
+            <circle r={50} fill="url(#e09-grille)" stroke={INK} strokeWidth={3} />
+            <circle r={46} fill="url(#e09-mesh)" />
+            <g transform={`rotate(${f1(pose.deg)})`}>
+              <path d="M16 -47 Q26 0 16 47" fill="none" stroke="#5f666e" strokeWidth={3.5} />
+            </g>
+            <ellipse cx={-17} cy={-20} rx={15} ry={9} fill="#fff" opacity={0.75} transform="rotate(-38 -17 -20)" />
           </g>
         </g>
-        {/* 팔과 손: 팔꿈치는 제자리, 손이 가는 곳으로 팔이 따라 돈다 */}
+        {/* 팔과 손: Person.tsx. 어깨에서 팔꿈치·손목이 관절로 접히고 손가락이 마이크를 감아 쥔다 */}
         <g className={s.squeeze > 0.5 ? 's3 down' : 's3'}>
-          <path d={`M${ELBOW[0]} ${ELBOW[1]} L${f1(hp[0])} ${f1(hp[1])}`} stroke={INK} strokeWidth={52} strokeLinecap="round" />
-          <path d={`M${ELBOW[0]} ${ELBOW[1]} L${f1(hp[0])} ${f1(hp[1])}`} stroke={SKIN} strokeWidth={46} strokeLinecap="round" />
-          <g transform={`translate(${f1(head[0])} ${f1(head[1])}) rotate(${f1(pose.deg)}) translate(${f1(hcx)} 0) scale(${sq})`}>
-            <rect x={-hw / 2} y={-hh / 2} width={hw} height={hh} rx={30 + 18 * h} fill={SKIN} fillOpacity={1 - 0.07 * h} stroke={h > 0.5 ? RED : INK} strokeWidth={h > 0.5 ? 4 : 3} />
-            <path d={[-gap, 0, gap].map((x) => `M${f1(x)} ${f1(-hh / 2 + 2)}V${f1(10 + 10 * h)}`).join(' ')} stroke={INK} strokeWidth={3} fill="none" />
-          </g>
+          <Arm head={head} deg={pose.deg} handS={s.handS} squeeze={s.squeeze} bad={RED} />
         </g>
 
         {s.nums.map(num)}

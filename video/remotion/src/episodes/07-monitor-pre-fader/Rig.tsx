@@ -1,6 +1,6 @@
 import React from 'react';
 
-// 07 갈림길 그림: 마이크 → 채널 페이더 → 객석 스피커, 아래로 갈라져 AUX 센드 → 모니터 스피커.
+// 07 갈림길 그림: 마이크 → 채널 페이더 → 메인 스피커, 아래로 갈라져 AUX 샌드 → 모니터 스피커.
 // 좌표는 화면(1080×1920) 그대로다. 영상(Episode.tsx)과 커버(Cover.tsx)가 같이 쓴다.
 // 소리는 홈 안을 흐르는 알갱이로 그린다. 알갱이의 굵기 = 그 알갱이가 페이더를 지날 때의 양이라서
 // 페이더를 내리면 작아진 알갱이가 흐르는 속도(V)로 스피커까지 간다(원인 → 결과).
@@ -103,7 +103,7 @@ export type RigProps = {
   cap: number;
   capX?: number;
   pressed?: boolean;
-  /** 시각 tau에 페이더를 지난 알갱이의 굵기, 모니터 길이 페이더를 따르는지(포스트), AUX 센드가 보내는 비율 */
+  /** 시각 tau에 페이더를 지난 알갱이의 굵기, 모니터 길이 페이더를 따르는지(포스트), AUX 샌드가 보내는 비율 */
   amt: (tau: number) => number;
   dep: (tau: number) => boolean;
   aux?: (tau: number) => number;
@@ -134,7 +134,7 @@ export const Rig: React.FC<RigProps> = (p) => {
   const mainW = (d: number) => (d > head ? 0 : 225 + d < 490 ? 30 : amt(t - (225 + d - 490) / V));
   const upW = (d: number) => (420 + d > head ? 0 : dep(t - d / V) ? amt(t - (155 + d) / V) : 30);
   const upRed = (d: number) => dep(t - d / V) && amt(t - (155 + d) / V) < 29;
-  // 아래 구간(AUX 센드 → 모니터): 손잡이(x 370)를 지난 시각으로 거슬러 올라가 그때 들어온 양을 본다
+  // 아래 구간(AUX 샌드 → 모니터): 손잡이(x 370)를 지난 시각으로 거슬러 올라가 그때 들어온 양을 본다
   const low = (d: number) => {
     const tk = t - (d + 100) / V;
     const post = dep(tk - 375 / V);
@@ -159,7 +159,7 @@ export const Rig: React.FC<RigProps> = (p) => {
       </div>
       <div className="mixer hi" style={{left: 250, top: 472, width: 450, height: 578, opacity: p.flash ?? 0}} />
 
-      {/* 위쪽 길: 마이크 → 페이더 → 객석 스피커. 페이더 상자 밑으로 지나간다 */}
+      {/* 위쪽 길: 마이크 → 페이더 → 메인 스피커. 페이더 상자 밑으로 지나간다 */}
       <svg className="layer" width={1080} height={1920}>
         <path d="M225 610H390M590 610H770" stroke={GROOVE} strokeWidth={40} />
         <g opacity={sig * (0.25 + 0.75 * dimMain)}>
@@ -188,7 +188,7 @@ export const Rig: React.FC<RigProps> = (p) => {
             </g>
             <Arcs cx={104} cy={84} count={arcs(audW)} t={t} />
             <text x={87} y={196} textAnchor="middle" fontSize={28} fontWeight={700} fill={INK} fontFamily={FONT}>
-              객석 스피커
+              메인 스피커
             </text>
           </svg>
         </div>
@@ -234,7 +234,7 @@ export const Rig: React.FC<RigProps> = (p) => {
         <div className="part" style={{left: 270, top: 840, width: 200, height: 190}}>
           <svg width={194} height={184}>
             <text x={97} y={36} textAnchor="middle" fontSize={28} fontWeight={700} fill={INK} fontFamily={FONT}>
-              AUX 센드
+              AUX 샌드
             </text>
             {[-2, -1, 0, 1, 2].map((k) => {
               const a = ((k * 55 - 90) * Math.PI) / 180;

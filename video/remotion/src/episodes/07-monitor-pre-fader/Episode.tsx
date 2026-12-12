@@ -27,14 +27,14 @@ export const SCRIPT: SceneSpec[] = [
 // 효과음: [파일, 장면 번호(0부터), 장면 시작부터 초]
 const SFX: [string, number, number][] = [
   ['pop', 0, 0],
-  ['click', 0, 2.3],
+  ['click', 0, 2.6],
   ['click', 2, 3.3],
   ['click', 3, 2.7],
   ['whoosh', 4, 0],
   ['click', 4, 2.5],
   ['click', 4, 6.6],
   ['ding', 4, 8.6],
-  ['ding', 5, 8.0],
+  ['ding', 5, 8.3],
 ];
 
 type Step = [at: number, dur: number, to: number, ease?: string];
@@ -51,9 +51,10 @@ function pick<T>(t: number, list: [number, T][]): [number, T | null] {
   return cur;
 }
 
-const Finger: React.FC<{x: number; y: number; on: number}> = ({x, y, on}) => (
-  <svg className="hand" width={1} height={1} style={{left: x, top: y + (1 - on) * 110, opacity: Math.min(1, on * 2)}}>
-    <g transform="rotate(-28)">
+/** side: 왼쪽에서 가로로 들어온다(아래 글자를 가리지 않게) */
+const Finger: React.FC<{x: number; y: number; on: number; side?: boolean}> = ({x, y, on, side}) => (
+  <svg className="hand" width={1} height={1} style={{left: x - (side ? (1 - on) * 110 : 0), top: y + (side ? 0 : (1 - on) * 110), opacity: Math.min(1, on * 2)}}>
+    <g transform={`rotate(${side ? 90 : -28})`}>
       <rect x={-21} y={-4} width={42} height={124} rx={21} fill="#ffe2c2" stroke={INK} strokeWidth={4} />
       <rect x={-11} y={4} width={22} height={18} rx={8} fill="#fff6ea" stroke={INK} strokeWidth={3} />
     </g>
@@ -71,7 +72,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
 
   // 페이더 손잡이가 내려간 거리(px). 「내려감」은 1·3·4장면 모두 115px을 0.7초에 간다
   const capSteps: Step[] = [
-    [2.3, 0.7, 115],
+    [2.6, 0.7, 115],
     [t2, 0.4, 0],
     [t2 + 4.2, 0.5, 50],
     [t2 + 4.8, 0.5, 0],
@@ -88,13 +89,13 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [t5 + 2.5, 0.5, 50],
     [t5 + 8.2, 0.5, 115],
     [t5 + 8.75, 0.5, 0],
-    [t6 + 4.9, 0.7, 130],
-    [t6 + 5.6, 0.7, 0],
-    [t6 + 6.3, 0.7, 130],
-    [t6 + 7.0, 0.7, 0],
+    [t6 + 5.2, 0.7, 130],
+    [t6 + 5.9, 0.7, 0],
+    [t6 + 6.6, 0.7, 130],
+    [t6 + 7.3, 0.7, 0],
   ];
   const capAt = (tau: number) => kf(tau, 0, capSteps);
-  const knobAt = (tau: number) => kf(tau, 0, [[t2 + 7.9, 0.6, -60], [t2 + 8.7, 0.6, 0]]);
+  const knobAt = (tau: number) => kf(tau, 0, [[t2 + 7.5, 0.6, -60], [t2 + 8.3, 0.6, 0]]);
   // 길을 새로 그리는 세 곳(2·4장면 첫머리에 손잡이가 돌아온 뒤, 5장면 쓸기)에서는 그 전에 나간 알갱이를 잊는다
   const reset = t >= t5 ? t5 + 0.01 : t >= t4 + 0.4 ? t4 + 0.4 : t >= t2 + 0.4 ? t2 + 0.4 : -1;
   const amt = (tau: number) => thick(capAt(Math.max(tau, reset)));
@@ -104,16 +105,16 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     return x < t2 || (x >= t3 && x < t4 + 1.0) || (x >= t5 && x < t5 + 6.8);
   };
   const geo = kf(t, 0, [[t4 + 0.6, 0.8, 1], [t5, 0.001, 0], [t5 + 6.6, 0.8, 1]]);
-  const cand = between(t2 + 9.4, t3) || between(t5, t5 + 3.0);
-  const alt = between(t2 + 9.6, t2 + 10.1) ? 1 : between(t2 + 10.1, t3) ? 2 : 0;
+  const cand = between(t2 + 9.0, t3) || between(t5, t5 + 3.0);
+  const alt = between(t2 + 9.2, t2 + 9.7) ? 1 : between(t2 + 9.7, t3) ? 2 : 0;
 
-  const [, tapPre] = pick<TapState>(t, [[0, 'none'], [t2 + 9.6, 'cand'], [t3, 'off'], [t4 + 1.0, 'on'], [t5, 'cand'], [t5 + 3.0, 'off'], [t5 + 7.0, 'on']]);
-  const [, tapPost] = pick<TapState>(t, [[0, 'none'], [t2 + 9.6, 'cand'], [t3, 'on'], [t3 + 3.6, 'red'], [t4, 'on'], [t4 + 1.0, 'off'], [t5, 'cand'], [t5 + 3.0, 'red'], [t5 + 7.0, 'off']]);
-  const tapScale = 1 + 0.3 * Math.max(...[t2 + 9.6, t3, t3 + 3.6, t4 + 1.0, t5 + 3.0, t5 + 7.0].map((at) => bump(t, at)));
+  const [, tapPre] = pick<TapState>(t, [[0, 'none'], [t2 + 9.2, 'cand'], [t3, 'off'], [t4 + 1.0, 'on'], [t5, 'cand'], [t5 + 3.0, 'off'], [t5 + 7.0, 'on']]);
+  const [, tapPost] = pick<TapState>(t, [[0, 'none'], [t2 + 9.2, 'cand'], [t3, 'on'], [t3 + 3.6, 'red'], [t4, 'on'], [t4 + 1.0, 'off'], [t5, 'cand'], [t5 + 3.0, 'red'], [t5 + 7.0, 'off']]);
+  const tapScale = 1 + 0.3 * Math.max(...[t2 + 9.2, t3, t3 + 3.6, t4 + 1.0, t5 + 3.0, t5 + 7.0].map((at) => bump(t, at)));
 
   // 손가락이 페이더를 잡고 있는 구간
   const hand = Math.max(
-    ...[[1.2, 6.3], [t3 + 2.8, t3 + 9.5], [t4 + 2.2, t4 + 8.5], [t5 + 2.0, t5 + 4.4], [t5 + 7.9, t5 + 9.3], [t6 + 4.5, t6 + 7.9]].map(([a, b]) =>
+    ...[[1.5, 6.6], [t3 + 2.8, t3 + 9.5], [t4 + 2.2, t4 + 8.5], [t5 + 2.0, t5 + 4.4], [t5 + 7.9, t5 + 9.3], [t6 + 4.8, t6 + 8.2]].map(([a, b]) =>
       Math.min(tween(t, a, 0.3, 0, 1, 'power2.out'), tween(t, b, 0.25, 1, 0, 'power2.in')),
     ),
   );
@@ -121,9 +122,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const capX = between(t5 + 0.9, t5 + 1.5) ? 7 * Math.sin((2 * Math.PI * (t - t5 - 0.9)) / 0.3) : 0;
   const press = Math.min(tween(t, t5 + 6.2, 0.3, 0, 1, 'power2.out'), tween(t, t5 + 7.1, 0.25, 1, 0, 'power2.in'));
 
-  const problem = between(2.6, t2) || between(t3 + 3.6, t4) || between(t5 + 3.0, t5 + 6.8);
+  const problem = between(2.9, t2) || between(t3 + 3.6, t4) || between(t5 + 3.0, t5 + 6.8);
   const [tagAt, tag] = pick<string | null>(t, [
-    [4.4, '모니터도 ↓'],
+    [4.7, '모니터도 ↓'],
     [t2, null],
     [t3 + 1.4, '뒤에서 떼요'],
     [t3 + 5.4, '같이 줄어요'],
@@ -137,7 +138,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [t5 + 6.8, '프리로 바꿔요'],
     [t5 + 8.4, '그대로예요'],
     [t6, '앞 = 프리'],
-    [t6 + 5.6, '객석 = 페이더'],
+    [t6 + 5.9, '메인 = 페이더'],
   ]);
   const term = (name: string, text: string) => (
     <>
@@ -148,9 +149,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const swOn = tween(t, t5 + 6.6, 0.25, 1, 0, 'power2.inOut'); // 1 = POST, 0 = PRE
   const [darkAt, dark] = pick<React.ReactNode>(t, [
     [t2, '소리의 길 = 둘'],
-    [t2 + 3.5, '객석 길 = 페이더'],
-    [t2 + 6.1, '모니터 길 = AUX 센드'],
-    [t2 + 9.4, '어디서 떼어 보낼까?'],
+    [t2 + 3.5, '메인 스피커 길 = 페이더'],
+    [t2 + 6.1, '모니터 길 = AUX 샌드'],
+    [t2 + 9.0, '어디서 떼어 보낼까?'],
     [t3, <span>페이더 <b>뒤</b></span>],
     [t3 + 6.7, term('포스트 페이더', '페이더를 지난 뒤에 떼어 보낸다')],
     [t4, <span>페이더 <b>앞</b></span>],
@@ -159,7 +160,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [
       t5 + 5.2,
       <>
-        <span className="tiny">그 모니터 AUX 센드의 스위치</span>
+        <span className="tiny">그 모니터 AUX 샌드의 스위치</span>
         <div className="sw" style={{transform: `scale(${1 - 0.05 * bump(t, t5 + 6.55, 0.3)})`}}>
           <div className="alu" style={{left: 7 + 200 * swOn}} />
           <span style={{color: swOn < 0.5 ? INK : '#9aa0a8'}}>PRE</span>
@@ -173,27 +174,27 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   ]);
   const [capAtT, caption] = pick<React.ReactNode>(t, [
     [0, <><span>페이더를 내렸더니</span><span><mark>모니터</mark>도 같이 줄었대요</span></>],
-    [6.3, <><span>모니터 소리는</span><span>왜 <mark>같이</mark> 줄었을까요?</span></>],
+    [6.6, <><span>모니터 소리는</span><span>왜 <mark>같이</mark> 줄었을까요?</span></>],
     [t2, <><span>채널 소리는 믹서 안에서</span><span><mark>두 길</mark>로 갈라져요</span></>],
-    [t2 + 3.5, <><span>객석으로 가는 길은</span><span><mark>페이더</mark>가 정해요</span></>],
-    [t2 + 6.1, <><span>모니터로 보내는 길은</span><span><mark>AUX 센드</mark>가 정해요</span></>],
+    [t2 + 3.5, <><span>메인 스피커로 가는 길은</span><span><mark>페이더</mark>가 정해요</span></>],
+    [t2 + 6.1, <><span>모니터로 보내는 길은</span><span><mark>AUX 샌드</mark>가 정해요</span></>],
     [t3, <><span>페이더 <mark>뒤</mark>에서 떼면</span><span>모니터도 같이 줄어요</span></>],
     [t3 + 6.7, <><span>뒤에서 떼는 것이</span><span><mark>포스트 페이더</mark></span></>],
     [t4, <><span>페이더 <mark>앞</mark>에서 떼면</span><span>모니터는 그대로예요</span></>],
     [t4 + 5.7, <><span>앞에서 떼는 것이</span><span><mark>프리 페이더</mark></span></>],
     [t5, <><span>리허설 때 페이더를</span><span><mark>조금 내려</mark> 보세요</span></>],
     [t5 + 4.2, <><span>모니터가 따라 줄면</span><span><mark>프리</mark>로 바꿔요</span></>],
-    [t6, <><span>모니터는 <mark>프리 페이더</mark></span><span>객석을 만져도 그대로</span></>],
+    [t6, <><span>모니터는 <mark>프리 페이더</mark></span><span>메인 소리를 만져도 그대로</span></>],
     [t7, null],
   ]);
   // 뮤: 갸웃(문제) → 기본 → 웃음. 표정이 바뀔 때 한 번 튄다
-  const [mueAt, face] = pick<string>(t, [[0, 'question'], [t2, 'base'], [t3 + 3.6, 'question'], [t4, 'base'], [t5 + 3.0, 'question'], [t5 + 8.6, 'joy'], [t6, 'base'], [t6 + 8.0, 'joy']]);
+  const [mueAt, face] = pick<string>(t, [[0, 'question'], [t2, 'base'], [t3 + 3.6, 'question'], [t4, 'base'], [t5 + 3.0, 'question'], [t5 + 8.6, 'joy'], [t6, 'base'], [t6 + 8.3, 'joy']]);
   const mueBox = t < t2 ? [690, 1070, 240, 226] : face === 'base' ? [730, 1085, 200, 189] : [700, 1075, 220, 207];
-  const mueRot = between(2.6, 3.6) ? -7 * Math.sin((2 * Math.PI * (t - 2.6)) / 0.5) : 0;
+  const mueRot = between(2.9, 3.9) ? -7 * Math.sin((2 * Math.PI * (t - 2.9)) / 0.5) : 0;
   const rigOn = tween(t, t7, 0.3, 1, 0);
-  // 강조 테두리: 페이더 → AUX 센드로 미끄러진다
+  // 강조 테두리: 페이더 → AUX 샌드로 미끄러진다
   const ringGo = tween(t, t2 + 6.1, 0.4, 0, 1, 'power2.inOut');
-  const ringOn = Math.min(tween(t, t2 + 3.5, 0.2, 0, 1), tween(t, t2 + 9.4, 0.2, 1, 0));
+  const ringOn = Math.min(tween(t, t2 + 3.5, 0.2, 0, 1), tween(t, t2 + 9.0, 0.2, 1, 0));
   const pulses: [number, number][] = [[t3 + 6.7, 645], [t4 + 5.7, 320], [t6 + 0.2, 320]];
 
   return (
@@ -210,7 +211,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
           <span>
             모니터 소리, 왜 <span className="u">같이</span> 줄까요?
           </span>
-          <span className="ok" style={{transform: `scale(${pop(t, t6 + 8.0)})`}}>
+          <span className="ok" style={{transform: `scale(${pop(t, t6 + 8.3)})`}}>
             ✓
           </span>
         </div>
@@ -229,15 +230,15 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
           geo={geo}
           cand={cand}
           alt={alt}
-          altHead={(t - (alt === 1 ? t2 + 9.6 : t2 + 10.1)) * V}
+          altHead={(t - (alt === 1 ? t2 + 9.2 : t2 + 9.7)) * V}
           head={between(t2, t3) ? (t - t2 - 0.6) * V : Infinity}
           sig={between(t2, t2 + 0.6) ? tween(t, t2, 0.25, 1, 0) : 1}
           tapPre={tapPre ?? 'none'}
           tapPost={tapPost ?? 'none'}
           tapScale={tapScale}
-          dimMain={1 - Math.min(tween(t, t2 + 6.1, 0.3, 0, 1), tween(t, t2 + 9.4, 0.3, 1, 0))}
+          dimMain={1 - Math.min(tween(t, t2 + 6.1, 0.3, 0, 1), tween(t, t2 + 9.0, 0.3, 1, 0))}
           dimMon={1 - Math.min(tween(t, t2 + 3.5, 0.3, 0, 1), tween(t, t2 + 6.1, 0.3, 1, 0))}
-          qmark={between(6.3, t2) ? pop(t, 6.3) + 0.15 * (bump(t, 6.9) + bump(t, 7.4)) : 0}
+          qmark={between(6.6, t2) ? pop(t, 6.6) + 0.15 * (bump(t, 7.2) + bump(t, 7.7)) : 0}
           okDot={between(t4 + 3.6, t5) || between(t5 + 8.2, t7)}
           flash={bump(t, t2 + 0.65, 0.6)}
           trace={between(t6 + 1.6, t6 + 4.2) ? ((t - t6 - 1.6) % 1.3) * 520 : undefined}
@@ -251,9 +252,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
               {tag}
             </div>
           ) : null}
-          {between(t6 + 6.6, t7) ? (
-            <div className="tag" style={{left: 482, top: 962, width: 236, height: 64, fontSize: 28, transform: `scale(${pop(t, t6 + 6.6)})`}}>
-              무대 = AUX 센드
+          {between(t6 + 6.9, t7) ? (
+            <div className="tag" style={{left: 482, top: 962, width: 236, height: 64, fontSize: 28, transform: `scale(${pop(t, t6 + 6.9)})`}}>
+              무대 = AUX 샌드
             </div>
           ) : null}
           {between(t5 + 0.8, t6 + 0.3) ? (
@@ -270,8 +271,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
         </Rig>
 
         {/* 판 아래 칸: 1장면은 무대 쪽 말풍선, 2장면부터 먹색 판(용어 → 조작부) */}
-        {between(4.6, t2) ? (
-          <div className="bubble" style={{transform: `scale(${pop(t, 4.6)})`}}>
+        {between(4.9, t2) ? (
+          <div className="bubble" style={{transform: `scale(${pop(t, 4.9)})`}}>
             소리가 줄었어요
           </div>
         ) : null}
@@ -282,7 +283,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
             </div>
           </div>
         ) : null}
-        {press > 0 ? <Finger x={335} y={1200 + 6 * bump(t, t5 + 6.55, 0.3)} on={press} /> : null}
+        {press > 0 ? <Finger side x={215 + 6 * bump(t, t5 + 6.55, 0.3)} y={1180} on={press} /> : null}
         <div className="mue" style={{left: mueBox[0], top: mueBox[1], width: mueBox[2], height: mueBox[3], transform: `rotate(${mueRot}deg) scale(${1 + 0.12 * bump(t, mueAt)})`}}>
           <svg viewBox="-6 0 212 200">
             <use href={`#mue-${face}`} />

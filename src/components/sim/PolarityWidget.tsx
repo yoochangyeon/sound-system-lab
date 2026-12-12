@@ -45,7 +45,7 @@ export default function PolarityWidget() {
       title="두 마이크 섞기"
       accent={COLOR}
       store={store}
-      footer="곡선은 두 마이크를 섞은 소리의 주파수별 크기다(위가 더해짐, 아래로 파인 곳이 상쇄). 늦음이 1 ms면 500 Hz가, 2 ms면 250 Hz가 먼저 사라진다."
+      footer="곡선은 두 마이크를 섞은 소리의 주파수별 크기다(위가 더해짐, 아래로 파인 곳이 상쇄). 1 ms 늦으면 500 Hz가, 2 ms 늦으면 250 Hz가 먼저 사라진다."
     >
       {() => (
         <>

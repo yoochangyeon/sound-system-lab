@@ -65,12 +65,41 @@ main { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr
 .dot.yellow { background: var(--yellow); }
 img.mue { object-fit: contain; }
 </style>
+<style>
+/* 07편 그림용 덧붙임(틀의 <style>은 그대로다). 그림자 규칙과 갈림길 그림의 부품·홈·신호를 그린다 */
+.canvas .panel, .canvas .dark { box-shadow: 0 14px 30px rgba(3, 40, 24, 0.4); }
+.canvas .mixer { background: #f1f3f5; border: 3px solid #c9ced6; border-radius: 32px; }
+.canvas .mixer b { position: absolute; right: 18px; bottom: 8px; font-size: 28px; font-weight: 700; color: #666c75; }
+.canvas .part { align-items: flex-start; padding: 6px; background: #fff; border: 3px solid #15171a; border-radius: 24px; font-size: 28px; line-height: 1.2; box-shadow: 0 8px 16px rgba(21, 23, 26, 0.22); }
+.canvas .gv { background: #dde1e6; border-radius: 20px; }
+.canvas .gv.cand { background: none; border: 5px dashed #b9bdc4; }
+.canvas .st { background: repeating-linear-gradient(90deg, #14c476 0 26px, transparent 26px 44px); }
+.canvas .st.v { background: repeating-linear-gradient(180deg, #14c476 0 26px, transparent 26px 44px); }
+.canvas .st.red { background: repeating-linear-gradient(90deg, #f0443c 0 26px, transparent 26px 44px); }
+.canvas .st.v.red { background: repeating-linear-gradient(180deg, #f0443c 0 26px, transparent 26px 44px); }
+.canvas .cap { background: #15171a; border-radius: 12px; border-top: 6px solid #555b64; box-shadow: 0 8px 10px rgba(21, 23, 26, 0.4); }
+.canvas .ghost { border: 4px dashed #8a8a8a; border-radius: 12px; }
+.canvas .arrow { color: #15171a; font-size: 44px; font-weight: 800; line-height: 1; }
+.canvas .hand { display: flex; align-items: center; justify-content: center; background: #ffe2c2; border: 3px solid #15171a; border-radius: 50%; color: #15171a; font-size: 24px; font-weight: 700; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.3); }
+.canvas .knob { background: #15171a; border-radius: 50%; box-shadow: 0 8px 10px rgba(21, 23, 26, 0.4); }
+.canvas .tap { display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 34px; font-weight: 800; color: #15171a; background: #14c476; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.3); }
+.canvas .tap.off { background: #fff; border: 5px solid #b9bdc4; color: #8a8f97; box-shadow: none; }
+.canvas .tap.red { background: #f0443c; color: #fff; }
+.canvas .tap.cand { background: #ffbe1a; }
+.canvas .tag { display: flex; align-items: center; justify-content: center; padding: 4px; background: #15171a; color: #fff; border-radius: 22px; font-size: 28px; font-weight: 700; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.3); }
+.canvas .num { display: flex; align-items: center; justify-content: center; background: #15171a; color: #ffbe1a; border-radius: 50%; font-size: 54px; font-weight: 800; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
+.canvas .lv { background: #15171a; border-radius: 12px; box-shadow: 0 8px 16px rgba(21, 23, 26, 0.22); }
+.canvas .ring7 { border: 8px solid #ffbe1a; border-radius: 34px; }
+.canvas .sw { display: inline-flex; gap: 10px; padding: 8px; background: #2b2f35; border-radius: 22px; }
+.canvas .sw i { font-style: normal; padding: 8px 34px; border-radius: 16px; font-size: 40px; font-weight: 800; color: #9aa0a8; }
+.canvas .sw i.on { background: #ffbe1a; color: #15171a; box-shadow: 0 6px 10px rgba(0, 0, 0, 0.45); }
+</style>
 </head>
 <body>
 
 <header class="doc">
   <h1>07 모니터 소리, 왜 같이 줄까요? (프리 페이더·포스트 페이더)</h1>
-  <p>스토리보드 · 예상 길이 약 61초 · 컷 22개 · 기획서 <code>script.md</code> · 작성 2026-12-12</p>
+  <p>스토리보드 · 예상 길이 약 61초 · 컷 22개 · 기획서 <code>script.md</code> · 작성 2026-12-12 · 고침 2026-12-12(페이더 움직임, 흐르는 신호, 그림자, 부품마다의 움직임. 기획서 「고침」)</p>
   <table class="plan">
     <thead><tr><th>막</th><th>장면</th><th>시간</th><th>이 막이 하는 일</th></tr></thead>
     <tbody>
@@ -83,13 +112,14 @@ img.mue { object-fit: contain; }
       <tr><td>7 끝 화면</td><td>s7</td><td>58.7~61.3초</td><td>뮤와 계정 이름</td></tr>
     </tbody>
   </table>
-  <p>갈림길 그림 읽는 법: 선의 굵기 = 소리의 양. 위쪽 가로 길 = 마이크 → 채널 페이더 → 객석 스피커. 아래로 갈라진 길 = AUX 센드 손잡이 → 모니터 스피커. 페이더 양옆의 점 둘 = 갈라지는 자리(왼쪽이 페이더 앞, 오른쪽이 페이더 뒤. 켜진 쪽이 지금 떼는 곳, 빈 고리는 쓰지 않는 쪽). 그림은 편 내내 같은 자리에 있고 장면마다 다시 그리지 않는다.</p>
+  <p>갈림길 그림 읽는 법: 회색 홈 = 소리가 다니는 길. 홈 안의 초록 알갱이 줄 = 지금 흐르는 소리(영상에서는 마이크 쪽에서 스피커 쪽으로 쉬지 않고 흐른다). <b>알갱이의 굵기 = 소리의 양.</b> 빨간 알갱이 = 뜻하지 않게 줄어든 소리. 연회색 큰 칸 = 믹서 안. 페이더 양옆의 동그라미 「앞」「뒤」 = 모니터로 보낼 소리를 떼는 자리(초록이 지금 떼는 곳, 빈 고리는 쓰지 않는 쪽, 노랑은 아직 모르는 후보). 페이더의 점선 네모와 화살표 = 손잡이가 이 컷에서 움직인 거리. 모니터 스피커 옆 먹색 막대 = 모니터 소리의 크기. 그림은 편 내내 같은 자리에 있고, 장면이 바뀌어도 밀려 나가지 않는다. 부품마다의 움직임과 그림자 규칙은 기획서 「화면에 계속 남는 것」.</p>
   <ul class="key">
     <li><i style="background: repeating-linear-gradient(135deg, #0a5a38 0 3px, #0a7548 3px 6px)"></i>빗금: 데드존. 비운다</li>
     <li><i style="background: #0a7548; border-right: 2px dashed #fff"></i>점선 오른쪽: 버튼 기둥. 글자와 뮤 얼굴을 두지 않는다</li>
-    <li><i style="background: #fff; border: 1px solid #cecece"></i>흰 판: 그림을 그리는 판</li>
-    <li><i style="background: #fff; border: 2px dashed #8a8a8a"></i>점선 상자: 물건 그림 자리</li>
-    <li><i style="background: #15171a"></i>먹색 줄: 소리의 길(굵기 = 양). 빨간 줄 = 뜻하지 않게 줄어든 길</li>
+    <li><i style="background: #fff; border: 1px solid #cecece; box-shadow: 0 3px 5px rgba(0,0,0,.3)"></i>흰 판·먹색 판: 바탕에서 뜨게 그림자를 준다</li>
+    <li><i style="background: #fff; border: 2px solid #15171a; box-shadow: 0 2px 3px rgba(0,0,0,.3)"></i>테두리 + 그림자 상자: 부품 그림 자리</li>
+    <li><i style="background: repeating-linear-gradient(90deg, #14c476 0 5px, #dde1e6 5px 8px)"></i>초록 알갱이 줄: 흐르는 소리(굵기 = 양)</li>
+    <li><i style="background: repeating-linear-gradient(90deg, #f0443c 0 5px, #dde1e6 5px 8px)"></i>빨간 알갱이 줄: 뜻하지 않게 줄어든 소리</li>
     <li><i style="background: #15171a; border-radius: 50%"></i>먹색 동그라미 + 노란 숫자: 그림 위 번호(지금 손대는 곳)</li>
     <li><i style="background: #ffbe1a"></i>노란 글자: 핵심 단어</li>
   </ul>
@@ -101,26 +131,39 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림(채널 한 줄의 소리 길)</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 573px; width: 160px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 688px; top: 590px; width: 34px; height: 190px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 400px; top: 763px; width: 305px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 383px; top: 780px; width: 34px; height: 45px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 460px; top: 903px; width: 110px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▲ 위</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>가득</div>
-      <div class="note" style="left: 60px; top: 1090px; width: 620px; height: 180px">손가락이 페이더 손잡이를 잡고 있다</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">갈림길 그림: 소리가 마이크에서 두 스피커로 흐른다</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 625px; top: 610px; width: 40px; height: 180px"></div>
+      <div class="gv" style="left: 420px; top: 770px; width: 245px; height: 40px"></div>
+      <div class="gv" style="left: 400px; top: 790px; width: 40px; height: 50px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 595px; width: 180px; height: 30px"></div>
+      <div class="st v" style="left: 630px; top: 610px; width: 30px; height: 180px"></div>
+      <div class="st" style="left: 420px; top: 775px; width: 225px; height: 30px"></div>
+      <div class="st v" style="left: 405px; top: 790px; width: 30px; height: 50px"></div>
+      <div class="st" style="left: 470px; top: 920px; width: 260px; height: 30px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="cap" style="left: 430px; top: 540px; width: 120px; height: 46px"></div>
+      <div class="hand" style="left: 536px; top: 554px; width: 64px; height: 64px">손</div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>)))</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)))</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 848px; width: 28px; height: 174px; background: #14c476; border-radius: 8px"></div>
+      <div class="note" style="left: 60px; top: 1090px; width: 620px; height: 180px">손가락이 페이더 손잡이를 잡는다</div>
       <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 690px; top: 1070px; width: 240px; height: 226px">
       <div class="sub"><span>페이더를 내렸더니</span><span><mark>모니터</mark>도 같이 줄었대요</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>객석 소리를 줄이려고 페이더를 내렸는데,</dd>
-      <dt>움직임</dt><dd>0.0 질문, 갈림길 그림(마이크 → 채널 페이더 → 객석 스피커, 아래로 갈라져 AUX 센드 → 모니터 스피커), 뮤(갸웃)가 이미 보인다(썸네일). 두 길 모두 굵다. 갈림 자리는 아직 표시하지 않는다 → 1.2 손가락이 페이더 손잡이를 잡는다</dd>
+      <dt>움직임</dt><dd>0.0 질문, 갈림길 그림, 뮤(갸웃)가 이미 보인다(썸네일). <b>신호</b>: 초록 알갱이 줄이 0초부터 마이크 → 페이더 → 객석 스피커, 그리고 아래로 갈라져 AUX 센드 → 모니터 스피커로 흐르고 있다(두 길 모두 굵다). <b>부품</b>: 마이크 앞 음파 호가 마이크로 빨려 들고, 두 스피커의 진동판이 떨리며 음파 호 셋이 퍼진다. 크기 막대는 가득. 갈림 자리 글자(앞·뒤)는 아직 없다 → 1.2 손가락이 아래에서 올라와 페이더 손잡이를 잡는다(손잡이가 살짝 눌리고 그림자가 짧아진다)</dd>
       <dt>소리</dt><dd>효과음 톡(0.0). 배경음악 시작</dd>
       <dt>근거</dt><dd>없음(질문). 그림: <code>src/content/lessons/w4/01-aux-bus.mdx</code> 「AUX 센드: 따로 보내는 양」</dd>
     </dl>
@@ -130,27 +173,42 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label problem">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 두 길이 같이 가늘어진다</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 586px; width: 160px; height: 8px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 701px; top: 590px; width: 8px; height: 190px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 400px; top: 776px; width: 305px; height: 8px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 396px; top: 780px; width: 8px; height: 45px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 460px; top: 916px; width: 110px; height: 8px; background: #f0443c; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▼ 내려감</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>줄어듦</div>
-      <div class="dark" style="left: 540px; top: 745px; width: 400px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">모니터도 같이 ↓ (빨간 글자)</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">페이더가 내려가자 두 길의 알갱이가 같이 작아진다</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 625px; top: 610px; width: 40px; height: 180px"></div>
+      <div class="gv" style="left: 420px; top: 770px; width: 245px; height: 40px"></div>
+      <div class="gv" style="left: 400px; top: 790px; width: 40px; height: 50px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 606px; width: 180px; height: 8px"></div>
+      <div class="st v red" style="left: 641px; top: 610px; width: 8px; height: 180px"></div>
+      <div class="st red" style="left: 420px; top: 786px; width: 225px; height: 8px"></div>
+      <div class="st v red" style="left: 416px; top: 790px; width: 8px; height: 50px"></div>
+      <div class="st red" style="left: 470px; top: 931px; width: 260px; height: 8px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="ghost" style="left: 430px; top: 540px; width: 120px; height: 46px"></div>
+      <div class="arrow" style="left: 402px; top: 598px; width: 30px; height: 44px">↓</div>
+      <div class="cap" style="left: 430px; top: 655px; width: 120px; height: 46px"></div>
+      <div class="hand" style="left: 536px; top: 669px; width: 64px; height: 64px">손</div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>)</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 970px; width: 28px; height: 52px; background: #f0443c; border-radius: 8px"></div>
+      <div class="tag" style="left: 712px; top: 745px; width: 240px; height: 70px">모니터도 ↓</div>
       <div class="note" style="left: 60px; top: 1090px; width: 620px; height: 180px">무대 쪽 말풍선: 「소리가 줄었어요」</div>
       <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 690px; top: 1070px; width: 240px; height: 226px">
       <div class="sub"><span>페이더를 내렸더니</span><span><mark>모니터</mark>도 같이 줄었대요</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>무대에서 모니터 소리도 같이 줄었다고 해요.</dd>
-      <dt>움직임</dt><dd>2.9 페이더가 아래로 내려가고 객석으로 가는 길이 가늘어진다(뜻한 대로) → 3.6 모니터로 가는 길도 따라 가늘어지며 빨갛게 바뀌고 모니터 옆 크기 막대가 줄어든다. 라벨 점이 빨강으로. 뮤가 움찔한다 → 4.6 모니터 스피커 옆에 말풍선</dd>
+      <dt>움직임</dt><dd><b>페이더가 내려간다</b>: 2.9 손가락이 손잡이를 0.7초 동안 115px 끌어내린다(점선 = 처음 자리). <b>신호</b>: 손잡이가 내려가는 만큼 페이더에서 나오는 알갱이가 작아지고, 작아진 알갱이가 흐르는 속도 그대로 객석 스피커에 닿는다(뜻한 대로) → 3.6 작아진 알갱이가 갈림 자리를 지나 모니터 쪽으로도 흘러가며 빨갛게 바뀐다. <b>부품</b>: 두 스피커의 떨림이 잦아들고 음파 호가 셋에서 하나로, 크기 막대가 칸칸이 내려가 빨강. 라벨 점 빨강, 뮤 움찔 → 4.6 모니터 스피커 옆에 말풍선</dd>
       <dt>소리</dt><dd>효과음 딸깍(3.0, 페이더)</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 「페이더 뒤에서 떼면: 포스트」</dd>
     </dl>
@@ -160,27 +218,39 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label problem">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 갈라지는 자리에 노란 물음표</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 586px; width: 160px; height: 8px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 701px; top: 590px; width: 8px; height: 190px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 400px; top: 776px; width: 305px; height: 8px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 396px; top: 780px; width: 8px; height: 45px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 460px; top: 916px; width: 110px; height: 8px; background: #f0443c; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▼ 내려감</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>줄어듦</div>
-      <div class="dot yellow" style="left: 655px; top: 540px; width: 100px; height: 100px"></div><div class="dark" style="left: 540px; top: 745px; width: 400px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">노란 원 = 물음표 「?」</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">갈라지는 자리에 노란 물음표</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 625px; top: 610px; width: 40px; height: 180px"></div>
+      <div class="gv" style="left: 420px; top: 770px; width: 245px; height: 40px"></div>
+      <div class="gv" style="left: 400px; top: 790px; width: 40px; height: 50px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 606px; width: 180px; height: 8px"></div>
+      <div class="st v red" style="left: 641px; top: 610px; width: 8px; height: 180px"></div>
+      <div class="st red" style="left: 420px; top: 786px; width: 225px; height: 8px"></div>
+      <div class="st v red" style="left: 416px; top: 790px; width: 8px; height: 50px"></div>
+      <div class="st red" style="left: 470px; top: 931px; width: 260px; height: 8px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="cap" style="left: 430px; top: 655px; width: 120px; height: 46px"></div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>)</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 970px; width: 28px; height: 52px; background: #f0443c; border-radius: 8px"></div>
+      <div class="tap cand" style="left: 595px; top: 560px; width: 100px; height: 100px; font-size: 64px">?</div>
       <div class="note" style="left: 60px; top: 1090px; width: 620px; height: 180px">무대 쪽 말풍선: 「소리가 줄었어요」</div>
       <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 690px; top: 1070px; width: 240px; height: 226px">
       <div class="sub"><span>모니터 소리는</span><span>왜 <mark>같이</mark> 줄었을까요?</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>왜 같이 줄었을까요?</dd>
-      <dt>움직임</dt><dd>6.0 모니터로 가는 길이 갈라져 나오는 자리(페이더 바로 뒤)에 노란 물음표가 튀어 오른다. 자막이 바뀐다</dd>
+      <dt>움직임</dt><dd>6.0 손가락이 떠난다. 작은 빨간 알갱이는 계속 흐른다. 모니터로 가는 길이 갈라져 나오는 자리(페이더 바로 뒤)에 노란 물음표가 튀어 오르고 두 번 맥박친다. 자막이 바뀐다</dd>
       <dt>소리</dt><dd>없음</dd>
       <dt>근거</dt><dd>없음(질문)</dd>
     </dl>
@@ -190,26 +260,38 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 길 하나가 둘로 갈라진다</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 573px; width: 160px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 688px; top: 590px; width: 34px; height: 190px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 400px; top: 763px; width: 305px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 383px; top: 780px; width: 34px; height: 45px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 460px; top: 903px; width: 110px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▲ 위</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>가득</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">알갱이 줄이 마이크에서 출발해 둘로 갈라진다</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 625px; top: 610px; width: 40px; height: 180px"></div>
+      <div class="gv" style="left: 420px; top: 770px; width: 245px; height: 40px"></div>
+      <div class="gv" style="left: 400px; top: 790px; width: 40px; height: 50px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 595px; width: 180px; height: 30px"></div>
+      <div class="st v" style="left: 630px; top: 610px; width: 30px; height: 180px"></div>
+      <div class="st" style="left: 420px; top: 775px; width: 225px; height: 30px"></div>
+      <div class="st v" style="left: 405px; top: 790px; width: 30px; height: 50px"></div>
+      <div class="st" style="left: 470px; top: 920px; width: 260px; height: 30px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="cap" style="left: 430px; top: 540px; width: 120px; height: 46px"></div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>)))</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)))</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 848px; width: 28px; height: 174px; background: #14c476; border-radius: 8px"></div>
       <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 44px; align-items: center"><div>소리의 길 = 둘</div></div>
       <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1085px; width: 200px; height: 189px">
       <div class="sub"><span>채널 소리는 믹서 안에서</span><span><mark>두 길</mark>로 갈라져요</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>믹서 안에서 채널 소리는 두 길로 갈라져요.</dd>
-      <dt>움직임</dt><dd>0.0 화면이 옆으로 밀려 넘어오고(같은 흐름) 페이더가 위로 돌아가 두 길이 다시 굵다. 빨강이 먹색으로 돌아온다 → 0.8 마이크에서 나온 점 하나가 길을 따라가다 둘로 갈라져 하나는 객석 스피커로, 하나는 모니터 스피커로 간다</dd>
+      <dt>움직임</dt><dd>0.0 갈림길 그림은 밀리지 않고 그 자리에 있다(아래 칸만 옆으로 밀려 바뀐다). 페이더 손잡이가 위로 돌아가고 빨강이 걷힌다. 신호를 잠깐 비운다 → 0.6 <b>신호</b>: 알갱이 줄의 머리가 마이크에서 다시 출발해 「믹서 안」 테두리로 들어가고(테두리가 한 번 밝아진다) 페이더를 지나 → 1.6 갈림 자리에서 <b>둘로 나뉘어</b> 하나는 객석 스피커로, 하나는 아래 AUX 센드를 지나 모니터 스피커로 간다. 머리가 닿는 순간 그 스피커가 떨리기 시작하고 음파 호가 퍼진다(객석 2.0, 모니터 2.6)</dd>
       <dt>소리</dt><dd>없음</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 첫 카드(채널 소리는 믹서 안에서 여러 길로 갈라진다)</dd>
     </dl>
@@ -219,27 +301,41 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 위쪽 길만 진하다</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 573px; width: 160px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 688px; top: 590px; width: 34px; height: 190px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 400px; top: 763px; width: 305px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 383px; top: 780px; width: 34px; height: 45px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 460px; top: 903px; width: 110px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▲▼ 움직임</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>가득</div>
-      <div class="dark" style="left: 540px; top: 745px; width: 400px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">객석으로 가는 길 → 페이더</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">객석 길만 진하다. 페이더가 내려갔다 올라온다</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 625px; top: 610px; width: 40px; height: 180px"></div>
+      <div class="gv" style="left: 420px; top: 770px; width: 245px; height: 40px"></div>
+      <div class="gv" style="left: 400px; top: 790px; width: 40px; height: 50px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 601px; width: 180px; height: 18px"></div>
+      <div class="st v" style="left: 630px; top: 610px; width: 30px; height: 180px; opacity: 0.25"></div>
+      <div class="st" style="left: 420px; top: 775px; width: 225px; height: 30px; opacity: 0.25"></div>
+      <div class="st v" style="left: 405px; top: 790px; width: 30px; height: 50px; opacity: 0.25"></div>
+      <div class="st" style="left: 470px; top: 920px; width: 260px; height: 30px; opacity: 0.25"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="ghost" style="left: 430px; top: 540px; width: 120px; height: 46px"></div>
+      <div class="arrow" style="left: 402px; top: 565px; width: 30px; height: 44px">↓</div>
+      <div class="cap" style="left: 430px; top: 590px; width: 120px; height: 46px"></div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>))</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px; opacity: 0.25">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px; opacity: 0.25"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px; opacity: 0.25">모니터<br>스피커<br>)))</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px; opacity: 0.25"></div>
+      <div class="" style="left: 916px; top: 848px; width: 28px; height: 174px; background: #14c476; border-radius: 8px"></div>
+      <div class="ring7" style="left: 376px; top: 476px; width: 228px; height: 288px"></div>
       <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 44px; align-items: center"><div>객석 길 = 페이더</div></div>
       <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1085px; width: 200px; height: 189px">
       <div class="sub"><span>객석으로 가는 길은</span><span><mark>페이더</mark>가 정해요</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>객석 스피커로 가는 길은 페이더가,</dd>
-      <dt>움직임</dt><dd>3.2 노란 원(포인터)이 페이더 위에 앉고 아래쪽 길은 옅어진다 → 4.0 페이더가 조금 내려갔다 올라오고 객석으로 가는 길의 굵기가 따라 변한다</dd>
+      <dt>움직임</dt><dd>3.2 노란 테두리가 페이더를 감싸고 모니터 쪽 길과 부품은 옅어진다(신호는 옅게 계속 흐른다) → 4.0 <b>페이더가 내려갔다 올라온다</b>(0.5초씩, 50px). 손잡이를 따라 객석으로 가는 알갱이가 작아졌다 커지고, 객석 스피커의 음파 호가 셋 → 둘 → 셋으로 따라 변한다</dd>
       <dt>소리</dt><dd>없음</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 「메인 버스와 AUX 버스」(채널 페이더가 보내는 양을 정한다)</dd>
     </dl>
@@ -249,27 +345,39 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 아래쪽 길만 진하다</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 573px; width: 160px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 688px; top: 590px; width: 34px; height: 190px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 400px; top: 763px; width: 305px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 383px; top: 780px; width: 34px; height: 45px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 460px; top: 903px; width: 110px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>(옅게)</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>가득</div>
-      <div class="dark" style="left: 90px; top: 745px; width: 420px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">모니터로 보내는 길 → AUX 센드</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">모니터 길만 진하다. AUX 센드 손잡이가 돈다</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 625px; top: 610px; width: 40px; height: 180px"></div>
+      <div class="gv" style="left: 420px; top: 770px; width: 245px; height: 40px"></div>
+      <div class="gv" style="left: 400px; top: 790px; width: 40px; height: 50px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px; opacity: 0.25"></div>
+      <div class="st" style="left: 590px; top: 595px; width: 180px; height: 30px; opacity: 0.25"></div>
+      <div class="st v" style="left: 636px; top: 610px; width: 18px; height: 180px"></div>
+      <div class="st" style="left: 420px; top: 781px; width: 225px; height: 18px"></div>
+      <div class="st v" style="left: 411px; top: 790px; width: 18px; height: 50px"></div>
+      <div class="st" style="left: 470px; top: 926px; width: 260px; height: 18px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px; opacity: 0.25">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px; opacity: 0.25">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="cap" style="left: 430px; top: 540px; width: 120px; height: 46px"></div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px; opacity: 0.25">객석<br>스피커<br>)))</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px; transform: rotate(-60deg); transform-origin: 18px 37px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>))</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 918px; width: 28px; height: 104px; background: #14c476; border-radius: 8px"></div>
+      <div class="ring7" style="left: 256px; top: 826px; width: 228px; height: 218px"></div>
       <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 40px; align-items: center"><div>모니터 길 = AUX 센드</div></div>
       <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1085px; width: 200px; height: 189px">
       <div class="sub"><span>모니터로 보내는 길은</span><span><mark>AUX 센드</mark>가 정해요</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>모니터로 따로 보내는 길은 에이유엑스 손잡이가</dd>
-      <dt>움직임</dt><dd>6.0 노란 원이 AUX 센드 손잡이로 옮겨 가고 위쪽 길이 옅어진다 → 6.8 손잡이가 돌고 모니터로 가는 길의 굵기와 크기 막대가 따라 변한다</dd>
+      <dt>움직임</dt><dd>6.0 노란 테두리가 AUX 센드 손잡이로 미끄러져 옮겨 가고 객석 쪽이 옅어진다 → 6.8 <b>손잡이가 돈다</b>(노란 눈금이 왼쪽으로 60도 갔다가 제자리로, 0.6초씩). 손잡이를 따라 모니터로 가는 알갱이가 작아졌다 커지고, 크기 막대와 모니터 스피커의 음파 호가 따라 변한다. 페이더와 객석 길은 움직이지 않는다</dd>
       <dt>소리</dt><dd>없음</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 「AUX 센드: 따로 보내는 양」, <code>src/content/lessons/w4/02-monitors.mdx</code> 「회중석 소리는 그대로다」</dd>
     </dl>
@@ -279,31 +387,38 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 갈라지는 자리 후보 둘이 뜬다</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 573px; width: 160px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 321px; top: 590px; width: 8px; height: 235px; border-left: 8px dashed #b9bdc4"></div>
-      <div style="left: 701px; top: 590px; width: 8px; height: 190px; border-left: 8px dashed #b9bdc4"></div>
-      <div style="left: 400px; top: 776px; width: 305px; height: 8px; border-top: 8px dashed #b9bdc4"></div>
-      <div style="left: 396px; top: 780px; width: 8px; height: 45px; border-left: 8px dashed #b9bdc4"></div>
-      <div style="left: 460px; top: 903px; width: 110px; height: 34px; background: #b9bdc4; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▲ 위</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div class="dot yellow" style="left: 300px; top: 565px; width: 50px; height: 50px"></div>
-      <div class="dot yellow" style="left: 680px; top: 565px; width: 50px; height: 50px"></div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>가득</div>
-      <div class="dark" style="left: 90px; top: 745px; width: 250px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">페이더 앞?</div>
-      <div class="dark" style="left: 640px; top: 745px; width: 250px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">페이더 뒤?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">떼는 자리 후보 둘(앞·뒤)이 번갈아 켜진다</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv cand" style="left: 300px; top: 610px; width: 40px; height: 230px"></div>
+      <div class="gv cand" style="left: 625px; top: 610px; width: 40px; height: 180px"></div>
+      <div class="gv cand" style="left: 420px; top: 770px; width: 245px; height: 40px"></div>
+      <div class="gv cand" style="left: 400px; top: 790px; width: 40px; height: 50px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 595px; width: 180px; height: 30px"></div>
+      <div class="st" style="left: 470px; top: 920px; width: 260px; height: 30px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="cap" style="left: 430px; top: 540px; width: 120px; height: 46px"></div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>)))</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)))</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 848px; width: 28px; height: 174px; background: #14c476; border-radius: 8px"></div>
+      <div class="tap cand" style="left: 288px; top: 578px; width: 64px; height: 64px">앞</div>
+      <div class="tap cand" style="left: 613px; top: 578px; width: 64px; height: 64px">뒤</div>
       <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 40px; align-items: center"><div>어디서 떼어 보낼까?</div></div>
       <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1085px; width: 200px; height: 189px">
       <div class="sub"><span>모니터로 보내는 길은</span><span><mark>AUX 센드</mark>가 정해요</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>양을 정해요.</dd>
-      <dt>움직임</dt><dd>8.8 두 길이 모두 다시 진해진다 → 9.4 모니터로 가는 길의 윗부분이 점선으로 바뀌고 페이더 앞과 뒤에 노란 점 둘이 깜빡인다(갈라지는 자리 후보)</dd>
+      <dt>움직임</dt><dd>8.8 두 길이 모두 다시 진해진다 → 9.4 모니터로 가는 길의 윗부분이 점선 홈 둘로 바뀌고, 페이더 앞·뒤에 노란 동그라미 「앞」「뒤」가 톡 튀어나온다. 알갱이가 한 번은 앞 홈으로, 한 번은 뒤 홈으로 번갈아 흘러 내려간다(0.5초씩)</dd>
       <dt>소리</dt><dd>없음</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 「페이더 앞에서 떼면: 프리」 첫 줄(보내는 소리는 채널 길 중간에서 떼어 간다)</dd>
     </dl>
@@ -313,29 +428,41 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 페이더 뒤에서 갈라진다</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 573px; width: 160px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 688px; top: 590px; width: 34px; height: 190px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 400px; top: 763px; width: 305px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 383px; top: 780px; width: 34px; height: 45px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 460px; top: 903px; width: 110px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▲ 위</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div style="left: 309px; top: 574px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 6px solid #b9bdc4"></div>
-      <div class="dot" style="left: 680px; top: 565px; width: 50px; height: 50px"></div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>가득</div>
-      <div class="dark" style="left: 640px; top: 745px; width: 300px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">페이더 뒤에서 뗀다</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">페이더 뒤에서 갈라진다</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 625px; top: 610px; width: 40px; height: 180px"></div>
+      <div class="gv" style="left: 420px; top: 770px; width: 245px; height: 40px"></div>
+      <div class="gv" style="left: 400px; top: 790px; width: 40px; height: 50px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 595px; width: 180px; height: 30px"></div>
+      <div class="st v" style="left: 630px; top: 610px; width: 30px; height: 180px"></div>
+      <div class="st" style="left: 420px; top: 775px; width: 225px; height: 30px"></div>
+      <div class="st v" style="left: 405px; top: 790px; width: 30px; height: 50px"></div>
+      <div class="st" style="left: 470px; top: 920px; width: 260px; height: 30px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="cap" style="left: 430px; top: 540px; width: 120px; height: 46px"></div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>)))</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)))</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 848px; width: 28px; height: 174px; background: #14c476; border-radius: 8px"></div>
+      <div class="tap off" style="left: 288px; top: 578px; width: 64px; height: 64px">앞</div>
+      <div class="tap" style="left: 613px; top: 578px; width: 64px; height: 64px">뒤</div>
+      <div class="tag" style="left: 712px; top: 745px; width: 240px; height: 70px">뒤에서 떼요</div>
       <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 44px; align-items: center"><div>페이더 <span style="color: #ffbe1a">뒤</span></div></div>
       <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1085px; width: 200px; height: 189px">
       <div class="sub"><span>페이더 <mark>뒤</mark>에서 떼면</span><span>모니터도 같이 줄어요</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>모니터로 보내는 소리를 페이더 뒤에서 떼면,</dd>
-      <dt>움직임</dt><dd>0.0 앞쪽 후보 점이 빈 고리로 꺼지고 뒤쪽 점이 켜진다. 점선이 실선이 되어 페이더를 지난 자리에서 AUX 센드로 내려간다 → 1.4 소리 점이 마이크 → 페이더 → 뒤 갈림 자리 → 모니터로 흐른다</dd>
+      <dt>움직임</dt><dd>0.0 「앞」이 빈 고리로 꺼지고 「뒤」가 초록으로 켜지며 커졌다 돌아온다. 앞쪽 점선 홈이 사라지고 뒤쪽 홈이 실선이 된다 → 1.4 <b>신호</b>: 알갱이가 마이크 → 페이더를 <b>지난 다음</b> → 「뒤」 → AUX 센드 → 모니터로 흐른다. 페이더를 지나는 알갱이가 손잡이 밑에서 잠깐 밝아져 「페이더를 거친다」는 것을 보여 준다</dd>
       <dt>소리</dt><dd>없음</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 「페이더 뒤에서 떼면: 포스트」</dd>
     </dl>
@@ -345,29 +472,44 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label problem">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 페이더를 내리자 두 길이 같이 가늘다</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 586px; width: 160px; height: 8px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 701px; top: 590px; width: 8px; height: 190px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 400px; top: 776px; width: 305px; height: 8px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 396px; top: 780px; width: 8px; height: 45px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 460px; top: 916px; width: 110px; height: 8px; background: #f0443c; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▼ 내려감</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div style="left: 309px; top: 574px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 6px solid #b9bdc4"></div>
-      <div class="dot red" style="left: 680px; top: 565px; width: 50px; height: 50px"></div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>줄어듦</div>
-      <div class="dark" style="left: 640px; top: 745px; width: 300px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">같이 줄어든다</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">페이더를 내리자 두 길의 알갱이가 같이 작아진다</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 625px; top: 610px; width: 40px; height: 180px"></div>
+      <div class="gv" style="left: 420px; top: 770px; width: 245px; height: 40px"></div>
+      <div class="gv" style="left: 400px; top: 790px; width: 40px; height: 50px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 606px; width: 180px; height: 8px"></div>
+      <div class="st v red" style="left: 641px; top: 610px; width: 8px; height: 180px"></div>
+      <div class="st red" style="left: 420px; top: 786px; width: 225px; height: 8px"></div>
+      <div class="st v red" style="left: 416px; top: 790px; width: 8px; height: 50px"></div>
+      <div class="st red" style="left: 470px; top: 931px; width: 260px; height: 8px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="ghost" style="left: 430px; top: 540px; width: 120px; height: 46px"></div>
+      <div class="arrow" style="left: 402px; top: 598px; width: 30px; height: 44px">↓</div>
+      <div class="cap" style="left: 430px; top: 655px; width: 120px; height: 46px"></div>
+      <div class="hand" style="left: 536px; top: 669px; width: 64px; height: 64px">손</div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>)</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 970px; width: 28px; height: 52px; background: #f0443c; border-radius: 8px"></div>
+      <div class="tap off" style="left: 288px; top: 578px; width: 64px; height: 64px">앞</div>
+      <div class="tap red" style="left: 613px; top: 578px; width: 64px; height: 64px">뒤</div>
+      <div class="tag" style="left: 712px; top: 745px; width: 240px; height: 70px">같이 줄어요</div>
       <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 44px; align-items: center"><div>페이더 <span style="color: #ffbe1a">뒤</span></div></div>
       <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 700px; top: 1075px; width: 220px; height: 207px">
       <div class="sub"><span>페이더 <mark>뒤</mark>에서 떼면</span><span>모니터도 같이 줄어요</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>페이더를 내릴 때 모니터 소리도 같이 줄어요.</dd>
-      <dt>움직임</dt><dd>3.0 손가락이 페이더를 내린다. 페이더를 지나며 가늘어진 소리가 그대로 갈라지므로 객석 길과 모니터 길이 같은 만큼 가늘어진다. 모니터 길과 뒤 갈림 점이 빨강, 크기 막대가 줄어든다. 라벨 점 빨강. 뮤가 갸웃(빨간 불)</dd>
+      <dt>움직임</dt><dd><b>페이더가 내려간다</b>: 3.0 손가락이 손잡이를 0.7초 동안 115px 끌어내린다(s1·s4와 같은 거리와 속도). <b>신호</b>: 페이더에서 나오는 알갱이가 작아지고, 작아진 알갱이가 「뒤」에서 그대로 둘로 갈라져 객석과 모니터로 <b>같은 크기로</b> 흘러간다. 모니터 쪽은 빨강. <b>부품</b>: 두 스피커의 음파 호가 같이 하나로 줄고 크기 막대가 칸칸이 내려간다. 「뒤」가 빨강, 라벨 점 빨강, 뮤 갸웃</dd>
       <dt>소리</dt><dd>효과음 딸깍(3.0, 페이더)</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 「페이더 뒤에서 떼면: 포스트」(페이더를 내릴 때 보내는 소리도 같이 준다)</dd>
     </dl>
@@ -377,29 +519,41 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label problem">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 586px; width: 160px; height: 8px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 701px; top: 590px; width: 8px; height: 190px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 400px; top: 776px; width: 305px; height: 8px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 396px; top: 780px; width: 8px; height: 45px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 460px; top: 916px; width: 110px; height: 8px; background: #f0443c; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▼ 내려감</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div style="left: 309px; top: 574px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 6px solid #b9bdc4"></div>
-      <div class="dot red" style="left: 680px; top: 565px; width: 50px; height: 50px"></div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>줄어듦</div>
-      <div class="dark" style="left: 600px; top: 745px; width: 340px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">뒤 = 포스트(post)</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">뒤에서 떼는 것 = 포스트</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 625px; top: 610px; width: 40px; height: 180px"></div>
+      <div class="gv" style="left: 420px; top: 770px; width: 245px; height: 40px"></div>
+      <div class="gv" style="left: 400px; top: 790px; width: 40px; height: 50px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 606px; width: 180px; height: 8px"></div>
+      <div class="st v red" style="left: 641px; top: 610px; width: 8px; height: 180px"></div>
+      <div class="st red" style="left: 420px; top: 786px; width: 225px; height: 8px"></div>
+      <div class="st v red" style="left: 416px; top: 790px; width: 8px; height: 50px"></div>
+      <div class="st red" style="left: 470px; top: 931px; width: 260px; height: 8px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="cap" style="left: 430px; top: 655px; width: 120px; height: 46px"></div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>)</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 970px; width: 28px; height: 52px; background: #f0443c; border-radius: 8px"></div>
+      <div class="tap off" style="left: 288px; top: 578px; width: 64px; height: 64px">앞</div>
+      <div class="tap red" style="left: 613px; top: 578px; width: 64px; height: 64px">뒤</div>
+      <div class="tag" style="left: 712px; top: 745px; width: 240px; height: 70px">뒤 = 포스트</div>
       <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 44px; align-items: center"><div><span style="color: #ffbe1a">포스트 페이더</span><br><span style="font-size: 30px">페이더를 지난 뒤에 떼어 보낸다</span></div></div>
       <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 700px; top: 1075px; width: 220px; height: 207px">
       <div class="sub"><span>뒤에서 떼는 것이</span><span><mark>포스트 페이더</mark></span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>이렇게 떼는 것을 포스트 페이더라고 해요.</dd>
-      <dt>움직임</dt><dd>6.2 뒤 갈림 점에 딱지 「포스트(post)」가 붙고 아래 먹색 용어 판의 글자가 「포스트 페이더」로 바뀐다. 자막이 바뀐다</dd>
+      <dt>움직임</dt><dd>6.2 딱지가 뒤집히며 「뒤 = 포스트」로 바뀌고, 아래 먹색 판의 글자가 한 줄씩 올라오며 「포스트 페이더」로 바뀐다. 「뒤」 둘레에 고리가 한 번 퍼진다. 작은 빨간 알갱이는 계속 흐른다. 자막이 바뀐다</dd>
       <dt>소리</dt><dd>없음</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 용어 「포스트 페이더」</dd>
     </dl>
@@ -409,29 +563,43 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label problem">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 페이더를 끝까지 내리면 모니터 길도 사라진다</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 590px; width: 160px; height: 4px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 705px; top: 590px; width: 4px; height: 190px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 400px; top: 780px; width: 305px; height: 4px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 400px; top: 780px; width: 4px; height: 45px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 460px; top: 920px; width: 110px; height: 4px; background: #f0443c; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▼▼ 끝까지</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div style="left: 309px; top: 574px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 6px solid #b9bdc4"></div>
-      <div class="dot red" style="left: 680px; top: 565px; width: 50px; height: 50px"></div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>0</div>
-      <div class="dark" style="left: 600px; top: 745px; width: 340px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">뒤 = 포스트(post)</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">끝까지 내리면 모니터로 가는 알갱이도 끊긴다</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 625px; top: 610px; width: 40px; height: 180px"></div>
+      <div class="gv" style="left: 420px; top: 770px; width: 245px; height: 40px"></div>
+      <div class="gv" style="left: 400px; top: 790px; width: 40px; height: 50px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 608px; width: 180px; height: 3px"></div>
+      <div class="st v red" style="left: 644px; top: 610px; width: 3px; height: 180px"></div>
+      <div class="st red" style="left: 420px; top: 788px; width: 225px; height: 3px"></div>
+      <div class="st v red" style="left: 418px; top: 790px; width: 3px; height: 50px"></div>
+      <div class="st red" style="left: 470px; top: 934px; width: 260px; height: 3px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="ghost" style="left: 430px; top: 655px; width: 120px; height: 46px"></div>
+      <div class="arrow" style="left: 402px; top: 670px; width: 30px; height: 44px">↓</div>
+      <div class="cap" style="left: 430px; top: 684px; width: 120px; height: 46px"></div>
+      <div class="hand" style="left: 536px; top: 698px; width: 64px; height: 64px">손</div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br></div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br></div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="tap off" style="left: 288px; top: 578px; width: 64px; height: 64px">앞</div>
+      <div class="tap red" style="left: 613px; top: 578px; width: 64px; height: 64px">뒤</div>
+      <div class="tag" style="left: 712px; top: 745px; width: 240px; height: 70px">뒤 = 포스트</div>
       <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 44px; align-items: center"><div><span style="color: #ffbe1a">포스트 페이더</span><br><span style="font-size: 30px">페이더를 지난 뒤에 떼어 보낸다</span></div></div>
       <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 700px; top: 1075px; width: 220px; height: 207px">
       <div class="sub"><span>뒤에서 떼는 것이</span><span><mark>포스트 페이더</mark></span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>앞 컷에서 이어짐(「포스트 페이더라고 해요」)</dd>
-      <dt>움직임</dt><dd>8.4 페이더가 끝까지 내려가고 두 길이 실처럼 가늘어지다 사라진다. 크기 막대가 0이 된다</dd>
+      <dt>움직임</dt><dd><b>페이더가 끝까지 내려간다</b>: 8.4 손가락이 손잡이를 바닥까지 끌어내린다(0.5초). <b>신호</b>: 페이더에서 나오는 알갱이가 점점 작아지다 끊기고, 이미 나간 마지막 알갱이들이 두 스피커까지 흘러가 사라진다. 빈 홈만 남는다. <b>부품</b>: 두 스피커가 멈추고 음파 호가 없어진다. 크기 막대 0</dd>
       <dt>소리</dt><dd>없음</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 「페이더 뒤에서 떼면: 포스트」(페이더를 끝까지 내리면 보내는 소리도 사라진다)</dd>
     </dl>
@@ -441,27 +609,37 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 갈라지는 자리가 페이더 앞으로 옮겨 간다</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 573px; width: 160px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 308px; top: 590px; width: 34px; height: 235px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 460px; top: 903px; width: 110px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▲ 위</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div class="dot" style="left: 300px; top: 565px; width: 50px; height: 50px"></div>
-      <div style="left: 689px; top: 574px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 6px solid #b9bdc4"></div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>가득</div>
-      <div class="dark" style="left: 90px; top: 745px; width: 300px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">페이더 앞에서 뗀다</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">떼는 자리가 페이더 앞으로 옮겨 간다</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 300px; top: 610px; width: 40px; height: 230px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 595px; width: 180px; height: 30px"></div>
+      <div class="st v" style="left: 305px; top: 610px; width: 30px; height: 230px"></div>
+      <div class="st" style="left: 470px; top: 920px; width: 260px; height: 30px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="cap" style="left: 430px; top: 540px; width: 120px; height: 46px"></div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>)))</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)))</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 848px; width: 28px; height: 174px; background: #14c476; border-radius: 8px"></div>
+      <div class="tap" style="left: 288px; top: 578px; width: 64px; height: 64px">앞</div>
+      <div class="tap off" style="left: 613px; top: 578px; width: 64px; height: 64px">뒤</div>
+      <div class="tag" style="left: 712px; top: 745px; width: 240px; height: 70px">앞에서 떼요</div>
       <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 44px; align-items: center"><div>페이더 <span style="color: #ffbe1a">앞</span></div></div>
       <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1085px; width: 200px; height: 189px">
       <div class="sub"><span>페이더 <mark>앞</mark>에서 떼면</span><span>모니터는 그대로예요</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>반대로 페이더 앞에서 떼면,</dd>
-      <dt>움직임</dt><dd>0.0 페이더가 위로 돌아오고 길이 먹색으로 돌아온다 → 0.6 모니터로 가는 길의 뿌리가 페이더 뒤에서 앞으로 미끄러져 옮겨 간다(뒤 점은 빈 고리, 앞 점이 초록) → 1.6 소리 점이 마이크 → 앞 갈림 자리 → 모니터로, 페이더를 거치지 않고 흐른다</dd>
+      <dt>움직임</dt><dd>0.0 손잡이가 위로 돌아오고 알갱이가 다시 굵게 흐른다. 빨강이 걷힌다 → 0.6 <b>떼는 자리가 옮겨 간다</b>: 모니터로 가는 홈의 뿌리가 「뒤」에서 떨어져 페이더 위를 넘어 「앞」에 붙는다(0.8초, 홈이 휘며 따라온다). 「뒤」는 빈 고리, 「앞」이 초록으로 켜진다 → 1.6 <b>신호</b>: 알갱이가 마이크 → 「앞」에서 갈라져 <b>페이더를 거치지 않고</b> 곧장 AUX 센드 → 모니터로 흐른다</dd>
       <dt>소리</dt><dd>없음</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 「페이더 앞에서 떼면: 프리」</dd>
     </dl>
@@ -471,28 +649,41 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 객석 길만 가늘고 모니터 길은 굵다</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 586px; width: 160px; height: 8px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 308px; top: 590px; width: 34px; height: 235px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 460px; top: 903px; width: 110px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▼ 내려감</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div class="dot" style="left: 300px; top: 565px; width: 50px; height: 50px"></div>
-      <div style="left: 689px; top: 574px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 6px solid #b9bdc4"></div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>가득</div>
-      <div class="dark" style="left: 90px; top: 745px; width: 300px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">모니터는 그대로</div>
-      <div class="dot" style="left: 730px; top: 1028px; width: 34px; height: 34px"></div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">같은 조작인데 객석 알갱이만 작아진다</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 300px; top: 610px; width: 40px; height: 230px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 606px; width: 180px; height: 8px"></div>
+      <div class="st v" style="left: 305px; top: 610px; width: 30px; height: 230px"></div>
+      <div class="st" style="left: 470px; top: 920px; width: 260px; height: 30px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="ghost" style="left: 430px; top: 540px; width: 120px; height: 46px"></div>
+      <div class="arrow" style="left: 402px; top: 598px; width: 30px; height: 44px">↓</div>
+      <div class="cap" style="left: 430px; top: 655px; width: 120px; height: 46px"></div>
+      <div class="hand" style="left: 536px; top: 669px; width: 64px; height: 64px">손</div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>)</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)))</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 848px; width: 28px; height: 174px; background: #14c476; border-radius: 8px"></div>
+      <div class="tap" style="left: 288px; top: 578px; width: 64px; height: 64px">앞</div>
+      <div class="tap off" style="left: 613px; top: 578px; width: 64px; height: 64px">뒤</div>
+      <div class="tag" style="left: 712px; top: 745px; width: 240px; height: 70px">그대로예요</div>
+      <div class="dot" style="left: 798px; top: 1034px; width: 30px; height: 30px"></div>
       <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 44px; align-items: center"><div>페이더 <span style="color: #ffbe1a">앞</span></div></div>
       <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1085px; width: 200px; height: 189px">
       <div class="sub"><span>페이더 <mark>앞</mark>에서 떼면</span><span>모니터는 그대로예요</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>페이더를 움직여도 모니터 소리는 그대로예요.</dd>
-      <dt>움직임</dt><dd>2.8 손가락이 페이더를 내린다(s3과 같은 조작). 객석으로 가는 길만 가늘어지고 모니터로 가는 길과 크기 막대는 그대로 굵다. 모니터 스피커 아래 초록 불 → 4.6 페이더가 오르내려도 모니터 길은 움직이지 않는다</dd>
+      <dt>움직임</dt><dd><b>페이더가 내려간다</b>: 2.8 손가락이 손잡이를 0.7초 동안 115px 끌어내린다(s3과 같은 조작). <b>신호</b>: 객석으로 가는 알갱이만 작아진다. 「앞」에서 이미 갈라져 나간 모니터 쪽 알갱이는 굵은 그대로 흐른다. <b>부품</b>: 객석 스피커의 음파 호만 하나로 줄고, 모니터 스피커는 그대로 떨리며 호 셋, 크기 막대 가득. 모니터 아래 초록 불 → 4.6 손잡이가 한 번 더 오르내려도 모니터 쪽은 꿈쩍하지 않는다</dd>
       <dt>소리</dt><dd>효과음 딸깍(2.8, 페이더)</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 「페이더 앞에서 떼면: 프리」(페이더를 움직여도 보내는 양이 그대로다)</dd>
     </dl>
@@ -502,28 +693,40 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 308px; top: 590px; width: 34px; height: 235px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 460px; top: 903px; width: 110px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▲▼ 움직임</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div class="dot" style="left: 300px; top: 565px; width: 50px; height: 50px"></div>
-      <div style="left: 689px; top: 574px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 6px solid #b9bdc4"></div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>가득</div>
-      <div class="dark" style="left: 90px; top: 745px; width: 300px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">앞 = 프리(pre)</div>
-      <div class="dot" style="left: 730px; top: 1028px; width: 34px; height: 34px"></div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">앞에서 떼는 것 = 프리</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 300px; top: 610px; width: 40px; height: 230px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 601px; width: 180px; height: 18px"></div>
+      <div class="st v" style="left: 305px; top: 610px; width: 30px; height: 230px"></div>
+      <div class="st" style="left: 470px; top: 920px; width: 260px; height: 30px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="ghost" style="left: 430px; top: 655px; width: 120px; height: 46px"></div>
+      <div class="arrow" style="left: 402px; top: 622px; width: 30px; height: 44px">↑</div>
+      <div class="cap" style="left: 430px; top: 590px; width: 120px; height: 46px"></div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>))</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)))</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 848px; width: 28px; height: 174px; background: #14c476; border-radius: 8px"></div>
+      <div class="tap" style="left: 288px; top: 578px; width: 64px; height: 64px">앞</div>
+      <div class="tap off" style="left: 613px; top: 578px; width: 64px; height: 64px">뒤</div>
+      <div class="tag" style="left: 712px; top: 745px; width: 240px; height: 70px">앞 = 프리</div>
+      <div class="dot" style="left: 798px; top: 1034px; width: 30px; height: 30px"></div>
       <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 44px; align-items: center"><div><span style="color: #ffbe1a">프리 페이더</span><br><span style="font-size: 30px">페이더를 지나기 전에 떼어 보낸다</span></div></div>
       <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1085px; width: 200px; height: 189px">
       <div class="sub"><span>앞에서 떼는 것이</span><span><mark>프리 페이더</mark></span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>이렇게 떼는 것은 프리 페이더라고 해요.</dd>
-      <dt>움직임</dt><dd>6.0 앞 갈림 점에 딱지 「프리(pre)」가 붙고 용어 판의 글자가 「프리 페이더」로 바뀐다. 자막이 바뀐다. 페이더는 계속 천천히 오르내리고 모니터 길은 그대로다</dd>
+      <dt>움직임</dt><dd>6.0 딱지가 뒤집히며 「앞 = 프리」로 바뀌고, 먹색 판의 글자가 「프리 페이더」로 바뀐다. 「앞」 둘레에 고리가 한 번 퍼진다. <b>페이더</b>는 계속 천천히 오르내리고(1.2초에 한 번) 객석 알갱이만 따라 변한다. 모니터 쪽 알갱이와 크기 막대는 그대로다</dd>
       <dt>소리</dt><dd>없음</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 용어 「프리 페이더」</dd>
     </dl>
@@ -533,32 +736,39 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 우리 믹서는 어느 쪽인지 모른다(두 길 점선)</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 573px; width: 160px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 321px; top: 590px; width: 8px; height: 235px; border-left: 8px dashed #b9bdc4"></div>
-      <div style="left: 701px; top: 590px; width: 8px; height: 190px; border-left: 8px dashed #b9bdc4"></div>
-      <div style="left: 400px; top: 776px; width: 305px; height: 8px; border-top: 8px dashed #b9bdc4"></div>
-      <div style="left: 396px; top: 780px; width: 8px; height: 45px; border-left: 8px dashed #b9bdc4"></div>
-      <div style="left: 460px; top: 903px; width: 110px; height: 34px; background: #b9bdc4; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▲ 위</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div class="dot yellow" style="left: 300px; top: 565px; width: 50px; height: 50px"></div>
-      <div class="dot yellow" style="left: 680px; top: 565px; width: 50px; height: 50px"></div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>가득</div>
-      <div class="dark" style="left: 467px; top: 690px; width: 96px; height: 96px; padding: 0; align-items: center; border-radius: 50%; color: #ffbe1a; font-size: 64px; font-weight: 800">1</div>
-      <div class="dark" style="left: 90px; top: 745px; width: 250px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">프리?</div>
-      <div class="dark" style="left: 640px; top: 745px; width: 250px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">포스트?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">우리 믹서는 어느 쪽에서 뗄까(홈 둘 다 점선)</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv cand" style="left: 300px; top: 610px; width: 40px; height: 230px"></div>
+      <div class="gv cand" style="left: 625px; top: 610px; width: 40px; height: 180px"></div>
+      <div class="gv cand" style="left: 420px; top: 770px; width: 245px; height: 40px"></div>
+      <div class="gv cand" style="left: 400px; top: 790px; width: 40px; height: 50px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 595px; width: 180px; height: 30px"></div>
+      <div class="st" style="left: 470px; top: 920px; width: 260px; height: 30px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="cap" style="left: 430px; top: 540px; width: 120px; height: 46px"></div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>)))</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)))</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 848px; width: 28px; height: 174px; background: #14c476; border-radius: 8px"></div>
+      <div class="tap cand" style="left: 288px; top: 578px; width: 64px; height: 64px">앞</div>
+      <div class="tap cand" style="left: 613px; top: 578px; width: 64px; height: 64px">뒤</div>
+      <div class="num" style="left: 345px; top: 680px; width: 80px; height: 80px">1</div>
       <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 44px; align-items: center"><div>리허설 때 확인</div></div>
       <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1085px; width: 200px; height: 189px">
       <div class="sub"><span>리허설 때 페이더를</span><span><mark>조금 내려</mark> 보세요</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>그래서 리허설 때</dd>
-      <dt>움직임</dt><dd>0.0 먹색 띠가 쓸고 지나간다(주제 전환: 할 일). 갈림길 그림은 그대로인데 갈라지는 자리가 두 곳 다 점선과 노란 점이다 → 0.8 페이더 위에 큰 번호 1이 켜진다</dd>
+      <dt>움직임</dt><dd>0.0 먹색 띠가 쓸고 지나간다(주제 전환: 할 일). 갈림길 그림은 그대로인데 떼는 자리가 둘 다 노란 「앞」「뒤」, 홈은 점선이다. 알갱이는 객석 길과 AUX 센드 → 모니터 구간에만 흐른다 → 0.8 페이더 옆에 번호 1이 톡 튀어나오고 페이더 손잡이가 좌우로 두 번 까딱인다(여기를 만진다)</dd>
       <dt>소리</dt><dd>효과음 휙(0.0, 먹색 쓸기)</dd>
       <dt>근거</dt><dd>확인하는 법은 <code>src/content/lessons/w4/01-aux-bus.mdx</code>의 프리·포스트 두 카드에서 나온다(뒤에서 떼면 따라 줄고, 앞에서 떼면 그대로다)</dd>
     </dl>
@@ -568,30 +778,45 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label problem">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 조금 내렸더니 모니터가 따라 준다 = 뒤에서 떼고 있다</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 701px; top: 590px; width: 8px; height: 190px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 400px; top: 776px; width: 305px; height: 8px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 396px; top: 780px; width: 8px; height: 45px; background: #f0443c; border-radius: 6px"></div>
-      <div style="left: 460px; top: 916px; width: 110px; height: 8px; background: #f0443c; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▽ 조금 내림</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div style="left: 309px; top: 574px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 6px solid #b9bdc4"></div>
-      <div class="dot red" style="left: 680px; top: 565px; width: 50px; height: 50px"></div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>줄어듦</div>
-      <div class="dark" style="left: 467px; top: 690px; width: 96px; height: 96px; padding: 0; align-items: center; border-radius: 50%; color: #ffbe1a; font-size: 64px; font-weight: 800">1</div>
-      <div class="dark" style="left: 600px; top: 745px; width: 340px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">따라 줄면 포스트</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">조금 내렸더니 모니터도 따라 준다 = 뒤에서 떼고 있다</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 625px; top: 610px; width: 40px; height: 180px"></div>
+      <div class="gv" style="left: 420px; top: 770px; width: 245px; height: 40px"></div>
+      <div class="gv" style="left: 400px; top: 790px; width: 40px; height: 50px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 601px; width: 180px; height: 18px"></div>
+      <div class="st v red" style="left: 636px; top: 610px; width: 18px; height: 180px"></div>
+      <div class="st red" style="left: 420px; top: 781px; width: 225px; height: 18px"></div>
+      <div class="st v red" style="left: 411px; top: 790px; width: 18px; height: 50px"></div>
+      <div class="st red" style="left: 470px; top: 926px; width: 260px; height: 18px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="ghost" style="left: 430px; top: 540px; width: 120px; height: 46px"></div>
+      <div class="arrow" style="left: 402px; top: 565px; width: 30px; height: 44px">↓</div>
+      <div class="cap" style="left: 430px; top: 590px; width: 120px; height: 46px"></div>
+      <div class="hand" style="left: 536px; top: 604px; width: 64px; height: 64px">손</div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>))</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>))</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 918px; width: 28px; height: 104px; background: #f0443c; border-radius: 8px"></div>
+      <div class="tap off" style="left: 288px; top: 578px; width: 64px; height: 64px">앞</div>
+      <div class="tap red" style="left: 613px; top: 578px; width: 64px; height: 64px">뒤</div>
+      <div class="tag" style="left: 712px; top: 745px; width: 240px; height: 70px">따라 줄어요</div>
+      <div class="num" style="left: 345px; top: 680px; width: 80px; height: 80px">1</div>
       <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 44px; align-items: center"><div>리허설 때 확인</div></div>
       <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 700px; top: 1075px; width: 220px; height: 207px">
       <div class="sub"><span>리허설 때 페이더를</span><span><mark>조금 내려</mark> 보세요</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>채널 페이더를 조금 내려 보세요.</dd>
-      <dt>움직임</dt><dd>2.4 손가락이 페이더를 조금만 내린다 → 3.2 모니터 크기 막대가 따라 줄고 빨강. 점선 둘 가운데 뒤쪽이 빨간 실선으로 드러나고 앞쪽 점선은 사라진다. 딱지 「따라 줄면 포스트」. 뮤 갸웃</dd>
+      <dt>움직임</dt><dd><b>페이더가 조금 내려간다</b>: 2.4 손가락이 손잡이를 0.5초 동안 50px만 끌어내린다. <b>신호</b>: 페이더에서 나오는 알갱이가 조금 작아져 객석으로 흐르고 → 3.2 모니터 구간의 알갱이도 따라 작아지며 빨강. 점선 홈 둘 가운데 뒤쪽이 실선으로 드러나고 그 안을 빨간 알갱이가 흐른다. 앞쪽 점선은 사라지고 「앞」은 빈 고리. <b>부품</b>: 크기 막대가 세 칸 내려간다. 뮤 갸웃</dd>
       <dt>소리</dt><dd>효과음 딸깍(2.6, 페이더)</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 「페이더 뒤에서 떼면: 포스트」</dd>
     </dl>
@@ -601,28 +826,38 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 갈라지는 자리를 앞으로 옮긴다</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 308px; top: 590px; width: 34px; height: 235px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 460px; top: 903px; width: 110px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▽ 조금 내림</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div class="dot" style="left: 300px; top: 565px; width: 50px; height: 50px"></div>
-      <div style="left: 689px; top: 574px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 6px solid #b9bdc4"></div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>가득</div>
-      <div class="dark" style="left: 200px; top: 650px; width: 96px; height: 96px; padding: 0; align-items: center; border-radius: 50%; color: #ffbe1a; font-size: 64px; font-weight: 800">2</div>
-      <div class="dark" style="left: 90px; top: 745px; width: 300px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">프리로 바꾼다</div>
-      <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 30px; align-items: center"><div>먹색 조작부: 그 모니터 AUX 센드의<br>두 칸 스위치 <span style="color: #ffbe1a">[ PRE ]</span> · POST</div></div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">스위치를 PRE로. 떼는 자리가 앞으로 옮겨 간다</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 300px; top: 610px; width: 40px; height: 230px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 601px; width: 180px; height: 18px"></div>
+      <div class="st v" style="left: 305px; top: 610px; width: 30px; height: 230px"></div>
+      <div class="st" style="left: 470px; top: 920px; width: 260px; height: 30px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="cap" style="left: 430px; top: 590px; width: 120px; height: 46px"></div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>))</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)))</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 848px; width: 28px; height: 174px; background: #14c476; border-radius: 8px"></div>
+      <div class="tap" style="left: 288px; top: 578px; width: 64px; height: 64px">앞</div>
+      <div class="tap off" style="left: 613px; top: 578px; width: 64px; height: 64px">뒤</div>
+      <div class="tag" style="left: 712px; top: 745px; width: 240px; height: 70px">프리로 바꿔요</div>
+      <div class="num" style="left: 258px; top: 488px; width: 80px; height: 80px">2</div>
+      <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 30px; align-items: center"><div><span style="font-size: 28px">그 모니터 AUX 센드의 스위치</span><br><span class="sw"><i class="on">PRE</i><i class="">POST</i></span></div></div>
       <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1085px; width: 200px; height: 189px">
       <div class="sub"><span>모니터가 따라 줄면</span><span><mark>프리</mark>로 바꿔요</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>모니터 소리가 따라 줄면, 그 모니터로 보내는 길을 프리 페이더로 바꿔요.</dd>
-      <dt>움직임</dt><dd>4.8 갈림 자리에 큰 번호 2가 켜지고 아래 용어 판이 조작부로 바뀐다(두 칸 스위치, POST 쪽에 불) → 5.4 손가락이 PRE 쪽을 누른다. 불이 PRE로 옮겨 가고, 같은 순간 위 그림에서 길의 뿌리가 페이더 앞으로 옮겨 가며 모니터 길이 다시 굵어진다. 조작부 아래 작은 글자 「바꾸는 자리는 기종마다 달라요」</dd>
+      <dt>움직임</dt><dd>4.8 떼는 자리 위에 번호 2가 톡 튀어나오고, 아래 먹색 판이 조작부로 바뀐다(두 칸 스위치, 노란 알이 POST 쪽) → 5.4 <b>스위치가 넘어간다</b>: 손가락이 PRE를 누르면 칸이 살짝 눌리고 노란 알이 0.25초에 PRE로 미끄러진다. 같은 순간 위 그림에서 홈의 뿌리가 「뒤」에서 「앞」으로 옮겨 가고(0.8초), 「앞」이 초록으로 켜지며, 모니터 쪽 알갱이가 다시 굵은 초록으로 흐른다. 크기 막대가 칸칸이 올라 가득. 조작부 아래 작은 글자 「바꾸는 자리는 기종마다 달라요」</dd>
       <dt>소리</dt><dd>효과음 딸깍(5.4, 스위치)</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 「모니터는 페이더 앞, 리버브는 페이더 뒤」. 떼는 자리를 고를 수 있다는 것과 「자리는 기종마다 다르다」: <code>src/content/lessons/advanced/07-channel-config.mdx</code> 「실제 콘솔에서는」(센드 탭. 원고 주석에 실기기 확인 필요)</dd>
     </dl>
@@ -632,29 +867,42 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 페이더를 다시 움직여도 모니터는 그대로</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 308px; top: 590px; width: 34px; height: 235px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 460px; top: 903px; width: 110px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▲▼ 움직임</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div class="dot" style="left: 300px; top: 565px; width: 50px; height: 50px"></div>
-      <div style="left: 689px; top: 574px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 6px solid #b9bdc4"></div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>가득</div>
-      <div class="dark" style="left: 200px; top: 650px; width: 96px; height: 96px; padding: 0; align-items: center; border-radius: 50%; color: #ffbe1a; font-size: 64px; font-weight: 800">2</div>
-      <div class="dark" style="left: 90px; top: 745px; width: 300px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">모니터는 그대로</div>
-      <div class="dot" style="left: 730px; top: 1028px; width: 34px; height: 34px"></div>
-      <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 30px; align-items: center"><div>먹색 조작부: 두 칸 스위치<br><span style="color: #ffbe1a">[ PRE ]</span> · POST (PRE에 초록 불)</div></div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">페이더를 다시 내려도 모니터는 그대로</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 300px; top: 610px; width: 40px; height: 230px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 606px; width: 180px; height: 8px"></div>
+      <div class="st v" style="left: 305px; top: 610px; width: 30px; height: 230px"></div>
+      <div class="st" style="left: 470px; top: 920px; width: 260px; height: 30px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="ghost" style="left: 430px; top: 590px; width: 120px; height: 46px"></div>
+      <div class="arrow" style="left: 402px; top: 622px; width: 30px; height: 44px">↓</div>
+      <div class="cap" style="left: 430px; top: 655px; width: 120px; height: 46px"></div>
+      <div class="hand" style="left: 536px; top: 669px; width: 64px; height: 64px">손</div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>)</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)))</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 848px; width: 28px; height: 174px; background: #14c476; border-radius: 8px"></div>
+      <div class="tap" style="left: 288px; top: 578px; width: 64px; height: 64px">앞</div>
+      <div class="tap off" style="left: 613px; top: 578px; width: 64px; height: 64px">뒤</div>
+      <div class="tag" style="left: 712px; top: 745px; width: 240px; height: 70px">그대로예요</div>
+      <div class="num" style="left: 258px; top: 488px; width: 80px; height: 80px">2</div>
+      <div class="dot" style="left: 798px; top: 1034px; width: 30px; height: 30px"></div>
+      <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 30px; align-items: center"><div><span style="font-size: 28px">그 모니터 AUX 센드의 스위치</span><br><span class="sw"><i class="on">PRE</i><i class="">POST</i></span></div></div>
       <img class="mue" src="../../shared/character/mue-joy.svg" alt="뮤(웃음)" style="left: 700px; top: 1075px; width: 220px; height: 207px">
       <div class="sub"><span>모니터가 따라 줄면</span><span><mark>프리</mark>로 바꿔요</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>앞 컷에서 이어짐(「프리 페이더로 바꿔요」)</dd>
-      <dt>움직임</dt><dd>7.6 손가락이 페이더를 다시 내렸다 올린다. 객석 길만 변하고 모니터 길과 크기 막대는 그대로. 모니터 아래 초록 불 → 8.2 뮤가 웃는다</dd>
+      <dt>움직임</dt><dd><b>페이더가 다시 내려갔다 올라온다</b>: 7.6 손가락이 손잡이를 내렸다 올린다(0.5초씩). <b>신호</b>: 객석 알갱이만 작아졌다 커진다. 모니터 쪽 알갱이는 굵은 그대로 흐르고 크기 막대도 가득 그대로. 모니터 아래 초록 불 → 8.2 뮤가 웃는다</dd>
       <dt>소리</dt><dd>효과음 딩(8.2)</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 「처음 장면의 답」 셋째 줄(모니터를 프리로 떼고 있으니 페이더를 내려도 모니터는 그대로다)</dd>
     </dl>
@@ -664,27 +912,37 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 번호를 걷고 앞 갈림 자리만 켜져 있다</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 573px; width: 160px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 308px; top: 590px; width: 34px; height: 235px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 460px; top: 903px; width: 110px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▲ 위</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div class="dot" style="left: 300px; top: 565px; width: 50px; height: 50px"></div>
-      <div style="left: 689px; top: 574px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 6px solid #b9bdc4"></div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>가득</div>
-      <div class="dark" style="left: 90px; top: 745px; width: 380px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">모니터 = 프리 페이더</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">앞에서 떼어 모니터로 보낸다</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 300px; top: 610px; width: 40px; height: 230px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 595px; width: 180px; height: 30px"></div>
+      <div class="st v" style="left: 305px; top: 610px; width: 30px; height: 230px"></div>
+      <div class="st" style="left: 470px; top: 920px; width: 260px; height: 30px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="cap" style="left: 430px; top: 540px; width: 120px; height: 46px"></div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>)))</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)))</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 848px; width: 28px; height: 174px; background: #14c476; border-radius: 8px"></div>
+      <div class="tap" style="left: 288px; top: 578px; width: 64px; height: 64px">앞</div>
+      <div class="tap off" style="left: 613px; top: 578px; width: 64px; height: 64px">뒤</div>
+      <div class="tag" style="left: 712px; top: 745px; width: 240px; height: 70px">앞 = 프리</div>
       <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 40px; align-items: center"><div>모니터 = <span style="color: #ffbe1a">프리 페이더</span></div></div>
       <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1085px; width: 200px; height: 189px">
       <div class="sub"><span>모니터는 <mark>프리 페이더</mark></span><span>객석을 만져도 그대로</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>정리하면, 모니터는 페이더 앞에서 떼는 프리 페이더로 보내요.</dd>
-      <dt>움직임</dt><dd>0.0 화면이 옆으로 밀려 넘어온다. 조작부가 용어 판으로 돌아가고 번호 둘이 사라진다. 앞 갈림 점 둘레에 동심원이 한 번 퍼진다 → 1.6 소리 점이 앞 갈림 자리에서 모니터로 흐른다</dd>
+      <dt>움직임</dt><dd>0.0 갈림길 그림은 그 자리에 있고 아래 칸만 밀려 바뀐다(조작부 → 용어 판). 번호가 작아지며 사라진다. 손잡이가 위로 돌아온다. 「앞」 둘레에 고리가 한 번 퍼진다 → 1.6 <b>신호</b>: 「앞」 → AUX 센드 → 모니터 구간의 알갱이가 차례로 한 번 밝아지며 길을 짚어 준다</dd>
       <dt>소리</dt><dd>없음</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 「모니터는 페이더 앞, 리버브는 페이더 뒤」</dd>
     </dl>
@@ -694,29 +952,42 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림. 두 길이 따로 움직인다</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 308px; top: 590px; width: 34px; height: 235px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 460px; top: 903px; width: 110px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▲▼ 움직임</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div class="dot" style="left: 300px; top: 565px; width: 50px; height: 50px"></div>
-      <div style="left: 689px; top: 574px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 6px solid #b9bdc4"></div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>가득</div>
-      <div class="dark" style="left: 90px; top: 745px; width: 380px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">무대 = AUX 센드</div>
-      <div class="dark" style="left: 560px; top: 745px; width: 380px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">객석 = 페이더</div>
-      <div class="dot" style="left: 730px; top: 1028px; width: 34px; height: 34px"></div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">페이더가 크게 오르내려도 모니터 길은 그대로</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 300px; top: 610px; width: 40px; height: 230px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 606px; width: 180px; height: 8px"></div>
+      <div class="st v" style="left: 305px; top: 610px; width: 30px; height: 230px"></div>
+      <div class="st" style="left: 470px; top: 920px; width: 260px; height: 30px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="ghost" style="left: 430px; top: 540px; width: 120px; height: 46px"></div>
+      <div class="arrow" style="left: 402px; top: 598px; width: 30px; height: 44px">↓</div>
+      <div class="cap" style="left: 430px; top: 655px; width: 120px; height: 46px"></div>
+      <div class="hand" style="left: 536px; top: 669px; width: 64px; height: 64px">손</div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>)</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)))</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 848px; width: 28px; height: 174px; background: #14c476; border-radius: 8px"></div>
+      <div class="tap" style="left: 288px; top: 578px; width: 64px; height: 64px">앞</div>
+      <div class="tap off" style="left: 613px; top: 578px; width: 64px; height: 64px">뒤</div>
+      <div class="tag" style="left: 712px; top: 745px; width: 240px; height: 70px">객석 = 페이더</div>
+      <div class="tag" style="left: 478px; top: 962px; width: 226px; height: 66px; font-size: 26px">무대 = AUX 센드</div>
+      <div class="dot" style="left: 798px; top: 1034px; width: 30px; height: 30px"></div>
       <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 40px; align-items: center"><div>두 길은 <span style="color: #ffbe1a">따로</span> 움직인다</div></div>
       <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1085px; width: 200px; height: 189px">
       <div class="sub"><span>모니터는 <mark>프리 페이더</mark></span><span>객석을 만져도 그대로</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>그러면 객석 소리를 만져도 무대 모니터는 흔들리지 않아요.</dd>
-      <dt>움직임</dt><dd>3.4 페이더가 크게 오르내리고 객석으로 가는 길의 굵기만 따라 변한다. 모니터 길과 크기 막대는 움직이지 않고 초록 불이 켜져 있다. 딱지 둘 「객석 = 페이더」「무대 = AUX 센드」가 차례로 붙는다</dd>
+      <dt>움직임</dt><dd><b>페이더가 크게 오르내린다</b>: 3.4 손가락이 손잡이를 바닥 가까이 내렸다 올리기를 두 번 한다(0.7초씩). <b>신호</b>: 객석 알갱이와 객석 스피커의 음파 호만 따라 변한다. 모니터 쪽 알갱이·음파 호·크기 막대는 움직이지 않고 초록 불이 켜져 있다 → 4.4 딱지 「객석 = 페이더」, 5.4 딱지 「무대 = AUX 센드」가 차례로 톡 붙는다</dd>
       <dt>소리</dt><dd>없음</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w4/01-aux-bus.mdx</code> 「핵심」(회중석은 페이더, 무대는 AUX. 두 길은 따로 움직인다), <code>src/content/lessons/w4/02-monitors.mdx</code> 「회중석 소리는 그대로다」</dd>
     </dl>
@@ -726,22 +997,32 @@ img.mue { object-fit: contain; }
     <div class="frame"><div class="canvas">
       <div class="t-label">프리 페이더 · 포스트 페이더</div>
       <div class="t-q">모니터 소리, 왜 <mark>같이</mark> 줄까요?</div>
-      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 30px">흰 판: 갈림길 그림</div>
-      <div style="left: 250px; top: 579px; width: 160px; height: 22px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 620px; top: 573px; width: 160px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 308px; top: 590px; width: 34px; height: 235px; background: #15171a; border-radius: 6px"></div>
-      <div style="left: 460px; top: 903px; width: 110px; height: 34px; background: #15171a; border-radius: 6px"></div>
-      <div class="obj" style="left: 90px; top: 480px; width: 170px; height: 220px; font-size: 30px">마이크</div>
-      <div class="obj" style="left: 400px; top: 478px; width: 230px; height: 262px; font-size: 32px">채널 페이더<br>▲ 위</div>
-      <div class="obj" style="left: 770px; top: 480px; width: 180px; height: 220px; font-size: 30px">객석<br>스피커</div>
-      <div class="dot" style="left: 300px; top: 565px; width: 50px; height: 50px"></div>
-      <div style="left: 689px; top: 574px; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 6px solid #b9bdc4"></div>
-      <div class="obj" style="left: 250px; top: 825px; width: 220px; height: 195px; font-size: 30px">AUX 센드<br>손잡이</div>
-      <div class="obj" style="left: 560px; top: 825px; width: 230px; height: 195px; font-size: 30px">모니터<br>스피커</div>
-      <div class="dark" style="left: 810px; top: 825px; width: 120px; height: 195px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">크기<br>막대<br>가득</div>
-      <div class="dark" style="left: 90px; top: 745px; width: 380px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">무대 = AUX 센드</div>
-      <div class="dark" style="left: 560px; top: 745px; width: 380px; height: 64px; font-size: 26px; padding: 8px; align-items: center; border-radius: 26px">객석 = 페이더</div>
-      <div class="dot" style="left: 730px; top: 1028px; width: 34px; height: 34px"></div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 660px; font-size: 28px; padding: 12px">질문에 답했다</div>
+      <div class="mixer" style="left: 250px; top: 472px; width: 450px; height: 578px"><b>믹서 안</b></div>
+      <div class="gv" style="left: 225px; top: 590px; width: 165px; height: 40px"></div>
+      <div class="gv" style="left: 590px; top: 590px; width: 180px; height: 40px"></div>
+      <div class="gv" style="left: 300px; top: 610px; width: 40px; height: 230px"></div>
+      <div class="gv" style="left: 470px; top: 915px; width: 260px; height: 40px"></div>
+      <div class="st" style="left: 225px; top: 595px; width: 165px; height: 30px"></div>
+      <div class="st" style="left: 590px; top: 595px; width: 180px; height: 30px"></div>
+      <div class="st v" style="left: 305px; top: 610px; width: 30px; height: 230px"></div>
+      <div class="st" style="left: 470px; top: 920px; width: 260px; height: 30px"></div>
+      <div class="obj part" style="left: 85px; top: 510px; width: 140px; height: 200px">마이크<br>(((</div>
+      <div class="obj part" style="left: 390px; top: 490px; width: 200px; height: 260px">채널 페이더</div>
+      <div class="" style="left: 484px; top: 535px; width: 12px; height: 200px; background: #cfd3d8; border-radius: 6px"></div>
+      <div class="cap" style="left: 430px; top: 540px; width: 120px; height: 46px"></div>
+      <div class="obj part" style="left: 770px; top: 500px; width: 180px; height: 220px">객석<br>스피커<br>)))</div>
+      <div class="obj part" style="left: 270px; top: 840px; width: 200px; height: 190px">AUX 센드</div>
+      <div class="knob" style="left: 325px; top: 900px; width: 90px; height: 90px"></div>
+      <div class="" style="left: 352px; top: 908px; width: 12px; height: 30px; background: #ffbe1a; border-radius: 6px"></div>
+      <div class="obj part" style="left: 730px; top: 840px; width: 170px; height: 190px">모니터<br>스피커<br>)))</div>
+      <div class="lv" style="left: 910px; top: 840px; width: 40px; height: 190px"></div>
+      <div class="" style="left: 916px; top: 848px; width: 28px; height: 174px; background: #14c476; border-radius: 8px"></div>
+      <div class="tap" style="left: 288px; top: 578px; width: 64px; height: 64px">앞</div>
+      <div class="tap off" style="left: 613px; top: 578px; width: 64px; height: 64px">뒤</div>
+      <div class="tag" style="left: 712px; top: 745px; width: 240px; height: 70px">객석 = 페이더</div>
+      <div class="tag" style="left: 478px; top: 962px; width: 226px; height: 66px; font-size: 26px">무대 = AUX 센드</div>
+      <div class="dot" style="left: 798px; top: 1034px; width: 30px; height: 30px"></div>
       <div class="dot yellow" style="left: 850px; top: 292px; width: 56px; height: 56px"></div>
       <div class="dark" style="left: 60px; top: 1090px; width: 620px; height: 180px; font-size: 40px; align-items: center"><div>두 길은 <span style="color: #ffbe1a">따로</span> 움직인다</div></div>
       <img class="mue" src="../../shared/character/mue-joy.svg" alt="뮤(웃음)" style="left: 700px; top: 1075px; width: 220px; height: 207px">
@@ -749,7 +1030,7 @@ img.mue { object-fit: contain; }
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>앞 컷에서 이어짐(「흔들리지 않아요」)</dd>
-      <dt>움직임</dt><dd>7.0 페이더가 제자리로 돌아와 멈춘다 → 7.2 제목 질문 끝에 체크(노란 원 자리)가 찍히고 뮤가 웃는다</dd>
+      <dt>움직임</dt><dd>7.0 손가락이 떠나고 손잡이가 제자리로 돌아와 멈춘다. 두 길의 알갱이가 모두 굵게 흐른다 → 7.2 제목 질문 끝에 체크(노란 원 자리)가 찍히고 뮤가 웃는다</dd>
       <dt>소리</dt><dd>효과음 딩(7.2)</dd>
       <dt>근거</dt><dd>없음</dd>
     </dl>
@@ -762,7 +1043,7 @@ img.mue { object-fit: contain; }
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>(없음)</dd>
-      <dt>움직임</dt><dd>0.0 제목과 갈림길 그림이 걷히고 뮤가 가운데로 튀어 오른다 → 0.5 계정 이름이 아래에 뜬다. 사이트 주소는 넣지 않는다</dd>
+      <dt>움직임</dt><dd>0.0 알갱이가 흐르던 갈림길 그림과 제목이 걷히고 뮤가 가운데로 튀어 오른다 → 0.5 계정 이름이 아래에 뜬다. 사이트 주소는 넣지 않는다</dd>
       <dt>소리</dt><dd>배경음악이 마지막 0.5초에 줄어든다</dd>
       <dt>근거</dt><dd>없음</dd>
     </dl>

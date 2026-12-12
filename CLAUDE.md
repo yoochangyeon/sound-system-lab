@@ -131,8 +131,12 @@ Astro 문서: https://docs.astro.build
 - 배포 명령(저장소 루트에서, AWS 프로필 `claude-admin`):
 
   ```bash
-  npm run build && aws s3 sync dist/ s3://changyeon-sites-179686849380/sites/sound/ --delete --cache-control "public, max-age=300" --profile claude-admin
+  npm run build
+  aws s3 sync dist/_astro/ s3://changyeon-sites-179686849380/sites/sound/_astro/ --delete --cache-control "public, max-age=31536000, immutable" --profile claude-admin
+  aws s3 sync dist/ s3://changyeon-sites-179686849380/sites/sound/ --delete --exclude "_astro/*" --cache-control "public, max-age=300" --profile claude-admin
   ```
+
+- `_astro/`(이름에 해시가 붙은 JS·CSS·글꼴)는 1년 캐시, 나머지는 5분 캐시다(2026-12-12). 다시 오는 방문자의 재확인 요청을 줄여 정액 플랜의 요청 한도를 아낀다. `_astro/`를 먼저 올려야 새 HTML이 아직 없는 파일을 가리키지 않는다.
 
 - 고친 내용은 캐시 때문에 최대 5분 뒤에 보인다. 급하면 `aws cloudfront create-invalidation --distribution-id E2YN5JNNKFNNG3 --paths "/*" --profile claude-admin`(월 1,000경로 무료, 다른 사이트와 나눠 쓴다).
 - 정액 Free 플랜의 월 요청 100만·전송 100GB를 다른 `changyeon.dev` 사이트와 나눠 쓴다. 넘어도 요금은 없고 속도가 조정된다.

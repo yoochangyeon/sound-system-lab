@@ -26,17 +26,17 @@ const nextWeek = final ? null : WEEKS[idx + 1];
 const nextFirst = nextWeek && lessons.find((l) => l.data.part === nextWeek.key);
 ---
 
-<BaseLayout title={title} description={final ? '6주 과정 전체를 30문제로 확인한다.' : `${week!.question}. ${week!.no}주에 배운 것을 10문제로 확인한다.`}>
+<BaseLayout title={title} description={final ? '6주 과정 전체를 30문제로 확인합니다.' : `${week!.question}? ${week!.no}주에 배운 것을 10문제로 확인합니다.`}>
   <FigDefs />
   <section class="quiz-page">
     <p class="eyebrow">{final ? `종합 · ${FINAL_COUNT}문제 · ${FINAL_PASS}문제 이상 통과` : `${week!.no}주 · 주간 퀴즈 · 10문제 · ${WEEKLY_PASS}문제 이상 통과`}</p>
     <h1>{final ? '종합 퀴즈' : week!.name}</h1>
     <p class="quiz-lead">
-      {final ? '6주 동안 배운 것을 주마다 5문제씩 섞어 낸다. 풀 때마다 문제가 바뀐다.' : `${week!.question}? 헷갈리기 쉬운 것끼리 섞어 냈다. 틀린 문제는 그 레슨으로 돌아가 다시 본다.`}
+      {final ? '6주 동안 배운 것을 주마다 5문제씩 섞어 냅니다. 풀 때마다 문제가 바뀝니다.' : `${week!.question}? 헷갈리기 쉬운 것끼리 섞어 냈습니다. 틀린 문제는 그 레슨으로 돌아가 다시 봅니다.`}
     </p>
     {
       (final ? pools!.flat().length : questions.length) === 0 ? (
-        <p class="quiz-empty">문항을 준비하고 있다.</p>
+        <p class="quiz-empty">문항을 준비하고 있습니다.</p>
       ) : final ? (
         <QuizRunner client:only="react" mode="test" questions={[]} pools={pools} pickEach={5} pass={FINAL_PASS} storeKey="final" figs={figs} lessonLinks={links} eyebrow="종합 퀴즈" />
       ) : (

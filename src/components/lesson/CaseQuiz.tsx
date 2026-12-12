@@ -143,7 +143,7 @@ export default function CaseQuiz({ id }: { id: string }) {
 
           {picked !== null && (
             <div className={`cq-feedback${solved ? ' is-right' : ' is-wrong'}`} role="status" aria-live="polite">
-              <strong>{solved ? '맞아요' : '다시 생각해 봐요'}</strong>
+              <strong>{solved ? '맞습니다' : '다시 생각해 봅니다'}</strong>
               <p>{s.options[picked].feedback}</p>
             </div>
           )}
@@ -160,7 +160,7 @@ export default function CaseQuiz({ id }: { id: string }) {
         <div className="cq-result">
           <div className="cq-result-head">
             <strong>{escape ? '탈출 성공!' : '해결!'}</strong>
-            <span>{mistakes === 0 ? '한 번도 틀리지 않았어요' : `틀린 횟수 ${mistakes}번`}</span>
+            <span>{mistakes === 0 ? '한 번도 틀리지 않았습니다' : `틀린 횟수 ${mistakes}번`}</span>
           </div>
           <b className="cq-flow-title">사고 흐름</b>
           <ol className="cq-flow">

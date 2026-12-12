@@ -49,7 +49,7 @@ function Item({ q, figs, onDone, done }: { q: Question; figs?: Record<string, st
 
   let body;
   if (q.kind === 'choice' || q.kind === 'ox') {
-    const opts = q.kind === 'choice' ? order.map((i) => ({ i, text: q.options[i].text, ok: !!q.options[i].correct })) : [true, false].map((v, i) => ({ i, text: v ? 'O 맞다' : 'X 아니다', ok: v === q.answer }));
+    const opts = q.kind === 'choice' ? order.map((i) => ({ i, text: q.options[i].text, ok: !!q.options[i].correct })) : [true, false].map((v, i) => ({ i, text: v ? 'O 맞습니다' : 'X 아닙니다', ok: v === q.answer }));
     body = (
       <div className="qr-opts">
         {opts.map((o) => {
@@ -108,7 +108,7 @@ function Item({ q, figs, onDone, done }: { q: Question; figs?: Record<string, st
             <label key={k} className={`qr-pair${locked ? (ok ? ' is-right' : ' is-wrong') : ''}`}>
               <span className="qr-left">{l}</span>
               <select value={match[k] ?? ''} disabled={locked} onChange={(e) => setMatch({ ...match, [k]: e.target.value })} aria-label={`${l}의 짝`}>
-                <option value="">고른다</option>
+                <option value="">고르세요</option>
                 {rights.map((x) => <option key={x} value={x}>{x}</option>)}
               </select>
               {locked && !ok && <small>맞는 짝: {r}</small>}
@@ -126,7 +126,7 @@ function Item({ q, figs, onDone, done }: { q: Question; figs?: Record<string, st
           <button type="button" className="btn is-soft" onClick={() => play('a', q.a)} aria-pressed={heard === 'a'}>▶ 소리 A 듣기</button>
           <button type="button" className="btn is-soft" onClick={() => play('b', q.b)} aria-pressed={heard === 'b'}>▶ 소리 B 듣기</button>
         </div>
-        <p className="qr-vol">처음에는 볼륨을 낮추고 듣는다.</p>
+        <p className="qr-vol">처음에는 볼륨을 낮추고 들으세요.</p>
         <div className="qr-opts">
           {(['a', 'b'] as const).map((k, i) => {
             const ok = k === q.answer;
@@ -147,7 +147,7 @@ function Item({ q, figs, onDone, done }: { q: Question; figs?: Record<string, st
     <>
       {figHtml && <div className={`fig-art qr-fig${pointing && !locked ? ' is-hide-names' : ''}`} dangerouslySetInnerHTML={{ __html: figHtml }} />}
       <p className="qr-q">{q.q}</p>
-      {q.kind === 'order' && !locked && <p className="qr-hint">보기를 순서대로 누른다.</p>}
+      {q.kind === 'order' && !locked && <p className="qr-hint">보기를 순서대로 누르세요.</p>}
       {body}
     </>
   );
@@ -180,10 +180,10 @@ export default function QuizRunner({ questions, mode, eyebrow, figs, lessonLinks
         <p className="qr-score"><span className={`led ${passed ? 'is-on' : 'is-warn'}`} aria-hidden="true" /> {list.length}문제 중 {score}문제</p>
         <p className="qr-endmsg">
           {mode === 'recall'
-            ? passed ? '다 맞혔다. 아는 내용이면 다음 카드로 넘어간다.' : '틀린 문제는 오늘 레슨을 보며 다시 떠올린다.'
+            ? passed ? '다 맞혔습니다. 아는 내용이면 다음 카드로 넘어갑니다.' : '틀린 문제는 오늘 레슨을 보며 다시 떠올려 봅니다.'
             : mode === 'check'
-              ? passed ? '이 레슨의 목표를 확인했다.' : '틀린 문제의 까닭을 다시 읽고 한 번 더 풀어 본다.'
-              : passed ? `통과했다(기준 ${pass}문제).` : `기준은 ${pass}문제다. 아래 레슨을 다시 보고 다시 푼다.`}
+              ? passed ? '이 레슨의 목표를 확인했습니다.' : '틀린 문제의 까닭을 다시 읽고 한 번 더 풀어 봅니다.'
+              : passed ? `통과했습니다(기준 ${pass}문제).` : `기준은 ${pass}문제입니다. 아래 레슨을 다시 보고 다시 풀어 봅니다.`}
         </p>
         {back.length > 0 && (
           <ul className="qr-back">
@@ -207,7 +207,7 @@ export default function QuizRunner({ questions, mode, eyebrow, figs, lessonLinks
       <Item key={`${round}-${i}`} q={q} figs={figs} done={done} onDone={(r) => setResults((rs) => rs.map((x, k) => (k === i ? r : x)))} />
       {done !== null && (
         <div className={`qr-fb ${done ? 'is-right' : 'is-wrong'}`} role="status">
-          <strong><span className={`led ${done ? 'is-on' : 'is-mute'}`} aria-hidden="true" /> {done ? '정답이다' : '다시 본다'}</strong>
+          <strong><span className={`led ${done ? 'is-on' : 'is-mute'}`} aria-hidden="true" /> {done ? '정답입니다' : '다시 봅니다'}</strong>
           <p>{q.explain}</p>
           {!done && q.lesson && lessonLinks?.[q.lesson] && <a href={lessonLinks[q.lesson].href}>{q.lesson} {lessonLinks[q.lesson].title}에서 다시 보기</a>}
         </div>

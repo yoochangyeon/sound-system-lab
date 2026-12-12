@@ -32,7 +32,7 @@ export default function Quiz({ q, answer, explain }: QuizProps) {
       </div>
       {done && (
         <div className="quiz-result" role="status">
-          <strong>{right ? '정답이에요' : `아쉬워요. 정답은 ${answer ? 'O' : 'X'}`}</strong>
+          <strong>{right ? '정답입니다' : `아쉽습니다. 정답은 ${answer ? 'O' : 'X'}`}</strong>
           <p>{explain}</p>
         </div>
       )}

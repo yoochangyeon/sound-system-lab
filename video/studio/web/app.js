@@ -5,7 +5,7 @@
 
 const STATUS = {
   candidate: { label: '주제 후보', light: '' },
-  picked: { label: '편으로 올림', light: 'done' },
+  picked: { label: '영상으로 올림', light: 'done' },
   dropped: { label: '만들지 않음', light: '' },
   planned: { label: '기획 대기', light: '' },
   planning: { label: '기획 중', light: 'green' },
@@ -22,7 +22,7 @@ const STAGES = [
   { name: '업로드', statuses: ['ready'] },
   { name: '게시됨', statuses: ['posted'] },
 ];
-const VIEWS = { todo: '할 일', eps: '편', topics: '주제', talk: '대화' };
+const VIEWS = { todo: '할 일', eps: '영상', topics: '주제', talk: '대화' };
 const SLOT = { todo: 0, eps: 1, topics: 3, talk: 4 }; // 탭 바 다섯 칸. 가운데(2)는 「시키기」 버튼
 const ACTION_LABEL = { approve: '승인', revise: '고쳐 달라', 'allow-post': '게시 승인', note: '메모', drop: '만들지 않음', restore: '후보로 되살림', agent: '고침' };
 const FILE_LABEL = { 'script.md': '기획서', 'storyboard.html': '스토리보드', mp4: '영상', 'cover.png': '커버', 'cover.grid.png': '격자', 'caption.txt': '캡션' };
@@ -273,7 +273,7 @@ $('fab').addEventListener('click', () => noteSheet('Claude에게 시키기', 're
   show('talk'); // 보낸 말과 「받기 전 → 하는 중 → 끝남」이 여기 보인다
   $('v-talk').scrollTop = $('v-talk').scrollHeight;
   return true;
-}, '예: 다음 편 주제 후보 골라 줘'));
+}, '예: 다음 영상 주제 후보 골라 줘'));
 
 // ---- 읽기 ----
 // own: 내가 방금 한 일 때문에 다시 읽는 것(알림을 띄우지 않는다)
@@ -486,7 +486,7 @@ function renderEps() {
   const secs = groups.filter((g) => g.list.length && (epFilter === 'all' || g.name === epFilter)).map((g) => h('div', { class: 'sec' },
     epFilter === 'all' ? h('h2', { class: 'label sec-h' }, g.name, h('span', null, g.list.length)) : null,
     h('div', { class: 'rows' }, g.list.map(epRow))));
-  $('stages').replaceChildren(...(secs.length ? secs.flatMap((s, i) => (i ? [h('div', { class: 'sec-line' }), s] : [s])) : [empty('편이 없습니다.')]));
+  $('stages').replaceChildren(...(secs.length ? secs.flatMap((s, i) => (i ? [h('div', { class: 'sec-line' }), s] : [s])) : [empty('영상이 없습니다.')]));
 }
 function renderTopics() {
   const sort = (a, b) => String(b.addedAt).localeCompare(String(a.addedAt)) || byId(a, b);
@@ -558,7 +558,7 @@ function decide(kind, item, action) {
     : confirmSheet('영상을 승인할까요?', `${name} 업로드 대기로 넘어갑니다. 게시는 따로 승인합니다.`, '영상 승인', go);
   if (action === 'allow-post') return confirmSheet('게시를 승인할까요?', `${name} 인스타그램·유튜브에 올라갑니다. 올린 영상은 바꿀 수 없습니다.`, '게시 승인', go);
   if (action === 'make') {
-    const text = `주제 ${name}(${item.id})를 다음 편으로 올려 기획해 줘`;
+    const text = `주제 ${name}(${item.id})를 다음 영상으로 올려 기획해 줘`;
     return confirmSheet('이 주제로 만들까요?', `Claude에게 이렇게 보냅니다: ${text}`, '보내기', async () => {
       busy.set(item.id, action); render();
       const ok = await request(text);
@@ -659,7 +659,7 @@ function renderDetail() {
       ...pair('인스타그램', item.instagramUrl, true), ...pair('유튜브', item.youtubeUrl, true), ...pair('메모', item.notes)];
     if (info.length) body.push(...section(null, h('dl', { class: 'info' }, info)));
   } else {
-    const info = [...pair('왜 이 주제', item.why), ...pair('주일에 할 일', item.action), ...pair('근거 레슨', lessons(item)), ...pair('올린 편', item.episode), ...pair('메모', item.notes)];
+    const info = [...pair('왜 이 주제', item.why), ...pair('주일에 할 일', item.action), ...pair('근거 레슨', lessons(item)), ...pair('올린 영상', item.episode), ...pair('메모', item.notes)];
     if (info.length) body.push(...section(null, h('dl', { class: 'info' }, info)));
     if ((item.references || []).length) body.push(...section('레퍼런스', h('ol', { class: 'refs' }, item.references.map((r) =>
       h('li', null, /^https:\/\//.test(r.url) ? h('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer' }, `${r.platform || ''} ${r.account || ''}`.trim() || r.url) : r.url, r.note ? ` — ${r.note}` : '')))));

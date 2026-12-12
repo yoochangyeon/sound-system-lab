@@ -1,0 +1,177 @@
+// 상황판 API(index.mjs)를 가짜 db 로 시험한다. 실제 DynamoDB·S3 는 배포 뒤 확인(docs/reels-board-plan.md 7단계)
+import { describe, it, expect, beforeEach } from 'vitest';
+import { scryptSync } from 'node:crypto';
+import { createHandler, presign, verifyPassword, FILE_KEY } from './index.mjs';
+
+const salt = Buffer.from('0123456789abcdef');
+const HASH = ['scrypt', 16384, 8, 1, salt.toString('base64'), scryptSync('correct horse battery', salt, 32, { N: 16384, r: 8, p: 1 }).toString('base64')].join('$');
+
+function fakeDb() {
+  const m = new Map();
+  const k = (pk, sk) => pk + '|' + sk;
+  return {
+    m,
+    get: async (pk, sk) => structuredClone(m.get(k(pk, sk)) ?? null),
+    put: async (i) => void m.set(k(i.pk, i.sk), structuredClone(i)),
+    del: async (pk, sk) => void m.delete(k(pk, sk)),
+    query: async (pk, { desc, limit } = {}) => {
+      let r = [...m.values()].filter((i) => i.pk === pk).sort((a, b) => a.sk.localeCompare(b.sk));
+      if (desc) r.reverse();
+      return structuredClone(limit ? r.slice(0, limit) : r);
+    },
+    bump: async (pk, sk, ttl) => { const i = m.get(k(pk, sk)) ?? { pk, sk, n: 0 }; i.n++; i.expires_at = ttl; m.set(k(pk, sk), i); },
+    change: async ({ pk, sk, expect: from, set, history }) => {
+      const i = m.get(k(pk, sk));
+      if (!i || i.data.status !== from) throw Object.assign(new Error('x'), { name: 'TransactionCanceledException' });
+      Object.assign(i.data, set);
+      m.set(k(history.pk, history.sk), structuredClone(history));
+    },
+  };
+}
+
+let db, clock, h, hash;
+const ev = (method, path, { body, cookie, headers = {}, query } = {}) => ({
+  rawPath: '/studio-api/' + path,
+  requestContext: { http: { method } },
+  headers: { 'x-studio': '1', 'cloudfront-viewer-address': '203.0.113.7:5555', ...(cookie ? { cookie } : {}), ...headers },
+  queryStringParameters: query,
+  body: body === undefined ? undefined : JSON.stringify(body),
+});
+const res = async (e) => { const r = await h(e); return { ...r, data: JSON.parse(r.body) }; };
+async function loginCookie() {
+  const r = await res(ev('POST', 'login', { body: { password: 'correct horse battery' } }));
+  expect(r.statusCode).toBe(200);
+  return r.cookies[0].split(';')[0];
+}
+
+beforeEach(() => {
+  db = fakeDb();
+  clock = Date.parse('2026-12-12T03:00:00Z');
+  hash = HASH;
+  h = createHandler({ db, getPasswordHash: async () => hash, now: () => clock, env: { BUCKET: 'b', AWS_REGION: 'ap-northeast-2', MEDIA_PREFIX: 'studio/reels/', AWS_ACCESS_KEY_ID: 'AK', AWS_SECRET_ACCESS_KEY: 'SK' } });
+  db.put({ pk: 'studio#episode', sk: '07-x', data: { id: '07-x', status: 'drafted', updatedAt: '2026-12-01', title: 't' } });
+  db.put({ pk: 'studio#episode', sk: '08-y', data: { id: '08-y', status: 'rendered', updatedAt: '2026-12-01' } });
+  db.put({ pk: 'studio#topic', sk: 'some-topic', data: { id: 'some-topic', status: 'candidate' } });
+});
+
+describe('로그인', () => {
+  it('맞는 비밀번호면 HttpOnly·Secure·SameSite=Strict 쿠키를 주고, 그 쿠키로 상황판을 읽는다', async () => {
+    const r = await res(ev('POST', 'login', { body: { password: 'correct horse battery' } }));
+    expect(r.cookies[0]).toMatch(/^studio=[\w-]{43}; Path=\/studio-api; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict$/);
+    const b = await res(ev('GET', 'board', { cookie: r.cookies[0].split(';')[0] }));
+    expect(b.statusCode).toBe(200);
+    expect(b.data.episodes.map((e) => e.id)).toEqual(['07-x', '08-y']);
+    expect(b.data.topics).toHaveLength(1);
+  });
+  it('세션 항목에는 토큰 자체가 아니라 해시만 남는다', async () => {
+    const c = await loginCookie();
+    const token = c.split('=')[1];
+    const keys = [...db.m.keys()].filter((k) => k.startsWith('studio#session'));
+    expect(keys).toHaveLength(1);
+    expect(keys[0]).not.toContain(token);
+  });
+  it('쿠키 없이, 틀린 쿠키로, 만료된 쿠키로는 401', async () => {
+    expect((await res(ev('GET', 'board'))).statusCode).toBe(401);
+    expect((await res(ev('GET', 'board', { cookie: 'studio=nope' }))).statusCode).toBe(401);
+    const c = await loginCookie();
+    clock += 31 * 86400e3;
+    expect((await res(ev('GET', 'board', { cookie: c }))).statusCode).toBe(401);
+  });
+  it('로그아웃하면 그 쿠키는 더 쓰지 못한다', async () => {
+    const c = await loginCookie();
+    await res(ev('POST', 'logout', { cookie: c }));
+    expect((await res(ev('GET', 'session', { cookie: c }))).statusCode).toBe(401);
+  });
+  it('같은 곳에서 5번 틀리면 10분 동안 맞는 비밀번호도 받지 않는다', async () => {
+    for (let i = 0; i < 5; i++) expect((await res(ev('POST', 'login', { body: { password: 'wrong' } }))).statusCode).toBe(401);
+    expect((await res(ev('POST', 'login', { body: { password: 'correct horse battery' } }))).statusCode).toBe(429);
+    clock += 600e3;
+    expect((await res(ev('POST', 'login', { body: { password: 'correct horse battery' } }))).statusCode).toBe(200);
+  });
+  it('여러 곳에서 합쳐 20번 틀리면 모든 곳을 막는다', async () => {
+    for (let i = 0; i < 20; i++) await res(ev('POST', 'login', { body: { password: 'w' }, headers: { 'cloudfront-viewer-address': `198.51.100.${i}:1` } }));
+    expect((await res(ev('POST', 'login', { body: { password: 'correct horse battery' }, headers: { 'cloudfront-viewer-address': '192.0.2.1:1' } }))).statusCode).toBe(429);
+  });
+  it('비밀번호가 아직 없으면 503', async () => {
+    hash = null;
+    expect((await res(ev('POST', 'login', { body: { password: 'x' } }))).statusCode).toBe(503);
+  });
+  it('verifyPassword: 형식이 틀린 해시는 거절', () => {
+    expect(verifyPassword('a', 'plain')).toBe(false);
+    expect(verifyPassword('correct horse battery', HASH)).toBe(true);
+  });
+});
+
+describe('다른 사이트에서 보낸 요청 막기', () => {
+  it('x-studio 머리글이 없거나 다른 출처면 403', async () => {
+    const c = await loginCookie();
+    expect((await res(ev('POST', 'episodes/07-x/approve', { cookie: c, body: {}, headers: { 'x-studio': undefined } }))).statusCode).toBe(403);
+    expect((await res(ev('POST', 'episodes/07-x/approve', { cookie: c, body: {}, headers: { origin: 'https://evil.example' } }))).statusCode).toBe(403);
+    expect((await res(ev('POST', 'login', { body: { password: 'correct horse battery' }, headers: { 'x-studio': undefined } }))).statusCode).toBe(403);
+  });
+});
+
+describe('상태 바꾸기', () => {
+  it('기획 승인: drafted → scripted, updatedAt 은 서울 날짜, 이력이 남는다', async () => {
+    const c = await loginCookie();
+    const r = await res(ev('POST', 'episodes/07-x/approve', { cookie: c, body: { from: 'drafted' } }));
+    expect(r.data).toEqual({ ok: true, id: '07-x', from: 'drafted', to: 'scripted' });
+    const b = (await res(ev('GET', 'board', { cookie: c }))).data;
+    expect(b.episodes[0]).toMatchObject({ status: 'scripted', updatedAt: '2026-12-12' });
+    expect(b.history[0]).toMatchObject({ kind: 'episode', id: '07-x', action: 'approve', from: 'drafted', to: 'scripted', by: 'web' });
+  });
+  it('영상 승인 rendered → ready, 게시 승인은 상태를 그대로 두고 postApprovedAt 만 적는다', async () => {
+    const c = await loginCookie();
+    await res(ev('POST', 'episodes/08-y/approve', { cookie: c, body: {} }));
+    const r = await res(ev('POST', 'episodes/08-y/allow-post', { cookie: c, body: {} }));
+    expect(r.data.to).toBe('ready');
+    expect(db.m.get('studio#episode|08-y').data).toMatchObject({ status: 'ready', postApprovedAt: '2026-12-12' });
+  });
+  it('고쳐 달라는 메모가 있어야 하고, drafted → planning 으로 되돌린다', async () => {
+    const c = await loginCookie();
+    expect((await res(ev('POST', 'episodes/07-x/revise', { cookie: c, body: {} }))).statusCode).toBe(400);
+    const r = await res(ev('POST', 'episodes/07-x/revise', { cookie: c, body: { note: '2장면 자막을 줄여 주세요' } }));
+    expect(r.data.to).toBe('planning');
+    expect((await res(ev('GET', 'board', { cookie: c }))).data.history[0].note).toBe('2장면 자막을 줄여 주세요');
+  });
+  it('지금 상태에서 할 수 없는 동작, 본 상태와 다른 상태, 없는 편·동작은 거절', async () => {
+    const c = await loginCookie();
+    expect((await res(ev('POST', 'episodes/07-x/allow-post', { cookie: c, body: {} }))).statusCode).toBe(409);
+    expect((await res(ev('POST', 'episodes/07-x/approve', { cookie: c, body: { from: 'planning' } }))).statusCode).toBe(409);
+    expect((await res(ev('POST', 'episodes/99-none/approve', { cookie: c, body: {} }))).statusCode).toBe(404);
+    expect((await res(ev('POST', 'episodes/07-x/delete', { cookie: c, body: {} }))).statusCode).toBe(404);
+    expect(db.m.get('studio#episode|07-x').data.status).toBe('drafted');
+  });
+  it('주제: 메모와 함께 만들지 않음 → 다시 후보로', async () => {
+    const c = await loginCookie();
+    expect((await res(ev('POST', 'topics/some-topic/drop', { cookie: c, body: {} }))).statusCode).toBe(400);
+    expect((await res(ev('POST', 'topics/some-topic/drop', { cookie: c, body: { note: '겹친다' } }))).data.to).toBe('dropped');
+    expect((await res(ev('POST', 'topics/some-topic/restore', { cookie: c, body: {} }))).data.to).toBe('candidate');
+  });
+  it('메모는 상태를 바꾸지 않고 이력만 남긴다', async () => {
+    const c = await loginCookie();
+    const r = await res(ev('POST', 'episodes/07-x/note', { cookie: c, body: { note: '음악은 더 밝게' } }));
+    expect(r.data).toMatchObject({ from: 'drafted', to: 'drafted' });
+    expect(db.m.get('studio#episode|07-x').data.updatedAt).toBe('2026-12-01');
+  });
+});
+
+describe('파일 주소', () => {
+  it('허용한 경로만 서명하고 studio/reels/ 를 앞에 붙인다', async () => {
+    const c = await loginCookie();
+    const r = await res(ev('GET', 'file', { cookie: c, query: { key: 'out/07-x.mp4' } }));
+    expect(r.data.url).toMatch(/^https:\/\/b\.s3\.ap-northeast-2\.amazonaws\.com\/studio\/reels\/out\/07-x\.mp4\?/);
+    expect(r.data.url).toContain('X-Amz-Expires=300');
+    for (const key of ['../sites/x', 'out/07-x.mp4/../a', 'episodes/07-x/notes.txt', '']) {
+      expect((await res(ev('GET', 'file', { cookie: c, query: { key } }))).statusCode).toBe(400);
+    }
+    expect(FILE_KEY.test('episodes/07-x/storyboard.html')).toBe(true);
+  });
+  it('서명은 AWS 문서의 예(S3 presigned URL, 2013-05-24)와 같다', () => {
+    const url = presign({
+      host: 'examplebucket.s3.amazonaws.com', bucket: 'examplebucket', region: 'us-east-1', key: 'test.txt', expires: 86400,
+      now: Date.parse('2013-05-24T00:00:00Z'), creds: { accessKeyId: 'AKIAIOSFODNN7EXAMPLE', secretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY' },
+    });
+    expect(url).toContain('X-Amz-Signature=aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404');
+  });
+});

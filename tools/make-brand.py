@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """파비콘·홈 화면 아이콘은 캐릭터 「뮤」(video/shared/character/mue-base.svg)로, OG 이미지는 로고 「뮤」 글자로 만든다(기획서 10장 '로고').
 
-사용법(저장소 루트에서): python3 tools/make-brand.py        # 아이콘 전부와 og/default.png
-                         python3 tools/make-brand.py --og   # og/default.png만
+사용법(저장소 루트에서): python3 tools/make-brand.py          # 아이콘 전부와 og/default.png
+                         python3 tools/make-brand.py --og     # og/default.png만
+                         python3 tools/make-brand.py --reels  # 릴스 상황판 웹앱 아이콘만(video/studio/web/icons/)
 필요한 것: Google Chrome(헤드리스로 찍는다), macOS sips(작은 PNG로 줄인다), 컴퓨터에 설치된 Pretendard 글꼴.
 레슨·퀴즈마다 따로 쓰는 OG 이미지는 tools/make-og.py가 만든다(이 파일의 glyph·색을 가져다 쓴다).
 헤더의 마크(src/layouts/BaseLayout.astro)는 같은 도형을 직접 적어 두었으니 도형을 고치면 같이 고친다.
@@ -15,7 +16,7 @@ import tempfile
 from pathlib import Path
 
 PUBLIC = Path(__file__).resolve().parent.parent / 'public'
-INK, PAPER, LINE, SIGNAL = '#15171a', '#f9f9f9', '#e0e0e0', '#14c476'
+INK, PAPER, LINE, SIGNAL, GREEN = '#15171a', '#f9f9f9', '#e0e0e0', '#14c476', '#0a7548'
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 FONT = "font-family=\"Pretendard, 'Apple SD Gothic Neo', sans-serif\""
 
@@ -52,10 +53,12 @@ def mue_tiny():
             '</svg>\n')
 
 
-def mue_full():
-    """홈 화면 아이콘: 회백 바탕 가운데 뮤 전신. 기기가 동그랗게 깎아도(마스크 안전 구역 80%) 팔·발이 남는 크기."""
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="{PAPER}"/>'
-            f'<g transform="translate(256 262) scale(1.75) translate(-100 -110)">{MUE_BODY}</g></svg>\n')
+def mue_full(bg=PAPER):
+    """홈 화면 아이콘: 회백 바탕 가운데 뮤 전신. 기기가 동그랗게 깎아도(마스크 안전 구역 80%) 팔·발이 남는 크기.
+    릴스 상황판 웹앱은 릴스 커버와 같은 초록 바탕을 써서 홈 화면에서 사이트 아이콘과 가려진다(바닥 그림자는 뺀다)."""
+    body = MUE_BODY if bg == PAPER else re.sub(r'<ellipse cx="100" cy="190"[^>]*/>', '', MUE_BODY)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="{bg}"/>'
+            f'<g transform="translate(256 262) scale(1.75) translate(-100 -110)">{body}</g></svg>\n')
 
 
 def png(svg, size, out=None, transparent=False):
@@ -69,7 +72,7 @@ def png(svg, size, out=None, transparent=False):
             subprocess.run(['sips', '-z', str(size), str(size), str(shot)], capture_output=True, check=True)
         data = shot.read_bytes()
     if out:
-        (PUBLIC / out).write_bytes(data)
+        (PUBLIC / out).write_bytes(data)  # out 이 절대 경로면 그 자리에 쓴다
     return data
 
 
@@ -101,6 +104,13 @@ def render_og(svg, out):
 
 
 if __name__ == '__main__':
+    if '--reels' in sys.argv:
+        icons = PUBLIC.parent / 'video/studio/web/icons'
+        icons.mkdir(exist_ok=True)
+        for size, name in [(180, 'apple-touch-icon.png'), (192, 'icon-192.png'), (512, 'icon-512.png')]:
+            png(mue_full(GREEN), size, icons / name)
+        print('만들었다: video/studio/web/icons/ apple-touch-icon.png, icon-192.png, icon-512.png')
+        sys.exit()
     if '--og' in sys.argv:
         render_og(og(), PUBLIC / 'og' / 'default.png')
         print('만들었다: og/default.png')

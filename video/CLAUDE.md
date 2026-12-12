@@ -49,7 +49,7 @@
 | `video/topics.json` | 주제 후보(번호 없음)와 레퍼런스. `video-scout`가 조사해 쌓는다 |
 | `video/episodes.json` | 편(번호 있음)과 지금 상태 |
 | `video/board/index.html` | 로컬 상황판 화면(작업본을 읽기만 한다). 저장소 루트에서 `npm run board` → `http://localhost:4330`. 5초마다 파일을 다시 읽는다 |
-| `video/studio/` | 웹 상황판: 화면 `web/`, API `api/index.mjs`(Lambda `studio-api`), 비밀번호 도구 `set-password.mjs`, 배포 `deploy.sh` |
+| `video/studio/` | 웹 상황판: 화면 `web/`(홈 화면에 추가해 쓰는 웹앱. 매니페스트·서비스 워커 `sw.js`·아이콘 `icons/`), API `api/index.mjs`(Lambda `studio-api`), 비밀번호 도구 `set-password.mjs`, 배포 `deploy.sh`, 로컬 시험 서버 `dev.mjs`(`http://localhost:4331`, 메모리 DB라 실서버를 건드리지 않는다), 화면 검사 `web.test.mjs` |
 | `video/tools/board.mjs` | 작업본 ↔ 웹 DB 동기화: `pull`(웹에서 바뀐 것 받기), `push`(작업본과 편 파일 올리기), `status`(DB 상태와 웹 메모), `comments`(읽어 온 댓글 중 처음 보는 것만 올리기), `watch`(웹에서 새로 남긴 것이 생길 때까지 기다림), `say`(웹 「대화」에 답 남기기) |
 
 편의 상태(`episodes.json`의 `status`)는 여덟 가지다. 화면은 주제 → 기획 → 편집 → 업로드 → 게시됨 다섯 줄로 보여 주고, 사용자 차례인 편을 맨 위에 올린다.
@@ -96,6 +96,7 @@
 - 어느 편을 만들지는 사용자가 고른다. 주제 없이 기획자를 부르면 번호가 가장 앞선 `planned` 편으로 기획하고, 마지막 답에 스스로 골랐다고 적는다
 - `npm run test:unit`이 두 파일의 형식을 검사한다(`video/episodes.test.ts`: id 형식, 상태 이름, 레슨·폴더·기획 파일이 실제로 있는지, 상태별 필수 칸, 릴스 주소가 겹치지 않는지, 레퍼런스 주소, 화면의 상태 목록이 검사와 같은지). 화면에 빨간 알림이 뜨면 JSON이 깨졌거나 상태 이름이나 값의 꼴이 틀린 것이다
 - 상태를 더하거나 이름을 바꾸면 여섯 곳을 같이 고친다: 이 표, `video/board/index.html`의 `STATUS`·`STAGES`, `video/studio/web/app.js`의 `STATUS`·`STAGES`, `video/studio/api/index.mjs`의 `MOVES`, `video/episodes.test.ts`, 스킬 `video-board`. 칸을 더하면 `video/tools/board.mjs`의 `ORDER`도 고친다
+- 웹 상황판 화면(`video/studio/web/`)을 고칠 때는 `docs/reels-board-plan.md` 「웹앱」의 디자인 규칙을 따른다(2026-12-12 사용자 요청으로 앱처럼 다시 만들었다). 인라인 스크립트·스타일을 쓰지 않고(CSP), 새 파일은 `deploy.sh`의 복사 목록과 `sw.js`의 `SHELL`에 같이 적는다. 고친 뒤 `node video/studio/dev.mjs`로 휴대폰 폭에서 눌러 보고 `npx vitest run --project unit video/studio`를 돌린 다음 `bash video/studio/deploy.sh web`으로 올린다
 - 화면 서버는 `127.0.0.1`에만 열리고 `video/` 폴더를 그대로 내준다. 업로더는 이 서버로 `out/`의 영상·커버·캡션을 Aside에 넘긴다(스킬 `instagram-upload`)
 
 ## 환경

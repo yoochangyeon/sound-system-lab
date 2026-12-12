@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""로고 「뮤」로 파비콘·홈 화면 아이콘·OG 이미지를 만든다(기획서 10장 '로고').
+"""파비콘·홈 화면 아이콘은 캐릭터 「뮤」(video/shared/character/mue-base.svg)로, OG 이미지는 로고 「뮤」 글자로 만든다(기획서 10장 '로고').
 
 사용법(저장소 루트에서): python3 tools/make-brand.py        # 아이콘 전부와 og/default.png
                          python3 tools/make-brand.py --og   # og/default.png만
-필요한 것: 아이콘은 rsvg-convert(brew install librsvg), OG 이미지는 Google Chrome(헤드리스로 찍는다), 컴퓨터에 설치된 Pretendard 글꼴.
+필요한 것: Google Chrome(헤드리스로 찍는다), macOS sips(작은 PNG로 줄인다), 컴퓨터에 설치된 Pretendard 글꼴.
 레슨·퀴즈마다 따로 쓰는 OG 이미지는 tools/make-og.py가 만든다(이 파일의 glyph·색을 가져다 쓴다).
 헤더의 마크(src/layouts/BaseLayout.astro)는 같은 도형을 직접 적어 두었으니 도형을 고치면 같이 고친다.
 """
+import re
 import struct
 import subprocess
 import sys
@@ -15,6 +16,7 @@ from pathlib import Path
 
 PUBLIC = Path(__file__).resolve().parent.parent / 'public'
 INK, PAPER, LINE, SIGNAL = '#15171a', '#f9f9f9', '#e0e0e0', '#14c476'
+CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 FONT = "font-family=\"Pretendard, 'Apple SD Gothic Neo', sans-serif\""
 
 
@@ -27,14 +29,45 @@ def glyph(fg, led=SIGNAL):
             f'<circle cx="32" cy="21" r="3.8" fill="{led}"/>')
 
 
-def tile(rx, scale):
-    """먹색 타일 위 흰 글자. rx=0이면 꽉 찬 사각형(홈 화면 아이콘은 기기가 모서리를 깎는다)."""
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="{rx}" fill="{INK}"/>'
-            f'<g transform="translate(32 32) scale({scale}) translate(-32 -33)">{glyph("#fff")}</g></svg>\n')
+MUE = (Path(__file__).resolve().parent.parent / 'video/shared/character/mue-base.svg').read_text()
+MUE_BODY = MUE[MUE.index('>') + 1:MUE.rindex('</svg>')]
 
 
-def png(svg, size, out=None):
-    data = subprocess.run(['rsvg-convert', '-w', str(size), '-h', str(size)], input=svg.encode(), capture_output=True, check=True).stdout
+def mue_head():
+    """파비콘: 뮤의 버튼 몸통만(팔·발·그림자·MUTE 글자를 빼야 16px에서도 얼굴이 보인다). 바탕은 투명."""
+    body = MUE_BODY
+    for drop in [r'<ellipse cx="100" cy="190"[^>]*/>', r'<ellipse cx="(?:25|175)"[^>]*/>', r'<rect x="(?:64|114)" y="160"[^>]*/>', r'<text[^>]*>MUTE</text>']:
+        body = re.sub(drop, '', body)
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="29 27 142 142">{body}</svg>\n'
+
+
+def mue_tiny():
+    """16·32px 파비콘: 같은 도형을 굵게. 눈과 불빛을 키우고 볼·입·눈빛을 뺀다(작으면 뭉개진다)."""
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="29 27 142 142">'
+            f'<rect x="30" y="28" width="140" height="140" rx="34" fill="{INK}"/>'
+            '<rect x="46" y="50" width="108" height="104" rx="20" fill="#c9c9c9"/>'
+            '<rect x="46" y="44" width="108" height="100" rx="20" fill="#f6f6f6"/>'
+            f'<rect x="68" y="56" width="64" height="16" rx="8" fill="{SIGNAL}"/>'
+            f'<ellipse cx="80" cy="104" rx="11" ry="14" fill="{INK}"/><ellipse cx="120" cy="104" rx="11" ry="14" fill="{INK}"/>'
+            '</svg>\n')
+
+
+def mue_full():
+    """홈 화면 아이콘: 회백 바탕 가운데 뮤 전신. 기기가 동그랗게 깎아도(마스크 안전 구역 80%) 팔·발이 남는 크기."""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="{PAPER}"/>'
+            f'<g transform="translate(256 262) scale(1.75) translate(-100 -110)">{MUE_BODY}</g></svg>\n')
+
+
+def png(svg, size, out=None, transparent=False):
+    """SVG를 Chrome으로 512px에 찍고 sips로 size까지 줄인다."""
+    with tempfile.TemporaryDirectory() as tmp:
+        page, shot = Path(tmp) / 'icon.html', Path(tmp) / 'icon.png'
+        page.write_text('<!doctype html><style>html,body{margin:0;background:transparent}svg{display:block;width:512px;height:512px}</style>' + svg)
+        subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=512,512',
+                        *(['--default-background-color=00000000'] if transparent else []), f'--screenshot={shot}', page.as_uri()], capture_output=True, check=True)
+        if size != 512:
+            subprocess.run(['sips', '-z', str(size), str(size), str(shot)], capture_output=True, check=True)
+        data = shot.read_bytes()
     if out:
         (PUBLIC / out).write_bytes(data)
     return data
@@ -57,9 +90,6 @@ def og():
             f'{chips}</svg>')
 
 
-CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-
-
 def render_og(svg, out):
     """OG 이미지(1200×630)를 Chrome으로 찍는다. 글자 폭·글꼴이 사이트 화면과 같다. make-og.py도 쓴다."""
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -75,11 +105,11 @@ if __name__ == '__main__':
         render_og(og(), PUBLIC / 'og' / 'default.png')
         print('만들었다: og/default.png')
         sys.exit()
-    (PUBLIC / 'favicon.svg').write_text(tile(15, 0.78))
+    (PUBLIC / 'favicon.svg').write_text(mue_tiny())  # 탭(16~32px)에 쓰인다
     for size, name in [(180, 'apple-touch-icon.png'), (192, 'icon-192.png'), (512, 'icon-512.png')]:
-        png(tile(0, 0.7), size, name)  # 0.7: 마스크 아이콘의 안전 구역(가운데 80%) 안에 든다
+        png(mue_full(), size, name)
     # favicon.ico: 16·32·48 PNG를 그대로 묶는다
-    imgs = [(s, png(tile(15, 0.78), s)) for s in (16, 32, 48)]
+    imgs = [(s, png(mue_tiny() if s < 48 else mue_head(), s, transparent=True)) for s in (16, 32, 48)]
     head, body, offset = struct.pack('<HHH', 0, 1, len(imgs)), b'', 6 + 16 * len(imgs)
     for s, data in imgs:
         head += struct.pack('<BBBBHHII', s, s, 0, 0, 1, 32, len(data), offset)

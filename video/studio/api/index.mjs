@@ -6,12 +6,16 @@
 //   studio#topic   / <주제 id>        data = topics.json 의 주제 하나 그대로, rev
 //   JSON 두 파일은 에이전트가 고치는 작업본이다. video/tools/board.mjs pull·push 가 rev 를 보고 이 항목들과 맞춘다
 //   studio#history / <ISO 시각>#<난수> 누가·무엇을·언제(kind, id, action, from, to, note, by)
+//                    kind request = 웹에서 보낸 자유 명령(by web), kind reply = 에이전트의 답(by agent, re = 명령의 sk, state working|done). board.mjs say 가 쓴다
+//   studio#comment / <platform>#<댓글 id> 릴스·쇼츠에 달린 댓글(episode, platform, author, text, at, foundAt, seenAt). board.mjs comments 가 처음 보는 것만 넣는다
 //   studio#session / sha256(토큰)     로그인 쿠키, expires_at(TTL) 30일
 //   studio#rate    / login#<누구>#<10분 창> 틀린 비밀번호 횟수, expires_at
 //
 // 주소(모두 /studio-api/ 아래):
 //   POST login {password} · POST logout · GET session
-//   GET board                          편·주제·최근 이력 50개
+//   GET board                          편·주제·최근 이력 100개·아직 확인하지 않은 댓글
+//   POST requests {text}               Claude 에게 보내는 자유 명령(감시 중인 세션이 board.mjs watch 로 받는다)
+//   POST comments/seen {key}           댓글을 확인함으로 적는다(「새 댓글」 칸에서 사라진다)
 //   POST episodes/<id>/<동작> {from, note}   approve(기획·영상 승인) · revise(고쳐 달라, note 필수) · allow-post(게시 승인) · note(메모)
 //   POST topics/<id>/<동작> {from, note}     drop(만들지 않음, note 필수) · restore(후보로) · note
 //   GET file?key=<studio/reels/ 아래 경로>    5분짜리 서명 주소
@@ -22,7 +26,7 @@ import { createHash, randomBytes, scryptSync, timingSafeEqual, createHmac } from
 const ORIGIN = 'https://reels.changyeon.dev';
 const SESSION_DAYS = 30;
 const LOGIN_LIMIT = { ip: 5, all: 20 }; // 10분 창마다. 넘으면 그 창이 끝날 때까지 로그인을 받지 않는다
-const PK = { episode: 'studio#episode', topic: 'studio#topic', history: 'studio#history', session: 'studio#session', rate: 'studio#rate' };
+const PK = { episode: 'studio#episode', topic: 'studio#topic', history: 'studio#history', comment: 'studio#comment', session: 'studio#session', rate: 'studio#rate' };
 
 // 웹에서 할 수 있는 상태 이동. 나머지 이동(기획 중·편집 중·게시됨 등)은 에이전트가 board.mjs 로 한다(video/CLAUDE.md 「상황판」)
 export const MOVES = {
@@ -135,9 +139,26 @@ export function createHandler(deps) {
   }
 
   async function board() {
-    const [eps, tps, hist] = await Promise.all([db.query(PK.episode), db.query(PK.topic), db.query(PK.history, { desc: true, limit: 50 })]);
+    const [eps, tps, hist, cms] = await Promise.all([db.query(PK.episode), db.query(PK.topic), db.query(PK.history, { desc: true, limit: 100 }), db.query(PK.comment)]);
     const strip = ({ pk, sk, ...rest }) => rest;
-    return json(200, { episodes: eps.map((i) => ({ ...i.data, files: i.files || [] })), topics: tps.map((i) => i.data), history: hist.map(strip) });
+    return json(200, { episodes: eps.map((i) => ({ ...i.data, files: i.files || [] })), topics: tps.map((i) => i.data), history: hist.map(({ pk, ...rest }) => rest), // sk 는 남긴다: 답(reply)의 re 가 명령의 sk 를 가리킨다
+      comments: cms.filter((c) => !c.seenAt).map(({ pk, sk, ...rest }) => ({ key: sk, ...rest })) });
+  }
+
+  async function seen(body) {
+    const item = typeof body.key === 'string' ? await db.get(PK.comment, body.key) : null;
+    if (!item) fail(404, '없는 댓글입니다.');
+    await db.put({ ...item, seenAt: new Date(now()).toISOString() });
+    return json(200, { ok: true });
+  }
+
+  async function request(body) {
+    const text = typeof body.text === 'string' ? body.text.trim().slice(0, 2000) : '';
+    if (!text) fail(400, '보낼 말을 적어 주세요.');
+    const t = new Date(now()).toISOString();
+    const item = { pk: PK.history, sk: `${t}#${randomBytes(3).toString('hex')}`, at: t, kind: 'request', id: 'board', action: 'request', from: null, to: null, note: text, by: 'web' };
+    await db.put(item);
+    return json(200, { ok: true, sk: item.sk });
   }
 
   async function act(kind, id, action, body) {
@@ -196,6 +217,8 @@ export function createHandler(deps) {
       if (path === 'session' && method === 'GET') return json(200, { ok: true });
       if (path === 'board' && method === 'GET') return await board();
       if (path === 'file' && method === 'GET') return await file(event);
+      if (path === 'comments/seen' && method === 'POST') return await seen(body);
+      if (path === 'requests' && method === 'POST') return await request(body);
       const m = path.match(/^(episodes|topics)\/([a-z0-9-]{1,80})\/([a-z-]{1,20})$/);
       if (m && method === 'POST') return await act(m[1] === 'episodes' ? 'episode' : 'topic', m[2], m[3], body);
       fail(404, '없는 주소입니다.');

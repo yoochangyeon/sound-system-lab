@@ -2,12 +2,14 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f9f9f9">
-<title>릴스 상황판</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>릴스</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="stylesheet" href="app.css">
 <script src="app.js" defer></script>
 </head>
@@ -16,8 +18,7 @@
 <section class="login" id="login" hidden>
   <form class="login-card" id="login-form">
     <img src="icon.svg" alt="" width="56" height="56">
-    <h1>릴스 상황판</h1>
-    <p>뮤트 좀 풀어주세요 · 혼자 쓰는 작업 화면입니다.</p>
+    <h1>릴스</h1>
     <label for="password">비밀번호</label>
     <input id="password" name="password" type="password" autocomplete="current-password" required>
     <button type="submit" class="btn dark wide">들어가기</button>
@@ -27,50 +28,59 @@
 
 <div class="app" id="app" hidden>
   <header class="top">
-    <div>
-      <h1>릴스 상황판</h1>
-      <p class="sub" id="sync">읽는 중입니다</p>
-    </div>
-    <div class="top-act">
-      <button type="button" class="btn" id="refresh">새로 고침</button>
-      <button type="button" class="btn ghost" id="logout">나가기</button>
-    </div>
+    <h1 id="view-title">할 일</h1>
+    <button type="button" class="icon-btn" id="refresh" aria-label="새로 고침">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
   </header>
-  <ul class="tally" id="tally" aria-label="한눈에 보기"></ul>
   <p class="alert" id="alert" role="alert" hidden></p>
 
-  <section class="mine" aria-labelledby="mine-h">
-    <h2 id="mine-h"><span class="dot yellow" aria-hidden="true"></span>내 차례</h2>
-    <div class="mine-list" id="mine"></div>
-  </section>
+  <main>
+    <section class="view" id="v-todo">
+      <div class="list" id="todo"></div>
+      <h2 class="sub-h" id="doing-h">진행 중</h2>
+      <div class="list" id="doing"></div>
+    </section>
+    <section class="view" id="v-eps" hidden>
+      <div id="stages"></div>
+    </section>
+    <section class="view" id="v-topics" hidden>
+      <div class="list" id="topics"></div>
+      <details class="dropped" id="dropped-wrap"><summary id="dropped-sum"></summary><div class="list" id="dropped"></div></details>
+    </section>
+    <section class="view" id="v-talk" hidden>
+      <ol class="talk" id="talk"></ol>
+      <button type="button" class="btn ghost wide" id="logout">로그아웃</button>
+    </section>
+  </main>
 
-  <section aria-labelledby="flow-h">
-    <h2 id="flow-h">진행</h2>
-    <div class="stages" id="stages"></div>
-  </section>
-
-  <section aria-labelledby="topic-h">
-    <h2 id="topic-h">주제 후보</h2>
-    <div class="topics" id="topics"></div>
-    <details class="dropped" id="dropped-wrap"><summary id="dropped-sum">만들지 않기로 한 주제</summary><div class="topics" id="dropped"></div></details>
-  </section>
-
-  <section aria-labelledby="hist-h">
-    <h2 id="hist-h">최근 기록</h2>
-    <ol class="hist" id="history"></ol>
-  </section>
-  <p class="foot">에이전트는 <code>node video/tools/board.mjs pull·push</code>로 이 화면과 맞춥니다. 규칙은 <code>video/CLAUDE.md</code> 「상황판」.</p>
+  <form class="composer" id="composer">
+    <label for="cmd" class="sr">Claude에게 보낼 말</label>
+    <textarea id="cmd" rows="1" maxlength="2000" placeholder="Claude에게 시키기" enterkeyhint="send"></textarea>
+    <button type="submit" class="send" id="send" aria-label="보내기">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </form>
+  <nav class="tabs" aria-label="화면">
+    <button type="button" data-view="todo" aria-current="page"><span>할 일</span><b class="badge" id="b-todo" hidden></b></button>
+    <button type="button" data-view="eps"><span>편</span></button>
+    <button type="button" data-view="topics"><span>주제</span></button>
+    <button type="button" data-view="talk"><span>대화</span><b class="badge" id="b-talk" hidden></b></button>
+  </nav>
 </div>
 
 <dialog id="detail" aria-labelledby="d-title">
   <div class="d-head">
-    <div>
+    <button type="button" class="icon-btn" id="d-close" aria-label="닫기">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="d-titles">
       <p class="d-status" id="d-status"></p>
       <h2 id="d-title"></h2>
     </div>
-    <button type="button" class="btn ghost" id="d-close">닫기</button>
   </div>
   <div class="d-body" id="d-body"></div>
+  <div class="d-foot" id="d-foot"></div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

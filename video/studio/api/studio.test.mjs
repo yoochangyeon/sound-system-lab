@@ -159,6 +159,33 @@ describe('상태 바꾸기', () => {
   });
 });
 
+describe('새 댓글', () => {
+  it('확인하지 않은 댓글만 상황판에 나오고, 확인하면 사라진다', async () => {
+    const cookie = await loginCookie();
+    db.put({ pk: 'studio#comment', sk: 'instagram#1', episode: '07-x', platform: 'instagram', author: 'a', text: '안녕', at: null, foundAt: 'x' });
+    db.put({ pk: 'studio#comment', sk: 'youtube#2', episode: '07-x', platform: 'youtube', author: 'b', text: '본 것', seenAt: 'y' });
+    let r = await res(ev('GET', 'board', { cookie }));
+    expect(r.data.comments).toEqual([{ key: 'instagram#1', episode: '07-x', platform: 'instagram', author: 'a', text: '안녕', at: null, foundAt: 'x' }]);
+    expect((await res(ev('POST', 'comments/seen', { cookie, body: { key: 'instagram#1' } }))).statusCode).toBe(200);
+    r = await res(ev('GET', 'board', { cookie }));
+    expect(r.data.comments).toEqual([]);
+    expect((await res(ev('POST', 'comments/seen', { cookie, body: { key: 'nope' } }))).statusCode).toBe(404);
+    expect((await res(ev('POST', 'comments/seen', { body: { key: 'youtube#2' } }))).statusCode).toBe(401);
+  });
+});
+
+describe('자유 명령', () => {
+  it('글이 있으면 이력에 request 로 남고 상황판에 나온다. 빈 글·로그인 없음은 거절', async () => {
+    const cookie = await loginCookie();
+    expect((await res(ev('POST', 'requests', { cookie, body: { text: '  ' } }))).statusCode).toBe(400);
+    expect((await res(ev('POST', 'requests', { body: { text: '주제 더 찾아 줘' } }))).statusCode).toBe(401);
+    const r = await res(ev('POST', 'requests', { cookie, body: { text: '주제 더 찾아 줘' } }));
+    expect(r.statusCode).toBe(200);
+    const b = await res(ev('GET', 'board', { cookie }));
+    expect(b.data.history.find((x) => x.kind === 'request')).toMatchObject({ id: 'board', action: 'request', note: '주제 더 찾아 줘', by: 'web' });
+  });
+});
+
 describe('파일 주소', () => {
   it('허용한 경로만 서명하고 studio/reels/ 를 앞에 붙인다', async () => {
     const c = await loginCookie();

@@ -57,7 +57,7 @@
     },
     {
       "id": "mic-cupping",
-      "status": "candidate",
+      "status": "picked",
       "addedAt": "2026-12-12",
       "title": "마이크 머리를 감싸 쥐면 왜 삐- 소리가 나요?",
       "why": "찬양 인도자나 사회자가 마이크 머리를 감싸 쥘 때마다 하울링이 난다. 유튜브 「프리비젼스 김도헌」의 마이크 잡는 법 영상이 조회 375,940이고 Audio University 영상 댓글 15개 가운데 2개가 감싸 쥐는 가수 때문에 하울링을 겪었다는 이야기다(2026-12-12)",
@@ -68,7 +68,7 @@
         { "url": "https://www.youtube.com/watch?v=LQAzFUk8t9E", "platform": "youtube", "account": "프리비젼스 김도헌", "note": "음향 담당이 아닌 사람(마이크를 드는 사람)에게 부탁하는 형식. 댓글에 「가까이 댈수록 좋은 줄 알았다」는 반응이 있다(15분)", "checkedAt": "2026-12-12" },
         { "url": "https://www.instagram.com/reel/DgMu-qPy7mW/", "platform": "instagram", "account": "flo.d_proaudio", "note": "감싸 쥐면 마이크가 앞뒤를 가리지 못한다는 까닭 하나를 43초에 푸는 릴스(좋아요 49, 조회수 안 보임). 캡션·길이만 봤고 화면은 확인 못 함", "checkedAt": "2026-12-12" }
       ],
-      "episode": null,
+      "episode": "09-mic-grip",
       "notes": "06편(하울링 순서)과 할 일이 다르다: 06은 났을 때 콘솔에서 줄이는 순서, 이 주제는 나기 전에 잡는 법을 부탁하는 것이다. 마이크가 소리를 받는 범위가 감싸면 사방으로 바뀌는 그림이 핵심이다. 프리비젼스 영상은 `docs/research/reference-youtube-channels.md`에 이미 있는 채널이다"
     },
     {

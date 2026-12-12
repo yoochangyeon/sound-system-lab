@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>스토리보드 · 09 마이크 잡는 법</title>
+<style>
+/* 릴스 스토리보드 틀. 원본은 .claude/skills/video-storyboard/storyboard-template.html이고,
+   편 폴더(video/episodes/<편>/storyboard.html)에 복사해 채운다. 이 <style>은 고치지 않는다.
+   화면 좌표는 영상과 같은 1080×1920이다. 틀이 1/4로 줄여 보여 준다. 영역은 video/CLAUDE.md 「화면 규칙」 표와 같다. */
+@font-face {
+  font-family: 'Pretendard Variable';
+  src: url('../../shared/fonts/PretendardVariable.woff2') format('woff2-variations');
+  font-weight: 45 920;
+  font-display: swap;
+}
+:root { --green: #0a7548; --ink: #15171a; --yellow: #ffbe1a; --mint: #cfeadd; --red: #f0443c; --line: #e0e0e0; --bg: #f9f9f9; --muted: #555b64; --faint: #666c75; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink); font: 14px/1.55 'Pretendard Variable', Pretendard, -apple-system, system-ui, 'Apple SD Gothic Neo', sans-serif; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: break-word; }
+.doc h1 { margin: 0 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+.doc p { margin: 0; color: var(--muted); }
+.plan { margin: 14px 0 8px; border-collapse: collapse; background: #fff; }
+.plan th, .plan td { padding: 6px 10px; text-align: left; vertical-align: top; border: 1px solid var(--line); }
+.plan th { font-size: 12px; color: var(--faint); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 20px; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
+.key i { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: 3px; }
+
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.cut { display: grid; gap: 10px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; break-inside: avoid; }
+.cut > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cut > header b { font-size: 15px; font-weight: 800; }
+.cut > header span { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cut dl { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 4px 8px; margin: 0; font-size: 13px; }
+.cut dt { color: var(--faint); }
+.cut dd { margin: 0; }
+
+/* 화면 한 장: 1080×1920을 1/4(270×480)로 줄인다 */
+.frame { position: relative; width: 270px; height: 480px; margin: 0 auto; overflow: hidden; background: var(--green); border-radius: 8px; }
+.canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform: scale(0.25); transform-origin: 0 0; color: #fff; }
+.canvas > * { position: absolute; }
+/* 안내선: 빗금 = 위·아래 데드존(0~220, 1480~1920), 점선 = 오른쪽 버튼 기둥(960~1080) */
+.canvas::before { content: ''; position: absolute; z-index: 5; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.24) 0 14px, rgba(0, 0, 0, 0.1) 14px 28px) top / 100% 220px no-repeat,
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.24) 0 14px, rgba(0, 0, 0, 0.1) 14px 28px) bottom / 100% 440px no-repeat; }
+.canvas::after { content: ''; position: absolute; z-index: 5; left: 960px; top: 220px; width: 120px; height: 1260px; pointer-events: none; border-left: 4px dashed rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.06); }
+
+/* 제목: 편 내내 위에 남는 질문. 자리는 고정이다(라벨 y 240, 질문 y 284) */
+.t-label { left: 120px; top: 240px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; line-height: 1.2; color: var(--mint); }
+.t-label::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--yellow); }
+.t-label.problem::before { background: var(--red); }
+.t-q { left: 120px; top: 284px; font-size: 60px; font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; white-space: nowrap; }
+/* 자막: 두 줄. 자리는 고정이다(y 1310~1450) */
+.sub { left: 120px; width: 840px; top: 1310px; height: 140px; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 50px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; }
+.canvas mark { background: none; color: var(--yellow); }
+/* 그림 자리: style에 left·top·width·height를 1080×1920 좌표로 준다. 주 그림 영역은 x 60~1020, y 400~1280 */
+.panel, .dark, .obj, .note { display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: 40px; font-weight: 700; line-height: 1.3; }
+.panel { align-items: flex-start; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 40px; }
+.dark { align-items: flex-start; color: #fff; background: var(--ink); border-radius: 40px; }
+.obj { color: var(--ink); background: rgba(255, 255, 255, 0.75); border: 5px dashed #8a8a8a; border-radius: 28px; }
+.note { color: #fff; font-size: 34px; font-weight: 600; border: 4px dashed rgba(255, 255, 255, 0.65); border-radius: 24px; }
+.dot { border-radius: 50%; background: #14c476; }
+.dot.red { background: var(--red); }
+.dot.yellow { background: var(--yellow); }
+img.mue { object-fit: contain; }
+</style>
+</head>
+<body>
+
+<header class="doc">
+  <h1>09 마이크, 어떻게 잡아야 할까요? (싱어팀에게 보내 주세요)</h1>
+  <p>스토리보드 · 예상 길이 약 62초 · 컷 24개 · 기획서 <code>script.md</code> · 작성 2026-12-12</p>
+  <p>읽는 법: 흰 판의 「받는 범위 그림」은 s1~s6 내내 한 장이다(장면마다 다시 그리지 않는다). 노란 타원 = 마이크가 소리를 받는 범위(틀린 자세에서는 빨강), 초록 점 = 입에서 나온 소리 물결, 회색 점 = 범위 밖을 지나가는 물결, 빨간 점 = 범위에 들어간 모니터 소리. 점은 자리만 보인 것이고 영상에서는 호 모양 물결이 끊이지 않고 퍼진다. 먹색 동그라미의 노란 숫자 = 그림 위 번호(큰 것이 지금 부탁, 점선 고리는 아직 안 켜진 자리). 판과 물건 아래의 짧은 그림자는 영상에도 넣는다(바탕과 구분).</p>
+  <table class="plan">
+    <thead><tr><th>막</th><th>장면</th><th>시간</th><th>이 막이 하는 일</th></tr></thead>
+    <tbody>
+      <tr><td>1 질문</td><td>s1</td><td>0~9.4초</td><td>방송실이 마이크 드는 사람에게 부탁하는 네 가지. 마이크는 앞을 받고 뒤를 흘린다(받는 범위 그림)</td></tr>
+      <tr><td>2 부탁 1 몸통</td><td>s2</td><td>9.4~21.1초</td><td>머리를 감싸면 뒤쪽 구멍이 막혀 사방을 받고 삐 소리가 나기 쉽다. 시험음 삐 1초</td></tr>
+      <tr><td>3 부탁 2 머리는 입으로</td><td>s3</td><td>21.1~28.4초</td><td>옆구리에 대고 말하면 작고 탁해진다</td></tr>
+      <tr><td>4 부탁 3 주먹 하나</td><td>s4</td><td>28.4~40.1초</td><td>붙이면 낮은 소리가 웅웅, 멀면 더 키워야 해서 삐 소리가 나기 쉽다</td></tr>
+      <tr><td>5 부탁 4 모니터는 뒤에</td><td>s5</td><td>40.1~52.2초</td><td>모니터는 마이크가 가장 덜 받는 뒤쪽에 둔다. 머리가 모니터를 향하면 바로 삐 소리</td></tr>
+      <tr><td>6 할 일</td><td>s6</td><td>52.2~59.5초</td><td>손잡이보다 잡는 법이 먼저다. 이 영상을 마이크 드는 사람들에게 보낸다</td></tr>
+      <tr><td>7 끝 화면</td><td>s7</td><td>59.5~62.1초</td><td>뮤와 계정 이름</td></tr>
+    </tbody>
+  </table>
+  <ul class="key">
+    <li><i style="background: repeating-linear-gradient(135deg, #0a5a38 0 3px, #0a7548 3px 6px)"></i>빗금: 데드존. 비운다</li>
+    <li><i style="background: #0a7548; border-right: 2px dashed #fff"></i>점선 오른쪽: 버튼 기둥. 글자와 뮤 얼굴을 두지 않는다</li>
+    <li><i style="background: #fff; border: 1px solid #cecece"></i>흰 판: 그림을 그리는 판</li>
+    <li><i style="background: #fff; border: 2px dashed #8a8a8a"></i>점선 상자: 물건 그림 자리</li>
+    <li><i style="background: #ffbe1a"></i>노란 글자: 핵심 단어</li>
+  </ul>
+</header>
+
+<main>
+  <section class="cut">
+    <header><b>컷 1</b><span>s1 · 0.0~2.6초 (전체 0.0초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 틀린 자세(머리를 감싸 쥠)</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-color: #f0443c; color: #f0443c">모니터<br>스피커</div>
+      <div style="left: 270px; top: 545px; width: 380px; height: 380px; border-radius: 50%; background: rgba(240,68,60,0.28); border: 5px solid rgb(240,68,60); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위<br>= 사방</div>
+      <div class="obj" style="left: 520px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; border-color: #f0443c; color: #f0443c">머리<br>뒤 구멍 막힘</div>
+      <div class="obj" style="left: 375px; top: 645px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); border-color: #f0443c; color: #f0443c">손<br>(머리를 감쌈)</div>
+      <div style="left: 295px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 1"></div><div style="left: 329px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.8"></div><div style="left: 363px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.6"></div>
+      
+      
+      
+      <div style="left: 740px; top: 905px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 1"></div><div style="left: 685px; top: 865px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.8"></div><div style="left: 630px; top: 825px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.6"></div><div style="left: 575px; top: 785px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.3999999999999999"></div>
+      
+      
+      <div class="dark" style="left: 100px; top: 990px; width: 300px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; ">노란 물음표 「?」</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #ff8a84">목소리 보통 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>마이크 드는 분들께</span><span>방송실의 <mark>부탁 네 가지</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>마이크를 드는 분들께 방송실에서 부탁하고 싶은</dd>
+      <dt>움직임</dt><dd>0.0 제목·받는 범위 그림·뮤가 이미 보인다(썸네일). 손이 마이크 머리를 감싸 쥐고 있고 모니터의 물결이 빨갛게 마이크로 들어간다. 물결은 0초부터 끊이지 않고 퍼진다 → 1.2 마이크 머리 위에 노란 물음표가 튀어 오른다</dd>
+      <dt>소리</dt><dd>효과음 톡(0.0). 배경음악 시작</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w2/02-microphones.mdx</code> 「마이크는 몸통을 잡는다」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 2</b><span>s1 · 2.6~5.0초 (전체 2.6초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 번호 자리 넷</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      
+      <div class="obj" style="left: 520px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 585px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      
+      
+      
+      
+      
+      
+      <div style="left: 640px; top: 825px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">1</div><div style="left: 330px; top: 555px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">2</div><div style="left: 330px; top: 855px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">3</div><div style="left: 900px; top: 885px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">4</div>
+      
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #cfeadd">목소리 보통 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>마이크 드는 분들께</span><span>방송실의 <mark>부탁 네 가지</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>네 가지예요.</dd>
+      <dt>움직임</dt><dd>2.6 손이 머리에서 몸통으로 미끄러져 내려가고 빨간 범위와 물음표가 걷힌다. 라벨 점이 노랑으로 → 3.0 그림 위에 번호 자리 넷(빈 고리 1·2·3·4)이 0.25초 간격으로 찍힌다: 1 손, 2 머리와 입 사이, 3 입과 마이크 사이 거리, 4 모니터</dd>
+      <dt>소리</dt><dd>효과음 톡(2.6)</dd>
+      <dt>근거</dt><dd>없음(순서 안내)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 3</b><span>s1 · 5.0~7.4초 (전체 5.0초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 받는 범위가 앞으로 펴진다</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      <div style="left: 270px; top: 615px; width: 270px; height: 240px; border-radius: 50%; background: rgba(255,190,26,0.28); border: 5px solid rgb(255,190,26); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위<br>(앞)</div>
+      <div class="obj" style="left: 520px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 585px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      <div style="left: 295px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 1"></div><div style="left: 329px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.8"></div><div style="left: 363px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.6"></div>
+      
+      
+      
+      
+      
+      <div style="left: 640px; top: 825px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">1</div><div style="left: 330px; top: 555px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">2</div><div style="left: 330px; top: 855px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">3</div><div style="left: 900px; top: 885px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">4</div>
+      <div class="dark" style="left: 100px; top: 990px; width: 330px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; ">앞: 빨려 들어감(초록)</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #cfeadd">목소리 가득 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>마이크는 <mark>앞</mark>을 잘 받고</span><span>뒤는 흘려보내요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>마이크는 앞의 소리를 잘 받고,</dd>
+      <dt>움직임</dt><dd>5.0 마이크 머리에서 노란 받는 범위가 입 쪽으로 부풀어 펴진다(눈에 안 보이는 것을 그린다) → 5.8 입에서 나온 초록 물결이 범위에 닿자 마이크 머리로 빨려 들어간다. 같은 순간 방송실 판의 목소리 막대가 차오른다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w2/02-microphones.mdx</code> 「마이크는 앞을 듣는다」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 4</b><span>s1 · 7.4~9.4초 (전체 7.4초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 뒤에서 온 소리는 지나간다</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      <div style="left: 270px; top: 615px; width: 270px; height: 240px; border-radius: 50%; background: rgba(255,190,26,0.28); border: 5px solid rgb(255,190,26); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위<br>(앞)</div>
+      <div class="obj" style="left: 520px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 585px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      <div style="left: 295px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 1"></div><div style="left: 329px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.8"></div><div style="left: 363px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.6"></div>
+      
+      
+      <div style="left: 760px; top: 905px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 1"></div><div style="left: 710px; top: 855px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.8"></div><div style="left: 660px; top: 805px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.6"></div>
+      
+      
+      <div style="left: 640px; top: 825px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">1</div><div style="left: 330px; top: 555px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">2</div><div style="left: 330px; top: 855px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">3</div><div style="left: 900px; top: 885px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">4</div>
+      <div class="dark" style="left: 100px; top: 990px; width: 400px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; ">뒤: 범위 밖 → 옅어지며 지나감</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #cfeadd">목소리 가득 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>마이크는 <mark>앞</mark>을 잘 받고</span><span>뒤는 흘려보내요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>뒤의 소리는 흘려보내요.</dd>
+      <dt>움직임</dt><dd>7.4 모니터 스피커에서 먹색 물결이 퍼져 마이크 뒤쪽으로 온다 → 8.0 범위에 들어가지 못하고 옅은 회색이 되어 마이크를 지나쳐 사라진다. 방송실 판은 그대로다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w2/02-microphones.mdx</code> 「마이크는 앞을 듣는다」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 5</b><span>s2 · 0.0~3.4초 (전체 9.4초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 번호 1 = 손</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      <div style="left: 270px; top: 615px; width: 270px; height: 240px; border-radius: 50%; background: rgba(255,190,26,0.28); border: 5px solid rgb(255,190,26); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위<br>(앞)</div>
+      <div class="obj" style="left: 520px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 585px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      <div style="left: 295px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 1"></div><div style="left: 329px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.8"></div><div style="left: 363px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.6"></div>
+      
+      
+      <div style="left: 760px; top: 905px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 1"></div><div style="left: 710px; top: 855px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.8"></div><div style="left: 660px; top: 805px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.6"></div>
+      
+      
+      <div style="left: 640px; top: 825px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; background: #15171a; color: #ffbe1a">1</div><div style="left: 330px; top: 555px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">2</div><div style="left: 330px; top: 855px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">3</div><div style="left: 900px; top: 885px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">4</div>
+      <div class="dark" style="left: 100px; top: 990px; width: 300px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; ">몸통에 초록 체크</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #cfeadd">목소리 가득 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>머리 말고</span><span><mark>몸통</mark>을 잡아 주세요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>첫째, 머리가 아니라 몸통을 잡아 주세요.</dd>
+      <dt>움직임</dt><dd>0.0 번호 1이 커지며 켜진다(먹색 동그라미, 노란 숫자). 화면은 넘기지 않는다 → 1.0 손이 몸통을 한 번 꼭 쥐고 몸통에 초록 체크</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w2/02-microphones.mdx</code> 「마이크는 몸통을 잡는다」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 6</b><span>s2 · 3.4~6.2초 (전체 12.8초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 손이 머리를 감싼다</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      <div style="left: 270px; top: 615px; width: 270px; height: 240px; border-radius: 50%; background: rgba(255,190,26,0.28); border: 5px solid rgb(255,190,26); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위<br>(앞)</div>
+      <div class="obj" style="left: 520px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; border-color: #f0443c; color: #f0443c">머리<br>뒤 구멍 막힘</div>
+      <div class="obj" style="left: 375px; top: 645px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); border-color: #f0443c; color: #f0443c">손<br>(머리를 감쌈)</div>
+      <div style="left: 295px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 1"></div><div style="left: 329px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.8"></div><div style="left: 363px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.6"></div>
+      
+      
+      <div style="left: 760px; top: 905px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 1"></div><div style="left: 710px; top: 855px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.8"></div><div style="left: 660px; top: 805px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.6"></div>
+      
+      
+      <div style="left: 640px; top: 825px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; background: #15171a; color: #ffbe1a">1</div>
+      <div class="dark" style="left: 100px; top: 990px; width: 420px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; background: #f0443c">뒤쪽 구멍 줄이 손에 가려짐</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #cfeadd">목소리 가득 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>머리를 감싸면</span><span>뒤쪽 <mark>구멍</mark>이 막혀요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>머리를 손으로 감싸면 뒤쪽 구멍이 막혀서</dd>
+      <dt>움직임</dt><dd>3.4 손이 몸통에서 머리로 올라가 감싼다 → 4.4 마이크 머리 뒤쪽의 구멍 줄이 한 번 반짝한 뒤 손에 덮여 빨간 빗금이 된다. 라벨 점이 빨강으로, 뮤가 움찔</dd>
+      <dt>소리</dt><dd>효과음 딸깍(3.4)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w2/02-microphones.mdx</code> 「마이크는 몸통을 잡는다」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 7</b><span>s2 · 6.2~8.8초 (전체 15.6초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 범위가 사방으로 부푼다</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-color: #f0443c; color: #f0443c">모니터<br>스피커</div>
+      <div style="left: 270px; top: 545px; width: 380px; height: 380px; border-radius: 50%; background: rgba(240,68,60,0.28); border: 5px solid rgb(240,68,60); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위<br>= 사방</div>
+      <div class="obj" style="left: 520px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; border-color: #f0443c; color: #f0443c">머리<br>뒤 구멍 막힘</div>
+      <div class="obj" style="left: 375px; top: 645px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); border-color: #f0443c; color: #f0443c">손<br>(머리를 감쌈)</div>
+      <div style="left: 295px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 1"></div><div style="left: 329px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.8"></div><div style="left: 363px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.6"></div>
+      
+      
+      
+      <div style="left: 740px; top: 905px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 1"></div><div style="left: 685px; top: 865px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.8"></div><div style="left: 630px; top: 825px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.6"></div><div style="left: 575px; top: 785px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.3999999999999999"></div>
+      
+      <div style="left: 640px; top: 825px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; background: #15171a; color: #ffbe1a">1</div>
+      
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #ff8a84">목소리 가득 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>머리를 감싸면</span><span><mark>사방</mark>의 소리를 다 받아요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>사방의 소리를 다 받게 되고,</dd>
+      <dt>움직임</dt><dd>6.2 앞쪽 덩어리였던 받는 범위가 마이크를 가운데 두고 둥근 원으로 부푼다 → 7.2 지나가던 모니터 물결이 범위에 걸려 빨갛게 바뀌고 마이크 머리로 빨려 들어간다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w2/02-microphones.mdx</code> 「마이크는 몸통을 잡는다」(사방을 받게 된다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 8</b><span>s2 · 8.8~11.8초 (전체 18.2초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 마이크와 모니터 사이 빨간 고리</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-color: #f0443c; color: #f0443c">모니터<br>스피커</div>
+      <div style="left: 270px; top: 545px; width: 380px; height: 380px; border-radius: 50%; background: rgba(240,68,60,0.28); border: 5px solid rgb(240,68,60); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위<br>= 사방</div>
+      <div class="obj" style="left: 520px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; border-color: #f0443c; color: #f0443c">머리<br>뒤 구멍 막힘</div>
+      <div class="obj" style="left: 375px; top: 645px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); border-color: #f0443c; color: #f0443c">손<br>(머리를 감쌈)</div>
+      <div style="left: 295px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 1"></div><div style="left: 329px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.8"></div><div style="left: 363px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.6"></div>
+      
+      
+      
+      <div style="left: 740px; top: 905px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 1"></div><div style="left: 685px; top: 865px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.8"></div><div style="left: 630px; top: 825px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.6"></div><div style="left: 575px; top: 785px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.3999999999999999"></div>
+      
+      <div style="left: 640px; top: 825px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; background: #15171a; color: #ffbe1a">1</div>
+      <div class="dark" style="left: 100px; top: 990px; width: 380px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; background: #f0443c">빨간 고리: 돌수록 굵어짐</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #ff8a84">목소리 가득 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>스피커 소리까지 받아</span><span><mark>삐-</mark> 소리가 나요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>삐 소리가 나기 쉬워져요. (나레이션 뒤 시험음 삐 1.0초)</dd>
+      <dt>움직임</dt><dd>8.8 마이크 → 모니터 → 마이크로 도는 빨간 고리가 그려지고 한 바퀴 돌 때마다 굵어진다 → 10.6 시험음과 함께 마이크 머리에서 동심원이 퍼진다(먹색) → 11.6 손이 몸통으로 돌아가고 범위가 앞쪽 덩어리로 줄며 고리가 끊긴다. 뮤 기본</dd>
+      <dt>소리</dt><dd>시험음 삐 1 kHz 1.0초(10.6~11.6). 앞뒤 0.3초에는 효과음 없음. 배경음악 끔</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w2/02-microphones.mdx</code> 「마이크는 몸통을 잡는다」, <code>src/content/lessons/w4/03-feedback.mdx</code> 「소리가 되돌아오면 하울링」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 9</b><span>s3 · 0.0~3.6초 (전체 21.1초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 번호 2 = 머리가 입으로</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      <div style="left: 270px; top: 615px; width: 270px; height: 240px; border-radius: 50%; background: rgba(255,190,26,0.28); border: 5px solid rgb(255,190,26); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위<br>(앞)</div>
+      <div class="obj" style="left: 520px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 585px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      <div style="left: 295px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 1"></div><div style="left: 329px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.8"></div><div style="left: 363px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.6"></div>
+      
+      
+      
+      
+      
+      <div style="left: 640px; top: 825px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">1</div><div style="left: 330px; top: 555px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; background: #15171a; color: #ffbe1a">2</div><div style="left: 330px; top: 855px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">3</div><div style="left: 900px; top: 885px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">4</div>
+      <div class="dark" style="left: 100px; top: 990px; width: 380px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; ">노란 화살표: 머리 → 입</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #cfeadd">목소리 가득 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>마이크 <mark>머리</mark>가</span><span>입을 향하게 해 주세요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>둘째, 마이크 머리가 입을 향하게 해 주세요.</dd>
+      <dt>움직임</dt><dd>0.0 번호 1이 작아지고 번호 2가 커지며 켜진다 → 1.2 마이크 머리에서 입으로 노란 화살표가 뻗는다. 초록 물결이 화살표를 거슬러 범위 안으로 들어간다. 목소리 막대 가득</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w2/02-microphones.mdx</code> 「마이크는 앞을 듣는다」(머리가 입을 향해야 한다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 10</b><span>s3 · 3.6~5.6초 (전체 24.7초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 마이크가 세로로 선다</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      <div style="left: 350px; top: 470px; width: 220px; height: 170px; border-radius: 50%; background: rgba(255,190,26,0.28); border: 5px solid rgb(255,190,26); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위<br>(위)</div>
+      <div class="obj" style="left: 425px; top: 675px; width: 70px; height: 250px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 555px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 375px; top: 745px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      
+      
+      <div style="left: 295px; top: 720px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 1"></div><div style="left: 345px; top: 750px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.8"></div><div style="left: 395px; top: 780px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.6"></div>
+      
+      
+      
+      <div style="left: 330px; top: 555px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; background: #15171a; color: #ffbe1a">2</div>
+      <div class="dark" style="left: 100px; top: 990px; width: 400px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; background: #f0443c">옆구리가 입을 향함</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #ff8a84">목소리 줄어듦 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>옆구리에 대면</span><span><mark>작고 탁해져요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>옆구리에 대고 말하면</dd>
+      <dt>움직임</dt><dd>3.6 마이크가 손목을 축으로 돌아 세로로 선다. 받는 범위도 같이 돌아 위를 향한다 → 4.4 입의 물결이 범위에 들어가지 못하고 옆을 스쳐 회색으로 지나간다. 같은 순간 목소리 막대가 줄어든다</dd>
+      <dt>소리</dt><dd>효과음 딸깍(3.6)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w2/02-microphones.mdx</code> 「마이크는 몸통을 잡는다」(옆구리에 대고 말하면 작고 탁해진다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 11</b><span>s3 · 5.6~7.3초 (전체 26.7초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 딱지 「작고 탁한 소리」</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      <div style="left: 350px; top: 470px; width: 220px; height: 170px; border-radius: 50%; background: rgba(255,190,26,0.28); border: 5px solid rgb(255,190,26); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위<br>(위)</div>
+      <div class="obj" style="left: 425px; top: 675px; width: 70px; height: 250px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 555px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 375px; top: 745px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      
+      
+      <div style="left: 295px; top: 720px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 1"></div><div style="left: 345px; top: 750px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.8"></div><div style="left: 395px; top: 780px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.6"></div>
+      
+      
+      
+      <div style="left: 330px; top: 555px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; background: #15171a; color: #ffbe1a">2</div>
+      <div class="dark" style="left: 100px; top: 990px; width: 400px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; background: #f0443c">옆구리가 입을 향함</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #ff8a84">목소리 작고 흐림 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>옆구리에 대면</span><span><mark>작고 탁해져요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>소리가 작고 탁해져요.</dd>
+      <dt>움직임</dt><dd>5.6 방송실 판의 목소리 막대가 낮은 채로 흐릿해지고 딱지 「작고 탁한 소리」 → 6.6 마이크가 다시 누워 머리가 입을 향하고 막대가 차오른다. 뮤 기본</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w2/02-microphones.mdx</code> 「마이크는 몸통을 잡는다」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 12</b><span>s4 · 0.0~3.6초 (전체 28.4초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 번호 3 = 거리</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      <div style="left: 270px; top: 615px; width: 270px; height: 240px; border-radius: 50%; background: rgba(255,190,26,0.28); border: 5px solid rgb(255,190,26); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위<br>(앞)</div>
+      <div class="obj" style="left: 520px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 585px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      
+      
+      
+      
+      
+      
+      <div style="left: 640px; top: 825px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">1</div><div style="left: 330px; top: 555px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">2</div><div style="left: 330px; top: 855px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; background: #15171a; color: #ffbe1a">3</div><div style="left: 900px; top: 885px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; border: 4px dashed #8a8a8a; color: #8a8a8a">4</div>
+      <div class="obj" style="left: 288px; top: 685px; width: 110px; height: 110px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 22px; background: rgba(255,224,196,0.92)">주먹<br>하나</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #cfeadd">목소리 가득 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>입과의 거리는</span><span><mark>주먹 하나</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>셋째, 입과의 거리는 주먹 하나가 알맞아요.</dd>
+      <dt>움직임</dt><dd>0.0 번호 3이 커지며 켜진다 → 1.0 입과 마이크 머리 사이에 주먹 하나가 쏙 끼워지고 그 아래에 거리 표시(양쪽 화살표) → 2.6 주먹이 옅어지고 거리 표시만 남는다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w2/02-microphones.mdx</code> 「가까이 대면 저음이 커진다」(주먹 하나 거리가 알맞다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 13</b><span>s4 · 3.6~7.0초 (전체 32.0초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 입에 바짝 붙임</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      <div style="left: 200px; top: 615px; width: 270px; height: 240px; border-radius: 50%; background: rgba(255,190,26,0.28); border: 5px solid rgb(255,190,26); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2"></div>
+      <div class="obj" style="left: 445px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 325px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 510px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      
+      
+      
+      
+      
+      
+      <div style="left: 330px; top: 855px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; background: #15171a; color: #ffbe1a">3</div>
+      <div class="dark" style="left: 100px; top: 990px; width: 380px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; background: #f0443c">거리 표시가 0으로 줄어듦</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #ff8a84">목소리 가득 · 낮은 소리 불어남 「웅웅」 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>바짝 붙이면</span><span>낮은 소리가 <mark>웅웅</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>바짝 붙이면 낮은 소리가 불어나 웅웅거리고,</dd>
+      <dt>움직임</dt><dd>3.6 마이크가 입 쪽으로 미끄러져 붙고 거리 표시가 줄어든다 → 4.4 같은 순간 방송실 판의 낮은 소리 막대만 위로 불어나 빨개진다(목소리 막대는 그대로) → 5.6 낮은 소리 막대 옆에 「웅웅」</dd>
+      <dt>소리</dt><dd>없음(낮은 소리는 휴대폰에서 안 들려 막대로만 보여 준다)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w2/02-microphones.mdx</code> 「가까이 대면 저음이 커진다」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 14</b><span>s4 · 7.0~9.4초 (전체 35.4초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 마이크가 멀어짐</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      <div style="left: 430px; top: 615px; width: 270px; height: 240px; border-radius: 50%; background: rgba(255,190,26,0.28); border: 5px solid rgb(255,190,26); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위</div>
+      <div class="obj" style="left: 680px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 560px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 745px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      
+      <div style="left: 295px; top: 727px; width: 10px; height: 10px; border-radius: 50%; background: #14c476; opacity: 1"></div><div style="left: 355px; top: 727px; width: 10px; height: 10px; border-radius: 50%; background: #14c476; opacity: 0.8"></div><div style="left: 415px; top: 727px; width: 10px; height: 10px; border-radius: 50%; background: #14c476; opacity: 0.6"></div><div style="left: 475px; top: 727px; width: 10px; height: 10px; border-radius: 50%; background: #14c476; opacity: 0.3999999999999999"></div>
+      
+      <div style="left: 760px; top: 905px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 1"></div><div style="left: 710px; top: 855px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.8"></div><div style="left: 660px; top: 805px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.6"></div>
+      
+      
+      <div style="left: 330px; top: 855px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; background: #15171a; color: #ffbe1a">3</div>
+      <div class="dark" style="left: 100px; top: 990px; width: 360px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; ">목소리 물결이 가늘어짐</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #cfeadd">목소리 작음 · 낮은 소리 보통 · 게인 올라감 ↑</span></div></div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>멀어지면</span><span>방송실에서 <mark>더 키워야</mark> 해요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>멀어지면 방송실에서 더 키워야 해서</dd>
+      <dt>움직임</dt><dd>7.0 마이크가 입에서 멀어지고 거리 표시가 길어진다. 초록 물결이 가늘어지고 목소리 막대가 줄어든다 → 7.4 방송실 판의 게인 손잡이가 오른쪽으로 돌아 올라가고 목소리 막대가 다시 차오른다</dd>
+      <dt>소리</dt><dd>효과음 딸깍(7.4, 게인 손잡이)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「하울링이 커지는 조건」(입이 마이크에서 멀어 크게 키워야 한다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 15</b><span>s4 · 9.4~11.7초 (전체 37.8초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 모니터 소리도 같이 커진다</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-color: #f0443c; color: #f0443c">모니터<br>스피커</div>
+      <div style="left: 430px; top: 615px; width: 270px; height: 240px; border-radius: 50%; background: rgba(240,68,60,0.28); border: 5px solid rgb(240,68,60); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위</div>
+      <div class="obj" style="left: 680px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 560px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 745px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      
+      <div style="left: 295px; top: 727px; width: 10px; height: 10px; border-radius: 50%; background: #14c476; opacity: 1"></div><div style="left: 355px; top: 727px; width: 10px; height: 10px; border-radius: 50%; background: #14c476; opacity: 0.8"></div><div style="left: 415px; top: 727px; width: 10px; height: 10px; border-radius: 50%; background: #14c476; opacity: 0.6"></div><div style="left: 475px; top: 727px; width: 10px; height: 10px; border-radius: 50%; background: #14c476; opacity: 0.3999999999999999"></div>
+      
+      
+      <div style="left: 740px; top: 905px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 1"></div><div style="left: 685px; top: 865px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.8"></div><div style="left: 630px; top: 825px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.6"></div><div style="left: 575px; top: 785px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.3999999999999999"></div>
+      
+      <div style="left: 330px; top: 855px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; background: #15171a; color: #ffbe1a">3</div>
+      
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #ff8a84">목소리 키움 · 낮은 소리 보통 · 게인 높음</span></div></div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>멀어지면 더 키워야 해서</span><span><mark>삐-</mark> 소리가 나기 쉬워요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>삐 소리가 나기 쉬워요.</dd>
+      <dt>움직임</dt><dd>9.4 게인이 올라간 만큼 모니터 물결이 굵어져 받는 범위 가장자리에 닿고 빨갛게 바뀐다. 범위 테두리가 빨갛게 깜빡인다(소리는 없음) → 11.0 마이크가 주먹 하나 거리로 돌아오고 게인 손잡이가 내려가며 초록으로 돌아온다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「거리가 여유를 만든다」「하울링이 커지는 조건」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 16</b><span>s5 · 0.0~2.4초 (전체 40.1초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 번호 4 = 모니터</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      <div style="left: 270px; top: 615px; width: 270px; height: 240px; border-radius: 50%; background: rgba(255,190,26,0.28); border: 5px solid rgb(255,190,26); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위<br>(앞)</div>
+      <div class="obj" style="left: 520px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 585px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      <div style="left: 295px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 1"></div><div style="left: 329px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.8"></div><div style="left: 363px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.6"></div>
+      
+      
+      <div style="left: 760px; top: 905px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 1"></div><div style="left: 710px; top: 855px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.8"></div><div style="left: 660px; top: 805px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.6"></div>
+      
+      
+      <div style="left: 640px; top: 825px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">1</div><div style="left: 330px; top: 555px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">2</div><div style="left: 330px; top: 855px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">3</div><div style="left: 900px; top: 885px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; background: #15171a; color: #ffbe1a">4</div>
+      
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #cfeadd">목소리 가득 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>머리를 <mark>모니터</mark> 쪽으로</span><span>기울이지 마세요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>넷째, 마이크 머리를 모니터 스피커 쪽으로</dd>
+      <dt>움직임</dt><dd>0.0 번호 4가 모니터 스피커 옆에서 커지며 켜지고 모니터가 한 번 들썩인다 → 1.2 모니터에서 먹색 물결이 퍼져 나온다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「메인은 앞에, 모니터는 널에」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 17</b><span>s5 · 2.4~4.8초 (전체 42.5초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 기울다 멈춤, X</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      
+      <div class="obj" style="left: 420px; top: 695px; width: 200px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 590px; top: 785px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 400px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      
+      
+      
+      <div style="left: 760px; top: 905px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 1"></div><div style="left: 710px; top: 855px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.8"></div><div style="left: 660px; top: 805px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.6"></div>
+      
+      
+      <div style="left: 900px; top: 885px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; background: #15171a; color: #ffbe1a">4</div>
+      <div class="dark" style="left: 100px; top: 990px; width: 380px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; background: #f0443c">머리 → 모니터 방향에 빨간 X</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #cfeadd">목소리 줄어듦 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>머리를 <mark>모니터</mark> 쪽으로</span><span>기울이지 마세요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>기울이지 마세요.</dd>
+      <dt>움직임</dt><dd>2.4 손목이 꺾이며 마이크 머리가 아래 모니터 쪽으로 반쯤 기운다 → 3.2 머리와 모니터 사이에 빨간 X가 찍히고 마이크가 멈춘다 → 4.2 마이크가 다시 입으로 돌아온다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「메인은 앞에, 모니터는 널에」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 18</b><span>s5 · 4.8~8.6초 (전체 44.9초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 가장 덜 받는 뒤쪽 = 모니터 자리</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      <div style="left: 270px; top: 615px; width: 270px; height: 240px; border-radius: 50%; background: rgba(255,190,26,0.28); border: 5px solid rgb(255,190,26); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위<br>(앞)</div>
+      <div class="obj" style="left: 520px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 585px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      <div style="left: 295px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 1"></div><div style="left: 329px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.8"></div><div style="left: 363px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.6"></div>
+      
+      
+      <div style="left: 760px; top: 905px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 1"></div><div style="left: 710px; top: 855px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.8"></div><div style="left: 660px; top: 805px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.6"></div>
+      
+      
+      <div style="left: 900px; top: 885px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; background: #15171a; color: #ffbe1a">4</div>
+      <div class="dark" style="left: 400px; top: 850px; width: 310px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; ">점선: 가장 덜 받는 쪽</div><div class="dark" style="left: 100px; top: 990px; width: 400px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; ">모니터 물결은 옅어지며 지나감</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #cfeadd">목소리 가득 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>모니터는 마이크가</span><span><mark>덜 받는 뒤쪽</mark>에 둬요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>모니터는 마이크가 가장 덜 받는 뒤쪽에 두거든요.</dd>
+      <dt>움직임</dt><dd>4.8 마이크 몸통 끝에서 뒤쪽으로 점선이 뻗어 나가 모니터 스피커에 닿는다 → 6.0 점선 위에 딱지 「가장 덜 받는 쪽」, 모니터에 초록 체크 → 7.0 모니터 물결이 점선을 따라 마이크로 오지만 범위 밖이라 옅어지며 지나간다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「마이크는 앞을 듣는다」(가장 덜 받는 방향 = 널, 보통 뒤쪽), 「메인은 앞에, 모니터는 널에」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 19</b><span>s5 · 8.6~10.4초 (전체 48.7초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 머리가 모니터를 향한다</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-color: #f0443c; color: #f0443c">모니터<br>스피커</div>
+      <div style="left: 600px; top: 795px; width: 330px; height: 260px; border-radius: 50%; background: rgba(240,68,60,0.28); border: 5px solid rgb(240,68,60); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위가<br>모니터를 덮음</div>
+      <div class="obj" style="left: 420px; top: 695px; width: 200px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 590px; top: 785px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 400px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      
+      
+      
+      
+      <div style="left: 740px; top: 905px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 1"></div><div style="left: 685px; top: 865px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.8"></div><div style="left: 630px; top: 825px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.6"></div><div style="left: 575px; top: 785px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.3999999999999999"></div>
+      
+      <div style="left: 900px; top: 885px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; background: #15171a; color: #ffbe1a">4</div>
+      
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #ff8a84">목소리 줄어듦 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>머리가 모니터를 향하면</span><span>바로 <mark>삐-</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>머리가 모니터를 향하면</dd>
+      <dt>움직임</dt><dd>8.6 손목이 꺾여 마이크 머리가 모니터를 향한다. 받는 범위가 마이크를 따라 돌아 모니터를 덮는다 → 9.4 모니터 물결이 범위 안에서 빨갛게 바뀌어 곧장 마이크 머리로 빨려 들어간다. 라벨 점 빨강</dd>
+      <dt>소리</dt><dd>효과음 딸깍(8.6)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「메인은 앞에, 모니터는 널에」(머리가 모니터를 향하면 바로 하울링이 난다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 20</b><span>s5 · 10.4~12.2초 (전체 50.5초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 빨간 고리</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-color: #f0443c; color: #f0443c">모니터<br>스피커</div>
+      <div style="left: 600px; top: 795px; width: 330px; height: 260px; border-radius: 50%; background: rgba(240,68,60,0.28); border: 5px solid rgb(240,68,60); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위가<br>모니터를 덮음</div>
+      <div class="obj" style="left: 420px; top: 695px; width: 200px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 590px; top: 785px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 400px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      
+      
+      
+      
+      <div style="left: 740px; top: 905px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 1"></div><div style="left: 685px; top: 865px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.8"></div><div style="left: 630px; top: 825px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.6"></div><div style="left: 575px; top: 785px; width: 28px; height: 28px; border-radius: 50%; background: #f0443c; opacity: 0.3999999999999999"></div>
+      
+      <div style="left: 900px; top: 885px; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 800; background: #15171a; color: #ffbe1a">4</div>
+      <div class="dark" style="left: 100px; top: 990px; width: 380px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; background: #f0443c">빨간 고리: 돌수록 굵어짐</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #ff8a84">목소리 줄어듦 · 낮은 소리 보통 · 게인 보통</span></div></div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>머리가 모니터를 향하면</span><span>바로 <mark>삐-</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>바로 삐 소리가 나요.</dd>
+      <dt>움직임</dt><dd>10.4 마이크와 모니터 사이에 빨간 고리가 돌며 굵어지고 뮤가 움찔한다(시험음은 다시 넣지 않는다) → 11.6 마이크가 입으로 돌아오고 고리가 끊기며 범위가 노랑으로 돌아온다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「메인은 앞에, 모니터는 널에」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 21</b><span>s6 · 0.0~1.8초 (전체 52.2초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 바른 자세</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      <div style="left: 270px; top: 615px; width: 270px; height: 240px; border-radius: 50%; background: rgba(255,190,26,0.28); border: 5px solid rgb(255,190,26); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위<br>(앞)</div>
+      <div class="obj" style="left: 520px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 585px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      <div style="left: 295px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 1"></div><div style="left: 329px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.8"></div><div style="left: 363px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.6"></div>
+      
+      
+      <div style="left: 760px; top: 905px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 1"></div><div style="left: 710px; top: 855px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.8"></div><div style="left: 660px; top: 805px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.6"></div>
+      
+      
+      <div style="left: 640px; top: 825px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">1</div><div style="left: 330px; top: 555px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">2</div><div style="left: 330px; top: 855px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">3</div><div style="left: 900px; top: 885px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">4</div>
+      
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #cfeadd">목소리 가득 · 낮은 소리 보통 · 게인 그대로</span></div></div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>손잡이보다</span><span><mark>잡는 법</mark>이 먼저예요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>방송실 손잡이보다</dd>
+      <dt>움직임</dt><dd>0.0 먹색 띠가 쓸고 지나간다(주제 전환: 할 일) → 0.5 바른 자세의 그림. 초록 물결은 들어가고 모니터 물결은 지나간다 → 1.0 방송실 판의 게인 손잡이 위에 「그대로」: 손잡이는 움직이지 않는다</dd>
+      <dt>소리</dt><dd>효과음 휙(0.0)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/02-eq-controls.mdx</code> 「먼저」(스피커·마이크 자리, 마이크 거리가 먼저다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 22</b><span>s6 · 1.8~3.8초 (전체 54.0초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 번호 넷 모두 켜짐</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      <div style="left: 270px; top: 615px; width: 270px; height: 240px; border-radius: 50%; background: rgba(255,190,26,0.28); border: 5px solid rgb(255,190,26); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위<br>(앞)</div>
+      <div class="obj" style="left: 520px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 585px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      <div style="left: 295px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 1"></div><div style="left: 329px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.8"></div><div style="left: 363px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.6"></div>
+      
+      
+      <div style="left: 760px; top: 905px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 1"></div><div style="left: 710px; top: 855px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.8"></div><div style="left: 660px; top: 805px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.6"></div>
+      
+      
+      <div style="left: 640px; top: 825px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">1</div><div style="left: 330px; top: 555px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">2</div><div style="left: 330px; top: 855px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">3</div><div style="left: 900px; top: 885px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">4</div>
+      <div class="dark" style="left: 710px; top: 830px; width: 110px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; ">몸통</div><div class="dark" style="left: 400px; top: 500px; width: 130px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; ">입으로</div><div class="dark" style="left: 400px; top: 860px; width: 170px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; ">주먹 하나</div><div class="dark" style="left: 770px; top: 570px; width: 190px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; ">모니터는 뒤</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #cfeadd">목소리 가득 · 낮은 소리 보통 · 게인 그대로</span></div></div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>손잡이보다</span><span><mark>잡는 법</mark>이 먼저예요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>마이크 잡는 법이 먼저예요.</dd>
+      <dt>움직임</dt><dd>1.8 번호 1·2·3·4가 0.3초 간격으로 반짝이며 번호 옆에 짧은 딱지가 하나씩 붙는다: 몸통 · 입으로 · 주먹 하나 · 모니터는 뒤. 목록 상자는 쓰지 않는다</dd>
+      <dt>소리</dt><dd>효과음 딩(1.8)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w2/02-microphones.mdx</code> 「정리」, <code>src/content/lessons/w4/03-feedback.mdx</code> 「메인은 앞에, 모니터는 널에」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 23</b><span>s6 · 3.8~7.3초 (전체 56.0초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">싱어팀에게 보내 주세요</div>
+      <div class="t-q">마이크, 어떻게 <mark>잡아야</mark> 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 680px; font-size: 28px; padding-top: 12px; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">흰 판: 받는 범위 그림. 번호 넷 + 보내기 화살표</div>
+      <div class="obj" style="left: 90px; top: 555px; width: 200px; height: 330px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">얼굴<br>옆모습<br><br>입 →</div>
+      <div class="obj" style="left: 720px; top: 880px; width: 250px; height: 170px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">모니터<br>스피커</div>
+      <div style="left: 270px; top: 615px; width: 270px; height: 240px; border-radius: 50%; background: rgba(255,190,26,0.28); border: 5px solid rgb(255,190,26); color: #15171a; font-size: 24px; font-weight: 700; display: flex; align-items: flex-start; justify-content: center; padding-top: 63px; text-align: center; line-height: 1.2">받는 범위<br>(앞)</div>
+      <div class="obj" style="left: 520px; top: 700px; width: 250px; height: 70px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); ">몸통</div>
+      <div class="obj" style="left: 400px; top: 675px; width: 120px; height: 120px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); border-radius: 50%; font-size: 22px; ">마이크<br>머리</div>
+      <div class="obj" style="left: 585px; top: 655px; width: 170px; height: 160px; font-size: 28px; padding: 6px; box-shadow: 0 10px 0 rgba(0,0,0,0.22); font-size: 24px; background: rgba(255,224,196,0.92); ">손<br>(몸통)</div>
+      <div style="left: 295px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 1"></div><div style="left: 329px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.8"></div><div style="left: 363px; top: 720px; width: 22px; height: 22px; border-radius: 50%; background: #14c476; opacity: 0.6"></div>
+      
+      
+      <div style="left: 760px; top: 905px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 1"></div><div style="left: 710px; top: 855px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.8"></div><div style="left: 660px; top: 805px; width: 16px; height: 16px; border-radius: 50%; background: #9aa0a8; opacity: 0.6"></div>
+      
+      
+      <div style="left: 640px; top: 825px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">1</div><div style="left: 330px; top: 555px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">2</div><div style="left: 330px; top: 855px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">3</div><div style="left: 900px; top: 885px; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; background: #15171a; color: #ffbe1a">4</div>
+      <div class="dark" style="left: 710px; top: 830px; width: 110px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; ">몸통</div><div class="dark" style="left: 400px; top: 500px; width: 130px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; ">입으로</div><div class="dark" style="left: 400px; top: 860px; width: 170px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; ">주먹 하나</div><div class="dark" style="left: 770px; top: 570px; width: 190px; height: 60px; font-size: 26px; padding: 6px; align-items: center; border-radius: 22px; ">모니터는 뒤</div><div style="left: 100px; top: 975px; width: 330px; height: 90px; background: #ffbe1a; color: #15171a; border-radius: 45px 12px 12px 45px; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; box-shadow: 0 10px 0 rgba(0,0,0,0.22)">보내기 →</div>
+      <div class="dark" style="left: 60px; top: 1110px; width: 630px; height: 160px; font-size: 30px; align-items: center; box-shadow: 0 10px 0 rgba(0,0,0,0.22)"><div>방송실에 들어온 소리<br><span style="font-size: 26px; font-weight: 600; color: #cfeadd">목소리 가득 · 낮은 소리 보통 · 게인 그대로</span></div></div>
+      <img class="mue" src="../../shared/character/mue-joy.svg" alt="뮤(웃음)" style="left: 720px; top: 1085px; width: 200px; height: 189px">
+      <div class="sub"><span>마이크 드는 분들께</span><span>이 영상을 <mark>보내 주세요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>이 영상을 마이크 드는 분들께 보내 주세요.</dd>
+      <dt>움직임</dt><dd>3.8 흰 판 왼쪽 아래에서 노란 화살표 「보내기」가 튀어나와 화면 오른쪽(공유 버튼이 있는 쪽)을 가리키며 두 번 까딱인다. 화살표는 판 안에서 오른쪽으로 미끄러지다 x 960 앞에서 멈춘다. 인스타그램 버튼 그림은 그리지 않는다 → 5.4 뮤가 웃으며 팔을 든다</dd>
+      <dt>소리</dt><dd>효과음 딩(5.4)</dd>
+      <dt>근거</dt><dd>없음(할 일)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 24</b><span>s7 · 0.0~2.6초 (전체 59.5초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 330px; top: 600px; width: 420px; height: 397px">
+      <div style="left: 120px; top: 1040px; width: 840px; text-align: center; font-size: 72px; font-weight: 800; letter-spacing: -0.03em">뮤트 좀 풀어주세요</div>
+      <div style="left: 120px; top: 1150px; width: 840px; text-align: center; font-size: 44px; font-weight: 600; color: #cfeadd">unmute_please_</div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>(없음)</dd>
+      <dt>움직임</dt><dd>0.0 먹색 띠가 쓸고 지나가며 제목과 그림을 걷는다 → 0.4 뮤가 가운데에서 튀어 오르고 계정 이름이 뜬다. 사이트 주소는 넣지 않는다</dd>
+      <dt>소리</dt><dd>배경음악이 마지막 0.5초에 줄어든다</dd>
+      <dt>근거</dt><dd>없음</dd>
+    </dl>
+  </section>
+</main>
+
+</body>
+</html>

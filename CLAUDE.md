@@ -2,13 +2,13 @@
 
 음향 시스템 학습 사이트. 6주 과정(주마다 15분 레슨 3편 + 주간 퀴즈 10문제, 마지막에 종합 퀴즈)으로, 그림 위주의 카드로 배우고 퀴즈로 확인한다(2026-12-11 개편, 과정 정본은 `docs/curriculum.md`). 실습실(쉬운 믹서)과 미션은 사이트에서 뺐다. 과정 밖의 처리기는 「심화(선택)」 레슨으로 남는다.
 
-완전 무료 학습 사이트다. 로그인·진도 저장·결제는 만들지 않는다.
+완전 무료 학습 사이트다. 로그인·결제·서버 저장은 만들지 않는다. 진도와 퀴즈 점수는 이 브라우저의 `localStorage`에만 남긴다(`src/lib/progress.ts`).
 
 ## 대상과 문체
 
 - 대상은 교회 방송실 봉사자처럼 음향을 전공하지 않고 현장에서 일하는 사람이다. 이론보다 "주일 예배에서 이 소리가 나면 무엇을 만지나"처럼 현장 상황에서 출발한다.
 - 용어는 처음 나올 때 한 줄로 풀어 쓴다.
-- 문서와 레슨 본문(개념 설명·그림 설명·용어 풀이·퀴즈 문항과 해설)은 '~한다' 체로 쓴다. 수강생에게 말을 거는 안내(홈 소개, 주차 설명, 레슨 목표, 퀴즈 안내·정답 알림·결과)는 '~합니다' 체로 쓰고, 조작을 시킬 때는 '~하세요'를 쓴다. '~요' 체는 등장인물 대사에만 쓴다(2026-12-12).
+- 문서와 레슨 본문(개념 설명·그림 설명·용어 풀이·퀴즈 문항과 해설)은 '~한다' 체로 쓴다. 수강생에게 말을 거는 안내(홈 소개, 주차 설명, 레슨 목표, 퀴즈 안내·정답 알림·결과)는 '~합니다' 체로 쓰고, 조작을 시킬 때는 '~하세요'를 쓴다. '~요' 체는 등장인물 대사와 릴스 나레이션(`video/CLAUDE.md`)에만 쓴다(2026-12-12).
 - 레슨과 퀴즈는 휴대폰에서 먼저 읽히게 만든다.
 - 화면은 밝고 깔끔하게 만들되 토스를 닮지 않게 한다(5차 「불빛」: 회백 바탕 #f9f9f9, Pretendard, 먹색 글자와 버튼, 색은 초록·빨강·노랑 불빛으로만, 파란 강조 없음). 규칙은 `docs/prd.md` 10장, 토큰은 `src/styles/tokens.css`.
 - 레슨은 카드형이다. 원고의 `---`(앞뒤 빈 줄)로 카드를 나누고, 카드 하나에 개념 하나, 글은 2~3줄 안쪽으로 쓴다. 설명은 `src/components/lesson/`의 그림 컴포넌트(신호 흐름도, 주파수 지도, 비교 카드, O/X 퀴즈 등)를 먼저 쓴다.
@@ -23,16 +23,17 @@
 | 신호 처리 | Web Audio API + AudioWorklet(TS) | 성능이 모자라다고 측정되면 그 처리기만 WASM으로 옮긴다 |
 | 테스트 | Vitest + 브라우저 모드(Playwright Chromium·WebKit) | unit(Node): DSP 순수 함수·믹서 상태·문항 데이터. browser: OfflineAudioContext로 실제 그래프·워클릿 |
 
-진도·설정처럼 사용자별로 남길 값이 생기면 `localStorage`로만 처리한다.
+사용자별로 남길 값이 더 생겨도 `localStorage`로만 처리한다.
 
 ## 폴더
 
 | 경로 | 내용 |
 |---|---|
-| `docs/prd.md` | 서비스 기획서(대상, 범위, 화면, 디자인 가이드). 과정 구성은 `docs/curriculum.md`가 정본이다. 기획이 바뀌면 이 문서를 먼저 고치고 개발 스펙(GitHub 이슈)을 맞춘다 |
+| `docs/prd.md` | 서비스 기획서(대상, 범위, 화면, 디자인 가이드). 과정 구성은 `docs/curriculum.md`가 정본이다. 기획이 바뀌면 이 문서를 먼저 고치고 개발 스펙(GitHub 이슈)을 맞춘다. 3·5~8장의 실습실·미션 설명은 기록이다(만들지 않는다) |
+| `docs/curriculum.md` | 6주 과정 정본: 주차별 목표·개념·그림·퀴즈 형식·수료 기준 |
 | `docs/agents/` | supermatt 스킬 설정(이슈 트래커, 라벨, 외부 피어) |
 | `src/content/lessons/<주>/` | 강의 원고(MDX). 폴더: `w1`~`w6`(주마다 3편), `advanced`(심화). 스키마는 `src/content.config.ts`, 주 목록은 `src/lib/lessons.ts`. 옛 주소는 `astro.config.mjs`의 redirects |
-| `docs/curriculum.md` | 6주 과정 정본: 주차별 목표·개념·그림·퀴즈 형식·수료 기준 |
+| `src/pages/` | 주소: `lessons/[...id]`(레슨), `quiz/[week]`(주간 `w1`~`w6`·종합 `final`), `credits`(음원 출처), `llms.txt` |
 | `src/audio/` | 오디오 엔진(프레임워크 무관 TS). UI 코드를 넣지 않는다 |
 | `src/audio/dsp/` | 샘플 단위 처리 순수 함수(검출기, 게인 계산 등). Web Audio에 의존하지 않아 Vitest로 바로 검사한다 |
 | `src/audio/worklets/` | `dsp/` 함수를 감싼 `AudioWorkletProcessor` |
@@ -42,6 +43,7 @@
 | `src/components/fig/` | `<Fig id>`: 캔버스 그림을 레슨에 넣는다. 그림 데이터 `src/figures/`는 `tools/figs/export.py`가 캔버스 보드에서 만든다(직접 고치지 않는다, 목록은 `src/figures/README.md`) |
 | `src/quiz/`, `src/components/quiz/` | 6주 과정 문항(주마다 `wN.ts`: 레슨별 확인 3문제 + 주간 10문제)과 퀴즈 화면(고르기·O/X·순서·짝짓기·듣고 고르기). 사실·수치는 레슨 원고를 벗어나지 않는다 |
 | `src/components/sim/` | 처리기 하나씩 만지는 React 위젯(PEQ, GEQ, Comp, Gate…). MDX에서 `client:only="react"`로 불러 쓴다 |
+| `src/components/ui/` | 위젯이 같이 쓰는 조작·표시 부품(슬라이더·스위치 `controls.tsx`, Fader, Meter, Rta, 곡선 그래프)과 재생 훅 `usePlayback` |
 | `src/quizzes/` | 옛 실전 시나리오 퀴즈(쉬움·보통·어려움 방탈출형). 지금은 심화 레슨이 `<CaseQuiz client:load id="..." />`로 부른다 |
 | `public/audio/songs/<곡 id>/` | 「보고 듣기」·듣고 고르기에 쓰는 곡의 소스(역할별 m4a)와 정답 믹스(`reference.m4a`) |
 | `src/audio/library/` | 음원 라이브러리: 곡 매니페스트(소스·역할·구간·출처·믹서 배치). 곡 추가는 `docs/audio-pipeline.md` |
@@ -53,6 +55,7 @@
 
 ## 오디오 엔진 원칙
 
+- 엔진(`MixerEngine`)과 믹서 저장소는 실습실이 빠진 뒤 심화 레슨 위젯(`src/components/sim/`)만 쓴다.
 - AudioContext는 `src/audio/context.ts`의 `getAudioContext()` 하나만 쓰고, 사용자 클릭 뒤에 처음 만든다(자동재생 정책).
 - 파라미터 변경은 `setTargetAtTime` 등으로 램프해 지퍼 노이즈를 막는다.
 - PEQ·GEQ는 `BiquadFilterNode`(GEQ는 31밴드 peaking)로 만든다.
@@ -101,7 +104,7 @@ Astro 문서: https://docs.astro.build
 
 - 도구는 `tools/qa/`에 있다. 미리보기 서버(`npx astro preview --port 4329 --host 127.0.0.1`)를 대상으로 돈다. 사용법은 각 파일 맨 위 주석.
   - `lib.mjs`: 공용(브라우저, 오류 수집, 출력 소리 측정, 화면 깨짐 검사, 조작 요소 누르기)
-  - `crawl.mjs`: 전체 순회 · `quizzes.mjs`: 퀴즈 전부 풀기 · `quiz-stats.mjs`: 정답 위치·길이 쏠림 통계
+  - `crawl.mjs`: 전체 순회 · `quizzes.mjs`: 심화 레슨의 옛 퀴즈(`<Quiz>`·`<CaseQuiz>`)만 풀기(6주 과정 퀴즈는 `play.mjs`나 시나리오로) · `quiz-stats.mjs`: 정답 위치·길이 쏠림 통계
   - `walk.mjs`: 레슨을 카드 순서대로 화면·글로 저장 · `play.mjs`: 조작 목록을 재생하며 화면·글·소리 기록
 - 조작 요소의 접근성 이름(`aria-label` 또는 글자)이 없으면 QA가 결함으로 잡는다. 새 버튼·스위치에는 이름을 붙인다.
 

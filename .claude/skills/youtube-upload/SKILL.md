@@ -33,7 +33,7 @@ description: 인스타그램에 올린 릴스를 유튜브 채널 @unmute_please
 | 칸 | 값 |
 |---|---|
 | 파일 | `video/out/<편>.mp4`(세로 1440×2560, 3분 이하면 쇼츠가 된다) |
-| 제목 | `video/episodes.json`의 그 편 `title` 그대로(100자 이하) |
+| 제목 | `<찾는 말>: <질문>`(100자 이하). 커버의 찾는 말과 질문 한 줄을 쌍점으로 잇는다(기획서 「커버」 절, 없으면 그 편 `Cover.tsx`의 `.cv-key`·`.cv-sub`). 쇼츠는 제목 글자로 검색되므로 찾는 말이 제목 맨 앞에 있어야 한다(2026-12-12 사용자 결정. 그날 올린 세 편도 이렇게 고쳤다: 「하울링: 삐- 소리, 무엇부터 할까요?」) |
 | 설명 | `video/out/<편>.caption.txt`(인스타그램 캡션과 같은 글. 뽑는 법은 `instagram-upload` 「준비」 3). 업로드 기본 설명이 미리 들어 있으면 지우고 이 글로 바꾼다 |
 | 시청자층 | 아동용 아님(채널 기본값) |
 | AI 사용 | 예, AI가 사용되었습니다. |
@@ -45,7 +45,7 @@ description: 인스타그램에 올린 릴스를 유튜브 채널 @unmute_please
 
 1. 상태: 그 편이 `posted`이고 `youtubeUrl`이 `null`인지
 2. 파일: `instagram-upload` 「준비」 2의 `ffprobe`(영상만). 캡션 파일이 없으면 「준비」 3으로 다시 뽑는다
-3. 제목: `python3 -I -c "import json,sys; e=[x for x in json.load(open('video/episodes.json'))['episodes'] if x['id']==sys.argv[1]][0]; print(len(e['title']), e['title'])" <편>`
+3. 제목: 기획서 「커버」 절의 찾는 말과 질문을 `<찾는 말>: <질문>`으로 잇고 글자 수를 센다(없으면 `video/remotion/src/episodes/<편>/Cover.tsx`의 `.cv-key`·`.cv-sub` 글)
 4. 파일 값: `shasum -a 256 video/out/<편>.mp4 video/out/<편>.caption.txt | cut -c1-12`
 5. 로컬 서버: `curl -sI http://localhost:4330/out/<편>.mp4 | head -1`이 200인지(`instagram-upload` 「준비」 5)
 6. 채널(읽기만):

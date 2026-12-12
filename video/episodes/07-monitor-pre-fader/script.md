@@ -151,6 +151,8 @@ s3과 s4는 일부러 같은 그림·같은 조작이다. 달라지는 것은 �
 
 ## 캡션
 
+게시: 2026-12-12 video-uploader가 Aside로 올렸다. https://www.instagram.com/reel/Dg2YdztBNW4/
+
 ```
 모니터 소리, 왜 같이 줄까요?
 

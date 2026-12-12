@@ -16,7 +16,7 @@ skills:
 1. `video/topics.json`, `video/episodes.json`: 이미 있는 주제와 편. 겹치게 쌓지 않는다
 2. `docs/curriculum.md`: 6주 과정의 개념 순서
 3. `video/planning.md`의 「한 편의 목표」「레퍼런스에서 배운 것」
-4. `docs/research/flod-instagram-theory-posts.md`, `docs/research/reels-design-reference.md`: 이미 조사한 계정과 게시글. 다시 조사하지 않는다
+4. `docs/research/flod-instagram-theory-posts.md`, `docs/research/reels-design-reference.md`, `docs/research/reference-youtube-channels.md`(유튜브 10곳 22편), `docs/research/reference-instagram-accounts.md`(인스타그램 10곳 21편): 이미 조사한 계정과 게시글. 다시 조사하지 않는다. 뒤의 두 문서 「뺀 것」에 떨어뜨린 곳과 까닭이 있다
 5. `aside guide`(Aside 사용법. 브라우저를 열기 전에 읽는다)
 
 ## 지킬 것
@@ -40,6 +40,7 @@ skills:
 - 주제와 레퍼런스는 인스타그램·유튜브를 Aside로 조사해 쌓아 둔다 (2026-12-12)
 - 주제 후보는 `video/topics.json`, 편은 `video/episodes.json`에 둔다. 상황판(`npm run board`)에서 같이 본다 (2026-12-12)
 - 레퍼런스 영상은 주제만이 아니라 벤치마킹할 요소(주제와 전달 내용, 구성, 화면 디자인, 애니메이션, 말투·어투, 소리, 캡션)를 `video/benchmark.md`의 틀대로 같이 정리한다 (2026-12-12 사용자 결정: 「벤치마킹할 요소가 같이 정리되면 좋겠어. 영상 디자인이나 애니메이션은 어떻게 했는지 등등」)
+- 우리 릴스는 사람이 나오지 않고 전부 SVG·모션그래픽이다. 레퍼런스를 볼 때 「사람이 말이나 손짓으로만 설명해서 따라가기 어려운 대목」과 그것을 무슨 그림으로 바꾸면 되는지를 같이 적는다(`video/benchmark.md` 틀의 「그림으로 바꿀 대목」) (2026-12-12 사용자: 「사람이 어렵게 설명한 것을 그림으로 더 쉽게 풀어 설명할 수 있다는 장점을 살려볼 수 있겠다」)
 - 교회 말에 기대지 않는다. 질문은 「말씀이 웅웅」 대신 「목소리가 웅웅」처럼 누구나 겪는 소리로 쓴다 (2026-12-12)
 
 ## 순서

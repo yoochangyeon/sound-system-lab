@@ -109,18 +109,18 @@
     },
     {
       "id": "11-masking-turn-down",
-      "status": "planning",
+      "status": "drafted",
       "updatedAt": "2026-12-13",
       "title": "\"더 주세요\", 올리면 될까요?",
-      "explains": "보컬 모니터에서 목소리가 안 들리는 것은 목소리가 작아서가 아니라 더 큰 드럼·기타 소리에 묻혀서일 수 있다. 목소리를 더 올리면 모니터 전체가 커지고 하울링이 나기 쉬우니, 목소리는 그대로 두고 그 모니터로 보내는 드럼·기타의 AUX 샌드를 줄이면 목소리가 드러나는 것을 「보컬 귀에 들리는 소리」 그림과 본뜬 소리로 보여 준다",
-      "action": "\"더 주세요\"를 받으면 그 소리를 올리기 전에, 그 모니터에서 그 소리를 가리는 다른 소리(드럼·기타 등으로 보내는 AUX 샌드)부터 줄여 본다",
-      "lessons": ["src/content/lessons/w4/02-monitors.mdx", "src/content/lessons/w6/02-rehearsal.mdx", "src/content/lessons/w4/03-feedback.mdx", "src/content/lessons/w5/02-eq-controls.mdx", "src/content/lessons/w4/01-aux-bus.mdx"],
+      "explains": "보컬 모니터에서 목소리가 묻히는 것은 목소리가 작아서가 아니라, 목소리를 또렷하게 만드는 대역(2~4 kHz)에서 기타·건반이 더 크게 울려 덮기 때문일 수 있다(마스킹). 귀는 소리를 높이별 칸으로 나눠 듣고 한 칸에서는 큰 소리만 들린다. 목소리를 올리면 하울링이 나기 쉬우니, 악기가 양보하게 한다: ① 기타·건반 채널 EQ에서 2~4 kHz를 조금 깎거나 ② 그 모니터로 보내는 AUX 샌드를 줄인다. 주파수 지도·귀 속 칸 그림과 본뜬 소리(그대로·대역 양보·볼륨 양보)로 보여 준다",
+      "action": "\"더 주세요\"를 받으면 목소리를 올리기 전에, 같은 대역(2~4 kHz)에서 목소리를 가리는 악기(기타·건반)부터 양보하게 한다: 그 채널 EQ에서 2~4 kHz를 조금 깎거나, 그 모니터로 보내는 AUX 샌드를 줄인다",
+      "lessons": ["src/content/lessons/w5/01-eq.mdx", "src/content/lessons/w5/02-eq-controls.mdx", "src/content/lessons/w3/01-channel-strip.mdx", "src/content/lessons/w4/02-monitors.mdx", "src/content/lessons/w4/01-aux-bus.mdx", "src/content/lessons/w4/03-feedback.mdx", "src/content/lessons/w6/02-rehearsal.mdx"],
       "folder": "video/episodes/11-masking-turn-down",
       "postedAt": null,
       "instagramUrl": null,
       "youtubeUrl": null,
       "replaces": null,
-      "notes": "주제 후보 masking-turn-down에서 올렸다(2026-12-12 사용자가 웹 상황판에서 「이 주제를 다음 영상으로 올려 기획해 줘」). 마스킹이라는 말은 레슨에 없어 영상에서 쓰지 않는다. 2026-12-13 고침(사용자: 소리 흐름이 너무 복잡하고 사람이 형편없다 → three.js): 한 순간에 움직이는 것을 하나둘로 줄이고 소리 길은 선 하나에 표시 하나, 보컬을 09편 3D 모델로 바꿈(P1 무대 전신, P2 귀가 보이게 옆얼굴). 나레이션·자막·시각 그대로, 크레딧 0"
+      "notes": "주제 후보 masking-turn-down에서 올렸다(2026-12-12 사용자가 웹 상황판에서 「이 주제를 다음 영상으로 올려 기획해 줘」). 2026-12-13 고침(사용자: 소리 흐름이 너무 복잡하고 사람이 형편없다 → three.js): 한 순간에 움직이는 것을 하나둘로 줄이고 소리 길은 선 하나에 표시 하나, 보컬을 09편 3D 모델로 바꿈(P1 무대 전신, P2 귀가 보이게 옆얼굴). 나레이션·자막·시각 그대로, 크레딧 0 2026-12-13 고침 2(내용 개편, 사용자: 크기만으로는 마스킹을 설명하지 못한다, 존재감 대역과 그 대역을 양보하는 개념, 볼륨 양보, 건반 포함, 주파수와 마스킹이 왜 생기는지 애니메이션으로): 주 그림을 주파수 지도로 바꾸고 2~4 kHz(w5/01)를 짚고, 마스킹과 귀 속 높이별 칸, 고치는 법 둘(EQ 대역 양보·AUX 볼륨 양보), 방해 악기 기타·건반(드럼 뺌), 시험음 A·B·C 새로 설계, 나레이션 9줄 전부 다시(약 70초, 컷 31). 마스킹 뜻·귀 속 칸·악기 대역 양보는 레슨에 없어 Wikipedia·QSC 출처로 「확인 필요」, 레슨 w5/01에 카드를 먼저 넣을지 사용자 결정 대기"
     },
     {
       "id": "12-dca-keep-balance",

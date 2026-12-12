@@ -1,0 +1,22 @@
+import React from 'react';
+import {Composition, Still} from 'remotion';
+import {Cover as Cover01v2} from './episodes/01-hz-eq-numbers-v2/Cover';
+import {Episode as Episode01v2, SCRIPT as SCRIPT01v2} from './episodes/01-hz-eq-numbers-v2/Episode';
+import {Cover as Cover04} from './episodes/04-gain-before-fader/Cover';
+import {Episode as Episode04, SCRIPT as SCRIPT04} from './episodes/04-gain-before-fader/Episode';
+import {Cover as Cover06} from './episodes/06-feedback-loop/Cover';
+import {Episode as Episode06, SCRIPT as SCRIPT06} from './episodes/06-feedback-loop/Episode';
+import {FPS, timeScenes} from './shared/timing';
+
+// 편마다 영상(<편 id>)과 커버(<편 id>-cover)를 한 줄씩 건다.
+// 영상 길이는 timeScenes가 나레이션 길이로 정한다(durationInFrames 1은 자리만 채운 값)
+export const Root: React.FC = () => (
+  <>
+    <Composition id="01-hz-eq-numbers-v2" component={Episode01v2} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT01v2, scenes: []}} calculateMetadata={timeScenes} />
+    <Still id="01-hz-eq-numbers-v2-cover" component={Cover01v2} width={1080} height={1920} />
+    <Composition id="04-gain-before-fader" component={Episode04} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT04, scenes: []}} calculateMetadata={timeScenes} />
+    <Still id="04-gain-before-fader-cover" component={Cover04} width={1080} height={1920} />
+    <Composition id="06-feedback-loop" component={Episode06} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT06, scenes: []}} calculateMetadata={timeScenes} />
+    <Still id="06-feedback-loop-cover" component={Cover06} width={1080} height={1920} />
+  </>
+);

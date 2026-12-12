@@ -1,0 +1,71 @@
+/* 06 화면. 규칙은 모두 편 뿌리 .e06 안에 둔다(한 번들에 모든 편의 CSS가 같이 실린다).
+   바탕은 초록 #0a7548 한 장, 바탕 위 글자는 흰색·연초록·노랑, 그림은 흰 판 또는 먹색 판 위(video/CLAUDE.md 「화면 규칙」).
+   영역: 위 데드존 0~220 / 제목 240~360 / 주 그림 400~1280 / 자막 1310~1450 / 아래 데드존 1480~ */
+.e06 {
+  & { --ink: #15171a; --green: #0a7548; --green-hi: #14c476; --red: #f0443c; --yellow: #ffbe1a; --mint: #cfeadd; }
+  & { background: #0a7548; color: #fff; word-break: keep-all; }
+  .panel { background: #fff; border: 1px solid #e0e0e0; color: var(--ink); }
+  .ink { background: var(--ink); color: #fff; }
+  .abs { position: absolute; }
+  section.sc { position: absolute; inset: 0; }
+  svg { display: block; overflow: visible; }
+
+  /* 제목 A안 */
+  #title { position: absolute; left: 0; top: 0; width: 1080px; height: 380px; z-index: 30; }
+  #title .lab { position: absolute; left: 120px; top: 244px; height: 32px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; color: var(--mint); }
+  .tdot { width: 16px; height: 16px; border-radius: 50%; }
+  #title .q { position: absolute; left: 120px; top: 288px; display: flex; align-items: center; gap: 18px; font-size: 60px; font-weight: 800; line-height: 64px; letter-spacing: -0.03em; white-space: nowrap; }
+  #title .u { color: var(--yellow); margin-right: -4px; }
+  #chk { width: 52px; height: 52px; }
+
+  /* 자막: 흰 글자 두 줄, 핵심 단어만 노란 글자 */
+  .caption { position: absolute; left: 120px; width: 840px; top: 1310px; height: 140px; font-size: 50px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; text-align: center; z-index: 40; }
+  .caption mark { background: none; color: var(--yellow); font-weight: 800; }
+  .caption i { display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; margin-right: 14px; border-radius: 50%; background: #fff; color: var(--ink); font-style: normal; font-size: 38px; font-weight: 800; vertical-align: 4px; }
+
+  .mue { position: absolute; z-index: 8; }
+  .mue svg { width: 100%; height: 100%; }
+
+  /* 고리 그림 */
+  #loop { position: absolute; left: 60px; top: 420px; width: 960px; border-radius: 40px; overflow: hidden; z-index: 5; }
+
+  /* 1 */
+  .pill { position: absolute; padding: 14px 30px; border-radius: 999px; background: var(--ink); font-size: 44px; font-weight: 800; white-space: nowrap; }
+  .qm { position: absolute; width: 84px; height: 84px; border-radius: 50%; background: var(--yellow); border: 5px solid var(--ink); color: var(--ink); font-size: 56px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+
+  /* 2~3 */
+  #term { left: 60px; top: 1050px; width: 620px; height: 200px; border-radius: 40px; display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 72px; font-weight: 800; letter-spacing: -0.03em; }
+  #term small { font-size: 46px; font-weight: 700; color: #c9c9c9; }
+  #term b { color: var(--yellow); font-weight: 800; }
+  #bars { left: 60px; top: 1050px; width: 620px; height: 210px; border-radius: 40px; overflow: hidden; }
+  .tpill { position: absolute; left: 330px; top: 956px; padding: 8px 26px; border-radius: 999px; background: #fff; border: 3px solid var(--ink); color: var(--ink); font-size: 34px; font-weight: 800; white-space: nowrap; z-index: 9; }
+
+  /* 4 */
+  .slot { position: absolute; left: 60px; width: 960px; height: 270px; border-radius: 40px; border: 4px dashed rgba(255, 255, 255, 0.65); }
+  .row { position: absolute; left: 60px; width: 960px; height: 270px; border-radius: 40px; }
+  .row > svg { position: absolute; left: 40px; top: 30px; }
+  .row .txt { position: absolute; left: 380px; top: 0; width: 540px; height: 270px; display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+  .row .txt i { flex: none; width: 60px; height: 60px; border-radius: 50%; background: var(--ink); color: var(--yellow); font-style: normal; font-size: 38px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .row .txt small { display: block; margin-top: 6px; font-size: 30px; font-weight: 700; color: #55595f; }
+
+  /* 5·7 조작부(먹색 판) */
+  .ctl { left: 60px; border-radius: 40px; }
+  .cbadge { position: absolute; left: 30px; top: 30px; width: 68px; height: 68px; border-radius: 50%; background: var(--yellow); color: var(--ink); font-size: 44px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .ctitle { position: absolute; left: 118px; top: 24px; font-size: 44px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; }
+  .ctitle small { display: block; font-size: 30px; font-weight: 700; color: #c9c9c9; }
+  .lamp { position: absolute; right: 40px; top: 44px; width: 34px; height: 34px; border-radius: 50%; }
+  .track { position: absolute; left: 60px; top: 190px; width: 500px; height: 18px; border-radius: 9px; background: #3a3d42; }
+  .fill { position: absolute; left: 0; top: 0; height: 18px; border-radius: 9px; }
+  .thumb { position: absolute; top: -21px; width: 60px; height: 60px; border-radius: 50%; background: #fff; border: 8px solid #8a8a8a; }
+  .ends { position: absolute; left: 60px; top: 244px; width: 500px; display: flex; justify-content: space-between; font-size: 30px; font-weight: 700; color: #c9c9c9; }
+  .finger { position: absolute; width: 60px; height: 90px; z-index: 3; }
+  .ch { position: absolute; top: 140px; width: 128px; text-align: center; font-size: 36px; font-weight: 800; color: #c9c9c9; }
+  .ch .mute { margin-top: 8px; height: 84px; border-radius: 20px; color: #fff; font-size: 30px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .paths { position: absolute; left: 44px; top: 340px; font-size: 46px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .paths b { color: var(--yellow); }
+
+  /* 6 확대 판 */
+  #zoom { border-radius: 40px; overflow: hidden; }
+  .zbadge { position: absolute; left: 24px; top: 24px; width: 68px; height: 68px; border-radius: 50%; background: var(--ink); color: var(--yellow); font-size: 44px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .ztag { position: absolute; top: 30px; padding: 8px 22px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 32px; font-weight: 700; white-space: nowrap; }
+}

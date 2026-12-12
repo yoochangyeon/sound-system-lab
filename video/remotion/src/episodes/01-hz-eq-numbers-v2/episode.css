@@ -1,0 +1,71 @@
+/* 01-v2 화면. 규칙은 모두 편 뿌리 .e01v2 안에 둔다(한 번들에 모든 편의 CSS가 같이 실려 이름이 부딪친다) */
+.e01v2 {
+  /* 「불빛」(docs/prd.md 10장). 옛 index.html의 <style>을 그대로 옮겼다.
+     바탕은 #f9f9f9 단색 한 장, 판은 흰 면 + 1px 선 또는 먹색 면, 그림자 없음(video/CLAUDE.md 「화면 규칙」).
+     영역: 위 데드존 0~220 / 제목 240~360 / 주 그림 400~1280(무게중심 y 900 언저리) / 자막 1310~1450 / 아래 데드존 1480~ */
+  & { --text: #15171a; --text-2: #15171a; --muted: #55595f; --green: #0a7548; --green-hi: #14c476; --red: #f0443c; --yellow: #ffbe1a; }
+  & { background: #f9f9f9; }
+  .panel { background: #fff; box-shadow: none; border: 1px solid #e0e0e0; }
+  .ink { background: var(--text); color: #fff; border: none; }
+  .abs { position: absolute; }
+  section.sc { position: absolute; inset: 0; }
+  .pan { position: absolute; inset: 0; }
+  svg.ico { display: block; overflow: visible; }
+
+  /* 제목 A안: 띠 없이 글자만. 위 줄 불빛 점 + 라벨, 아래 질문(핵심 단어에 노랑 밑줄) */
+  #title { position: absolute; left: 0; top: 0; width: 1080px; height: 380px; z-index: 30; }
+  #title .lab { position: absolute; left: 120px; top: 244px; height: 32px; display: flex; align-items: center; gap: 12px;
+    font-size: 30px; font-weight: 700; color: #555b64; }
+  #tdot { width: 16px; height: 16px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 5px rgba(240, 68, 60, 0.18); }
+  #title .q { position: absolute; left: 120px; top: 288px; font-size: 60px; font-weight: 800; color: var(--text); letter-spacing: -0.03em; white-space: nowrap; }
+  #title .u { background: linear-gradient(transparent 62%, var(--yellow) 62%, var(--yellow) 92%, transparent 92%); }
+
+  /* 자막: 바탕 위 먹색 글자 두 줄, 핵심 단어만 노랑 형광펜 */
+  .caption { position: absolute; left: 120px; width: 840px; top: 1310px; bottom: auto; height: 140px; padding: 2px 0 0; border-radius: 0;
+    background: none; color: var(--text); font-size: 52px; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; text-align: center; z-index: 40; }
+  .caption mark { color: var(--text); background: linear-gradient(var(--yellow), var(--yellow)) no-repeat 0 0 / 100% 100%; padding: 0 8px; border-radius: 10px; }
+
+  .mue { position: absolute; }
+  .mue svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+  #strip { position: absolute; left: 120px; top: 1140px; width: 840px; height: 110px; z-index: 6; }
+
+  /* 1 */
+  #eqboard { left: 120px; top: 430px; width: 840px; height: 540px; border-radius: 48px; }
+  .chip { position: absolute; top: 50px; width: 220px; height: 220px; border-radius: 44px; background: #f1f1ef; border: 1px solid #e0e0e0;
+    display: flex; align-items: center; justify-content: center; font-size: 92px; font-weight: 800; letter-spacing: -0.04em; }
+  .chip .qm { position: absolute; right: -18px; top: -24px; width: 68px; height: 68px; border-radius: 50%; background: var(--yellow);
+    border: 4px solid var(--text); font-size: 46px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .sil { position: absolute; top: 300px; width: 200px; height: 200px; opacity: 0.3; }
+
+  /* 2 */
+  #wv2 { left: 60px; top: 420px; width: 960px; height: 310px; border-radius: 44px; }
+  .card { position: absolute; top: 770px; height: 260px; border-radius: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .card .big { font-size: 104px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+  .card .sub { font-size: 46px; font-weight: 700; margin-top: 14px; }
+
+  /* 3~5: 먹색 판 하나로 통일, 대역 색은 작은 불빛 점 */
+  .wv { left: 60px; top: 410px; width: 960px; height: 210px; border-radius: 40px; }
+  .wv .lamp { position: absolute; left: 48px; top: 52px; width: 34px; height: 34px; border-radius: 50%; }
+  .wv .hz { position: absolute; left: 100px; top: 30px; font-size: 76px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; }
+  .wv .per { position: absolute; left: 102px; top: 124px; font-size: 40px; font-weight: 700; color: #c9c9c9; }
+  .wv svg { position: absolute; left: 450px; top: 30px; }
+  .pill { position: absolute; padding: 10px 28px; border-radius: 999px; background: #fff; border: 3px solid var(--text); color: var(--text); font-size: 36px; font-weight: 800; z-index: 8; white-space: nowrap; }
+  .rings { position: absolute; width: 0; height: 0; }
+  .rings .ring { width: 340px; height: 340px; margin: -170px 0 0 -170px; border-width: 8px; }
+
+  /* 6~7 */
+  .eqp { border-radius: 40px; }
+  .eqp svg { position: absolute; left: 0; top: 0; }
+  #ctl { left: 60px; top: 880px; width: 650px; height: 290px; border-radius: 40px; }
+  #ctl .lab { position: absolute; left: 215px; top: 40px; font-size: 54px; font-weight: 900; }
+  #tog { position: absolute; left: 345px; top: 40px; width: 130px; height: 76px; border-radius: 38px; background: #c9c9c9; }
+  #tog i { position: absolute; left: 7px; top: 7px; width: 62px; height: 62px; border-radius: 50%; background: #fff; }
+  #readout { position: absolute; left: 492px; top: 50px; white-space: nowrap; font-size: 42px; font-weight: 800; }
+  #track { position: absolute; left: 240px; top: 200px; width: 400px; height: 16px; border-radius: 8px; background: #dcdcd8; }
+  #fill { position: absolute; left: 0; top: 0; width: 0; height: 16px; border-radius: 8px; background: var(--green-hi); }
+  #thumb { position: absolute; left: -26px; top: -18px; width: 52px; height: 52px; border-radius: 50%; background: #fff; border: 7px solid var(--text); }
+
+  /* 8 */
+  .lohi { position: absolute; top: 1010px; font-size: 48px; font-weight: 800; }
+}

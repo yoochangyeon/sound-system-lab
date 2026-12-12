@@ -1,0 +1,23 @@
+{
+  "name": "unmute-reels",
+  "private": true,
+  "description": "「뮤트 좀 풀어주세요」 릴스 영상(Remotion). 사이트 빌드와 따로 돈다. 규칙은 video/CLAUDE.md",
+  "scripts": {
+    "studio": "remotion studio",
+    "list": "remotion compositions",
+    "render": "remotion render --scale=1.3333333333333333",
+    "still": "remotion still",
+    "check": "../../node_modules/.bin/tsc -p ."
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/gsap": "4.0.549",
+    "@remotion/media": "4.0.549",
+    "@remotion/media-utils": "4.0.549",
+    "gsap": "3.15.0",
+    "mediabunny": "1.66.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  }
+}

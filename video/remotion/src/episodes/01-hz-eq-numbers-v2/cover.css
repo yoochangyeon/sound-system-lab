@@ -1,0 +1,16 @@
+/* 01-v2 커버. 옛 cover.html과 같은 값 */
+.e01v2-cover {
+  & { background: #0a7548; color: #15171a; }
+  .cv-lab { left: 120px; top: 330px; display: flex; align-items: center; gap: 16px; font-size: 40px; font-weight: 700; color: #cfeadd; }
+  .cv-dot { width: 22px; height: 22px; border-radius: 50%; background: #ffbe1a; box-shadow: 0 0 0 7px rgba(255, 190, 26, 0.3); }
+  .cv-q { left: 120px; top: 400px; font-size: 118px; font-weight: 800; line-height: 1.18; letter-spacing: -0.04em; white-space: nowrap; color: #fff; }
+  .cv-u { color: #ffbe1a; }
+  .cv-board { left: 60px; top: 760px; width: 960px; height: 560px; border-radius: 52px; background: #fff; border: 1px solid #e0e0e0; }
+  .cv-chip { position: absolute; top: 56px; width: 260px; height: 220px; border-radius: 44px; background: #f1f1ef; border: 1px solid #e0e0e0;
+    display: flex; align-items: center; justify-content: center; font-size: 104px; font-weight: 800; letter-spacing: -0.04em; }
+  .cv-chip .cv-qm { position: absolute; right: -16px; top: -24px; width: 72px; height: 72px; border-radius: 50%; background: #ffbe1a;
+    border: 4px solid #15171a; font-size: 48px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .cv-ico { position: absolute; top: 310px; width: 210px; height: 210px; display: block; overflow: visible; }
+  .cv-mue { left: 640px; top: 1350px; width: 300px; height: 283px; }
+  .cv-mue svg { width: 100%; height: 100%; display: block; overflow: visible; }
+}

@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>스토리보드 · 06 하울링(피드백)</title>
+<style>
+/* 릴스 스토리보드 틀. 원본은 .claude/skills/video-storyboard/storyboard-template.html이고,
+   편 폴더(video/episodes/<편>/storyboard.html)에 복사해 채운다. 이 <style>은 고치지 않는다.
+   화면 좌표는 영상과 같은 1080×1920이다. 틀이 1/4로 줄여 보여 준다. 영역은 video/CLAUDE.md 「화면 규칙」 표와 같다. */
+@font-face {
+  font-family: 'Pretendard Variable';
+  src: url('../../shared/fonts/PretendardVariable.woff2') format('woff2-variations');
+  font-weight: 45 920;
+  font-display: swap;
+}
+:root { --green: #0a7548; --ink: #15171a; --yellow: #ffbe1a; --mint: #cfeadd; --red: #f0443c; --line: #e0e0e0; --bg: #f9f9f9; --muted: #555b64; --faint: #666c75; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink); font: 14px/1.55 'Pretendard Variable', Pretendard, -apple-system, system-ui, 'Apple SD Gothic Neo', sans-serif; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: break-word; }
+.doc h1 { margin: 0 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+.doc p { margin: 0; color: var(--muted); }
+.plan { margin: 14px 0 8px; border-collapse: collapse; background: #fff; }
+.plan th, .plan td { padding: 6px 10px; text-align: left; vertical-align: top; border: 1px solid var(--line); }
+.plan th { font-size: 12px; color: var(--faint); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 20px; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
+.key i { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: 3px; }
+
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.cut { display: grid; gap: 10px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; break-inside: avoid; }
+.cut > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cut > header b { font-size: 15px; font-weight: 800; }
+.cut > header span { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cut dl { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 4px 8px; margin: 0; font-size: 13px; }
+.cut dt { color: var(--faint); }
+.cut dd { margin: 0; }
+
+/* 화면 한 장: 1080×1920을 1/4(270×480)로 줄인다 */
+.frame { position: relative; width: 270px; height: 480px; margin: 0 auto; overflow: hidden; background: var(--green); border-radius: 8px; }
+.canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform: scale(0.25); transform-origin: 0 0; color: #fff; }
+.canvas > * { position: absolute; }
+/* 안내선: 빗금 = 위·아래 데드존(0~220, 1480~1920), 점선 = 오른쪽 버튼 기둥(960~1080) */
+.canvas::before { content: ''; position: absolute; z-index: 5; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.24) 0 14px, rgba(0, 0, 0, 0.1) 14px 28px) top / 100% 220px no-repeat,
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.24) 0 14px, rgba(0, 0, 0, 0.1) 14px 28px) bottom / 100% 440px no-repeat; }
+.canvas::after { content: ''; position: absolute; z-index: 5; left: 960px; top: 220px; width: 120px; height: 1260px; pointer-events: none; border-left: 4px dashed rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.06); }
+
+/* 제목: 편 내내 위에 남는 질문. 자리는 고정이다(라벨 y 240, 질문 y 284) */
+.t-label { left: 120px; top: 240px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; line-height: 1.2; color: var(--mint); }
+.t-label::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--yellow); }
+.t-label.problem::before { background: var(--red); }
+.t-q { left: 120px; top: 284px; font-size: 60px; font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; white-space: nowrap; }
+/* 자막: 두 줄. 자리는 고정이다(y 1310~1450) */
+.sub { left: 120px; width: 840px; top: 1310px; height: 140px; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 50px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; }
+.canvas mark { background: none; color: var(--yellow); }
+/* 그림 자리: style에 left·top·width·height를 1080×1920 좌표로 준다. 주 그림 영역은 x 60~1020, y 400~1280 */
+.panel, .dark, .obj, .note { display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: 40px; font-weight: 700; line-height: 1.3; }
+.panel { align-items: flex-start; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 40px; }
+.dark { align-items: flex-start; color: #fff; background: var(--ink); border-radius: 40px; }
+.obj { color: var(--ink); background: rgba(255, 255, 255, 0.75); border: 5px dashed #8a8a8a; border-radius: 28px; }
+.note { color: #fff; font-size: 34px; font-weight: 600; border: 4px dashed rgba(255, 255, 255, 0.65); border-radius: 24px; }
+.dot { border-radius: 50%; background: #14c476; }
+.dot.red { background: var(--red); }
+.dot.yellow { background: var(--yellow); }
+img.mue { object-fit: contain; }
+</style>
+</head>
+<body>
+
+<header class="doc">
+  <h1>06 삐- 소리, 무엇부터 할까요? (하울링·피드백)</h1>
+  <p>스토리보드 · 예상 길이 약 76초 · 컷 27개 · 기획서 <code>script.md</code> · 작성 2026-12-12 · 컷의 시각은 장면 시작부터 잰 예상값이다(나레이션 실측 뒤 편집자가 같은 순서로 맞춘다)</p>
+  <table class="plan">
+    <thead><tr><th>막</th><th>장면</th><th>시간</th><th>이 막이 하는 일</th></tr></thead>
+    <tbody>
+      <tr><td>1 질문</td><td>s1</td><td>0~6.8초</td><td>현장에서 듣는 소리로 묻는다: 삐- 소리가 나면 무엇부터 하나</td></tr>
+      <tr><td>2 개념</td><td>s2</td><td>6.8~16초</td><td>하울링(피드백)이 무엇인지 한 줄로 답한다: 되돌아가 도는 소리</td></tr>
+      <tr><td>3 왜 커지나</td><td>s3 · s4</td><td>16~36.4초</td><td>고리를 돌 때마다 커지는 것을 보여 주고 들려준다(s3). 쉽게 나는 때 셋(s4)</td></tr>
+      <tr><td>4 났을 때 순서</td><td>s5 · s6 · s7</td><td>36.4~64.6초</td><td>할 일: 고리 그림 위 번호로 손댈 곳을 짚는다. 1 보내는 양 줄이기(조작, s5) → 2 자리(s6) → 3 안 쓰는 마이크 MUTE(s7)</td></tr>
+      <tr><td>5 정리</td><td>s8</td><td>64.6~73초</td><td>고리 그림 한 장에 번호 1~4가 차례로 켜져 처음 질문에 답한다. EQ(4)는 맨 마지막</td></tr>
+      <tr><td>6 끝 화면</td><td>s9</td><td>73~75.6초</td><td>뮤와 계정 이름</td></tr>
+    </tbody>
+  </table>
+  <ul class="key">
+    <li><i style="background: repeating-linear-gradient(135deg, #0a5a38 0 3px, #0a7548 3px 6px)"></i>빗금: 데드존. 비운다</li>
+    <li><i style="background: #0a7548; border-right: 2px dashed #fff"></i>점선 오른쪽: 버튼 기둥. 글자와 뮤 얼굴을 두지 않는다</li>
+    <li><i style="background: #fff; border: 1px solid #cecece"></i>흰 판: 그림을 그리는 판</li>
+    <li><i style="background: #fff; border: 2px dashed #8a8a8a"></i>점선 상자: 물건 그림 자리</li>
+    <li><i style="background: #15171a"></i>먹색 판·알약: 조작부, 판 안의 설명 딱지</li>
+    <li><i style="background: #15171a; border-radius: 50%"></i>먹색 동그라미 + 노란 숫자: 고리 그림 위 번호(지금 손대는 곳). 노란 점선 고리 = 4(맨 마지막)</li>
+    <li><i style="background: #ffbe1a"></i>노란 글자: 핵심 단어</li>
+  </ul>
+</header>
+
+<main>
+  <section class="cut">
+    <header><b>컷 1</b><span>s1 · 0~2.3초 (전체 0초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 600px;font-size: 32px">흰 판: 마이크 스탠드와 스피커</div>
+      <div class="obj" style="left: 110px; top: 550px; width: 220px; height: 410px">마이크 스탠드</div>
+      <div class="obj" style="left: 730px; top: 550px; width: 220px; height: 410px">스피커</div>
+      <div class="dark" style="left: 380px; top: 570px; width: 300px; height: 110px;font-size: 30px; padding: 10px; align-items: center; border-radius: 30px">「삐-」 빨간 글자</div>
+      <div class="dot red" style="left: 660px; top: 600px; width: 50px; height: 50px"></div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 660px; top: 1010px; width: 280px; height: 264px">
+      <div class="sub"><span>갑자기 <mark>삐-</mark> 소리가 나면</span><span>무엇부터 해야 할까요?</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>마이크를 쓰다가 갑자기 삐 하고 우는 소리가 나면, 무엇부터 해야 할까요?</dd>
+      <dt>움직임</dt><dd>0.0 질문, 판(마이크 스탠드·스피커·빨간 「삐-」), 뮤(갸웃)가 이미 보인다(썸네일). 「삐-」 글자가 가늘게 떤다</dd>
+      <dt>소리</dt><dd>효과음 톡(0.0). 배경음악 시작</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 상황 카드</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 2</b><span>s1 · 2.3~4.6초 (전체 2.3초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 600px;font-size: 32px">흰 판: 마이크 스탠드와 스피커</div>
+      <div class="obj" style="left: 110px; top: 550px; width: 220px; height: 410px">마이크 스탠드</div>
+      <div class="obj" style="left: 730px; top: 550px; width: 220px; height: 410px">스피커</div>
+      <div class="dark" style="left: 340px; top: 560px; width: 380px; height: 130px;font-size: 30px; padding: 10px; align-items: center; border-radius: 30px">「삐-」 더 크게, 스피커에서 빨간 동심원</div>
+      <div class="dot red" style="left: 630px; top: 720px; width: 70px; height: 70px"></div>
+      <div class="dot red" style="left: 560px; top: 740px; width: 40px; height: 40px"></div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 660px; top: 1010px; width: 280px; height: 264px">
+      <div class="sub"><span>갑자기 <mark>삐-</mark> 소리가 나면</span><span>무엇부터 해야 할까요?</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>2.3 스피커에서 빨간 동심원이 마이크 쪽으로 퍼지고 「삐-」가 커진다. 라벨 점이 빨강으로. 뮤가 움찔한다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 3</b><span>s1 · 4.6~6.8초 (전체 4.6초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 600px;font-size: 32px">흰 판: 마이크 스탠드와 스피커</div>
+      <div class="obj" style="left: 110px; top: 550px; width: 220px; height: 410px">마이크 스탠드</div>
+      <div class="obj" style="left: 730px; top: 550px; width: 220px; height: 410px">스피커</div>
+      <div class="dark" style="left: 340px; top: 560px; width: 380px; height: 130px;font-size: 30px; padding: 10px; align-items: center; border-radius: 30px">「삐-」</div>
+      <div class="dot red" style="left: 630px; top: 720px; width: 70px; height: 70px"></div>
+      <div class="note" style="left: 60px; top: 1050px; width: 560px; height: 200px">줄이기? 자리? EQ?<br>알약 셋 + 노란 물음표</div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 660px; top: 1010px; width: 280px; height: 264px">
+      <div class="sub"><span>갑자기 <mark>삐-</mark> 소리가 나면</span><span>무엇부터 해야 할까요?</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「무엇부터 해야 할까요?」)</dd>
+      <dt>움직임</dt><dd>4.6 왼쪽 아래에 알약 셋 「줄이기?」「자리?」「EQ?」가 차례로 뜬다 → 5.6 그 위에 노란 물음표</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>없음(질문)</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 4</b><span>s2 · 0~3초 (전체 6.8초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 600px;font-size: 32px">흰 판: 고리 그림. 믹서가 가운데 아래에 들어온다</div>
+      <div class="obj" style="left: 110px; top: 550px; width: 220px; height: 410px">마이크 스탠드</div>
+      <div class="obj" style="left: 730px; top: 550px; width: 220px; height: 410px">스피커</div>
+      <div class="obj" style="left: 410px; top: 790px; width: 240px; height: 170px;font-size: 34px">믹서</div>
+      <div class="dark" style="left: 60px; top: 1050px; width: 620px; height: 200px;font-size: 56px; align-items: center">하울링<br>(피드백)</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1050px; width: 220px; height: 208px">
+      <div class="sub"><span>이 소리가 <mark>하울링</mark></span><span>피드백이라고도 해요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>이 소리를 하울링이라고 해요.</dd>
+      <dt>움직임</dt><dd>0.0 「삐-」가 줄고 판에 믹서가 들어온다. 먹색 용어 판 「하울링(피드백)」이 아래에서 올라온다 → 1.2 마이크 → 믹서 → 스피커로 먹색 화살표가 이어진다(원래 가는 길)</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「소리가 되돌아오면 하울링」「한 바퀴 돌 때마다 커진다」(피드백 = 하울링의 다른 이름)</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 5</b><span>s2 · 3~6.2초 (전체 9.8초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 600px;font-size: 32px">흰 판: 고리 그림</div>
+      <div class="obj" style="left: 110px; top: 550px; width: 220px; height: 410px">마이크 스탠드</div>
+      <div class="obj" style="left: 730px; top: 550px; width: 220px; height: 410px">스피커</div>
+      <div class="obj" style="left: 410px; top: 790px; width: 240px; height: 170px;font-size: 34px">믹서</div>
+      <div class="dark" style="left: 360px; top: 560px; width: 340px; height: 90px;font-size: 30px; padding: 10px; align-items: center; border-radius: 30px">← 되돌아오는 소리(빨간 화살표)</div>
+      <div class="dot red" style="left: 510px; top: 665px; width: 44px; height: 44px"></div>
+      <div class="dark" style="left: 60px; top: 1050px; width: 620px; height: 200px;font-size: 56px; align-items: center">하울링<br>(피드백)</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1050px; width: 220px; height: 208px">
+      <div class="sub"><span>스피커 소리가 마이크로</span><span><mark>되돌아가 도는</mark> 소리</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>스피커에서 나온 소리가 마이크로 되돌아가</dd>
+      <dt>움직임</dt><dd>3.0 스피커에서 마이크로 빨간 화살표가 공기를 건너 그어진다(되돌아오는 소리). 자막이 둘째 것으로 바뀐다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「소리가 되돌아오면 하울링」</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 6</b><span>s2 · 6.2~9.2초 (전체 13초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 600px;font-size: 32px">흰 판: 고리가 닫힌다. 빨간 점이 고리를 돈다</div>
+      <div class="obj" style="left: 110px; top: 550px; width: 220px; height: 410px">마이크 스탠드</div>
+      <div class="obj" style="left: 730px; top: 550px; width: 220px; height: 410px">스피커</div>
+      <div class="obj" style="left: 410px; top: 790px; width: 240px; height: 170px;font-size: 34px">믹서</div>
+      <div class="dark" style="left: 360px; top: 560px; width: 340px; height: 90px;font-size: 30px; padding: 10px; align-items: center; border-radius: 30px">← 되돌아오는 소리(빨간 화살표)</div>
+      <div class="dot red" style="left: 510px; top: 665px; width: 44px; height: 44px"></div>
+      <div class="dot red" style="left: 300px; top: 880px; width: 50px; height: 50px"></div>
+      <div class="dark" style="left: 60px; top: 1050px; width: 620px; height: 200px;font-size: 50px; align-items: center">도는 길 = 고리</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1050px; width: 220px; height: 208px">
+      <div class="sub"><span>스피커 소리가 마이크로</span><span><mark>되돌아가 도는</mark> 소리</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>빙빙 돌면서 우는 소리예요.</dd>
+      <dt>움직임</dt><dd>6.2 화살표 넷이 한 고리로 이어져 빨갛게 빛나고, 빨간 점 하나가 고리를 따라 돈다. 용어 판 글이 「도는 길 = 고리」로 바뀐다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 용어 「하울링」「피드백」</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 7</b><span>s3 · 0~3.4초 (전체 16초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 600px;font-size: 32px">흰 판: 고리 그림. 빨간 점이 한 바퀴째</div>
+      <div class="obj" style="left: 110px; top: 550px; width: 220px; height: 410px">마이크 스탠드</div>
+      <div class="obj" style="left: 730px; top: 550px; width: 220px; height: 410px">스피커</div>
+      <div class="obj" style="left: 410px; top: 790px; width: 240px; height: 170px;font-size: 34px">믹서</div>
+      <div class="dark" style="left: 360px; top: 560px; width: 340px; height: 90px;font-size: 30px; padding: 10px; align-items: center; border-radius: 30px">← 되돌아오는 소리(빨간 화살표)</div>
+      <div class="dot red" style="left: 510px; top: 665px; width: 44px; height: 44px"></div>
+      <div class="dot red" style="left: 520px; top: 900px; width: 44px; height: 44px"></div>
+      <div class="dark" style="left: 60px; top: 1050px; width: 620px; height: 210px;font-size: 34px">바퀴마다 막대 하나: 1바퀴(작은 막대)</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1050px; width: 220px; height: 208px">
+      <div class="sub"><span>다시 키워져 나가고</span><span>또 마이크로 들어가요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>되돌아온 소리는 다시 키워져 스피커로 나가고,</dd>
+      <dt>움직임</dt><dd>0.0 용어 판이 먹색 막대 판으로 바뀐다. 빨간 점이 마이크 → 믹서(지날 때 점이 커진다) → 스피커로 간다 → 2.4 첫 막대가 선다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「한 바퀴 돌 때마다 커진다」</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 8</b><span>s3 · 3.4~6.4초 (전체 19.4초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 600px;font-size: 32px">흰 판: 고리 그림. 점이 두 바퀴째, 더 큰 점</div>
+      <div class="obj" style="left: 110px; top: 550px; width: 220px; height: 410px">마이크 스탠드</div>
+      <div class="obj" style="left: 730px; top: 550px; width: 220px; height: 410px">스피커</div>
+      <div class="obj" style="left: 410px; top: 790px; width: 240px; height: 170px;font-size: 34px">믹서</div>
+      <div class="dark" style="left: 360px; top: 560px; width: 340px; height: 90px;font-size: 30px; padding: 10px; align-items: center; border-radius: 30px">← 되돌아오는 소리(빨간 화살표)</div>
+      <div class="dot red" style="left: 510px; top: 665px; width: 44px; height: 44px"></div>
+      <div class="dot red" style="left: 500px; top: 690px; width: 64px; height: 64px"></div>
+      <div class="dark" style="left: 60px; top: 1050px; width: 620px; height: 210px;font-size: 34px">1바퀴 · 2바퀴(막대가 더 높다)</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1050px; width: 220px; height: 208px">
+      <div class="sub"><span>다시 키워져 나가고</span><span>또 마이크로 들어가요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>또 마이크로 들어가요.</dd>
+      <dt>움직임</dt><dd>3.4 더 커진 점이 스피커에서 마이크로 되돌아가 두 바퀴째를 돈다 → 5.6 둘째 막대가 첫째보다 높게 선다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 9</b><span>s3 · 6.4~10.2초 (전체 22.4초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 600px;font-size: 32px">흰 판: 고리 그림. 화살표가 굵어지고 점이 빨리 돈다</div>
+      <div class="obj" style="left: 110px; top: 550px; width: 220px; height: 410px">마이크 스탠드</div>
+      <div class="obj" style="left: 730px; top: 550px; width: 220px; height: 410px">스피커</div>
+      <div class="obj" style="left: 410px; top: 790px; width: 240px; height: 170px;font-size: 34px">믹서</div>
+      <div class="dark" style="left: 360px; top: 560px; width: 340px; height: 90px;font-size: 30px; padding: 10px; align-items: center; border-radius: 30px">← 되돌아오는 소리(빨간 화살표)</div>
+      <div class="dot red" style="left: 510px; top: 665px; width: 44px; height: 44px"></div>
+      <div class="dot red" style="left: 480px; top: 680px; width: 90px; height: 90px"></div>
+      <div class="dark" style="left: 60px; top: 1050px; width: 620px; height: 210px;font-size: 34px">1 · 2 · 3 · 4바퀴: 막대가 계단처럼 커져 맨 위 빨간 칸에 닿는다</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 720px; top: 1050px; width: 220px; height: 208px">
+      <div class="sub"><span>한 바퀴 돌 때마다</span><span>소리가 <mark>더 커져요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>이렇게 한 바퀴 돌 때마다 소리가 더 커져요.</dd>
+      <dt>움직임</dt><dd>6.4 점이 점점 빨리 돌고 고리 화살표가 굵어진다. 막대가 셋째·넷째로 계단처럼 올라 빨간 칸에 닿는다. 자막이 둘째 것으로 바뀐다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「이 고리를 돌 때마다 특정 높이의 소리가 커진다」</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 10</b><span>s3 · 10.2~11.6초 (전체 26.2초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 600px;font-size: 32px">흰 판: 스피커에서 빨간 동심원이 세 번 퍼진다</div>
+      <div class="obj" style="left: 110px; top: 550px; width: 220px; height: 410px">마이크 스탠드</div>
+      <div class="obj" style="left: 730px; top: 550px; width: 220px; height: 410px">스피커</div>
+      <div class="obj" style="left: 410px; top: 790px; width: 240px; height: 170px;font-size: 34px">믹서</div>
+      <div class="dark" style="left: 360px; top: 560px; width: 340px; height: 90px;font-size: 30px; padding: 10px; align-items: center; border-radius: 30px">← 되돌아오는 소리(빨간 화살표)</div>
+      <div class="dot red" style="left: 510px; top: 665px; width: 44px; height: 44px"></div>
+      <div class="dot red" style="left: 600px; top: 640px; width: 110px; height: 110px"></div>
+      <div class="dot red" style="left: 520px; top: 700px; width: 60px; height: 60px"></div>
+      <div class="note" style="left: 60px; top: 1050px; width: 560px; height: 200px">알약: 시험음 「삐-」<br>(소리가 세 계단으로 커진다)</div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 680px; top: 1020px; width: 260px; height: 245px">
+      <div class="sub"><span>한 바퀴 돌 때마다</span><span>소리가 <mark>더 커져요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>(나레이션 없음. 시험음)</dd>
+      <dt>움직임</dt><dd>10.4 시험음이 세 계단으로 커지는 데 맞춰 스피커에서 빨간 동심원이 세 번 퍼진다(계단마다 한 번, 점점 크게). 뮤가 갸웃(빨간 불)으로 바뀌어 움찔한다</dd>
+      <dt>소리</dt><dd>시험음 1 kHz 사인파 1.4초, 세 계단으로 커짐(나레이션보다 작게). 이 구간 배경음악 끔, 효과음 없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/02-eq-controls.mdx</code> 「우는 소리로 높이를 짐작한다」(「삐-」는 1 kHz 근처인 경우가 많다)</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 11</b><span>s4 · 0~4초 (전체 27.6초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 270px;padding-left: 380px; padding-right: 70px; align-items: center; font-size: 38px">① 스피커가 마이크 쪽을 향한다<br>(앞에 있거나 가깝다)</div>
+      <div class="obj" style="left: 100px; top: 440px; width: 300px; height: 210px;font-size: 32px">스피커가 마이크 스탠드를 마주 본다</div>
+      <div class="dot red" style="left: 350px; top: 430px; width: 40px; height: 40px"></div>
+      <div class="note" style="left: 60px; top: 700px; width: 960px; height: 270px;font-size: 32px">② 자리(점선 테두리만, 아직 비어 있다)</div>
+      <div class="note" style="left: 60px; top: 990px; width: 960px; height: 270px;font-size: 32px">③ 자리(점선 테두리만)</div>
+      <div class="sub"><span>하울링이 쉽게 나는 때</span><span>① 스피커가 <mark>마이크 쪽</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>스피커가 마이크 쪽을 향할 때,</dd>
+      <dt>움직임</dt><dd>0.0 먹색 띠가 쓸고 지나간 뒤(주제 전환) 세 줄 자리가 점선 테두리로 놓여 있고 첫째 줄이 흰 판으로 들어와 있다 → 0.8 스피커가 마이크 쪽으로 돌아서고 그 사이에 빨간 화살표</dd>
+      <dt>소리</dt><dd>효과음 휙(0.0)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「하울링이 커지는 조건」</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 12</b><span>s4 · 4~6.6초 (전체 31.6초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 270px;padding-left: 380px; padding-right: 70px; align-items: center; font-size: 38px">① 스피커가 마이크 쪽을 향한다<br>(앞에 있거나 가깝다)</div>
+      <div class="obj" style="left: 100px; top: 440px; width: 300px; height: 210px;font-size: 32px">스피커가 마이크 스탠드를 마주 본다</div>
+      <div class="dot red" style="left: 350px; top: 430px; width: 40px; height: 40px"></div>
+      <div class="panel" style="left: 60px; top: 700px; width: 960px; height: 270px;padding-left: 380px; padding-right: 70px; align-items: center; font-size: 38px">② 게인(들어오는 크기)을 많이 올렸다</div>
+      <div class="obj" style="left: 100px; top: 730px; width: 300px; height: 210px;font-size: 32px">입에서 먼 마이크 + GAIN 슬라이더</div>
+      <div class="dot red" style="left: 350px; top: 720px; width: 40px; height: 40px"></div>
+      <div class="note" style="left: 60px; top: 990px; width: 960px; height: 270px;font-size: 32px">③ 자리(점선 테두리만)</div>
+      <div class="sub"><span>하울링이 쉽게 나는 때</span><span>② <mark>게인</mark>을 많이 올림</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>게인을 많이 올렸을 때,</dd>
+      <dt>움직임</dt><dd>4.0 둘째 자리가 흰 판으로 채워진다 → 4.6 줄 안의 GAIN 슬라이더가 오른쪽 끝까지 밀리고 빨간 점이 켜진다. 자막 둘째 줄이 바뀐다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「하울링이 커지는 조건」. 게인 = 들어오는 크기: <code>src/content/lessons/w3/02-gain-fader.mdx</code>(이 한 줄만 쓴다. 게인과 페이더의 차이는 04편 몫)</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 13</b><span>s4 · 6.6~8.8초 (전체 34.2초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 410px; width: 960px; height: 270px;padding-left: 380px; padding-right: 70px; align-items: center; font-size: 38px">① 스피커가 마이크 쪽을 향한다<br>(앞에 있거나 가깝다)</div>
+      <div class="obj" style="left: 100px; top: 440px; width: 300px; height: 210px;font-size: 32px">스피커가 마이크 스탠드를 마주 본다</div>
+      <div class="dot red" style="left: 350px; top: 430px; width: 40px; height: 40px"></div>
+      <div class="panel" style="left: 60px; top: 700px; width: 960px; height: 270px;padding-left: 380px; padding-right: 70px; align-items: center; font-size: 38px">② 게인(들어오는 크기)을 많이 올렸다</div>
+      <div class="obj" style="left: 100px; top: 730px; width: 300px; height: 210px;font-size: 32px">입에서 먼 마이크 + GAIN 슬라이더</div>
+      <div class="dot red" style="left: 350px; top: 720px; width: 40px; height: 40px"></div>
+      <div class="panel" style="left: 60px; top: 990px; width: 960px; height: 270px;padding-left: 380px; padding-right: 70px; align-items: center; font-size: 38px">③ 켜 둔 마이크가 많다</div>
+      <div class="obj" style="left: 100px; top: 1020px; width: 300px; height: 210px;font-size: 32px">마이크 스탠드 넷</div>
+      <div class="dot red" style="left: 350px; top: 1010px; width: 40px; height: 40px"></div>
+      <div class="sub"><span>하울링이 쉽게 나는 때</span><span>③ 켜 둔 <mark>마이크가 많음</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>켜 둔 마이크가 많을 때 하울링이 쉽게 나요.</dd>
+      <dt>움직임</dt><dd>6.6 셋째 자리가 흰 판으로 채워진다 → 7.2 마이크 넷이 하나씩 켜지며 저마다 빨간 화살표가 하나씩 는다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「하울링이 커지는 조건」</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 14</b><span>s5 · 0~2.6초 (전체 36.4초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 520px;font-size: 32px">흰 판: 고리가 빨갛게 돈다. 믹서에 번호 1</div>
+      <div class="obj" style="left: 110px; top: 550px; width: 220px; height: 330px">마이크 스탠드</div>
+      <div class="obj" style="left: 730px; top: 550px; width: 220px; height: 330px">모니터 스피커</div>
+      <div class="obj" style="left: 410px; top: 710px; width: 240px; height: 170px;font-size: 34px">믹서</div>
+      <div class="dark" style="left: 360px; top: 560px; width: 340px; height: 90px;font-size: 30px; padding: 10px; align-items: center; border-radius: 30px">← 되돌아오는 소리(빨간 화살표)</div>
+      <div class="dot red" style="left: 510px; top: 665px; width: 44px; height: 44px"></div>
+      <div class="dark" style="left: 475px; top: 645px; width: 110px; height: 110px;border-radius: 50%; padding: 0; align-items: center; font-size: 66px; font-weight: 800; color: #ffbe1a">1</div>
+      <div class="dark" style="left: 60px; top: 960px; width: 620px; height: 310px;font-size: 34px">믹서에서 꺼낸 조작부(먹색 판, 번호 1에서 선으로 이어짐)<br>모니터로 보내는 양(AUX 센드)<br>가로 슬라이더: 오른쪽 끝</div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 720px; top: 1040px; width: 220px; height: 208px">
+      <div class="sub"><span>하울링이 나면 <mark>먼저</mark></span><span>보내는 양부터 줄여요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>하울링이 나면 먼저,</dd>
+      <dt>움직임</dt><dd>0.0 먹색 띠가 쓸고 지나간 뒤 s2의 고리 그림이 그대로 돌아와 있다. 고리가 빨갛게 돈다 → 0.6 믹서 위에 큰 번호 1이 톡 켜지고, 믹서에서 선이 내려와 아래 먹색 조작부가 펼쳐진다. 슬라이더 손잡이는 오른쪽 끝</dd>
+      <dt>소리</dt><dd>효과음 휙(0.0)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w6/03-scenes-check.mdx</code> 「증상 지도」(하울링은 믹서에서 그 모니터로 보내는 양부터 줄인다)</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 15</b><span>s5 · 2.6~5.6초 (전체 39초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 520px;font-size: 32px">흰 판: 빨간 화살표가 가늘어진다</div>
+      <div class="obj" style="left: 110px; top: 550px; width: 220px; height: 330px">마이크 스탠드</div>
+      <div class="obj" style="left: 730px; top: 550px; width: 220px; height: 330px">모니터 스피커</div>
+      <div class="obj" style="left: 410px; top: 710px; width: 240px; height: 170px;font-size: 34px">믹서</div>
+      <div class="dark" style="left: 360px; top: 560px; width: 340px; height: 90px;font-size: 30px; padding: 10px; align-items: center; border-radius: 30px">← 되돌아오는 소리(빨간 화살표)</div>
+      <div class="dot red" style="left: 510px; top: 665px; width: 44px; height: 44px"></div>
+      <div class="dark" style="left: 475px; top: 645px; width: 110px; height: 110px;border-radius: 50%; padding: 0; align-items: center; font-size: 66px; font-weight: 800; color: #ffbe1a">1</div>
+      <div class="dark" style="left: 60px; top: 960px; width: 620px; height: 310px;font-size: 34px">슬라이더가 왼쪽으로 미끄러진다<br>(손가락 표시)</div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 720px; top: 1040px; width: 220px; height: 208px">
+      <div class="sub"><span>하울링이 나면 <mark>먼저</mark></span><span>보내는 양부터 줄여요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>그 마이크를 모니터 스피커로 보내는 양부터 줄여서</dd>
+      <dt>움직임</dt><dd>2.6 손가락이 슬라이더를 잡고 왼쪽으로 민다(1.2초). 슬라이더가 내려가는 만큼 위 그림의 믹서 → 스피커 화살표와 되돌아오는 빨간 화살표가 같이 가늘어진다</dd>
+      <dt>소리</dt><dd>효과음 딸깍(2.6)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w6/03-scenes-check.mdx</code>, <code>src/content/lessons/w4/02-monitors.mdx</code>(모니터로 보내는 양 = AUX 센드)</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 16</b><span>s5 · 5.6~8초 (전체 42초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 520px;font-size: 32px">흰 판: 고리가 끊겼다</div>
+      <div class="obj" style="left: 110px; top: 550px; width: 220px; height: 330px">마이크 스탠드</div>
+      <div class="obj" style="left: 730px; top: 550px; width: 220px; height: 330px">모니터 스피커</div>
+      <div class="obj" style="left: 410px; top: 710px; width: 240px; height: 170px;font-size: 34px">믹서</div>
+      <div class="dark" style="left: 360px; top: 560px; width: 340px; height: 90px;font-size: 30px; padding: 10px; align-items: center; border-radius: 30px">화살표가 끊겨 회색으로</div>
+      <div class="dot " style="left: 510px; top: 665px; width: 44px; height: 44px"></div>
+      <div class="dark" style="left: 475px; top: 645px; width: 110px; height: 110px;border-radius: 50%; padding: 0; align-items: center; font-size: 66px; font-weight: 800; color: #ffbe1a">1</div>
+      <div class="dark" style="left: 60px; top: 960px; width: 620px; height: 310px;font-size: 34px">슬라이더: 가운데 아래<br>초록 불 켜짐</div>
+      <img class="mue" src="../../shared/character/mue-joy.svg" alt="뮤(웃음)" style="left: 720px; top: 1040px; width: 220px; height: 208px">
+      <div class="sub"><span>하울링이 나면 <mark>먼저</mark></span><span>보내는 양부터 줄여요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>고리를 끊어요.</dd>
+      <dt>움직임</dt><dd>5.6 빨간 화살표가 끊겨 회색이 되고 「삐-」 동심원이 사라진다. 조작부에 초록 불. 라벨 점이 노랑으로 돌아온다. 뮤가 웃음으로</dd>
+      <dt>소리</dt><dd>효과음 딩(5.8)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w6/03-scenes-check.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 17</b><span>s6 · 0~2.8초 (전체 44.4초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 400px;font-size: 30px">흰 판: 고리 그림(s2와 같은 그림)</div>
+      <div class="obj" style="left: 110px; top: 510px; width: 210px; height: 280px;font-size: 30px; align-items: flex-start; padding-top: 40px">마이크 스탠드</div>
+      <div class="obj" style="left: 420px; top: 640px; width: 240px; height: 150px;font-size: 32px">믹서</div>
+      <div class="obj" style="left: 740px; top: 510px; width: 200px; height: 280px;font-size: 32px">모니터 스피커</div>
+      <div class="dark" style="left: 440px; top: 500px; width: 280px; height: 64px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">← 되돌아오는 소리(가늘게)</div>
+      <div class="dark" style="left: 330px; top: 470px; width: 110px; height: 110px;border-radius: 50%; padding: 0; align-items: center; font-size: 66px; font-weight: 800; color: #ffbe1a">2</div>
+      <div class="panel" style="left: 60px; top: 840px; width: 640px; height: 430px;font-size: 28px">흰 판(확대): 번호 2 자리를 크게 본 그림</div>
+      <div class="obj" style="left: 260px; top: 930px; width: 240px; height: 310px;font-size: 32px">보컬 마이크<br>(머리가 왼쪽)</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1050px; width: 210px; height: 198px">
+      <div class="sub"><span>소리가 멈추면</span><span>손잡이보다 <mark>자리</mark> 먼저</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>소리가 멈추면 손잡이보다 자리를 먼저 봐요.</dd>
+      <dt>움직임</dt><dd>0.0 고리 그림이 위로 줄어 올라가고(같은 그림, 쓸기 없음) 번호 1과 조작부가 사라진다 → 0.6 되돌아오는 화살표의 마이크 쪽 끝에 큰 번호 2가 켜지고, 그 자리가 아래 흰 판으로 확대된다. 보컬 마이크가 크게 놓인다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 첫 카드(손잡이보다 스피커와 마이크의 자리부터 본다)</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 18</b><span>s6 · 2.8~5.6초 (전체 47.2초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 400px;font-size: 30px">흰 판: 고리 그림(s2와 같은 그림)</div>
+      <div class="obj" style="left: 110px; top: 510px; width: 210px; height: 280px;font-size: 30px; align-items: flex-start; padding-top: 40px">마이크 스탠드</div>
+      <div class="obj" style="left: 420px; top: 640px; width: 240px; height: 150px;font-size: 32px">믹서</div>
+      <div class="obj" style="left: 740px; top: 510px; width: 200px; height: 280px;font-size: 32px">모니터 스피커</div>
+      <div class="dark" style="left: 440px; top: 500px; width: 280px; height: 64px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">← 되돌아오는 소리(가늘게)</div>
+      <div class="dark" style="left: 330px; top: 470px; width: 110px; height: 110px;border-radius: 50%; padding: 0; align-items: center; font-size: 66px; font-weight: 800; color: #ffbe1a">2</div>
+      <div class="panel" style="left: 60px; top: 840px; width: 640px; height: 430px;font-size: 28px">흰 판(확대): 번호 2 자리를 크게 본 그림</div>
+      <div class="obj" style="left: 260px; top: 930px; width: 240px; height: 310px;font-size: 32px">보컬 마이크</div>
+      <div class="dark" style="left: 80px; top: 930px; width: 170px; height: 90px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">앞: 잘 받는다</div>
+      <div class="dot " style="left: 125px; top: 1060px; width: 80px; height: 80px"></div>
+      <div class="dark" style="left: 510px; top: 930px; width: 170px; height: 90px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">뒤: 덜 받는다</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1050px; width: 210px; height: 198px">
+      <div class="sub"><span>소리가 멈추면</span><span>손잡이보다 <mark>자리</mark> 먼저</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>보컬 마이크는 앞을 잘 받으니까,</dd>
+      <dt>움직임</dt><dd>2.8 확대 판에서 마이크 머리 앞으로 초록 부채꼴이 크게 펼쳐지고 「앞: 잘 받는다」, 꼬리 쪽에는 부채꼴 없이 「뒤: 덜 받는다」가 붙는다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「마이크는 앞을 듣는다」</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 19</b><span>s6 · 5.6~8.2초 (전체 50초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 400px;font-size: 30px">흰 판: 고리 그림(s2와 같은 그림)</div>
+      <div class="obj" style="left: 110px; top: 510px; width: 210px; height: 280px;font-size: 30px; align-items: flex-start; padding-top: 40px">마이크 스탠드</div>
+      <div class="obj" style="left: 420px; top: 640px; width: 240px; height: 150px;font-size: 32px">믹서</div>
+      <div class="obj" style="left: 740px; top: 510px; width: 200px; height: 280px;font-size: 32px">모니터 스피커</div>
+      <div class="dark" style="left: 440px; top: 500px; width: 280px; height: 64px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">← 되돌아오는 소리(빨강)</div>
+      <div class="dark" style="left: 330px; top: 470px; width: 110px; height: 110px;border-radius: 50%; padding: 0; align-items: center; font-size: 66px; font-weight: 800; color: #ffbe1a">2</div>
+      <div class="panel" style="left: 60px; top: 840px; width: 640px; height: 430px;font-size: 28px">흰 판(확대): 마이크 머리가 스피커를 향한다(나쁜 자리)</div>
+      <div class="obj" style="left: 80px; top: 950px; width: 170px; height: 290px;font-size: 32px">스피커</div>
+      <div class="dot red" style="left: 255px; top: 1070px; width: 44px; height: 44px"></div>
+      <div class="obj" style="left: 310px; top: 930px; width: 220px; height: 310px;font-size: 30px">보컬 마이크<br>(머리가 왼쪽)</div>
+      <div class="dark" style="left: 540px; top: 930px; width: 140px; height: 80px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">빨간 ✕</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1050px; width: 210px; height: 198px">
+      <div class="sub"><span>마이크 머리가 스피커를</span><span><mark>향하지 않게</mark> 해요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>마이크 머리가 스피커를</dd>
+      <dt>움직임</dt><dd>5.6 확대 판에서 스피커가 마이크 머리 앞(부채꼴 안)에 들어오고 스피커 → 마이크 머리로 빨간 화살표와 ✕. 위 고리 그림의 되돌아오는 화살표도 같이 굵고 빨개진다. 라벨 점이 빨강으로. 자막이 둘째 것으로 바뀐다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「메인은 앞에, 모니터는 널에」(마이크 머리가 모니터를 향하면 바로 하울링이 난다)</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 20</b><span>s6 · 8.2~10.8초 (전체 52.6초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 400px;font-size: 30px">흰 판: 고리 그림(s2와 같은 그림)</div>
+      <div class="obj" style="left: 110px; top: 510px; width: 210px; height: 280px;font-size: 30px; align-items: flex-start; padding-top: 40px">마이크 스탠드</div>
+      <div class="obj" style="left: 420px; top: 640px; width: 240px; height: 150px;font-size: 32px">믹서</div>
+      <div class="obj" style="left: 740px; top: 510px; width: 200px; height: 280px;font-size: 32px">모니터 스피커</div>
+      <div class="dark" style="left: 440px; top: 500px; width: 280px; height: 64px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">화살표가 끊겨 회색</div>
+      <div class="dark" style="left: 330px; top: 470px; width: 110px; height: 110px;border-radius: 50%; padding: 0; align-items: center; font-size: 66px; font-weight: 800; color: #ffbe1a">2</div>
+      <div class="panel" style="left: 60px; top: 840px; width: 640px; height: 430px;font-size: 28px">흰 판(확대): 마이크 머리가 스피커를 등진다(좋은 자리)</div>
+      <div class="obj" style="left: 130px; top: 930px; width: 220px; height: 310px;font-size: 30px">보컬 마이크<br>(머리가 왼쪽 그대로)</div>
+      <div class="dot " style="left: 375px; top: 1070px; width: 44px; height: 44px"></div>
+      <div class="obj" style="left: 440px; top: 950px; width: 220px; height: 290px;font-size: 30px">스피커<br>(꼬리 쪽으로)</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1050px; width: 210px; height: 198px">
+      <div class="sub"><span>마이크 머리가 스피커를</span><span><mark>향하지 않게</mark> 해요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>향하지 않게 해요.</dd>
+      <dt>움직임</dt><dd>8.2 확대 판에서 스피커가 마이크 꼬리 쪽(덜 받는 쪽)으로 미끄러져 옮겨 간다. 빨간 화살표와 ✕가 사라지고 초록 불. 위 고리 그림의 되돌아오는 화살표가 끊겨 회색이 된다. 라벨 점이 노랑으로</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「메인은 앞에, 모니터는 널에」</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 21</b><span>s7 · 0~3.2초 (전체 55.2초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 400px;font-size: 30px">흰 판: 고리 그림. 마이크가 넷으로 늘고 되돌아오는 화살표도 넷</div>
+      <div class="obj" style="left: 110px; top: 510px; width: 210px; height: 280px;font-size: 30px; align-items: flex-start; padding-top: 40px">마이크 넷<br>(안 쓰는 것 3)</div>
+      <div class="obj" style="left: 420px; top: 640px; width: 240px; height: 150px;font-size: 32px">믹서</div>
+      <div class="obj" style="left: 740px; top: 510px; width: 200px; height: 280px;font-size: 32px">모니터 스피커</div>
+      <div class="dark" style="left: 440px; top: 500px; width: 280px; height: 64px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">← 되돌아오는 소리(빨강)</div>
+      <div class="dot red" style="left: 335px; top: 560px; width: 32px; height: 32px"></div>
+      <div class="dot red" style="left: 335px; top: 610px; width: 32px; height: 32px"></div>
+      <div class="dot red" style="left: 335px; top: 660px; width: 32px; height: 32px"></div>
+      <div class="dot red" style="left: 335px; top: 710px; width: 32px; height: 32px"></div>
+      <div class="dark" style="left: 70px; top: 715px; width: 100px; height: 100px;border-radius: 50%; padding: 0; align-items: center; font-size: 60px; font-weight: 800; color: #ffbe1a">3</div>
+      <div class="dark" style="left: 60px; top: 840px; width: 640px; height: 430px;font-size: 34px">믹서에서 꺼낸 조작부(먹색 판)<br>MUTE 버튼 넷<br>모두 꺼져 있다(채널이 열림)</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1050px; width: 210px; height: 198px">
+      <div class="sub"><span>쓰지 않는 마이크는</span><span><mark>MUTE</mark>로 꺼요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>그다음 쓰지 않는 마이크는</dd>
+      <dt>움직임</dt><dd>0.0 번호 2와 확대 판이 사라진다(같은 고리 그림, 쓸기 없음) → 0.6 마이크 스탠드 뒤로 안 쓰는 마이크 셋이 줄지어 나타나고, 스피커에서 마이크마다 빨간 화살표가 하나씩 생겨 넷이 된다. 마이크 쪽에 큰 번호 3이 켜지고 아래에 MUTE 버튼 넷이 펼쳐진다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「하울링이 커지는 조건」</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 22</b><span>s7 · 3.2~6초 (전체 58.4초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 400px;font-size: 30px">흰 판: 고리 그림. 되돌아오는 화살표가 하나씩 사라진다</div>
+      <div class="obj" style="left: 110px; top: 510px; width: 210px; height: 280px;font-size: 30px; align-items: flex-start; padding-top: 40px">마이크 넷<br>(둘 흐리게)</div>
+      <div class="obj" style="left: 420px; top: 640px; width: 240px; height: 150px;font-size: 32px">믹서</div>
+      <div class="obj" style="left: 740px; top: 510px; width: 200px; height: 280px;font-size: 32px">모니터 스피커</div>
+      <div class="dark" style="left: 440px; top: 500px; width: 280px; height: 64px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">← 되돌아오는 소리(빨강)</div>
+      <div class="dot red" style="left: 335px; top: 560px; width: 32px; height: 32px"></div>
+      <div class="dot red" style="left: 335px; top: 610px; width: 32px; height: 32px"></div>
+      <div class="dark" style="left: 70px; top: 715px; width: 100px; height: 100px;border-radius: 50%; padding: 0; align-items: center; font-size: 60px; font-weight: 800; color: #ffbe1a">3</div>
+      <div class="dark" style="left: 60px; top: 840px; width: 640px; height: 430px;font-size: 34px">MUTE 버튼 2·3·4를 차례로 누른다<br>누른 버튼에 빨간 불<br>(손가락 표시)</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1050px; width: 210px; height: 198px">
+      <div class="sub"><span>쓰지 않는 마이크는</span><span><mark>MUTE</mark>로 꺼요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>뮤트로 꺼요.</dd>
+      <dt>움직임</dt><dd>3.2 손가락이 MUTE 버튼 2 → 3 → 4를 0.7초 간격으로 누른다. 누를 때마다 버튼에 빨간 불이 켜지고 위 그림에서 그 마이크가 흐려지며 빨간 화살표가 하나씩 사라진다</dd>
+      <dt>소리</dt><dd>효과음 딸깍 3번(3.2, 3.9, 4.6)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「그래서: 쓰지 않는 마이크는 MUTE한다」</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 23</b><span>s7 · 6~9.4초 (전체 61.2초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 400px;font-size: 30px">흰 판: 고리 그림. 길이 하나만 남았다</div>
+      <div class="obj" style="left: 110px; top: 510px; width: 210px; height: 280px;font-size: 30px; align-items: flex-start; padding-top: 40px">마이크 넷<br>(셋 흐리게)</div>
+      <div class="obj" style="left: 420px; top: 640px; width: 240px; height: 150px;font-size: 32px">믹서</div>
+      <div class="obj" style="left: 740px; top: 510px; width: 200px; height: 280px;font-size: 32px">모니터 스피커</div>
+      <div class="dark" style="left: 440px; top: 500px; width: 280px; height: 64px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">← 되돌아오는 소리(가늘게)</div>
+      <div class="dot red" style="left: 335px; top: 560px; width: 32px; height: 32px"></div>
+      <div class="dark" style="left: 70px; top: 715px; width: 100px; height: 100px;border-radius: 50%; padding: 0; align-items: center; font-size: 60px; font-weight: 800; color: #ffbe1a">3</div>
+      <div class="dark" style="left: 60px; top: 840px; width: 640px; height: 430px;font-size: 34px">MUTE 2·3·4 빨간 불<br>「길 4개 → 1개」</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 730px; top: 1050px; width: 210px; height: 198px">
+      <div class="sub"><span>켜 둔 마이크마다</span><span>되돌아갈 <mark>길</mark>이 늘어요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>켜 둔 마이크마다 소리가 되돌아갈 길이 하나씩 늘기 때문이에요.</dd>
+      <dt>움직임</dt><dd>6.0 빨간 화살표가 쓰는 마이크로 가는 하나만 남는다. 조작부에 「길 4개 → 1개」가 뜬다. 자막이 둘째 것으로 바뀐다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「하울링이 커지는 조건」(마이크마다 스피커 소리가 들어갈 길이 하나씩 는다)</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 24</b><span>s8 · 0~2.6초 (전체 64.6초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 650px;font-size: 30px">흰 판: 고리 그림 한 장에 손댈 곳 넷</div>
+      <div class="obj" style="left: 110px; top: 550px; width: 220px; height: 440px">마이크 스탠드</div>
+      <div class="obj" style="left: 410px; top: 820px; width: 240px; height: 170px;font-size: 34px">믹서</div>
+      <div class="obj" style="left: 730px; top: 550px; width: 220px; height: 440px">스피커</div>
+      <div class="dark" style="left: 400px; top: 560px; width: 290px; height: 64px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">← 되돌아오는 소리</div>
+      <div class="dark" style="left: 480px; top: 740px; width: 100px; height: 100px;border-radius: 50%; padding: 0; align-items: center; font-size: 60px; font-weight: 800; color: #ffbe1a">1</div>
+      <div class="dark" style="left: 410px; top: 1000px; width: 240px; height: 50px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">보내는 양</div>
+      <div class="obj" style="left: 355px; top: 655px; width: 70px; height: 70px;border-radius: 50%; padding: 0; align-items: center; font-size: 32px; border-width: 3px; color: #8a8a8a">2</div>
+      <div class="obj" style="left: 110px; top: 895px; width: 70px; height: 70px;border-radius: 50%; padding: 0; align-items: center; font-size: 32px; border-width: 3px; color: #8a8a8a">3</div>
+      <div class="obj" style="left: 655px; top: 865px; width: 70px; height: 70px;border-radius: 50%; padding: 0; align-items: center; font-size: 32px; border-width: 3px; color: #8a8a8a">4</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 740px; top: 1075px; width: 190px; height: 179px">
+      <div class="sub"><span>줄이기 → 자리 → 마이크</span><span><mark>EQ</mark>는 맨 마지막</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>정리하면, 먼저 줄이고,</dd>
+      <dt>움직임</dt><dd>0.0 조작부가 사라지고 고리 그림이 다시 크게 내려온다(같은 그림, 쓸기 없음). 손댈 곳 넷에 흐린 번호 자리가 있다 → 0.6 믹서 위 번호 1이 켜지고 딱지 「보내는 양」</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w6/03-scenes-check.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 25</b><span>s8 · 2.6~5.4초 (전체 67.2초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 650px;font-size: 30px">흰 판: 고리 그림 한 장에 손댈 곳 넷</div>
+      <div class="obj" style="left: 110px; top: 550px; width: 220px; height: 440px">마이크 스탠드</div>
+      <div class="obj" style="left: 410px; top: 820px; width: 240px; height: 170px;font-size: 34px">믹서</div>
+      <div class="obj" style="left: 730px; top: 550px; width: 220px; height: 440px">스피커</div>
+      <div class="dark" style="left: 400px; top: 560px; width: 290px; height: 64px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">← 되돌아오는 소리</div>
+      <div class="dark" style="left: 480px; top: 740px; width: 100px; height: 100px;border-radius: 50%; padding: 0; align-items: center; font-size: 60px; font-weight: 800; color: #ffbe1a">1</div>
+      <div class="dark" style="left: 410px; top: 1000px; width: 240px; height: 50px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">보내는 양</div>
+      <div class="dark" style="left: 340px; top: 640px; width: 100px; height: 100px;border-radius: 50%; padding: 0; align-items: center; font-size: 60px; font-weight: 800; color: #ffbe1a">2</div>
+      <div class="dark" style="left: 455px; top: 665px; width: 150px; height: 50px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">자리</div>
+      <div class="dark" style="left: 95px; top: 880px; width: 100px; height: 100px;border-radius: 50%; padding: 0; align-items: center; font-size: 60px; font-weight: 800; color: #ffbe1a">3</div>
+      <div class="dark" style="left: 100px; top: 1000px; width: 240px; height: 50px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">안 쓰는 마이크</div>
+      <div class="obj" style="left: 655px; top: 865px; width: 70px; height: 70px;border-radius: 50%; padding: 0; align-items: center; font-size: 32px; border-width: 3px; color: #8a8a8a">4</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 740px; top: 1075px; width: 190px; height: 179px">
+      <div class="sub"><span>줄이기 → 자리 → 마이크</span><span><mark>EQ</mark>는 맨 마지막</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>자리를 보고, 안 쓰는 마이크를 끄고,</dd>
+      <dt>움직임</dt><dd>2.6 되돌아오는 화살표 위 번호 2가 켜지고 딱지 「자리」 → 4.0 마이크 쪽 번호 3이 켜지고 딱지 「안 쓰는 마이크」. 빛이 1 → 2 → 3으로 고리 위를 옮겨 간다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 26</b><span>s8 · 5.4~8.4초 (전체 70초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">하울링(피드백)</div>
+      <div class="t-q"><mark>삐-</mark> 소리, 무엇부터 할까요?</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 650px;font-size: 30px">흰 판: 고리 그림 한 장에 손댈 곳 넷</div>
+      <div class="obj" style="left: 110px; top: 550px; width: 220px; height: 440px">마이크 스탠드</div>
+      <div class="obj" style="left: 410px; top: 820px; width: 240px; height: 170px;font-size: 34px">믹서</div>
+      <div class="obj" style="left: 730px; top: 550px; width: 220px; height: 440px">스피커</div>
+      <div class="dark" style="left: 400px; top: 560px; width: 290px; height: 64px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">← 되돌아오는 소리</div>
+      <div class="dark" style="left: 480px; top: 740px; width: 100px; height: 100px;border-radius: 50%; padding: 0; align-items: center; font-size: 60px; font-weight: 800; color: #ffbe1a">1</div>
+      <div class="dark" style="left: 410px; top: 1000px; width: 240px; height: 50px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">보내는 양</div>
+      <div class="dark" style="left: 340px; top: 640px; width: 100px; height: 100px;border-radius: 50%; padding: 0; align-items: center; font-size: 60px; font-weight: 800; color: #ffbe1a">2</div>
+      <div class="dark" style="left: 455px; top: 665px; width: 150px; height: 50px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">자리</div>
+      <div class="dark" style="left: 95px; top: 880px; width: 100px; height: 100px;border-radius: 50%; padding: 0; align-items: center; font-size: 60px; font-weight: 800; color: #ffbe1a">3</div>
+      <div class="dark" style="left: 100px; top: 1000px; width: 240px; height: 50px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">안 쓰는 마이크</div>
+      <div class="obj" style="left: 640px; top: 850px; width: 100px; height: 100px;border-radius: 50%; padding: 0; align-items: center; font-size: 60px; font-weight: 800; background: #fff; border: 8px dashed #ffbe1a">4</div>
+      <div class="dark" style="left: 670px; top: 1000px; width: 280px; height: 50px;font-size: 26px; padding: 6px; align-items: center; border-radius: 26px">EQ · 맨 마지막</div>
+      <img class="mue" src="../../shared/character/mue-joy.svg" alt="뮤(웃음)" style="left: 740px; top: 1075px; width: 190px; height: 179px">
+      <div class="sub"><span>줄이기 → 자리 → 마이크</span><span><mark>EQ</mark>는 맨 마지막</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>이큐는 맨 마지막에 만져요.</dd>
+      <dt>움직임</dt><dd>5.4 믹서에서 스피커로 나가는 화살표 위에 번호 4가 켜진다. 4만 먹색 동그라미가 아니라 노란 점선 고리이고 딱지 「EQ · 맨 마지막」(아직 남겨 둔 것). 제목 질문 옆에 체크. 뮤가 웃음으로</dd>
+      <dt>소리</dt><dd>효과음 딩(5.6)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w4/03-feedback.mdx</code> 「원인은 세 갈래다」(자리부터 보고, EQ는 마지막에 쓴다). <code>src/content/lessons/w5/02-eq-controls.mdx</code>(하울링을 잡는 그래픽 EQ는 믹서에서 나가는 출력에 건다, 「먼저」)</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 27</b><span>s9 · 0~2.6초 (전체 73초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 340px; top: 620px; width: 400px; height: 377px">
+      <div class="sub"><span>뮤트 좀 풀어주세요</span><span>unmute_please_</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>(없음)</dd>
+      <dt>움직임</dt><dd>0.0 제목과 고리 그림을 걷고 뮤가 가운데로 온다. 불빛 초록. 사이트 주소는 넣지 않는다</dd>
+      <dt>소리</dt><dd>배경음악이 끝까지 가다 마지막 0.5초에 줄어든다</dd>
+      <dt>근거</dt><dd>없음</dd>
+    </dl>
+  </section>
+
+</main>
+
+</body>
+</html>

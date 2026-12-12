@@ -12,6 +12,7 @@
       "folder": "video/episodes/01-hz-eq-numbers",
       "postedAt": "2026-12-11",
       "instagramUrl": null,
+      "youtubeUrl": null,
       "replaces": null,
       "notes": "만들 때 근거는 개편 전 레슨 01-basics/03-frequency.mdx였다(지금은 없다). 현장 조작 장면이 없고, 끝 화면에 옛 주소 unmute-please.vercel.app가 들어 있다"
     },
@@ -26,6 +27,7 @@
       "folder": "video/episodes/01-hz-eq-numbers-v2",
       "postedAt": "2026-12-12",
       "instagramUrl": "https://www.instagram.com/reel/Dg0F94nzZrU/",
+      "youtubeUrl": null,
       "replaces": "01-hz-eq-numbers",
       "notes": "01편 다시 만들기. 나레이션은 assets/voice/v3/"
     },
@@ -40,6 +42,7 @@
       "folder": null,
       "postedAt": null,
       "instagramUrl": null,
+      "youtubeUrl": null,
       "replaces": null,
       "notes": "후보(2026-12-12 제안, 사용자 승인 전)"
     },
@@ -54,22 +57,24 @@
       "folder": null,
       "postedAt": null,
       "instagramUrl": null,
+      "youtubeUrl": null,
       "replaces": null,
       "notes": "후보(2026-12-12 제안, 사용자 승인 전)"
     },
     {
       "id": "04-gain-before-fader",
-      "status": "planned",
+      "status": "posted",
       "updatedAt": "2026-12-12",
-      "title": "게인과 페이더, 무엇부터 올리나",
-      "explains": "게인은 들어오는 크기, 페이더는 내보내는 크기다. 입력 미터로 게인을 먼저 맞추고 페이더는 나중에 맞춘다",
-      "action": "입력 미터가 −18 근처에 오도록 게인을 먼저 맞추고, 그다음 페이더를 올린다",
+      "title": "게인과 페이더, 무엇부터?",
+      "explains": "게인은 마이크에서 믹서로 들어오는 크기, 페이더는 객석 스피커로 내보내는 크기다. 게인이 작으면 잡음이 같이 커지고, 크면 찢어지며 찢어진 소리는 페이더로 못 고친다. 그래서 게인이 먼저다",
+      "action": "페이더를 내려 두고, 입력 미터를 보며 게인을 먼저 맞춘 다음(평소 −18 근처, 빨간 칸에 닿지 않게) 페이더를 올린다",
       "lessons": ["src/content/lessons/w3/02-gain-fader.mdx"],
-      "folder": null,
-      "postedAt": null,
-      "instagramUrl": null,
+      "folder": "video/episodes/04-gain-before-fader",
+      "postedAt": "2026-12-12",
+      "instagramUrl": "https://www.instagram.com/reel/Dg1aX2XBHkD/",
+      "youtubeUrl": "https://www.youtube.com/shorts/_2HlTPfPHJQ",
       "replaces": null,
-      "notes": "후보(2026-12-12 제안, 사용자 승인 전)"
+      "notes": "2026-12-12 사용자가 고른 주제. 10장면·28컷, 같은 날 기획 승인. Remotion으로 렌더 69.0초(기획 예상 76초), 커버까지 만들었다. 같은 날 영상 승인(「04편도 좋다」)"
     },
     {
       "id": "05-monitor-send",
@@ -82,22 +87,24 @@
       "folder": null,
       "postedAt": null,
       "instagramUrl": null,
+      "youtubeUrl": null,
       "replaces": null,
       "notes": "후보(2026-12-12 제안, 사용자 승인 전)"
     },
     {
       "id": "06-feedback-loop",
-      "status": "planned",
+      "status": "posted",
       "updatedAt": "2026-12-12",
-      "title": "하울링은 왜 나나",
-      "explains": "스피커 소리가 마이크로 되돌아오면 고리가 생겨 하울링이 난다. 마이크 뒤(널)를 스피커 쪽으로 두고 거리를 벌리면 여유가 생긴다",
-      "action": "마이크 뒤쪽을 스피커로 향하게 두고, 마이크 머리를 손으로 감싸지 않게 한다",
-      "lessons": ["src/content/lessons/w4/03-feedback.mdx"],
-      "folder": null,
-      "postedAt": null,
-      "instagramUrl": null,
+      "title": "삐- 소리, 무엇부터 할까요?",
+      "explains": "하울링(피드백)은 스피커 소리가 마이크로 되돌아가 도는 소리이고, 고리를 한 바퀴 돌 때마다 커진다. 쉽게 나는 때 셋과, 났을 때 무엇부터 볼지 순서를 보여 준다",
+      "action": "하울링이 나면 그 모니터로 보내는 양부터 줄이고, 자리 → 안 쓰는 마이크 MUTE → EQ 순서로 본다",
+      "lessons": ["src/content/lessons/w4/03-feedback.mdx", "src/content/lessons/w6/03-scenes-check.mdx", "src/content/lessons/w4/02-monitors.mdx", "src/content/lessons/w5/02-eq-controls.mdx", "src/content/lessons/w3/02-gain-fader.mdx"],
+      "folder": "video/episodes/06-feedback-loop",
+      "postedAt": "2026-12-12",
+      "instagramUrl": "https://www.instagram.com/reel/Dg1ZyMjBD3q/",
+      "youtubeUrl": "https://www.youtube.com/shorts/Kb3wWNT83k8",
       "replaces": null,
-      "notes": "후보(2026-12-12 제안, 사용자 승인 전)"
+      "notes": "주제는 사용자가 골랐다(2026-12-12). 같은 날 기획·영상 승인(「06편 영상 좋다」). Remotion으로 렌더 68.2초"
     }
   ]
 }

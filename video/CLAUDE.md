@@ -1,19 +1,22 @@
 # 릴스 영상 작업 규칙
 
-인스타그램 릴스용 음향 이론 영상을 만드는 폴더다(주 1~2편). 사이트 레슨의 내용을 1분 안팎의 세로 영상으로 옮긴다. 도구는 HyperFrames(HTML 장면 → MP4, Apache-2.0), 나레이션은 일레븐랩스. 조사 배경은 `docs/research/claude-code-js-video.md`.
+인스타그램 릴스용 음향 이론 영상을 만드는 폴더다(주 1~2편). 사이트 레슨의 내용을 1분 안팎의 세로 영상으로 옮긴다. 도구는 Remotion(React 컴포넌트 → MP4), 나레이션은 일레븐랩스다. 02편부터 Remotion으로 만든다(2026-12-12 사용자 결정). 01·01-v2는 HyperFrames로 만들어 올렸고 그 폴더는 기록으로 남긴다. 조사 배경과 두 도구를 견준 값은 `docs/research/claude-code-js-video.md`.
 
 ## 폴더
 
 | 경로 | 내용 |
 |---|---|
 | `episodes.json` | 상황판의 편: 편마다 지금 상태(기획 대기부터 게시까지, 아래 「상황판」) |
+| `benchmark.md` | 다른 계정 영상에서 배울 것을 요소별로 정리한 곳(주제·구성·화면 디자인·애니메이션·말투·소리·캡션). `video-scout`가 쌓고 기획자·편집자가 읽는다 |
 | `topics.json` | 상황판의 주제 후보: `video-scout`가 인스타그램·유튜브를 조사해 쌓는 주제와 레퍼런스 |
 | `board/`, `index.html` | 상황판 화면(`npm run board` → `http://localhost:4330`). 위 두 파일을 읽어 보여 주기만 한다. `index.html`은 `board/`로 넘기는 한 줄이다 |
-| `episodes/<번호>-<주제>/` | 한 편이 HyperFrames 프로젝트 하나다. `script.md`(기획서: 장면표·근거·캡션), `storyboard.html`(스토리보드: 컷마다 화면 배치와 움직임), `index.html`(장면), `cover.html`(커버), `timing.json`, `assets/voice/`(나레이션), `assets/tone/`(시험음), `assets/sfx/`(공용 효과음 복사본), `shared`(→ `../../shared` 링크) |
-| `shared/` | 모든 편이 같이 쓰는 테마(`theme.css`), 모션 함수(`motion.js`), 폰트(Pretendard), 캐릭터 「뮤」 SVG(`character/`), 배경음악·효과음(`audio/`, 목록은 `audio/README.md`) |
-| `tools/timing.py` | 나레이션 길이로 장면 시간표를 채운다 |
+| `episodes/<번호>-<주제>/` | 한 편의 기획과 소리다. `script.md`(기획서: 장면표·근거·캡션), `storyboard.html`(스토리보드: 컷마다 화면 배치와 움직임), `assets/voice/`(나레이션), `assets/tone/`(시험음). 01·01-v2 폴더에는 옛 HyperFrames 프로젝트(`index.html`, `cover.html`, `timing.json`, `assets/sfx/`, `shared` 링크)가 그대로 있다 |
+| `remotion/` | Remotion 프로젝트 하나(자체 `package.json`, 버전 고정). 모든 편의 화면 코드가 여기 있다. `src/episodes/<편>/`(`Episode.tsx` 장면·타임라인·소리, `episode.css`, 커버 `Cover.tsx`·`cover.css`, 물건 그림 `icons.ts`), `src/shared/`(시간표 `timing.ts`, 모션 `motion.ts`, 공용 부품 `parts.tsx`, 뼈대 `base.css`, 폰트 `fonts.ts`, 「뮤」 그림 `mue.ts`), `src/Root.tsx`(편 목록), `public/`(`shared`·`episodes`로 가는 링크. 소리·폰트를 `staticFile('episodes/<편>/assets/...')`로 부른다) |
+| `shared/` | 모든 편이 같이 쓰는 폰트(Pretendard), 캐릭터 「뮤」 SVG(`character/`), 배경음악·효과음(`audio/`, 목록은 `audio/README.md`). `theme.css`·`motion.js`는 옛 HyperFrames 편(01·01-v2)이 쓰는 파일이라 그대로 둔다 |
+| `tools/timing.py` | 옛 HyperFrames 편의 시간표를 채우던 도구. 새 편은 쓰지 않는다(`remotion/src/shared/timing.ts`가 렌더할 때 잰다) |
 | `tools/finish.sh` | 렌더 뒤 마무리: 배경음악 섞기(덕킹), 음량 맞춤, 컨택트 시트 |
 | `tools/cover.sh` | 커버(썸네일)를 찍고 프로필 격자 미리보기를 만든다 |
+| `tools/channel-art.sh` | 유튜브 채널(@unmute_please)의 프로필 사진과 배너를 찍는다(`out/channel-avatar.png`, `out/channel-banner.png`) |
 | `tools/phone-overlay.py` | 렌더 프레임에 휴대폰 인스타 UI 자리(머리줄·버튼 기둥·캡션)를 겹쳐 검수 이미지를 만든다 |
 | `out/` | 렌더 결과(Git에 넣지 않는다): `<편>.raw.mp4`(렌더 원본), `<편>.mp4`(올릴 것), `<편>.sheet.png`(검수), `<편>.cover.png`(커버), `<편>.cover.grid.png`(커버의 격자 미리보기), `<편>.caption.txt`(올릴 캡션, 업로더가 기획서에서 뽑는다) |
 
@@ -23,19 +26,19 @@
 
 | 무엇 | Git | 크기(한 편) | 까닭 |
 |---|---|---|---|
-| 기획서·스토리보드·장면·시간표·커버 원본(`script.md`, `storyboard.html`, `index.html`, `timing.json`, `cover.html`, `package.json`, `hyperframes.json`, `meta.json`) | 넣는다 | 100KB 안팎 | 영상을 다시 만드는 정본 |
+| 기획서·스토리보드(`script.md`, `storyboard.html`)와 화면 코드(`remotion/src/episodes/<편>/`) | 넣는다 | 100KB 안팎 | 영상을 다시 만드는 정본 |
 | 나레이션 `assets/voice/` | 넣는다 | 약 1MB | 다시 만들면 크레딧이 들고 같은 소리가 안 나온다 |
-| 시험음 `assets/tone/`, 효과음 복사본 `assets/sfx/` | 넣는다 | 0.5MB 안팎 | 렌더에 필요하다 |
+| 시험음 `assets/tone/`(옛 편은 효과음 복사본 `assets/sfx/`도) | 넣는다 | 0.5MB 안팎 | 렌더에 필요하다 |
 | 공용 소리 `shared/audio/` | 넣는다(한 벌) | 배경음악 1.4MB | 편마다 복사하지 않는다. 배경음악은 렌더 뒤에 넣으므로 편 폴더에 둘 필요가 없다 |
 | 쓰지 않는 파일 `assets/_unused/` | 넣지 않는다 | | 버린 녹음·음악. 지울지 망설여지면 여기로 옮긴다 |
-| `out/`, `.hyperframes/` | 넣지 않는다 | 약 130MB | 정본으로 다시 만들 수 있다 |
+| `out/`, `remotion/node_modules/`, `.hyperframes/` | 넣지 않는다 | `out/` 약 60MB, `node_modules/` 약 1GB(한 벌) | 정본으로 다시 만들 수 있다 |
 
 - 한 편이 Git에 남기는 것은 2MB 안팎이다. 100편이어도 저장소가 200MB를 넘지 않으므로 Git LFS는 쓰지 않는다. 한 파일이 5MB를 넘으면(긴 음악, 영상 소스) 넣기 전에 사용자에게 묻는다
-- `out/`은 한 편에 약 130MB(렌더 원본 90MB + 올릴 파일 40~90MB)다. `finish.sh`는 배경음악을 섞은 중간 파일(`.music.mov`)을 지운다. 게시하고 사용자 검수가 끝나면 `<편>.raw.mp4`도 지운다(`rm video/out/<편>.raw.mp4`). 올린 파일 `<편>.mp4`와 커버는 남긴다
-- **게시한 편의 폴더는 고치지 않는다.** 올린 영상은 바꿀 수 없으므로 폴더가 그 영상의 기록이다. 커버(`cover.html`)만 고칠 수 있다. 다시 만들 때는 `<번호>-<주제>-v2`처럼 새 폴더를 만든다. 게시한 편은 `episodes.json`에서 `status`가 `posted`인 편이다
+- `out/`은 한 편에 약 60MB(렌더 원본 약 30MB + 올릴 파일 약 30MB, 2026-12-12 Remotion으로 옮긴 01-v2 기준. HyperFrames 렌더 원본은 38MB였다)다. `finish.sh`는 배경음악을 섞은 중간 파일(`.music.mov`)을 지운다. 게시하고 사용자 검수가 끝나면 `<편>.raw.mp4`도 지운다(`rm video/out/<편>.raw.mp4`). 올린 파일 `<편>.mp4`와 커버는 남긴다
+- **게시한 편의 폴더는 고치지 않는다.** 올린 영상은 바꿀 수 없으므로 폴더가 그 영상의 기록이다. 커버(`Cover.tsx`, 옛 편은 `cover.html`)만 고칠 수 있다. 화면 코드 `remotion/src/episodes/<편>/`도 편 폴더와 같이 다룬다(01-v2의 것은 게시한 영상을 Remotion으로 옮긴 본보기다. 원본 렌더와 장면별 SSIM 중앙값 0.988~0.997). 다시 만들 때는 `<번호>-<주제>-v2`처럼 새 폴더를 만든다. 게시한 편은 `episodes.json`에서 `status`가 `posted`인 편이다
 - 같은 편 안에서 녹음을 다시 받으면 쓰는 것만 `assets/voice/`에 두고 버린 것은 `assets/_unused/`로 옮긴다(01-v2는 다시 받은 녹음이 `assets/voice/v3/`에 있다. 게시한 편이라 경로를 그대로 둔다)
 - 편 폴더 이름은 `<두 자리 번호>-<kebab-case 주제>`다. 한글 파일명은 쓰지 않는다
-- HyperFrames CLI(`npx hyperframes@0.10.34`)는 npx 캐시(`~/.npm/_npx`)와 `~/.cache/hyperframes`(약 230MB, 렌더용 브라우저)에 한 번 받아 둔다. 저장소 용량과는 상관없다
+- Remotion은 `video/remotion/node_modules/`에 설치한다(약 1GB: 패키지 250MB + 렌더용 브라우저 460MB + 번들 캐시 300MB 안팎. 캐시가 불면 `node_modules/.cache`를 지운다). 옛 편을 다시 렌더할 때만 쓰는 HyperFrames CLI는 npx 캐시(`~/.npm/_npx`)와 `~/.cache/hyperframes`(약 230MB)에 받아진다. 둘 다 저장소 용량과는 상관없다
 
 ## 상황판
 
@@ -73,6 +76,7 @@
 | `lessons` | 근거 레슨 원고 경로(지금 있는 파일) |
 | `folder` | 편 폴더. `planned`일 때만 `null` |
 | `postedAt`, `instagramUrl` | 게시일과 릴스 주소. 게시 전에는 `null` |
+| `youtubeUrl` | 유튜브 쇼츠 주소(`https://www.youtube.com/shorts/<id>`). 유튜브에 올리기 전에는 `null`. `posted`인 편에만 적는다 |
 | `replaces` | 다시 만든 편이면 앞 편의 `id` |
 | `notes` | 그 밖에 적어 둘 것 |
 
@@ -90,10 +94,12 @@
 
 ## 환경
 
-- Node 22.24.0(`video/.nvmrc`, nvm 기본값). HyperFrames는 22.19 이상이 필요하다. 셸이 옛 버전을 쓰면 `nvm use`
-- HyperFrames CLI는 `hyperframes@0.10.34`로 고정한다. 모든 명령에 `HYPERFRAMES_NO_TELEMETRY=1`을 붙인다(편마다 `package.json` 스크립트에 들어 있다)
-- `hyperframes init`은 `--skip-skills`로 한다. 빼면 HyperFrames 스킬을 `~/.claude/skills`에 전역 설치한다. 스킬 설치는 사용자가 정한다
-- `share`·`publish`(HeyGen 서버에 올림)는 쓰지 않는다
+- Node 22.24.0(`video/.nvmrc`, nvm 기본값). 셸이 옛 버전을 쓰면 `nvm use`(Remotion 전환 작업은 v24.14.0에서 확인했다, 2026-12-12)
+- Remotion은 `video/remotion/package.json`에 4.0.549로 고정한다. `remotion`과 `@remotion/*`는 모두 같은 버전이어야 한다. 처음 한 번 `cd video/remotion && npm ci`. 렌더용 브라우저(Chrome Headless Shell)는 첫 렌더 때 `node_modules/.remotion/`에 받아진다
+- Remotion은 자체 라이선스다. 개인·3인 이하 회사·비영리는 무료다(`node_modules/remotion/LICENSE.md`, 2026-12-12 확인). 이 계정은 개인·비상업이라 무료 조건에 든다. 조건이 달라지면(광고·협찬, 4인 이상 조직) 다시 확인한다
+- Remotion의 에이전트 스킬을 `~/.claude/skills`에 전역 설치하지 않는다. 스킬 설치는 사용자가 정한다
+- 명령은 `video/remotion/`에서 돌린다: `npm run list`(편 목록과 길이), `npm run check`(타입 검사), `npm run studio`(브라우저 미리 보기), `npm run render -- <편> ../out/<편>.raw.mp4`, `npx remotion still <편> <파일.png> --frame=<프레임>`
+- 옛 편(01·01-v2)을 다시 렌더할 일이 있으면 그 편 폴더에서 `hyperframes@0.10.34`를 `HYPERFRAMES_NO_TELEMETRY=1`과 함께 쓴다(편의 `package.json` 스크립트). `share`·`publish`(HeyGen 서버에 올림)는 쓰지 않는다. 02편을 올려 화질을 확인할 때까지 HyperFrames 파일과 도구를 지우지 않는다
 
 ## 새 편 만들기
 
@@ -106,44 +112,41 @@
 | 주제 조사 | `video-scout` | `video-topic-research`, `video-board` | `topics.json`의 주제 후보와 레퍼런스 | 사용자가 주제를 고른다 |
 | 기획(1~2단계) | `video-planner` | `video-storyboard`, `video-board` | 기획서 `script.md`, 스토리보드 `storyboard.html` | 사용자가 기획을 승인한다(`scripted`) |
 | 편집(3~9단계) | `video-editor` | `video-edit-rules`, `video-thumbnail`, `video-board` | `out/<편>.mp4`, 커버, 고친 편집 규칙 | 사용자가 영상을 승인한다(`ready`) |
-| 업로드(10단계) | `video-uploader` | `instagram-upload`, `video-board` | 게시 확인서, 릴스 주소 | 사용자가 확인서를 보고 게시를 승인한다 |
+| 업로드(10~11단계) | `video-uploader` | `instagram-upload`, `youtube-upload`, `video-board` | 게시 확인서, 릴스 주소, 쇼츠 주소 | 사용자가 확인서를 보고 게시를 승인한다(인스타그램과 유튜브 따로) |
 
 기획(1~2단계)은 `video/planning.md`를 따른다. 구성 기본 틀, 화면·소리·캡션 규칙, 레퍼런스에서 배운 것, 승인 전 확인표가 있다.
 
 1. 레슨에서 주제를 고른다. 사실·수치는 레슨 원고와 그 출처 주석을 벗어나지 않는다. 새 사실이 필요하면 출처를 `script.md`에 적는다
 2. 기획서 `script.md`(구성, 장면표, 나레이션, 자막, 소리, 캡션)와 스토리보드 `storyboard.html`(컷마다 화면 배치와 움직임)을 쓰고 사용자 승인을 받는다. 구성은 6막에 묶이지 않는다(`planning.md` 「구성」). 쓰는 법과 스토리보드 틀은 스킬 `video-storyboard`
 3. 나레이션을 만든다(아래 「나레이션」)
-4. 프로젝트를 만든다:
-   ```bash
-   cd video/episodes
-   tmp=$(mktemp -d)
-   (cd "$tmp" && HYPERFRAMES_NO_TELEMETRY=1 npx -y hyperframes@0.10.34 init <번호>-<주제> --example blank --resolution portrait --non-interactive --skip-skills)
-   cp -Rn "$tmp/<번호>-<주제>/." <번호>-<주제>/
-   rm -rf "$tmp"
-   cd <번호>-<주제> && rm CLAUDE.md AGENTS.md && ln -s ../../shared shared
-   ```
-   편 폴더에는 기획자가 둔 `script.md`·`storyboard.html`이 이미 있다. `hyperframes init`은 비어 있지 않은 폴더에서 `Directory already exists and is not empty`로 멈추므로, 임시 폴더에서 같은 이름으로 만든 뒤 만들어진 파일만 옮긴다(2026-12-12 확인: 옮긴 프로젝트가 `check`를 통과한다). `cp -Rn`은 이미 있는 파일을 덮어쓰지 않는다. 건너뛴 파일이 있으면 종료 코드 1을 내지만 나머지는 복사된다(오류가 아니다. `&&`로 잇지 않는다). **편 폴더를 비우거나 지우지 않는다.** 기획서와 스토리보드는 커밋 전이라 거기에만 있다. `package.json` 스크립트에 `HYPERFRAMES_NO_TELEMETRY=1`을 붙이고 `share`를 지운다. `01-hz-eq-numbers-v2`의 `package.json`을 본으로 삼는다
-5. 장면을 짜고 검사한다: `npx hyperframes check --safe-zone reels`(오류 0이 될 때까지)
-6. 정지 화면을 보고 고친다: `npx hyperframes snapshot --at <초,초,...> -o <스크래치 폴더>`. 렌더 전에 Claude가 이미지를 직접 읽는다
+4. 화면 코드 폴더를 만든다: `video/remotion/src/episodes/<번호>-<주제>/`에 `Episode.tsx`(장면·타임라인·소리)와 `episode.css`를 쓰고, `src/Root.tsx`에 `<Composition id="<번호>-<주제>" ...>` 한 줄을 건다. `01-hz-eq-numbers-v2`를 본으로 삼는다. 편 폴더(`video/episodes/<번호>-<주제>/`)에는 기획자가 둔 `script.md`·`storyboard.html`과 나레이션이 있다. **편 폴더를 비우거나 지우지 않는다.** 기획서와 스토리보드는 커밋 전이라 거기에만 있다. 스토리보드의 HTML은 그대로 붙이지 못하고 JSX로 옮겨 쓴다(`class` → `className`, `style`은 객체)
+5. 장면을 짜고 검사한다(`video/remotion/`에서): `npm run check`(타입 오류 0), `npm run list`(편이 목록에 뜨고 길이가 기획과 맞는지). 안전 영역·색 대비·자막 읽는 시간을 재 주는 자동 검사는 없다(HyperFrames의 `check --safe-zone reels`에 해당하는 것이 Remotion에 없다). 6단계 정지 화면과 8단계 컨택트 시트에서 「화면 규칙」의 영역 표로 직접 확인한다
+6. 정지 화면을 보고 고친다: `npx remotion still <편> <스크래치 폴더>/<이름>.png --frame=<초 × 30>`(한 장에 약 2초). 렌더 전에 Claude가 이미지를 직접 읽는다. 장면마다 움직임 앞·가운데·뒤를 찍는다
 7. 렌더하고 마무리한다(저장소 루트에서):
    ```bash
-   (cd video/episodes/<편> && HYPERFRAMES_NO_TELEMETRY=1 npx -y hyperframes@0.10.34 render --resolution portrait-1440p --video-bitrate 16M --include-outside-files -o ../../out/<편>.raw.mp4)
+   (cd video/remotion && npm run render -- <편> ../out/<편>.raw.mp4)
    video/tools/finish.sh video/out/<편>.raw.mp4
    ```
-   1440×2560, 16 Mbps(약 90MB)로 크게 그려 올린다. 1080p 기본 품질(약 1.5 Mbps)은 인스타그램이 다시 압축하면 휴대폰에서도 흐려진다(2026-12-11 01편). `--include-outside-files`가 없으면 `shared/motion.js`가 렌더에서 빠진다(snapshot에서는 보여서 놓치기 쉽다)
+   1440×2560, 16 Mbps 지정으로 크게 그려 올린다. 1080p 기본 품질(약 1.5 Mbps)은 인스타그램이 다시 압축하면 휴대폰에서도 흐려진다(2026-12-11 01편). `npm run render`가 `--scale=1.3333333333333333`으로 1080×1920 화면을 4/3배로 그리고, 비트레이트와 색 공간 표기(bt709)는 `remotion.config.ts`에 있다. `--scale`을 `1.3333333`처럼 짧게 적으면 높이가 정수가 안 돼 렌더가 멈춘다. 01-v2(57초)가 36초에 렌더되고 약 30MB가 나온다(그림이 단순해 실제 비트레이트는 4 Mbps쯤이다). Remotion으로 만든 영상을 인스타그램에 올린 뒤의 화질은 아직 확인하지 못했다(02편 게시 때 01-v2와 견줘 본다)
 8. 컨택트 시트(`out/<편>.sheet.png`)를 보고, 장면이 넘어가는 순간이 비거나 깜빡이는지 확인한다. 그다음 사용자가 영상을 직접 보고 듣고 검수한다
 9. 커버(썸네일)를 만든다(「화면 규칙」의 커버 규칙, 스킬 `video-thumbnail`). 저장소 루트에서:
    ```bash
    video/tools/cover.sh <편>
    ```
-   `out/<편>.cover.png`(1080×1920)와 `out/<편>.cover.grid.png`(프로필 격자에 보이는 가운데 3:4만 잘라 줄인 미리보기)가 나온다. 둘 다 직접 열어 본다. `hyperframes snapshot`은 단일 HTML을 가로(1920×1080)로 찍으므로 쓰지 않는다. 저장소의 Playwright 브라우저는 버전이 안 맞아 뜨지 않을 수 있으니 스크립트는 설치된 Chrome을 쓴다. 게시할 때 이 이미지를 커버로 올린다(올린 뒤에도 휴대폰 인스타그램 앱의 릴스 `⋯` → 수정 → 커버 수정으로 바꿀 수 있다. 웹(instagram.com)의 수정 화면에는 커버 항목이 없어 브라우저로는 못 바꾼다, 2026-12-12 확인)
+   `out/<편>.cover.png`(1080×1920)와 `out/<편>.cover.grid.png`(프로필 격자에 보이는 가운데 3:4만 잘라 줄인 미리보기)가 나온다. 둘 다 직접 열어 본다. 스크립트는 편의 `Cover.tsx`(`Root.tsx`의 `<Still id="<편>-cover">`)를 `remotion still`로 찍는다. `Cover.tsx`가 없는 옛 편은 `cover.html`을 설치된 Chrome으로 찍는다. 게시할 때 이 이미지를 커버로 올린다(올린 뒤에도 휴대폰 인스타그램 앱의 릴스 `⋯` → 수정 → 커버 수정으로 바꿀 수 있다. 웹(instagram.com)의 수정 화면에는 커버 항목이 없어 브라우저로는 못 바꾼다, 2026-12-12 확인)
 10. 인스타그램에 올린다(2026-12-12 사용자 결정: 업로더 에이전트가 Aside로 등록한다. 스킬 `instagram-upload`). 올린 영상은 바꿀 수 없으므로 두 번에 나눠 한다
     - 준비: `video-uploader`가 파일(`out/<편>.mp4`, 커버), 캡션(기획서 「캡션」 절의 글 그대로), 로그인된 계정(`unmute_please_`), 프로필의 맨 위 릴스(같은 편이 이미 올라가 있지 않은지)를 확인하고 **게시 확인서**를 돌려준다. 인스타그램에는 아무것도 남기지 않는다
     - 게시: 사용자가 확인서를 보고 그 편을 올리라고 승인하면, 메인 세션이 그 말과 확인서의 「파일 값」, 「정할 것」에 대한 사용자의 답을 적어 `video-uploader`를 다시 부른다. Aside로 내용을 채우고(공유하기 전에서 멈춰 확인서와 맞춰 본다) 「공유하기」를 한 번 누른다. 사용자가 처음부터 「이 편 올려 줘」라고 했으면 그 말이 게시 승인이다. 그래도 준비에서 걸린 것이 있거나, 「정할 것」에 답이 없거나, 승인한 뒤 파일이 바뀌었으면 올리지 않고 확인서를 돌려준다
     - 새 릴스의 주소와 캡션 첫 줄을 확인한 뒤 상황판을 `posted`·`postedAt`·`instagramUrl`로 고치고 기획서 「캡션」 절에 게시 기록 한 줄을 남긴다. 올라갔는지 모르겠으면 다시 올리지 않고 프로필에서 먼저 확인한다. 사용자가 직접 올린 릴스는 업로더가 주소만 기록한다
     - AI 라벨을 켜고 올린다(2026-12-12 사용자 결정. 나레이션이 합성 음성이다). 웹 작성 화면에 그 항목이 없으면 올리지 않고 멈춘다
     - 비밀번호·인증 코드는 넣지 않는다. 로그인이 풀려 있으면 사용자가 Aside에서 직접 로그인한다. 광고·유료 파트너십·다른 앱 공유는 켜지 않는다
-    - 인스타그램 웹의 작성 화면은 아직 끝까지 해 보지 않았다(2026-12-12). 첫 게시 때 본 것으로 스킬 `instagram-upload`의 「아직 확인하지 못한 것」을 고친다
+    - 인스타그램 웹 작성 화면은 2026-12-12에 06편·04편으로 끝까지 해 봤다. 실제 화면은 스킬 `instagram-upload`의 「실제로 본 화면」에 적었다
+11. 유튜브에 쇼츠로 올린다(2026-12-12 사용자 결정: 인스타그램에 올리는 편은 유튜브에도 올린다. 스킬 `youtube-upload`). 채널은 `@unmute_please`(`UCRyJzzW_ZGE3CQ4e4jr2j4A`)이고 사진·배너·설명·키워드·업로드 기본값(교육, 한국어)은 2026-12-12에 넣었다
+    - 인스타그램에 올린 편(`posted`)만, 같은 파일 `out/<편>.mp4`로 올린다. 제목은 상황판의 `title`, 설명은 인스타그램 캡션과 같은 글이다
+    - 순서는 10단계와 같다(준비 → 게시 확인서 → 사용자 승인 → 채우기 → 「게시」). 게시 승인은 인스타그램과 따로 받는다
+    - 「AI 사용」 질문은 「예, AI가 사용되었습니다.」로 올린다(AI 라벨과 같은 결정). 수익 창출·광고·유료 프로모션은 켜지 않는다
+    - 유튜브는 광고를 붙일 수 있으므로 비상업 조건의 소리(Cambridge-MT 곡)가 들어간 영상은 올리지 않는다. 일레븐랩스로 만든 소리의 조건은 사용자가 확인했다(`shared/audio/README.md`)
+    - 올린 뒤 상황판의 `youtubeUrl`만 채운다. 유튜브 웹 업로드는 2026-12-12에 04편·06편으로 끝까지 해 봤다(실제 화면은 스킬 `youtube-upload`의 「실제로 본 화면」). 선택된 채널이 다르면 업로더가 `@unmute_please`로 바꾼다(2026-12-12 사용자 결정)
 
 ## 화면 규칙
 
@@ -157,12 +160,12 @@
   | 자막 | 1310~1450 | 두 줄. 가로는 120~960px에 가운데 정렬한다 |
   | 아래 데드존 | 1480~1920 | 아무것도 두지 않는다(계정 이름·캡션 자리) |
 
-  오른쪽 960~1080px에는 글자와 「뮤」의 얼굴을 두지 않는다(버튼 기둥). 그림의 가장자리가 걸치는 것은 된다. `hyperframes check --safe-zone reels`의 옛 기준(위 300 ~ 아래 1240)과 다르므로, 영역은 이 표로 snapshot에서 직접 확인한다
-- 테마는 `shared/theme.css` 변수를 쓰고 색을 새로 만들지 않는다. 지금 theme.css는 사이트가 「불빛」(`docs/prd.md` 10장)으로 바뀌기 전의 파란 강조 테마다(대역 색: 낮음 파랑 `--low`, 가운데 초록 `--mid`, 높음 주황 `--high`). 02편을 만들기 전에 「불빛」 색과 캐릭터 「뮤」에 맞춰 고친다(할 일). 고칠 것: 바탕(`--bg`)을 초록 `#0a7548`로, 바탕 위 글자를 흰색으로, `.wipe`·`.end-card`의 파랑(`--accent`), 아래에서 금지한 바탕 장식 `.bg .blob`·`.bg-waves`
-- 글자는 28px 이상, 본문은 50px 안팎. 색 대비 3:1 이상(check가 잰다)
+  오른쪽 960~1080px에는 글자와 「뮤」의 얼굴을 두지 않는다(버튼 기둥). 그림의 가장자리가 걸치는 것은 된다. 영역을 재 주는 자동 검사가 없으므로 이 표로 정지 화면(6단계)에서 직접 확인한다. 휴대폰 UI 자리는 `tools/phone-overlay.py`로 겹쳐 본다
+- 뼈대는 `remotion/src/shared/base.css`(화면 뿌리 `.ep`, 전환 띠 `.wipe`, 동심원 `.ring`)이고 편의 색·배치는 그 편의 `episode.css`에 쓴다. 색은 「불빛」(`docs/prd.md` 10장)과 아래 바탕 규칙을 따르고 새로 만들지 않는다. **`episode.css`의 규칙은 모두 편 뿌리 클래스 안에 둔다**(`.e02 { ... }`처럼 CSS 중첩). 한 번들에 모든 편의 CSS가 같이 실려서 `#title`·`.chip` 같은 이름이 편끼리 부딪친다. 02편은 초록 바탕이 처음이므로 01-v2의 `episode.css`(`#f9f9f9` 바탕, 먹색 글자, 노랑 형광펜)를 그대로 베끼지 않는다. 옛 `shared/theme.css`(파란 강조)는 01편의 기록이라 고치지 않는다
+- 글자는 28px 이상, 본문은 50px 안팎. 색 대비 3:1 이상(재 주는 자동 검사가 없다. 아래에 대비를 적어 둔 조합 말고 새 조합을 쓰면 직접 잰다)
 - 첫 프레임이 썸네일이다. 0초에 제목과 핵심 그림이 이미 보여야 한다
 - **커버(게시용 썸네일 이미지)는 초록 바탕으로 따로 만든다**(2026-12-12 사용자 결정). 프로필 격자에서 `#f9f9f9` 흰 바탕 커버가 묻혀 보이지 않았다. 02편부터는 영상 바탕도 같은 초록이다(아래 바탕 규칙)
-  - 편 폴더의 `cover.html`(1080×1920, 01-v2가 본)을 `video/tools/cover.sh`로 찍어 `out/<편>.cover.png`로 둔다(「새 편 만들기」 9단계)
+  - 편의 `Cover.tsx`·`cover.css`(1080×1920, 01-v2가 본. 그림 정의는 영상과 같은 것을 쓴다)를 `video/tools/cover.sh`로 찍어 `out/<편>.cover.png`로 둔다(「새 편 만들기」 9단계)
   - 바탕은 「불빛」 초록 `#0a7548` 단색 한 장. 라벨은 노랑 불빛 점 + 연초록 글자(`#cfeadd`, 40px·700), 질문은 흰 글자 118px·800·자간 -0.04em, 핵심 단어는 노란 글자(`#ffbe1a`). 노랑 형광펜 밑줄은 흰 글자와 겹쳐 읽기 어려우므로 커버에서는 쓰지 않는다
   - 그림은 1장면 그림을 흰 판(흰 면 + 1px 선)에 크게 넣고, 「뮤」를 오른쪽 아래에 둔다
   - 모든 내용을 프로필 격자에 보이는 가운데 3:4 구간(y 240~1680) 안에 둔다
@@ -173,7 +176,7 @@
   - 노랑 형광펜 밑줄은 흰 글자와 겹쳐 읽기 어려우므로 쓰지 않는다(커버와 같다)
   - 그림은 흰 판 위에 그린다. 판 안은 밝은 화면 규칙 그대로다(먹색 글자, 초록·빨강·노랑 불빛)
   - 초록 불빛은 초록 바탕에 묻히므로 흰 판 안에서만 쓴다. 바탕 위 라벨 점은 노랑(문제일 때 빨강)
-- **장식을 깔지 않는다.** 편 내내 바탕 한 장 그대로 둔다. 흐릿한 색 덩어리, 그라데이션, 흐르는 파형 줄, 장면마다 바탕색 바꾸기(`#bg`, `UP.background`)를 쓰지 않는다(2026-12-11 01-v2에서 사용자가 「배경이 진짜 별로」라고 해 뺐다). 까닭:
+- **장식을 깔지 않는다.** 편 내내 바탕 한 장 그대로 둔다. 흐릿한 색 덩어리, 그라데이션, 흐르는 파형 줄, 장면마다 바탕색 바꾸기(옛 `#bg`, `UP.background`. Remotion으로 옮기지 않았다)를 쓰지 않는다(2026-12-11 01-v2에서 사용자가 「배경이 진짜 별로」라고 해 뺐다). 까닭:
   - 바탕의 파형 줄이 정보인 파형(시험음 파형, EQ 곡선)과 모양이 같아서 무엇이 내용인지 흐려진다
   - 장면마다 바탕을 노랑·회색·빨강으로 바꾸면 색의 뜻(초록 = 지나감, 빨강 = 문제)이 깨지고, 회색 얼룩은 화면이 더러워 보인다. 바탕 초록은 편 내내 바뀌지 않는 「브랜드 색」이고, 뜻을 가진 불빛은 흰 판 안에 둔다
   - 흐릿한 덩어리와 그라데이션은 인스타그램이 다시 압축하면 띠·얼룩이 생기고, 움직이는 바탕은 시선을 뺏는다
@@ -182,19 +185,23 @@
   - 위 줄(y 244~276): 작은 불빛 점(16px) + 라벨 30px·700·연초록 `#cfeadd`. 점은 노랑, 문제일 때 빨강
   - 질문(y 288~352): 60px·800·흰색, 자간 -0.03em, 왼쪽 120px 정렬. 핵심 단어 하나를 노란 글자(`#ffbe1a`)로 쓴다(초록 바탕 전 01-v2는 먹색 글자 + 노랑 형광펜 밑줄이었다)
 - 판(패널)은 흰 면(1px 선 `#e0e0e0`) 또는 먹색 면 둘 중 하나로 만든다. 큰 그림자를 쓰지 않는다. 장면 구분은 판 안의 내용과 작은 불빛 색으로 한다
-- 장면 전환은 그냥 끊지 않는다. 주제가 바뀌는 곳은 먹색 띠 하나가 쓸고 지나가고(`UP.wipe`, 색은 먹색만), 같은 흐름이 이어지는 곳은 화면이 옆으로 밀려 넘어간다
+- 장면 전환은 그냥 끊지 않는다. 주제가 바뀌는 곳은 먹색 띠 하나가 쓸고 지나가고(`shared/motion.ts`의 `wipe`, 색은 먹색만), 같은 흐름이 이어지는 곳은 화면이 옆으로 밀려 넘어간다
 - 계속 남는 그림(01편의 주파수 지도)은 장면 밖에 하나 두고, 점이 움직여 진도를 보여 준다
-- 시험음이 나는 동안은 파형이 커지고 동심원이 퍼진다(`UP.rings`). 짧은 숫자는 바로 보여 준다(`UP.countUp`은 중간값이 스쳐 지나가므로 큰 수를 셀 때만)
+- 시험음이 나는 동안은 파형이 커지고 동심원이 퍼진다(`shared/motion.ts`의 `rings`). 짧은 숫자는 바로 보여 준다(세어 올리는 연출은 중간값이 스쳐 지나가므로 큰 수를 셀 때만 쓴다)
 - 실제 기기 UI·제조사 로고·스크린샷을 쓰지 않는다(루트 CLAUDE.md 「실제 기기 표기 규칙」)
 - 다른 계정의 영상은 주제와 구성만 참고한다. 문장·그림·연출을 베끼지 않는다
 
 ## 애니메이션 규칙
 
-- 모든 화면은 시각 t만으로 정해져야 한다. `Date.now`, `requestAnimationFrame`, `setTimeout`, 시드 없는 `Math.random`, 렌더 중 `fetch`를 쓰지 않는다
-- GSAP 루트 타임라인 하나를 `paused`로 만들어 `window.__timelines['main']`에 등록한다. 무한 반복(`repeat: -1`)을 쓰지 않는다
-- 파형처럼 매 프레임 바뀌는 그림은 GSAP 트윈의 `onUpdate`에서 SVG 경로를 다시 그린다(seek할 때도 불린다)
-- 시간이 있는 요소에는 `class="clip"`, `data-start`, `data-duration`을 붙인다. `<audio>`에는 `id`가 꼭 있어야 한다(없으면 렌더에서 소리가 빠진다)
-- 파일은 프로젝트 폴더 안에서만 부른다. `../`로 위 폴더를 부르면 렌더러가 못 찾는다. 공용 파일은 `shared` 링크로 부른다
+- 모든 화면은 프레임 번호만으로 정해져야 한다. Remotion은 프레임을 여러 탭에서 순서 없이 그린다. `Date.now`, `requestAnimationFrame`, `setTimeout`, 시드 없는 `Math.random`, 렌더 중 `fetch`, CSS `transition`·`animation`을 쓰지 않는다
+- 편 하나는 컴포넌트 하나(`Episode.tsx`)이고, `useGsapTimeline`(`@remotion/gsap`)으로 만든 타임라인 하나가 모든 장면을 움직인다. 시각은 초로 적고 장면 시작(`scenes[i].from / fps`)에서 잰다. 무한 반복(`repeat: -1`)을 쓰지 않는다
+- 장면 요소는 `<Clip scene={scenes[i]}>`(`shared/parts.tsx`)로 감싼다. 그 장면 시간에만 보이고 DOM에는 늘 있어서 타임라인이 처음부터 모든 요소를 잡는다. `<Sequence>`로 감싸면 요소가 떼였다 붙어 타임라인이 다시 만들어진다
+- `@remotion/gsap`은 프레임마다 값이 달라질 수 있는 것을 오류로 막는다(2026-12-12 시험). 막히는 것: 콜백(`onUpdate`·`onStart`·`onComplete`), 숫자 객체 트윈(`tl.to({v: 0}, ...)`), `timeline.call()`, 타임라인 밖 트윈(0초 `gsap.set`은 된다), `random()`. 되는 것: 선택자 대상의 `to`·`from`·`fromTo`·`set`, `stagger`, `yoyo`·`repeat`, `attr`, `snap`, `modifiers`
+- 파형·곡선·세는 숫자처럼 매 프레임 새로 그리는 것은 `onUpdate` 대신 컴포넌트에서 시각 `t = useCurrentFrame() / fps`의 식으로 계산해 JSX에 넣는다. `shared/motion.ts`의 `tween(t, 시작, 길이, from, to, ease)`가 GSAP ease 이름 그대로 값을 준다. 글자를 바꾸는 것도 `t`의 조건식으로 쓴다(01-v2의 파형·EQ 곡선·`#readout`)
+- React가 프레임마다 값을 바꾸는 속성(`d`, 글자, `style`의 값)을 GSAP으로 같이 움직이지 않는다. 한 속성은 한쪽만 맡는다
+- 소리는 `<Audio src={staticFile(...)} from={프레임} volume={...}>`(`@remotion/media`)로 깐다. 나레이션과 시험음은 `<Voices scenes={scenes}>`가 시간표대로 깐다
+- 파일은 `staticFile()`로 부른다(`public/` 기준: `episodes/<편>/assets/...`, `shared/...`). 사이트의 순수 함수(`src/audio/dsp/`)는 상대 경로로 바로 import해 실제 값으로 그릴 수 있다(2026-12-12 시험: `biquadResponseDb`로 HPF 응답 곡선, `@remotion/media-utils`의 `visualizeAudio`와 `binsToThirdOctave`로 소리에 반응하는 미터). 사이트의 React 컴포넌트(`ResponseGraph`)는 돌기는 하지만 크기·색이 사이트용이라 영상에 그대로 쓰지 않는다
+- 영상 뿌리는 `className="ep aa <편 클래스>"`다. `aa`는 macOS에서 글자가 굵게 보정되는 것을 끈다(`-webkit-font-smoothing: antialiased`, 옛 영상과 같은 굵기). 커버는 `aa` 없이 쓴다
 
 ## 나레이션
 
@@ -205,19 +212,19 @@
   - 01편은 이 결정 전에 Mina(`aiUUgjHa4mpHf6UenZuf`)로 만들었다
 - 말투는 해요체. 한 장면에 한두 문장. 한 편의 길이는 기획서를 따른다(기본 45~60초, `planning.md` 「한 편의 목표」)
 - 숫자와 영어는 읽는 대로 한글로 적는다: `1k` → 「일 케이」, `Hz` → 「헤르츠」, `EQ` → 「이큐」. 화면 자막에는 숫자·기호를 그대로 쓴다
-- 받은 파일: `creative_get_generations`의 `preview_url`을 `curl`로 `assets/voice/s<장면>.mp3`에 받는다. `ffprobe`로 길이를 재서 장면 시간을 정한다
+- 받은 파일: `creative_get_generations`의 `preview_url`을 `curl`로 편 폴더의 `assets/voice/s<장면>.mp3`에 받는다(`video/episodes/<편>/assets/voice/`). 길이는 렌더할 때 `timing.ts`가 잰다
 - 장면 길이 = 0.25초(앞 여유) + 나레이션 + (시험음이 있으면 0.2초 + 시험음) + 0.35초(뒤 여유)
-- 시간표는 손으로 고치지 않는다. 편 폴더의 `timing.json`(장면·나레이션·시험음 id)을 쓰고 `python3 video/tools/timing.py video/episodes/<편>`을 돌리면 `index.html`의 장면·자막·소리 시각이 채워진다. 장면 안 애니메이션은 `S('#s2') + 0.6`처럼 장면 시작에서 잰다(01편 참고)
+- 시간표는 손으로 적지 않는다. `Episode.tsx`의 `SCRIPT`(장면마다 나레이션·시험음 파일. 나레이션이 없는 장면은 `length`초)를 쓰면 `timeScenes`(`shared/timing.ts`, `<Composition calculateMetadata>`)가 렌더할 때 소리 길이를 재서 장면 시작·길이(프레임)와 영상 길이를 정한다. 장면 길이는 프레임으로 올림한다(옛 `timing.py`보다 장면마다 1프레임쯤 길다: 01-v2가 56.66초 → 56.93초). 전체 길이는 `npm run list`로 본다. 장면 안 애니메이션은 `S[1] + 0.6`처럼 장면 시작에서 잰다(01-v2 참고)
 
 ## 소리
 
 - 시험음은 ffmpeg로 만든다(`aevalsrc` 사인파, 앞뒤 페이드). 음원 파일을 내려받지 않는다
-- 시험음 크기는 귀가 덜 예민한 낮은 소리·높은 소리를 1 kHz보다 크게 맞춘다(`data-volume`)
+- 시험음 크기는 귀가 덜 예민한 낮은 소리·높은 소리를 1 kHz보다 크게 맞춘다(`SCRIPT`의 `toneVolume`)
 - 배경음악을 넣으면 출처와 이용 조건을 `script.md`와 `public/audio/SOURCES.md` 규칙대로 적는다
 - **배경음악과 효과음을 넣는다**(2026-12-12 사용자: 소리가 없어 밋밋하다). 크기 기준은 나레이션(약 -18 LUFS)이다
   - 배경음악: 밝은 장조, 90~110 BPM, 노래 없음(어두운 음악은 사용자가 뺐다). 장면에 넣지 않고 렌더 뒤 `finish.sh <raw> <음악>`이 넣는다. 나레이션보다 16 dB 작게(`MUSIC_DB`) 맞추고, 렌더 소리가 날 때마다 사이드체인으로 더 줄인다
-  - 효과음: 한 편에 6~10개. 질문 등장 톡, 주제 전환 휙, 스위치·슬라이더 딸깍, 고친 뒤·정리 딩. 파일은 나레이션 기준으로 미리 맞춰 둔다(딸깍 -24, 톡 -26, 딩 -27, 휙 -29 LUFS) 그래서 `data-volume`은 1로 둔다. 시험음 앞뒤 0.3초에는 넣지 않는다
-  - 공용 파일: 배경음악 `shared/audio/music/bed.mp3`, 효과음 `shared/audio/sfx/`(목록·출처·음량은 `shared/audio/README.md`). 새 편은 효과음을 `cp ../../shared/audio/sfx/*.mp3 assets/sfx/`로 복사해 쓰고(렌더가 편 폴더 안 파일을 가장 확실히 찾는다), 배경음악은 `finish.sh <raw> video/shared/audio/music/bed.mp3`로 넘긴다. 새로 만들면 크레딧이 드니 공용 파일을 먼저 쓴다
+  - 효과음: 한 편에 6~10개. 질문 등장 톡, 주제 전환 휙, 스위치·슬라이더 딸깍, 고친 뒤·정리 딩. 파일은 나레이션 기준으로 미리 맞춰 둔다(딸깍 -24, 톡 -26, 딩 -27, 휙 -29 LUFS) 그래서 `volume`을 주지 않는다. 시험음 앞뒤 0.3초에는 넣지 않는다
+  - 공용 파일: 배경음악 `shared/audio/music/bed.mp3`, 효과음 `shared/audio/sfx/`(목록·출처·음량은 `shared/audio/README.md`). 새 편은 효과음을 복사하지 않고 `staticFile('shared/audio/sfx/pop.mp3')`처럼 공용 파일을 바로 부르고, 배경음악은 `finish.sh <raw> video/shared/audio/music/bed.mp3`로 넘긴다. 새로 만들면 크레딧이 드니 공용 파일을 먼저 쓴다
   - 일레븐랩스로 만들 때 음악 한 곡(60초)이 크레딧 450, 효과음 하나가 8이다
 - 최종 음량은 `finish.sh`가 -14 LUFS, 트루피크 -1 dB로 맞춘다
 
@@ -228,3 +235,27 @@
 - **영상 속에 사이트 주소를 넣지 않는다.** 01편 끝 화면의 `unmute-please.vercel.app`은 같은 날 주소를 `sound.changyeon.dev`로 옮기면서 열리지 않는 주소가 됐다. 올린 영상은 고칠 수 없다. 끝 화면은 캐릭터와 계정 이름만, 주소는 캡션·프로필 링크에 둔다
 - **휴대폰 스피커로는 100 Hz 시험음이 거의 안 들린다.** 낮은 소리를 들려주는 장면에는 「이어폰으로 들어 보세요」를 띄운다
 - **음성은 한 번에 고른다.** Mina로 만든 뒤 Taehyung으로 다시 만들어 크레딧이 두 번(123 + 123) 들었다. 첫 장면 하나만 두 음성으로 들어 보고 고른 뒤 나머지를 만든다
+
+## 06편에서 배운 것 (2026-12-12)
+
+06편 「삐- 소리, 무엇부터 할까요?」를 Remotion으로 만들며 알게 된 것이다. 규칙이 아니라 측정값과 막힌 곳이다.
+
+- **나레이션은 예상보다 빨리 읽힌다.** 기획서는 공백 뺀 글자 수 ÷ 5로 약 76초를 잡았는데 실제는 68.2초였다(Taehyung·`eleven_v4`, 334자가 59.0초 = 1초에 약 5.7자). 스토리보드의 컷 시각은 그대로 쓰지 못하므로 `ffmpeg -af silencedetect=n=-35dB:d=0.18`로 문장 사이 쉼을 재서 장면 안 시각을 맞췄다
+- **`bed.mp3`(60초)보다 긴 편은 배경음악을 미리 이어 붙여 `finish.sh`에 넘긴다.** 그대로 넘기면 60초에서 음악이 끊긴다. 06편은 시험음 앞에서 끄고 다음 먹색 쓸기에서 처음부터 다시 틀어 이음매를 무음에 숨겼다: `ffmpeg -i bed.mp3 -i bed.mp3 -filter_complex "[0:a]atrim=0:23.25,afade=t=out:st=22.75:d=0.5[a];[1:a]atrim=0:43,afade=t=in:d=0.4,adelay=25350:all=1[b];[a][b]amix=inputs=2:normalize=0:duration=longest" -c:a pcm_s16le video/out/06-feedback-loop.bed.wav`
+- **컨택트 시트는 앞 54초만 담는다**(`finish.sh`의 `tile=9x6`). 54초를 넘는 편은 뒤쪽을 따로 찍어 본다: `ffmpeg -ss 54 -i <편>.mp4 -vf "fps=1,scale=180:-1,tile=9x2" -frames:v 1 <편>.sheet2.png`
+- **`tools/phone-overlay.py`는 Pillow가 있어야 돈다.** 이 Mac의 `python3`에는 없어서 06편은 휴대폰 UI 겹침을 보지 못했다(영역 표로만 확인했다)
+- **시각 `t`의 식으로 그린 그림과 GSAP을 나눠 쓰면 편하다.** 판 높이·화살표 굵기·도는 점·번호처럼 장면마다 상태가 바뀌는 고리 그림은 컴포넌트에서 `tween(t, …)`으로 계산하고, 타임라인은 쓸기·판 등장·뮤 반응만 맡겼다. 원 문자(①②③)는 Pretendard에서 작게 찍혀 자막에는 흰 동그라미 숫자를 따로 그렸다
+- **1 kHz 시험음은 `toneVolume` 0.22쯤이 나레이션보다 작다.** 세 계단(진폭 0.12·0.28·0.55)으로 만든 파일을 0.3으로 넣으니 가장 큰 계단이 나레이션 평균과 같아서 낮췄다
+- 렌더는 68초 영상이 1분 안쪽, 결과는 약 13MB였다(04편 편집과 같은 시각에 돌렸다)
+
+## 04편에서 배운 것 (2026-12-12)
+
+04편 「게인과 페이더, 무엇부터?」를 Remotion으로 만들며 알게 된 것이다. 규칙이 아니라 측정값과 막힌 곳이다. 나레이션 속도·컨택트 시트 54초는 「06편에서 배운 것」과 같았다(326자 57.7초, 예상 76초 → 실제 69.0초).
+
+- **`timeScenes`는 장면마다 시험음을 하나만 받는다.** 한 장면에 시험음이 둘이면(깨끗한 소리 → 찢어진 소리) 사이 쉼까지 넣어 파일 하나로 만든다(`clean-then-clipped.mp3` = 0.8초 + 쉼 0.2초 + 0.8초). 시험음은 나레이션 끝 0.2초 뒤에 시작하므로 화면의 글자는 `장면 시작 + 0.25 + 나레이션 길이 + 0.2`에 맞춘다
+- **잘린 사인파는 같은 LUFS로 맞춰도 나레이션보다 작게 둔다.** 440 Hz 깨끗한 소리와 4배 키워 자른 소리를 둘 다 -24 LUFS로 맞춰 `toneVolume` 없이 넣었다. 최종 파일에서 평균 -22 dB쯤으로 나레이션(평균 -17 dB)보다 5 dB쯤 작다. 「작게」는 여기서 10 dB 더 내렸다(-32 dB)
+- **`bed.mp3`의 끝맺음을 영상 끝에 맞추는 법.** 시험음 구간에서 음악을 끄고, 그 뒤에는 곡의 `60 − 남은 길이`초 자리부터 다시 틀면 곡이 영상 끝에서 스스로 끝난다(04편: 38.97초에 곡의 28.46초부터). 이음매는 시험음 무음 뒤에 숨는다. `concat`으로 다섯 토막(곡·무음·곡·무음·곡)을 이어 `video/out/04-gain-before-fader.bed.wav`를 만들어 `finish.sh`에 넘겼다
+- **`tools/phone-overlay.py`는 Homebrew 파이썬으로 돌린다.** `python3`(시스템)에는 Pillow가 없고 `/opt/homebrew/opt/python@3.14/bin/python3.14`에는 있다(12.1.1)
+- **zsh에서 ffmpeg 필터를 큰따옴표 안 `$변수:s=48000`처럼 쓰면 안 된다.** `:s`가 zsh의 변수 수정자로 읽혀 식이 깨지고 `aevalsrc`가 끝없이 썼다(5.8GB). 시험음 명령은 bash 스크립트 파일에 적고 `${변수}`로 감싸며, 쉼표가 든 식은 필터 안에서 작은따옴표로 싼다(`aevalsrc='max(-1,min(1,4*sin(2*PI*440*t)))':s=48000:d=0.8`). `timeout`과 `</dev/null`도 붙인다
+- **흰 판 위에 겹치는 동심원(`rings`)은 흰색이면 안 보인다.** 초록 바탕과 흰 판에 걸치는 고리는 먹색으로 그렸다
+- 계속 남는 그림(채널 판)의 자리·크기·손잡이 각도·미터 높이는 모두 시각 `t`의 식으로 계산하고(`kf(t, 처음 값, [[시각, 값, 걸리는 초], …])` 꼴의 작은 함수), 타임라인은 쓸기·카드·딱지 등장만 맡겼다. 렌더는 69초 영상이 1분 16초, 결과 23.7MB였다

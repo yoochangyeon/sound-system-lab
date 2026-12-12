@@ -1,0 +1,53 @@
+/* 04 화면. 규칙은 모두 편 뿌리 .e04 안에 둔다(한 번들에 모든 편의 CSS가 같이 실려 이름이 부딪친다).
+   바탕은 초록 #0a7548 한 장. 바탕 위 글자는 흰색·연초록 #cfeadd·노랑 #ffbe1a, 그림은 흰 판이나 먹색 판 위(video/CLAUDE.md 「화면 규칙」).
+   영역: 위 데드존 0~220 / 제목 240~360 / 주 그림 400~1280 / 자막 1310~1450 / 아래 데드존 1480~. 오른쪽 960~1080에는 글자와 뮤 얼굴을 두지 않는다 */
+.e04 {
+  & { background: #0a7548; color: #15171a; }
+  .abs { position: absolute; }
+  .panel { position: absolute; background: #fff; border: 1px solid #e0e0e0; border-radius: 40px; }
+  .ink { position: absolute; background: #15171a; color: #fff; border-radius: 28px; }
+  section.sc, .pan { position: absolute; inset: 0; }
+  svg { display: block; overflow: visible; }
+
+  /* 제목 A안: 노랑 불빛 점 + 연초록 라벨 + 흰 질문(핵심 단어 노란 글자) */
+  #title { position: absolute; left: 0; top: 0; width: 1080px; height: 380px; z-index: 30; }
+  #title .lab { position: absolute; left: 120px; top: 244px; height: 32px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; color: #cfeadd; }
+  #tdot { width: 16px; height: 16px; border-radius: 50%; background: #ffbe1a; }
+  #title .q { position: absolute; left: 120px; top: 288px; font-size: 60px; font-weight: 800; color: #fff; letter-spacing: -0.03em; white-space: nowrap; }
+  #title .u { color: #ffbe1a; }
+
+  /* 자막: 흰 글자 두 줄, 핵심 단어만 노란 글자 */
+  .caption { position: absolute; left: 120px; width: 840px; top: 1310px; height: 140px; display: flex; flex-direction: column; justify-content: center;
+    text-align: center; color: #fff; font-size: 50px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; z-index: 40; }
+  .caption mark { background: none; color: #ffbe1a; font-weight: 800; }
+
+  .mue { position: absolute; z-index: 12; }
+  .mue svg { width: 100%; height: 100%; }
+  .rings { position: absolute; width: 0; height: 0; z-index: 9; }
+  .rings .ring { width: 200px; height: 200px; margin: -100px 0 0 -100px; border-width: 7px; }
+
+  /* 흐름 그림: 마이크 판 → 채널 판 → 스피커 판. 편 내내 하나를 두고 조작부만 바꾼다 */
+  #rig { position: absolute; inset: 0; }
+  .obj { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; font-size: 32px; font-weight: 700; color: #55595f; }
+  .chip { overflow: hidden; }
+  /* 노란 딱지(물음표·번호·체크) */
+  .badge { position: absolute; width: 110px; height: 90px; border-radius: 45px; background: #ffbe1a; color: #15171a; border: 4px solid #15171a;
+    display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 900; z-index: 10; }
+  .card { display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 800; z-index: 11; white-space: nowrap; }
+  .card b { color: #ffbe1a; font-weight: 800; }
+  .pill { position: absolute; height: 84px; padding: 0 30px; border-radius: 42px; background: #fff; border: 4px solid #15171a; color: #15171a;
+    display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; white-space: nowrap; z-index: 10; }
+  .pill.red { border-color: #f0443c; color: #d92b23; }
+  .pill.yellow { background: #ffbe1a; }
+
+  /* 8: 큰 입력 미터 */
+  .mlab { position: absolute; left: 280px; font-weight: 800; white-space: nowrap; }
+
+  /* 10: 정리 카드 */
+  .sum { left: 90px; width: 900px; height: 260px; border-radius: 40px; }
+  .sum .num { position: absolute; left: 44px; top: 40px; width: 76px; height: 76px; border-radius: 50%; background: #ffbe1a; color: #15171a;
+    display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 900; }
+  .sum .big { position: absolute; left: 144px; top: 36px; font-size: 68px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+  .sum .small { position: absolute; left: 48px; top: 150px; font-size: 42px; font-weight: 700; color: #dcdcd8; white-space: nowrap; }
+  .sum svg { position: absolute; right: 90px; top: 55px; }
+}

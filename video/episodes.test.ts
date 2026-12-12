@@ -16,6 +16,7 @@ const PLAN_DONE = ['drafted', 'scripted', 'editing', 'rendered', 'ready']; // �
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const LESSON = /^src\/content\/lessons\/.+\.mdx$/;
 const REEL = /^https:\/\/www\.instagram\.com\/reel\/[\w-]+\/$/;
+const SHORT = /^https:\/\/www\.youtube\.com\/shorts\/[\w-]+$/;
 const episodeIds = episodes.map((e) => e.id);
 
 describe('video/episodes.json', () => {
@@ -26,8 +27,10 @@ describe('video/episodes.json', () => {
 
   it('릴스 주소는 겹치지 않는다', () => {
     // 같은 주소가 두 편에 적히면 한쪽은 올라가지 않은 편이다
-    const urls = episodes.map((e) => e.instagramUrl).filter(Boolean);
-    expect(new Set(urls).size).toBe(urls.length);
+    for (const key of ['instagramUrl', 'youtubeUrl']) {
+      const urls = episodes.map((e) => e[key]).filter(Boolean);
+      expect(new Set(urls).size, key).toBe(urls.length);
+    }
   });
 
   for (const e of episodes) {
@@ -52,7 +55,9 @@ describe('video/episodes.json', () => {
       else {
         expect(e.postedAt).toBeNull();
         expect(e.instagramUrl).toBeNull();
+        expect(e.youtubeUrl).toBeNull(); // 유튜브는 인스타그램에 올린 뒤에 올린다
       }
+      expect(e.youtubeUrl === null || SHORT.test(e.youtubeUrl as string), 'youtubeUrl').toBe(true);
       if (e.instagramUrl) expect(e.instagramUrl).toMatch(REEL);
       if (e.replaces) expect(episodeIds).toContain(e.replaces);
     });

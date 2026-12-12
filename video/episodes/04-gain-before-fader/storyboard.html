@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>스토리보드 · 04 게인과 페이더, 무엇부터?</title>
+<style>
+/* 릴스 스토리보드 틀. 원본은 .claude/skills/video-storyboard/storyboard-template.html이고,
+   편 폴더(video/episodes/<편>/storyboard.html)에 복사해 채운다. 이 <style>은 고치지 않는다.
+   화면 좌표는 영상과 같은 1080×1920이다. 틀이 1/4로 줄여 보여 준다. 영역은 video/CLAUDE.md 「화면 규칙」 표와 같다. */
+@font-face {
+  font-family: 'Pretendard Variable';
+  src: url('../../shared/fonts/PretendardVariable.woff2') format('woff2-variations');
+  font-weight: 45 920;
+  font-display: swap;
+}
+:root { --green: #0a7548; --ink: #15171a; --yellow: #ffbe1a; --mint: #cfeadd; --red: #f0443c; --line: #e0e0e0; --bg: #f9f9f9; --muted: #555b64; --faint: #666c75; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink); font: 14px/1.55 'Pretendard Variable', Pretendard, -apple-system, system-ui, 'Apple SD Gothic Neo', sans-serif; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: break-word; }
+.doc h1 { margin: 0 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+.doc p { margin: 0; color: var(--muted); }
+.plan { margin: 14px 0 8px; border-collapse: collapse; background: #fff; }
+.plan th, .plan td { padding: 6px 10px; text-align: left; vertical-align: top; border: 1px solid var(--line); }
+.plan th { font-size: 12px; color: var(--faint); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 20px; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
+.key i { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: 3px; }
+
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.cut { display: grid; gap: 10px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; break-inside: avoid; }
+.cut > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cut > header b { font-size: 15px; font-weight: 800; }
+.cut > header span { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cut dl { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 4px 8px; margin: 0; font-size: 13px; }
+.cut dt { color: var(--faint); }
+.cut dd { margin: 0; }
+
+/* 화면 한 장: 1080×1920을 1/4(270×480)로 줄인다 */
+.frame { position: relative; width: 270px; height: 480px; margin: 0 auto; overflow: hidden; background: var(--green); border-radius: 8px; }
+.canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform: scale(0.25); transform-origin: 0 0; color: #fff; }
+.canvas > * { position: absolute; }
+/* 안내선: 빗금 = 위·아래 데드존(0~220, 1480~1920), 점선 = 오른쪽 버튼 기둥(960~1080) */
+.canvas::before { content: ''; position: absolute; z-index: 5; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.24) 0 14px, rgba(0, 0, 0, 0.1) 14px 28px) top / 100% 220px no-repeat,
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.24) 0 14px, rgba(0, 0, 0, 0.1) 14px 28px) bottom / 100% 440px no-repeat; }
+.canvas::after { content: ''; position: absolute; z-index: 5; left: 960px; top: 220px; width: 120px; height: 1260px; pointer-events: none; border-left: 4px dashed rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.06); }
+
+/* 제목: 편 내내 위에 남는 질문. 자리는 고정이다(라벨 y 240, 질문 y 284) */
+.t-label { left: 120px; top: 240px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; line-height: 1.2; color: var(--mint); }
+.t-label::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--yellow); }
+.t-label.problem::before { background: var(--red); }
+.t-q { left: 120px; top: 284px; font-size: 60px; font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; white-space: nowrap; }
+/* 자막: 두 줄. 자리는 고정이다(y 1310~1450) */
+.sub { left: 120px; width: 840px; top: 1310px; height: 140px; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 50px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; }
+.canvas mark { background: none; color: var(--yellow); }
+/* 그림 자리: style에 left·top·width·height를 1080×1920 좌표로 준다. 주 그림 영역은 x 60~1020, y 400~1280 */
+.panel, .dark, .obj, .note { display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: 40px; font-weight: 700; line-height: 1.3; }
+.panel { align-items: flex-start; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 40px; }
+.dark { align-items: flex-start; color: #fff; background: var(--ink); border-radius: 40px; }
+.obj { color: var(--ink); background: rgba(255, 255, 255, 0.75); border: 5px dashed #8a8a8a; border-radius: 28px; }
+.note { color: #fff; font-size: 34px; font-weight: 600; border: 4px dashed rgba(255, 255, 255, 0.65); border-radius: 24px; }
+.dot { border-radius: 50%; background: #14c476; }
+.dot.red { background: var(--red); }
+.dot.yellow { background: var(--yellow); }
+img.mue { object-fit: contain; }
+</style>
+</head>
+<body>
+
+<header class="doc">
+  <h1>04 게인과 페이더, 무엇부터?</h1>
+  <p>스토리보드 · 예상 길이 약 76초 · 컷 28개 · 기획서 <code>script.md</code> · 작성 2026-12-12 · 채널 판·손잡이·밀대는 로고와 기종 없는 도식이다</p>
+  <table class="plan">
+    <thead><tr><th>막</th><th>장면</th><th>시간</th><th>이 막이 하는 일</th></tr></thead>
+    <tbody>
+      <tr><td>1 질문</td><td>s1</td><td>0~4.6초</td><td>현장 질문: 둘 중 무엇부터 올리나</td></tr>
+      <tr><td>2 게인</td><td>s2</td><td>4.6~13.6초</td><td>개념 1: 게인 = 들어오는 크기</td></tr>
+      <tr><td>3 페이더</td><td>s3</td><td>13.6~22.2초</td><td>개념 2: 페이더 = 내보내는 크기, 0 = 그대로</td></tr>
+      <tr><td>4 까닭</td><td>s4~s6</td><td>22.2~42.6초</td><td>게인이 작으면 잡음, 크면 찢어짐, 찢어진 소리는 페이더로 못 고친다(시험음)</td></tr>
+      <tr><td>5 순서(할 일)</td><td>s7~s9</td><td>42.6~67.0초</td><td>페이더 내려 두기 → 미터 보며 게인 → 페이더 올리기. 조작부가 움직인다</td></tr>
+      <tr><td>6 정리</td><td>s10</td><td>67.0~74.0초</td><td>처음 질문에 답: 게인 먼저, 페이더는 나중에</td></tr>
+      <tr><td>7 끝 화면</td><td>s11</td><td>74.0~76.0초</td><td>뮤와 계정 이름</td></tr>
+    </tbody>
+  </table>
+  <ul class="key">
+    <li><i style="background: repeating-linear-gradient(135deg, #0a5a38 0 3px, #0a7548 3px 6px)"></i>빗금: 데드존. 비운다</li>
+    <li><i style="background: #0a7548; border-right: 2px dashed #fff"></i>점선 오른쪽: 버튼 기둥. 글자와 뮤 얼굴을 두지 않는다</li>
+    <li><i style="background: #fff; border: 1px solid #cecece"></i>흰 판: 그림을 그리는 판</li>
+    <li><i style="background: #fff; border: 2px dashed #8a8a8a"></i>점선 상자: 물건 그림 자리</li>
+    <li><i style="background: #ffbe1a"></i>노란 글자: 핵심 단어</li>
+  </ul>
+</header>
+
+<main>
+  <section class="cut">
+    <header><b>컷 1</b><span>s1 · 0.0~1.6초 (전체 0.0~1.6)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 600px; height: 840px; font-size: 30px; color: #666c75">채널 판</div>
+      <div class="dark" style="left: 130px; top: 510px; width: 520px; height: 230px; align-items: center; font-size: 36px">게인 손잡이</div>
+      <div class="dark" style="left: 130px; top: 780px; width: 520px; height: 440px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 150px; top: 1120px; width: 480px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃, 빨간 불)" style="left: 710px; top: 960px; width: 230px; height: 217px">
+      <div class="sub"><span><mark>게인</mark>과 <mark>페이더</mark></span><span>무엇부터 올릴까요?</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>게인과 페이더, 둘 중에 무엇부터 올려야 할까요?</dd>
+      <dt>움직임</dt><dd>0.0 질문, 채널 판(위 게인 손잡이, 아래 페이더, 로고·기종 없음), 뮤가 이미 보인다(썸네일). 손잡이와 캡은 둘 다 맨 아래</dd>
+      <dt>소리</dt><dd>효과음 톡(0.0), 배경음악 시작</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 2</b><span>s1 · 1.6~4.6초 (전체 1.6~4.6)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 600px; height: 840px; font-size: 30px; color: #666c75">채널 판</div>
+      <div class="dark" style="left: 130px; top: 510px; width: 520px; height: 230px; align-items: center; font-size: 36px">게인 손잡이 (들썩)</div>
+      <div class="dark" style="left: 130px; top: 780px; width: 520px; height: 440px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 150px; top: 1090px; width: 480px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <div style="left: 560px; top: 540px; width: 110px; height: 90px; background: #ffbe1a; color: #15171a; border-radius: 45px; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800">?</div>
+      <div style="left: 560px; top: 1010px; width: 110px; height: 90px; background: #ffbe1a; color: #15171a; border-radius: 45px; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800">?</div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃, 빨간 불)" style="left: 710px; top: 960px; width: 230px; height: 217px">
+      <div class="sub"><span><mark>게인</mark>과 <mark>페이더</mark></span><span>무엇부터 올릴까요?</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>1.6 게인 손잡이가 살짝 돌았다 돌아오고 옆에 노란 물음표 → 2.6 페이더 캡이 살짝 올랐다 내려오고 물음표 → 3.4 뮤가 고개를 갸웃</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 3</b><span>s2 · 0.0~2.8초 (전체 4.6~7.4)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="obj" style="left: 60px; top: 640px; width: 200px; height: 460px; font-size: 34px">마이크 스탠드</div>
+      <div class="panel" style="left: 280px; top: 420px; width: 490px; height: 840px; font-size: 30px; color: #666c75">채널 판</div>
+      <div class="dark" style="left: 320px; top: 510px; width: 410px; height: 230px; align-items: center; font-size: 36px">게인 손잡이</div>
+      <div class="dark" style="left: 320px; top: 780px; width: 410px; height: 440px; font-size: 36px; opacity: 0.3">페이더</div>
+      <div class="panel" style="left: 340px; top: 1120px; width: 370px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px; opacity: 0.4">캡</div>
+      <div class="obj" style="left: 790px; top: 640px; width: 170px; height: 460px; font-size: 34px; opacity: 0.35">스피커</div>
+      <div class="note" style="left: 70px; top: 480px; width: 190px; height: 130px; font-size: 28px">작은 파형</div>
+      <div class="sub"><span><mark>게인</mark>: 들어오는 크기</span><span>작은 마이크 신호를 키워요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>게인은 마이크에서 믹서로 들어오는 소리의 크기예요. 아주 작은 마이크 신호를 맨 앞에서 키워 줘요.</dd>
+      <dt>움직임</dt><dd>0.0 판이 가운데로 줄어들며 왼쪽에 마이크 스탠드, 오른쪽에 스피커(흐리게)가 들어온다. 페이더는 흐려지고 게인 손잡이만 또렷 → 1.2 마이크에서 손잡이로 가는 선 위에 아주 작은 파형이 흐른다</dd>
+      <dt>소리</dt><dd>효과음 톡(0.0, 마이크 등장)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 4</b><span>s2 · 2.8~5.8초 (전체 7.4~10.4)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="obj" style="left: 60px; top: 640px; width: 200px; height: 460px; font-size: 34px">마이크 스탠드</div>
+      <div class="panel" style="left: 280px; top: 420px; width: 490px; height: 840px; font-size: 30px; color: #666c75">채널 판</div>
+      <div class="dark" style="left: 320px; top: 510px; width: 410px; height: 230px; align-items: center; font-size: 36px">게인 손잡이 (돌아감)</div>
+      <div class="dark" style="left: 320px; top: 780px; width: 410px; height: 440px; font-size: 36px; opacity: 0.3">페이더</div>
+      <div class="panel" style="left: 340px; top: 1120px; width: 370px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px; opacity: 0.4">캡</div>
+      <div class="obj" style="left: 790px; top: 640px; width: 170px; height: 460px; font-size: 34px; opacity: 0.35">스피커</div>
+      <div class="note" style="left: 70px; top: 480px; width: 190px; height: 130px; font-size: 28px">작은 파형</div>
+      <div class="dark" style="left: 300px; top: 1090px; width: 450px; height: 150px; align-items: center; font-size: 36px">게인 = 들어오는 크기</div>
+      <div class="sub"><span><mark>게인</mark>: 들어오는 크기</span><span>작은 마이크 신호를 키워요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>2.8 손잡이가 오른쪽으로 돌아간다 → 3.4 손잡이를 지난 파형이 커진다(들어가는 쪽은 작은 그대로) → 4.4 먹색 카드 「게인 = 들어오는 크기」</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 5</b><span>s2 · 5.8~9.0초 (전체 10.4~13.6)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="obj" style="left: 60px; top: 640px; width: 200px; height: 460px; font-size: 34px">마이크 스탠드</div>
+      <div class="panel" style="left: 280px; top: 420px; width: 490px; height: 840px; font-size: 30px; color: #666c75">채널 판</div>
+      <div class="dark" style="left: 320px; top: 510px; width: 310px; height: 230px; align-items: center; font-size: 36px">게인 손잡이</div>
+      <div class="dark" style="left: 320px; top: 780px; width: 310px; height: 440px; font-size: 36px; opacity: 0.3">페이더</div>
+      <div class="panel" style="left: 340px; top: 1120px; width: 270px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px; opacity: 0.4">캡</div>
+      <div class="dark" style="left: 660px; top: 510px; width: 70px; height: 710px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 668px; top: 518px; width: 54px; height: 85px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 668px; top: 865px; width: 54px; height: 347px; background: #14c476; border-radius: 10px"></div>
+      <div class="obj" style="left: 790px; top: 640px; width: 170px; height: 460px; font-size: 34px; opacity: 0.35">스피커</div>
+      <div class="note" style="left: 70px; top: 480px; width: 190px; height: 130px; font-size: 28px">작은 → 큰</div>
+      <div class="sub"><span><mark>게인</mark>: 들어오는 크기</span><span>작은 마이크 신호를 키워요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>5.8 카드가 걷히고 판 오른쪽에 입력 미터 막대가 나타난다 → 6.6 막대가 초록으로 가운데까지 차오른다(들어온 크기를 보여 준다) → 8.0 마이크 쪽 작은 파형과 손잡이 뒤 큰 파형이 나란히 한 번 반짝</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 6</b><span>s3 · 0.0~2.8초 (전체 13.6~16.4)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="obj" style="left: 60px; top: 640px; width: 200px; height: 460px; font-size: 34px; opacity: 0.35">마이크 스탠드</div>
+      <div class="panel" style="left: 280px; top: 420px; width: 490px; height: 840px; font-size: 30px; color: #666c75">채널 판</div>
+      <div class="dark" style="left: 320px; top: 510px; width: 310px; height: 230px; align-items: center; font-size: 36px; opacity: 0.3">게인 손잡이</div>
+      <div class="dark" style="left: 320px; top: 780px; width: 310px; height: 440px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 340px; top: 1120px; width: 270px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <div class="dark" style="left: 660px; top: 510px; width: 70px; height: 710px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 668px; top: 518px; width: 54px; height: 85px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 668px; top: 865px; width: 54px; height: 347px; background: #14c476; border-radius: 10px"></div>
+      <div class="obj" style="left: 790px; top: 640px; width: 170px; height: 460px; font-size: 34px">스피커</div>
+      <div class="sub"><span><mark>페이더</mark>: 내보내는 크기</span><span>0이면 들어온 그대로</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>페이더는 그 소리를 객석 스피커로 내보내는 크기예요. 영에 두면 들어온 크기 그대로 내보내요.</dd>
+      <dt>움직임</dt><dd>0.0 화면이 옆으로 밀리지 않고 강조만 아래로 내려간다: 게인 손잡이와 마이크가 흐려지고 페이더와 스피커가 또렷 → 1.2 페이더에서 스피커로 가는 선이 그어진다(아직 파형 없음)</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 7</b><span>s3 · 2.8~5.6초 (전체 16.4~19.2)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="obj" style="left: 60px; top: 640px; width: 200px; height: 460px; font-size: 34px; opacity: 0.35">마이크 스탠드</div>
+      <div class="panel" style="left: 280px; top: 420px; width: 490px; height: 840px; font-size: 30px; color: #666c75">채널 판</div>
+      <div class="dark" style="left: 320px; top: 510px; width: 310px; height: 230px; align-items: center; font-size: 36px; opacity: 0.3">게인 손잡이</div>
+      <div class="dark" style="left: 320px; top: 780px; width: 310px; height: 440px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 340px; top: 870px; width: 270px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <div class="dark" style="left: 660px; top: 510px; width: 70px; height: 710px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 668px; top: 518px; width: 54px; height: 85px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 668px; top: 865px; width: 54px; height: 347px; background: #14c476; border-radius: 10px"></div>
+      <div class="obj" style="left: 790px; top: 640px; width: 170px; height: 460px; font-size: 34px">스피커 (큰 소리 선)</div>
+      <div class="dark" style="left: 300px; top: 440px; width: 450px; height: 150px; align-items: center; font-size: 34px">페이더 = 내보내는 크기</div>
+      <div class="sub"><span><mark>페이더</mark>: 내보내는 크기</span><span>0이면 들어온 그대로</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>2.8 캡이 위로 올라가며 스피커 앞 소리 선이 커진다 → 4.0 캡이 내려가며 소리 선이 줄어든다. 입력 미터 막대는 그대로다(들어오는 크기는 안 바뀜) → 4.4 카드 「페이더 = 내보내는 크기」</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 8</b><span>s3 · 5.6~8.6초 (전체 19.2~22.2)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="obj" style="left: 60px; top: 640px; width: 200px; height: 460px; font-size: 34px; opacity: 0.35">마이크 스탠드</div>
+      <div class="panel" style="left: 280px; top: 420px; width: 490px; height: 840px; font-size: 30px; color: #666c75">채널 판</div>
+      <div class="dark" style="left: 320px; top: 510px; width: 310px; height: 230px; align-items: center; font-size: 36px; opacity: 0.3">게인 손잡이</div>
+      <div class="dark" style="left: 320px; top: 780px; width: 310px; height: 440px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 340px; top: 932px; width: 270px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <div class="dark" style="left: 660px; top: 510px; width: 70px; height: 710px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 668px; top: 518px; width: 54px; height: 85px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 668px; top: 865px; width: 54px; height: 347px; background: #14c476; border-radius: 10px"></div>
+      <div class="obj" style="left: 790px; top: 640px; width: 170px; height: 460px; font-size: 34px">스피커</div>
+      <div style="left: 60px; top: 1130px; width: 230px; height: 90px; background: #ffbe1a; color: #15171a; border-radius: 45px; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800">0 = 그대로</div>
+      <div class="sub"><span><mark>페이더</mark>: 내보내는 크기</span><span>0이면 들어온 그대로</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>5.6 캡이 눈금 0에 멈추고 0 눈금이 노랗게 켜진다 → 6.6 페이더 앞 파형과 뒤 파형이 같은 크기로 나란히 놓인다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code>, <code>src/content/lessons/w3/01-channel-strip.mdx</code>(메인 = 객석 쪽), <code>src/content/lessons/w1/03-speakers-amps.mdx</code>(메인 스피커)</dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 9</b><span>s4 · 0.0~2.8초 (전체 22.2~25.0)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="obj" style="left: 60px; top: 640px; width: 200px; height: 460px; font-size: 34px">마이크 스탠드</div>
+      <div class="panel" style="left: 280px; top: 420px; width: 490px; height: 840px; font-size: 30px; color: #666c75">채널 판</div>
+      <div class="dark" style="left: 320px; top: 510px; width: 310px; height: 230px; align-items: center; font-size: 36px">게인 조금</div>
+      <div class="dark" style="left: 320px; top: 780px; width: 310px; height: 440px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 340px; top: 1045px; width: 270px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <div class="dark" style="left: 660px; top: 510px; width: 70px; height: 710px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 668px; top: 518px; width: 54px; height: 85px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 668px; top: 1156px; width: 54px; height: 56px; background: #14c476; border-radius: 10px"></div>
+      <div class="obj" style="left: 790px; top: 640px; width: 170px; height: 460px; font-size: 34px">스피커 (작은 소리)</div>
+      <div class="sub"><span>게인이 작으면</span><span><mark>잡음</mark>도 같이 커져요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>게인이 너무 작으면 페이더로 키울 때 쉬익 하는 잡음도 같이 커져요.</dd>
+      <dt>움직임</dt><dd>0.0 먹색 띠가 쓸고 지나가고 라벨 점이 빨강으로. 게인 손잡이가 왼쪽 끝 가까이, 입력 미터는 바닥 한 칸 → 1.4 손잡이를 지난 파형이 아주 작고, 그 아래 가는 회색 잡음 줄이 깔려 있다</dd>
+      <dt>소리</dt><dd>효과음 휙(0.0)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 10</b><span>s4 · 2.8~6.2초 (전체 25.0~28.4)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="obj" style="left: 60px; top: 640px; width: 200px; height: 460px; font-size: 34px">마이크 스탠드</div>
+      <div class="panel" style="left: 280px; top: 420px; width: 490px; height: 840px; font-size: 30px; color: #666c75">채널 판</div>
+      <div class="dark" style="left: 320px; top: 510px; width: 310px; height: 230px; align-items: center; font-size: 36px">게인 조금</div>
+      <div class="dark" style="left: 320px; top: 780px; width: 310px; height: 440px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 340px; top: 870px; width: 270px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <div class="dark" style="left: 660px; top: 510px; width: 70px; height: 710px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 668px; top: 518px; width: 54px; height: 85px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 668px; top: 1156px; width: 54px; height: 56px; background: #14c476; border-radius: 10px"></div>
+      <div class="obj" style="left: 790px; top: 640px; width: 170px; height: 460px; font-size: 34px">스피커 (소리 + 잡음)</div>
+      <div class="note" style="left: 770px; top: 470px; width: 190px; height: 130px; border-color: #f0443c; font-size: 40px">쉬익</div>
+      <div class="sub"><span>게인이 작으면</span><span><mark>잡음</mark>도 같이 커져요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>2.8 페이더 캡이 맨 위까지 올라간다 → 3.6 스피커 앞 파형이 커지는데 회색 잡음 줄도 같은 비율로 굵어진다 → 4.6 스피커 위 「쉬익」 표시. 입력 미터는 여전히 바닥</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 11</b><span>s5 · 0.0~2.8초 (전체 28.4~31.2)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="panel" style="left: 60px; top: 440px; width: 330px; height: 800px; font-size: 30px; color: #666c75">채널</div>
+      <div class="dark" style="left: 100px; top: 530px; width: 150px; height: 230px; align-items: center; font-size: 36px">게인 (올리는 중)</div>
+      <div class="dark" style="left: 100px; top: 800px; width: 150px; height: 400px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 120px; top: 942px; width: 110px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <div class="dark" style="left: 280px; top: 530px; width: 70px; height: 670px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 288px; top: 538px; width: 54px; height: 80px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 288px; top: 669px; width: 54px; height: 523px; background: #ffbe1a; border-radius: 10px"></div>
+      <div class="panel" style="left: 410px; top: 480px; width: 610px; height: 640px; padding: 150px 80px 16px 30px; font-size: 36px">파형 판: 둥근 파형이 점점 커진다</div>
+      <div style="left: 430px; top: 590px; width: 570px; height: 6px; background: #cecece"></div>
+      <div style="left: 440px; top: 530px; width: 300px; height: 50px; color: #15171a; font-size: 30px; font-weight: 700">천장 0 dBFS</div>
+      <div class="sub"><span>게인이 크면</span><span>천장을 넘어 <mark>찢어져요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>반대로 게인이 너무 크면 소리가 천장을 넘어서 지직 하고 찢어져요.</dd>
+      <dt>움직임</dt><dd>0.0 판이 왼쪽으로 좁아지고 오른쪽에 파형 판이 열린다(위쪽에 천장 선 0 dBFS) → 0.8 게인 손잡이가 끝까지 돌아가며 파형이 커지고 입력 미터가 노랑까지 차오른다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 12</b><span>s5 · 2.8~6.0초 (전체 31.2~34.4)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="panel" style="left: 60px; top: 440px; width: 330px; height: 800px; font-size: 30px; color: #666c75">채널</div>
+      <div class="dark" style="left: 100px; top: 530px; width: 150px; height: 230px; align-items: center; font-size: 36px">게인 끝까지</div>
+      <div class="dark" style="left: 100px; top: 800px; width: 150px; height: 400px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 120px; top: 942px; width: 110px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <div class="dark" style="left: 280px; top: 530px; width: 70px; height: 670px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 288px; top: 538px; width: 54px; height: 80px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 288px; top: 538px; width: 54px; height: 654px; background: #f0443c; border-radius: 10px"></div>
+      <div class="panel" style="left: 410px; top: 480px; width: 610px; height: 640px; padding: 150px 80px 16px 30px; font-size: 36px">파형 판: 꼭대기가 천장에서 잘린 파형 (잘린 곳 빨강)</div>
+      <div style="left: 430px; top: 590px; width: 570px; height: 6px; background: #f0443c"></div>
+      <div style="left: 440px; top: 530px; width: 300px; height: 50px; color: #15171a; font-size: 30px; font-weight: 700">천장 0 dBFS</div>
+      <div class="note" style="left: 700px; top: 1140px; width: 250px; height: 110px; border-color: #f0443c; font-size: 40px">지직</div>
+      <div class="sub"><span>게인이 크면</span><span>천장을 넘어 <mark>찢어져요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>2.8 파형 꼭대기가 천장 선에 닿아 평평하게 잘린다. 천장 선과 잘린 곳이 빨강, 입력 미터가 맨 위 빨간 칸까지 → 4.4 「지직」 표시</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 13</b><span>s5 · 6.0~8.0초 (전체 34.4~36.4)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="panel" style="left: 60px; top: 440px; width: 330px; height: 800px; font-size: 30px; color: #666c75">채널</div>
+      <div class="dark" style="left: 100px; top: 530px; width: 150px; height: 230px; align-items: center; font-size: 36px">게인 끝까지</div>
+      <div class="dark" style="left: 100px; top: 800px; width: 150px; height: 400px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 120px; top: 942px; width: 110px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <div class="dark" style="left: 280px; top: 530px; width: 70px; height: 670px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 288px; top: 538px; width: 54px; height: 80px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 288px; top: 538px; width: 54px; height: 654px; background: #f0443c; border-radius: 10px"></div>
+      <div class="panel" style="left: 410px; top: 480px; width: 610px; height: 640px; padding: 150px 80px 16px 30px; font-size: 36px">시험음: 둥근 파형(깨끗) → 잘린 파형(찢어짐)</div>
+      <div style="left: 430px; top: 590px; width: 570px; height: 6px; background: #f0443c"></div>
+      <div style="left: 440px; top: 530px; width: 300px; height: 50px; color: #15171a; font-size: 30px; font-weight: 700">천장 0 dBFS</div>
+      <div class="note" style="left: 430px; top: 1140px; width: 520px; height: 110px; font-size: 34px">깨끗한 소리 → 찢어진 소리</div>
+      <div class="sub"><span>게인이 크면</span><span>천장을 넘어 <mark>찢어져요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>(나레이션 끝, 시험음)</dd>
+      <dt>움직임</dt><dd>6.0 파형이 둥근 모양으로 돌아가고 「깨끗한 소리」 0.8초(동심원) → 7.0 다시 잘린 모양으로 바뀌고 「찢어진 소리」 0.8초(빨간 동심원)</dd>
+      <dt>소리</dt><dd>시험음 깨끗한 440 Hz 0.8초(6.05) → 찢어진 440 Hz 0.8초(7.05). 효과음 없음, 배경음악 끔</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 14</b><span>s6 · 0.0~3.0초 (전체 36.4~39.4)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="panel" style="left: 60px; top: 440px; width: 330px; height: 800px; font-size: 30px; color: #666c75">채널</div>
+      <div class="dark" style="left: 100px; top: 530px; width: 150px; height: 230px; align-items: center; font-size: 36px">게인 끝까지</div>
+      <div class="dark" style="left: 100px; top: 800px; width: 150px; height: 400px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 120px; top: 1058px; width: 110px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <div class="dark" style="left: 280px; top: 530px; width: 70px; height: 670px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 288px; top: 538px; width: 54px; height: 80px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 288px; top: 538px; width: 54px; height: 654px; background: #f0443c; border-radius: 10px"></div>
+      <div class="panel" style="left: 410px; top: 480px; width: 610px; height: 640px; padding: 150px 80px 16px 30px; font-size: 36px">파형 판: 잘린 모양 그대로 작아진 파형</div>
+      <div style="left: 430px; top: 590px; width: 570px; height: 6px; background: #f0443c"></div>
+      <div style="left: 440px; top: 530px; width: 300px; height: 50px; color: #15171a; font-size: 30px; font-weight: 700">천장 0 dBFS</div>
+      <div class="sub"><span>찢어진 소리는 페이더를</span><span>내려도 <mark>그대로</mark>예요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>한 번 찢어진 소리는 페이더를 내려도 돌아오지 않아요.</dd>
+      <dt>움직임</dt><dd>0.0 페이더 캡이 아래로 내려간다 → 1.0 잘린 파형이 평평한 꼭대기 그대로 세로로만 줄어든다. 천장 선에서는 멀어졌지만 꼭대기는 여전히 평평</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 15</b><span>s6 · 3.0~6.2초 (전체 39.4~42.6)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="panel" style="left: 60px; top: 440px; width: 330px; height: 800px; font-size: 30px; color: #666c75">채널</div>
+      <div class="dark" style="left: 100px; top: 530px; width: 150px; height: 230px; align-items: center; font-size: 36px">게인 끝까지</div>
+      <div class="dark" style="left: 100px; top: 800px; width: 150px; height: 400px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 120px; top: 1058px; width: 110px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <div class="dark" style="left: 280px; top: 530px; width: 70px; height: 670px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 288px; top: 538px; width: 54px; height: 80px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 288px; top: 538px; width: 54px; height: 654px; background: #f0443c; border-radius: 10px"></div>
+      <div class="panel" style="left: 410px; top: 480px; width: 610px; height: 640px; padding: 150px 80px 16px 30px; font-size: 36px">파형 판: 작은 잘린 파형, 평평한 꼭대기마다 빨간 점</div>
+      <div style="left: 430px; top: 590px; width: 570px; height: 6px; background: #f0443c"></div>
+      <div style="left: 440px; top: 530px; width: 300px; height: 50px; color: #15171a; font-size: 30px; font-weight: 700">천장 0 dBFS</div>
+      <div class="dot red" style="left: 560px; top: 760px; width: 40px; height: 40px"></div>
+      <div class="dot red" style="left: 760px; top: 760px; width: 40px; height: 40px"></div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃, 빨간 불)" style="left: 700px; top: 1040px; width: 220px; height: 207px">
+      <div class="sub"><span>찢어진 소리는 페이더를</span><span>내려도 <mark>그대로</mark>예요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>3.0 평평한 꼭대기마다 빨간 점이 찍힌다 → 3.8 뮤가 빨간 불로 찡그린다 → 5.0 시험음 동안 작은 빨간 동심원</dd>
+      <dt>소리</dt><dd>시험음 찢어진 440 Hz를 작게 0.8초(5.05). 효과음 없음, 배경음악 끔</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 16</b><span>s7 · 0.0~2.4초 (전체 42.6~45.0)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="obj" style="left: 60px; top: 640px; width: 200px; height: 460px; font-size: 34px">마이크 스탠드</div>
+      <div class="panel" style="left: 280px; top: 420px; width: 490px; height: 840px; font-size: 30px; color: #666c75">채널 판</div>
+      <div class="dark" style="left: 320px; top: 510px; width: 310px; height: 230px; align-items: center; font-size: 36px">게인 손잡이</div>
+      <div class="dark" style="left: 320px; top: 780px; width: 310px; height: 440px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 340px; top: 970px; width: 270px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <div class="dark" style="left: 660px; top: 510px; width: 70px; height: 710px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 668px; top: 518px; width: 54px; height: 85px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div class="obj" style="left: 790px; top: 640px; width: 170px; height: 460px; font-size: 34px">스피커</div>
+      <div style="left: 300px; top: 440px; width: 110px; height: 90px; background: #ffbe1a; color: #15171a; border-radius: 45px; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800">1</div>
+      <div style="left: 300px; top: 1150px; width: 110px; height: 90px; background: #ffbe1a; color: #15171a; border-radius: 45px; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800">2</div>
+      <div class="sub"><span>그래서 <mark>게인이 먼저</mark></span><span>페이더는 내려 두세요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>그래서 게인이 먼저예요. 페이더를 내려 두고, 가장 큰 소리를 내 달라고 부탁하세요.</dd>
+      <dt>움직임</dt><dd>0.0 먹색 띠가 쓸고 지나가고 라벨 점이 노랑으로. 흐름 그림(마이크 → 채널 판 → 스피커)이 돌아온다 → 0.8 게인 손잡이 옆에 노란 번호 1, 페이더 옆에 번호 2가 차례로 붙는다</dd>
+      <dt>소리</dt><dd>효과음 휙(0.0)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 17</b><span>s7 · 2.4~5.0초 (전체 45.0~47.6)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="obj" style="left: 60px; top: 640px; width: 200px; height: 460px; font-size: 34px">마이크 스탠드</div>
+      <div class="panel" style="left: 280px; top: 420px; width: 490px; height: 840px; font-size: 30px; color: #666c75">채널 판</div>
+      <div class="dark" style="left: 320px; top: 510px; width: 310px; height: 230px; align-items: center; font-size: 36px">게인 손잡이</div>
+      <div class="dark" style="left: 320px; top: 780px; width: 310px; height: 440px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 340px; top: 1120px; width: 270px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <div class="dark" style="left: 660px; top: 510px; width: 70px; height: 710px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 668px; top: 518px; width: 54px; height: 85px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div class="obj" style="left: 790px; top: 640px; width: 170px; height: 460px; font-size: 34px">스피커 (조용)</div>
+      <div style="left: 300px; top: 440px; width: 110px; height: 90px; background: #ffbe1a; color: #15171a; border-radius: 45px; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800">1</div>
+      <div style="left: 300px; top: 1150px; width: 110px; height: 90px; background: #ffbe1a; color: #15171a; border-radius: 45px; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800">2</div>
+      <div class="sub"><span>그래서 <mark>게인이 먼저</mark></span><span>페이더는 내려 두세요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>2.4 페이더 캡이 맨 아래로 내려간다 → 3.2 스피커 앞 소리 선이 사라진다</dd>
+      <dt>소리</dt><dd>효과음 딸깍(2.4)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 18</b><span>s7 · 5.0~7.8초 (전체 47.6~50.4)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="obj" style="left: 60px; top: 640px; width: 200px; height: 460px; font-size: 34px">마이크 스탠드 + 큰 소리 동심원</div>
+      <div class="panel" style="left: 280px; top: 420px; width: 490px; height: 840px; font-size: 30px; color: #666c75">채널 판</div>
+      <div class="dark" style="left: 320px; top: 510px; width: 310px; height: 230px; align-items: center; font-size: 36px">게인 손잡이</div>
+      <div class="dark" style="left: 320px; top: 780px; width: 310px; height: 440px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 340px; top: 1120px; width: 270px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <div class="dark" style="left: 660px; top: 510px; width: 70px; height: 710px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 668px; top: 518px; width: 54px; height: 85px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 668px; top: 1108px; width: 54px; height: 104px; background: #14c476; border-radius: 10px"></div>
+      <div class="obj" style="left: 790px; top: 640px; width: 170px; height: 460px; font-size: 34px; opacity: 0.35">스피커 (조용)</div>
+      <div class="note" style="left: 60px; top: 460px; width: 200px; height: 150px; font-size: 32px">가장 크게!</div>
+      <div style="left: 300px; top: 440px; width: 110px; height: 90px; background: #ffbe1a; color: #15171a; border-radius: 45px; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800">1</div>
+      <div class="sub"><span>그래서 <mark>게인이 먼저</mark></span><span>페이더는 내려 두세요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>5.0 마이크 스탠드 둘레로 큰 동심원이 퍼지고 위에 「가장 크게!」 말풍선 → 6.2 입력 미터 바닥이 살짝 움직인다(아직 게인은 그대로)</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 19</b><span>s8 · 0.0~2.8초 (전체 50.4~53.2)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="dark" style="left: 60px; top: 480px; width: 310px; height: 400px; align-items: center; font-size: 36px">게인 손잡이</div>
+      <div class="obj" style="left: 60px; top: 920px; width: 310px; height: 340px; font-size: 32px">마이크 스탠드 + 큰 소리</div>
+      <div class="panel" style="left: 400px; top: 420px; width: 600px; height: 860px; font-size: 30px; color: #666c75">입력 미터</div>
+      <div class="dark" style="left: 470px; top: 500px; width: 170px; height: 740px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 478px; top: 508px; width: 154px; height: 89px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 478px; top: 1189px; width: 154px; height: 43px; background: #14c476; border-radius: 10px"></div>
+      <div class="sub"><span>평소 소리는 <mark>−18 근처</mark></span><span>빨간 칸에 닿지 않게</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>입력 미터를 보면서 게인을 천천히 올려요. 평소 소리는 마이너스 십팔 근처에 두고, 가장 큰 순간에도 빨간 칸에 닿지 않게 맞춰요.</dd>
+      <dt>움직임</dt><dd>0.0 입력 미터가 화면 가운데로 크게 들어온다(아래 초록, 위로 노랑, 맨 위 빨강). 왼쪽 위에 게인 손잡이, 아래에 마이크. 막대는 바닥</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 20</b><span>s8 · 2.8~5.6초 (전체 53.2~56.0)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="dark" style="left: 60px; top: 480px; width: 310px; height: 400px; align-items: center; font-size: 36px">게인 손잡이 (천천히 돌아감)</div>
+      <div class="obj" style="left: 60px; top: 920px; width: 310px; height: 340px; font-size: 32px">마이크 스탠드 + 큰 소리</div>
+      <div class="panel" style="left: 400px; top: 420px; width: 600px; height: 860px; font-size: 30px; color: #666c75">입력 미터</div>
+      <div class="dark" style="left: 470px; top: 500px; width: 170px; height: 740px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 478px; top: 508px; width: 154px; height: 89px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 478px; top: 986px; width: 154px; height: 246px; background: #14c476; border-radius: 10px"></div>
+      <div class="sub"><span>평소 소리는 <mark>−18 근처</mark></span><span>빨간 칸에 닿지 않게</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>2.8 게인 손잡이가 천천히 오른쪽으로 돌아간다 → 3.2 막대가 초록으로 차오른다(소리에 맞춰 출렁)</dd>
+      <dt>소리</dt><dd>효과음 딸깍(2.8)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 21</b><span>s8 · 5.6~8.4초 (전체 56.0~58.8)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="dark" style="left: 60px; top: 480px; width: 310px; height: 400px; align-items: center; font-size: 36px">게인 손잡이 (멈춤)</div>
+      <div class="obj" style="left: 60px; top: 920px; width: 310px; height: 340px; font-size: 32px">마이크 스탠드 + 큰 소리</div>
+      <div class="panel" style="left: 400px; top: 420px; width: 600px; height: 860px; font-size: 30px; color: #666c75">입력 미터</div>
+      <div class="dark" style="left: 470px; top: 500px; width: 170px; height: 740px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 478px; top: 508px; width: 154px; height: 89px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 478px; top: 870px; width: 154px; height: 362px; background: #14c476; border-radius: 10px"></div>
+      <div style="left: 450px; top: 880px; width: 300px; height: 6px; background: #ffbe1a"></div>
+      <div style="left: 670px; top: 830px; width: 270px; height: 90px; color: #15171a; font-size: 44px; font-weight: 800; display: flex; align-items: center">−18 근처</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본, 초록 불)" style="left: 700px; top: 1040px; width: 200px; height: 189px">
+      <div class="sub"><span>평소 소리는 <mark>−18 근처</mark></span><span>빨간 칸에 닿지 않게</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>5.6 눈금 −18 자리에 노란 선과 「−18 근처」 글자 → 6.4 막대가 그 선 언저리에서 출렁이고 손잡이가 멈춘다. 뮤가 미터를 올려다본다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 22</b><span>s8 · 8.4~11.4초 (전체 58.8~61.8)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="dark" style="left: 60px; top: 480px; width: 310px; height: 400px; align-items: center; font-size: 36px">게인 손잡이 (멈춤)</div>
+      <div class="obj" style="left: 60px; top: 920px; width: 310px; height: 340px; font-size: 32px">마이크 스탠드 + 큰 소리</div>
+      <div class="panel" style="left: 400px; top: 420px; width: 600px; height: 860px; font-size: 30px; color: #666c75">입력 미터</div>
+      <div class="dark" style="left: 470px; top: 500px; width: 170px; height: 740px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 478px; top: 508px; width: 154px; height: 89px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 478px; top: 653px; width: 154px; height: 579px; background: #ffbe1a; border-radius: 10px"></div>
+      <div style="left: 450px; top: 880px; width: 300px; height: 6px; background: #ffbe1a"></div>
+      <div style="left: 670px; top: 830px; width: 270px; height: 90px; color: #15171a; font-size: 44px; font-weight: 800; display: flex; align-items: center">−18 근처</div>
+      <div style="left: 670px; top: 510px; width: 270px; height: 80px; color: #f0443c; font-size: 36px; font-weight: 800; display: flex; align-items: center">빨간 칸</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본, 초록 불)" style="left: 700px; top: 1040px; width: 200px; height: 189px">
+      <div class="sub"><span>평소 소리는 <mark>−18 근처</mark></span><span>빨간 칸에 닿지 않게</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>8.4 마이크 동심원이 가장 커지는 순간 막대가 노랑까지 튀어 오른다 → 9.2 맨 위 빨간 칸에 「빨간 칸」 글자와 테두리, 막대는 그 아래에서 멈췄다가 내려온다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 23</b><span>s9 · 0.0~2.6초 (전체 61.8~64.4)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="obj" style="left: 60px; top: 640px; width: 200px; height: 460px; font-size: 34px">마이크 스탠드</div>
+      <div class="panel" style="left: 280px; top: 420px; width: 490px; height: 840px; font-size: 30px; color: #666c75">채널 판</div>
+      <div class="dark" style="left: 320px; top: 510px; width: 310px; height: 230px; align-items: center; font-size: 36px">게인 손잡이</div>
+      <div class="dark" style="left: 320px; top: 780px; width: 310px; height: 440px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 340px; top: 1020px; width: 270px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <div class="dark" style="left: 660px; top: 510px; width: 70px; height: 710px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 668px; top: 518px; width: 54px; height: 85px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 668px; top: 865px; width: 54px; height: 347px; background: #14c476; border-radius: 10px"></div>
+      <div class="obj" style="left: 790px; top: 640px; width: 170px; height: 460px; font-size: 34px">스피커 (소리 선 커짐)</div>
+      <div style="left: 300px; top: 440px; width: 110px; height: 90px; background: #14c476; color: #15171a; border-radius: 45px; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800">✓</div>
+      <div style="left: 300px; top: 1150px; width: 110px; height: 90px; background: #ffbe1a; color: #15171a; border-radius: 45px; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800">2</div>
+      <div class="sub"><span>게인을 맞춘 다음</span><span><mark>페이더</mark>를 올려요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>게인을 다 맞춘 다음에 페이더를 올려서 크기를 정해요.</dd>
+      <dt>움직임</dt><dd>0.0 흐름 그림으로 돌아온다. 게인 손잡이 옆 번호 1이 초록 체크로 바뀌어 있다 → 0.8 페이더 캡이 맨 아래에서 올라가고 스피커 앞 소리 선이 따라 커진다</dd>
+      <dt>소리</dt><dd>효과음 딸깍(0.8)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 24</b><span>s9 · 2.6~5.2초 (전체 64.4~67.0)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="obj" style="left: 60px; top: 640px; width: 200px; height: 460px; font-size: 34px; opacity: 0.35">마이크 스탠드</div>
+      <div class="panel" style="left: 280px; top: 420px; width: 490px; height: 840px; font-size: 30px; color: #666c75">채널 판</div>
+      <div class="dark" style="left: 320px; top: 510px; width: 310px; height: 230px; align-items: center; font-size: 36px">게인 손잡이</div>
+      <div class="dark" style="left: 320px; top: 780px; width: 310px; height: 440px; font-size: 36px">페이더</div>
+      <div class="panel" style="left: 340px; top: 932px; width: 270px; height: 70px; padding: 8px; font-size: 30px; border-radius: 16px">캡</div>
+      <div class="dark" style="left: 660px; top: 510px; width: 70px; height: 710px; padding: 0; border-radius: 16px"></div>
+      <div style="left: 668px; top: 518px; width: 54px; height: 85px; background: #f0443c; opacity: 0.35; border-radius: 10px"></div>
+      <div style="left: 668px; top: 865px; width: 54px; height: 347px; background: #14c476; border-radius: 10px"></div>
+      <div class="obj" style="left: 790px; top: 640px; width: 170px; height: 460px; font-size: 34px">스피커 (초록 소리 선)</div>
+      <div style="left: 300px; top: 440px; width: 110px; height: 90px; background: #14c476; color: #15171a; border-radius: 45px; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800">✓</div>
+      <div style="left: 300px; top: 1150px; width: 110px; height: 90px; background: #14c476; color: #15171a; border-radius: 45px; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800">✓</div>
+      <img class="mue" src="../../shared/character/mue-joy.svg" alt="뮤(웃음)" style="left: 60px; top: 1040px; width: 210px; height: 198px">
+      <div class="sub"><span>게인을 맞춘 다음</span><span><mark>페이더</mark>를 올려요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>2.6 캡이 0 눈금 언저리에 멈추고 번호 2도 초록 체크 → 3.2 스피커에서 초록 소리 선이 퍼지고 뮤가 팔을 올려 웃는다</dd>
+      <dt>소리</dt><dd>효과음 딩(3.2)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 25</b><span>s10 · 0.0~2.4초 (전체 67.0~69.4)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="dark" style="left: 90px; top: 470px; width: 900px; height: 260px; align-items: center; font-size: 44px; opacity: 1">1 게인<br>들어오는 크기 · 미터 보고 먼저</div>
+      <div class="dark" style="left: 90px; top: 760px; width: 900px; height: 260px; align-items: center; font-size: 44px; opacity: 0.3">2 페이더<br>내보내는 크기 · 나중에</div>
+      <div class="sub"><span><mark>게인 먼저</mark></span><span>페이더는 나중에</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>정리하면, 게인으로 들어오는 크기를 먼저 맞추고 페이더는 나중에 올려요.</dd>
+      <dt>움직임</dt><dd>0.0 흐름 그림이 걷히고 먹색 카드 둘이 올라온다. 카드 1(왼쪽에 작은 손잡이 그림과 초록 미터)만 또렷하고 카드 2는 흐리다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 26</b><span>s10 · 2.4~4.8초 (전체 69.4~71.8)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="dark" style="left: 90px; top: 470px; width: 900px; height: 260px; align-items: center; font-size: 44px; opacity: 1">1 게인<br>들어오는 크기 · 미터 보고 먼저</div>
+      <div class="dark" style="left: 90px; top: 760px; width: 900px; height: 260px; align-items: center; font-size: 44px; opacity: 1">2 페이더<br>내보내는 크기 · 나중에</div>
+      <div class="sub"><span><mark>게인 먼저</mark></span><span>페이더는 나중에</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>2.4 카드 2가 또렷해진다(왼쪽에 작은 밀대 그림) → 3.4 카드 1에서 카드 2로 화살표</dd>
+      <dt>소리</dt><dd>효과음 톡(2.4)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 27</b><span>s10 · 4.8~7.0초 (전체 71.8~74.0)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">소리 크기 맞추기</div>
+      <div class="t-q">게인과 페이더, <mark>무엇부터</mark>?</div>
+      <div class="dark" style="left: 90px; top: 470px; width: 900px; height: 260px; align-items: center; font-size: 44px; opacity: 1">1 게인<br>들어오는 크기 · 미터 보고 먼저</div>
+      <div class="dark" style="left: 90px; top: 760px; width: 900px; height: 260px; align-items: center; font-size: 44px; opacity: 1">2 페이더<br>내보내는 크기 · 나중에</div>
+      <div style="left: 120px; top: 1090px; width: 420px; height: 90px; background: #ffbe1a; color: #15171a; border-radius: 45px; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 800">게인 먼저 ✓</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본, 초록 불)" style="left: 690px; top: 1050px; width: 220px; height: 207px">
+      <div class="sub"><span><mark>게인 먼저</mark></span><span>페이더는 나중에</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>4.8 카드 아래 노란 알약 「게인 먼저」와 체크 → 5.4 뮤(초록 불)가 오른쪽 아래에 선다</dd>
+      <dt>소리</dt><dd>효과음 딩(4.8)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w3/02-gain-fader.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 28</b><span>s11 · 0.0~2.0초 (전체 74.0~76.0)</span></header>
+    <div class="frame"><div class="canvas">
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본, 초록 불)" style="left: 340px; top: 640px; width: 400px; height: 377px">
+      <div class="sub"><span>뮤트 좀 풀어주세요</span><span>unmute_please_</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>(없음)</dd>
+      <dt>움직임</dt><dd>0.0 질문과 그림을 걷고 뮤가 가운데 크게, 아래에 계정 이름. 사이트 주소는 넣지 않는다</dd>
+      <dt>소리</dt><dd>배경음악이 잦아든다</dd>
+      <dt>근거</dt><dd>없음</dd>
+    </dl>
+  </section>
+</main>
+
+</body>
+</html>

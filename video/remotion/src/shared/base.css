@@ -1,0 +1,19 @@
+/* 모든 편이 같이 쓰는 뼈대. 편의 화면 규칙은 편 폴더의 episode.css에 둔다.
+   .ep = 1080×1920 화면 뿌리. 글자는 릴스 안전 영역(위 300px ~ 아래 1240px, 좌우 120px 안쪽)에 둔다 */
+.ep {
+  --font: 'Pretendard Variable', sans-serif;
+  position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden;
+  background: #f9f9f9; font-family: var(--font); color: #15171a;
+}
+:where(.ep, .ep *) { margin: 0; padding: 0; box-sizing: border-box; }
+/* 영상 뿌리에만 붙인다: macOS의 글자 굵게 보정을 끈다(옛 HyperFrames 영상과 같은 굵기). 커버는 붙이지 않는다(설치된 Chrome으로 찍던 옛 커버와 같게) */
+.ep.aa { -webkit-font-smoothing: antialiased; }
+
+/* 장면 전환: 비스듬한 색 띠가 화면을 쓸고 지나간다(motion.ts wipe) */
+.ep .wipe { position: absolute; top: 0; left: -1900px; width: 1800px; height: 1920px; z-index: 50; }
+/* 시험음이 나는 동안 퍼지는 동심원(motion.ts rings) */
+.ep .ring {
+  position: absolute; left: 50%; top: 50%; width: 360px; height: 360px; margin: -180px 0 0 -180px;
+  border-radius: 50%; border: 6px solid currentColor; opacity: 0; pointer-events: none;
+}
+.ep .abs { position: absolute; }

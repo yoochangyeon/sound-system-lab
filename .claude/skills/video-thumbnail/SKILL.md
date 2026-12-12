@@ -1,6 +1,6 @@
 ---
 name: video-thumbnail
-description: 릴스 썸네일(커버)을 만드는 법. 편 폴더의 cover.html을 쓰고, video/tools/cover.sh로 1080×1920 PNG와 프로필 격자 미리보기를 찍어 눈으로 확인한다. "썸네일 만들어 줘", "커버 만들어 줘", "커버 다시 찍어 줘", "격자에서 어떻게 보이는지 봐 줘"에 쓴다.
+description: 릴스 썸네일(커버)을 만드는 법. video/remotion/src/episodes/<편>/Cover.tsx를 쓰고, video/tools/cover.sh로 1080×1920 PNG와 프로필 격자 미리보기를 찍어 눈으로 확인한다. "썸네일 만들어 줘", "커버 만들어 줘", "커버 다시 찍어 줘", "격자에서 어떻게 보이는지 봐 줘"에 쓴다.
 ---
 
 # 릴스 썸네일(커버)
@@ -9,7 +9,7 @@ description: 릴스 썸네일(커버)을 만드는 법. 편 폴더의 cover.html
 
 | 파일 | 무엇 | Git |
 |---|---|---|
-| `video/episodes/<편>/cover.html` | 커버 원본(1080×1920 HTML 한 장) | 넣는다 |
+| `video/remotion/src/episodes/<편>/Cover.tsx`, `cover.css` | 커버 원본(1080×1920 React 컴포넌트 하나). 옛 편은 `video/episodes/<편>/cover.html` | 넣는다 |
 | `video/out/<편>.cover.png` | 게시할 때 올리는 이미지 | 넣지 않는다 |
 | `video/out/<편>.cover.grid.png` | 격자 미리보기(가운데 3:4만 잘라 360×480으로 줄인 것). 확인용 | 넣지 않는다 |
 
@@ -21,9 +21,9 @@ description: 릴스 썸네일(커버)을 만드는 법. 편 폴더의 cover.html
 - 그림: 첫 장면의 핵심 그림을 흰 판에 크게
 - 「뮤」: 오른쪽 아래. 질문하는 편은 `mue-question`
 
-## 2. `cover.html`을 쓴다
+## 2. `Cover.tsx`를 쓴다
 
-본보기 `video/episodes/01-hz-eq-numbers-v2/cover.html`을 복사해 문구와 그림만 바꾼다.
+본보기 `video/remotion/src/episodes/01-hz-eq-numbers-v2/`의 `Cover.tsx`·`cover.css`를 그 편 폴더에 복사해 문구와 그림만 바꾸고, `video/remotion/src/Root.tsx`에 `<Still id="<편>-cover" component={...} width={1080} height={1920} />` 한 줄을 건다.
 
 | 요소 | 규칙 |
 |---|---|
@@ -31,15 +31,15 @@ description: 릴스 썸네일(커버)을 만드는 법. 편 폴더의 cover.html
 | 라벨 | 노랑 불빛 점 + 연초록 글자 `#cfeadd`(40px·700) |
 | 질문 | 흰 글자 118px·800, 자간 -0.04em. 핵심 단어 하나만 노란 글자 `#ffbe1a` |
 | 그림 | 흰 판(흰 면 + 1px 선 `#e0e0e0`) 위에 그린다. 판 안은 먹색 글자와 초록·빨강·노랑 불빛 |
-| 뮤 | `video/shared/character/`의 SVG 내용을 `<symbol>`로 그대로 넣는다. 몸 모양과 색을 바꾸지 않는다 |
+| 뮤 | `<Defs>`(`shared/parts.tsx`)가 넣어 주는 `#mue-base`·`#mue-question`·`#mue-joy`를 `<use href>`로 부른다(`video/shared/character/`의 SVG와 같은 그림). 몸 모양과 색을 바꾸지 않는다 |
 | 영역 | **모든 내용을 y 240~1680 안에 둔다.** 프로필 격자는 가운데 3:4만 보여 준다 |
 
 표의 수치는 `video/CLAUDE.md` 「화면 규칙」의 커버 항목을 옮겨 적은 것이다. 거기가 정본이고, 거기를 고치면 이 표도 같이 고친다.
 
 - 노랑 형광펜 밑줄을 쓰지 않는다(흰 글자와 겹쳐 읽기 어렵다)
-- 폰트는 `shared/theme.css`(편 폴더의 `shared` 링크)로 부른다. 색은 위 표의 값을 그대로 적는다
+- 뿌리는 `className="ep <편 커버 클래스>"`다(폰트와 뼈대는 `shared/parts.tsx`를 import하면 같이 온다. 영상과 달리 `aa`는 붙이지 않는다). `cover.css`의 규칙은 모두 그 커버 클래스 안에 둔다(다른 편과 이름이 부딪치지 않게). 색은 위 표의 값을 그대로 적는다
 - 실제 기기 UI·제조사 로고·모델명을 그리지 않는다. 다른 계정의 썸네일 구도·그림을 베끼지 않는다
-- 파일은 편 폴더 안에서만 부른다(`../` 금지)
+- 물건 그림은 영상과 같은 `icons.ts`를 `<Defs icons={ICONS}>`로 넣어 쓴다
 
 ## 3. 찍는다
 
@@ -51,7 +51,7 @@ video/tools/cover.sh <편 id>
 
 `video/out/<편>.cover.png`(1080×1920)와 `video/out/<편>.cover.grid.png`(360×480)가 나온다. 크기가 1080×1920이 아니면 스크립트가 실패한다. 게시한 편의 커버를 건드리지 않고 시험만 하려면 둘째 인자로 스크래치 경로를 준다(`video/tools/cover.sh <편 id> <스크래치>/x.cover.png`).
 
-`hyperframes snapshot`은 단일 HTML을 가로(1920×1080)로 찍으므로 쓰지 않는다.
+스크립트는 `Cover.tsx`를 `remotion still <편>-cover`로 찍는다(약 2초). `Cover.tsx`가 없는 옛 편은 `cover.html`을 설치된 Chrome으로 찍는다. 01-v2는 두 방법의 결과가 화소까지 같았다(2026-12-12).
 
 ## 4. 눈으로 확인한다
 
@@ -70,10 +70,10 @@ video/tools/cover.sh <편 id>
 - [ ] 질문 줄이 오른쪽으로 넘치지 않는다(`white-space: nowrap`이라 길면 잘린다. 줄을 나누거나 글자를 줄인다)
 - [ ] 앞 편 커버와 나란히 놓았을 때 같은 계정으로 보인다(바탕색, 라벨 자리, 질문 크기)
 
-고칠 곳이 있으면 `cover.html`을 고치고 다시 찍는다.
+고칠 곳이 있으면 `Cover.tsx`·`cover.css`를 고치고 다시 찍는다.
 
 ## 5. 알아 둘 것
 
 - 올린 뒤 커버는 휴대폰 인스타그램 앱에서만 바꿀 수 있다(릴스 `⋯` → 수정 → 커버 수정). 웹(instagram.com)의 수정 화면에는 커버 항목이 없다(2026-12-12 확인). 그래서 올리기 전에 커버를 끝낸다
-- 게시한 편의 폴더에서도 `cover.html`은 고칠 수 있다(`video/CLAUDE.md` 「파일과 용량」). 고쳐 찍은 커버는 사용자가 앱에서 바꿔 넣는다
+- 게시한 편에서도 커버(`Cover.tsx`·`cover.css`, 옛 편은 `cover.html`)는 고칠 수 있다(`video/CLAUDE.md` 「파일과 용량」). 고쳐 찍은 커버는 사용자가 앱에서 바꿔 넣는다
 - 마지막 답에 커버와 격자 미리보기의 경로, 확인표에서 걸린 것을 적는다

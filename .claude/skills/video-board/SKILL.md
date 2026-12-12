@@ -43,7 +43,7 @@ description: 릴스 상황판(video/episodes.json 편 목록, video/topics.json 
 3. 상태를 바꾸면 그 편의 `updatedAt`을 오늘 날짜(`YYYY-MM-DD`)로 고친다
 4. Edit 도구로 그 항목의 줄만 고친다. 파일을 통째로 다시 쓰지 않는다(다른 에이전트가 같은 파일의 다른 항목을 고치고 있을 수 있다)
 5. 자기 단계의 상태만 바꾼다(표의 「바꾸는 쪽」). 다른 단계의 상태가 틀려 보이면 고치지 말고 보고한다
-6. 게시한 편(`posted`)은 `instagramUrl`·`notes` 말고는 고치지 않는다
+6. 게시한 편(`posted`)은 `instagramUrl`·`youtubeUrl`·`notes` 말고는 고치지 않는다. `youtubeUrl`은 유튜브에 올라간 쇼츠 주소(`https://www.youtube.com/shorts/<id>`)를 확인한 뒤에만 쓴다(스킬 `youtube-upload`). `posted`가 아닌 편에는 `null`이다
 7. 고친 뒤 형식 검사를 돌린다. 실패하면 고치고 다시 돌린다
 
    ```bash
@@ -66,6 +66,7 @@ description: 릴스 상황판(video/episodes.json 편 목록, video/topics.json 
   "folder": null,
   "postedAt": null,
   "instagramUrl": null,
+  "youtubeUrl": null,
   "replaces": null,
   "notes": ""
 }

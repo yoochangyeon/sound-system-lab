@@ -323,6 +323,7 @@ async function openDetail(i) {
     row('상태 바꾼 날', i.updatedAt && `${i.updatedAt} (${ago(i.updatedAt)})`),
     row('게시한 날', i.postedAt),
     row('인스타그램', i.instagramUrl && link(i.instagramUrl, str(i.instagramUrl))),
+    row('유튜브', i.youtubeUrl && link(i.youtubeUrl, str(i.youtubeUrl))),
     row('다시 만들기', i.replaces && `${i.replaces}를 다시 만든 편`),
     row('다시 만든 편', i.replacedBy && h('code', {}, str(i.replacedBy))),
     row('폴더', i.folder && h('code', {}, str(i.folder))),

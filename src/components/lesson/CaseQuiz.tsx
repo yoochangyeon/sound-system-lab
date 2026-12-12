@@ -114,7 +114,7 @@ export default function CaseQuiz({ id }: { id: string }) {
               </div>
               {!allOpen && (
                 <p className="cq-wait">
-                  확인할 곳을 모두 열면 답을 고를 수 있어요 ({opened.length}/{needOpen})
+                  확인할 곳을 모두 열면 답을 고를 수 있습니다 ({opened.length}/{needOpen})
                 </p>
               )}
             </>

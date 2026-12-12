@@ -65,7 +65,7 @@ export default function GeqWidget() {
           ? loop > 0
             ? 'RTA에서 빨갛게 튀어나온 막대를 찾아, 같은 주파수의 GEQ 밴드를 아래로 내려 보세요.'
             : `잡았습니다. 하울링 주파수는 ${formatHz(howl.freq)}Hz였습니다. 그 밴드만 깎았기 때문에 다른 소리는 거의 그대로입니다.`
-          : '지금은 보컬 마이크가 무대 모니터로 나가는 소리를 듣고 있다. ‘하울링 일으키기’를 누르면 모니터에서 하울링이 시작된다.'
+          : '지금은 보컬 마이크가 무대 모니터로 나가는 소리를 듣고 있습니다. ‘하울링 일으키기’를 누르면 모니터에서 하울링이 시작됩니다.'
       }
     >
       {({ engine, status }) => (
@@ -83,7 +83,7 @@ export default function GeqWidget() {
               평평하게
             </button>
             <HowlStatus engine={engine} active={status === 'playing' && howl.active} />
-            {status !== 'playing' && <span className="sim-stat">먼저 ▶ 들어 보기를 누른다</span>}
+            {status !== 'playing' && <span className="sim-stat">먼저 ▶ 들어 보기를 누르세요</span>}
           </div>
           <div className="sim-visual" style={{ flexDirection: 'column', gap: 6 }}>
             <span className="sim-stat">RTA · 지금 나는 소리</span>

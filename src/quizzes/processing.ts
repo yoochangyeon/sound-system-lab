@@ -290,7 +290,7 @@ export const PROCESSING: Quiz[] = [
         prompt: '아직 말이 멀게 들린다. 다음은?',
         options: [
           { text: '2~4 kHz 대역을 +2 dB쯤 살짝 올려 본다', correct: true, feedback: '말의 또렷함은 2 kHz 위쪽이 크게 좌우한다. 조금만 올린다.' },
-          { text: '2~4 kHz를 +12 dB', feedback: '귀를 찌르고 하울링이 쉬워진다.' },
+          { text: '2~4 kHz를 +12 dB', feedback: '귀를 찌르고 하울링이 나기 쉬워진다.' },
           { text: 'HPF를 다시 올린다', feedback: '얇아진 문제로 돌아간다.' },
         ],
         clue: '또렷함은 2~4 kHz를 조금',

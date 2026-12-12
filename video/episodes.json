@@ -2,21 +2,6 @@
   "about": "릴스 상황판의 편 목록: 기획 중부터 게시까지 편마다 지금 상태를 적는다. 주제 후보는 video/topics.json. 규칙은 video/CLAUDE.md 「상황판」, 형식 검사는 video/episodes.test.ts, 화면은 npm run board",
   "episodes": [
     {
-      "id": "01-hz-eq-numbers",
-      "status": "posted",
-      "updatedAt": "2026-12-11",
-      "title": "Hz와 EQ 숫자(100·1k·10k)",
-      "explains": "Hz는 소리가 1초에 떠는 횟수이고, 숫자가 작으면 낮은 소리, 크면 높은 소리다. 100·1k·10k가 각각 어떤 소리인지 시험음으로 들려준다",
-      "action": null,
-      "lessons": ["src/content/lessons/w1/01-sound.mdx"],
-      "folder": "video/episodes/01-hz-eq-numbers",
-      "postedAt": "2026-12-11",
-      "instagramUrl": null,
-      "youtubeUrl": null,
-      "replaces": null,
-      "notes": "만들 때 근거는 개편 전 레슨 01-basics/03-frequency.mdx였다(지금은 없다). 현장 조작 장면이 없고, 끝 화면에 옛 주소 unmute-please.vercel.app가 들어 있다"
-    },
-    {
       "id": "01-hz-eq-numbers-v2",
       "status": "posted",
       "updatedAt": "2026-12-12",
@@ -28,8 +13,8 @@
       "postedAt": "2026-12-12",
       "instagramUrl": "https://www.instagram.com/reel/Dg0F94nzZrU/",
       "youtubeUrl": "https://www.youtube.com/shorts/sfvxYkdpzOA",
-      "replaces": "01-hz-eq-numbers",
-      "notes": "01편 다시 만들기. 나레이션은 assets/voice/v3/"
+      "replaces": null,
+      "notes": "01편 다시 만들기. 나레이션은 assets/voice/v3/. 앞 편 01-hz-eq-numbers(초창기 시험 영상)는 2026-12-12 목록에서 뺐다(폴더는 남아 있다)"
     },
     {
       "id": "04-gain-before-fader",

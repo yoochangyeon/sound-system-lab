@@ -1,16 +1,18 @@
 import React from 'react';
-import {Amp, arcPath, DrumKit, GRAY, GREEN, GROOVE, INK, Mic, MicStand, MUTED, RED, SingerBust, SingerFull, Wedge, YELLOW} from './Art';
+import {Amp, arcPath, DrumKit, GRAY, GREEN, GROOVE, INK, Mic, MUTED, RED, Wedge, YELLOW} from './Art';
+import {EAR1, EAR2, P1_CLAMP, P1_MICHEAD} from './Vocal';
 
 // 11 그림 넷. 좌표는 화면(1080×1920) 그대로이고 기획자의 스토리보드 생성기(video/episodes/11-masking-turn-down/tools/gen.py) 값을 옮겼다.
 // 그림은 받은 값만 그린다. 값은 Episode.tsx가 시각 t의 식으로 계산한다. 커버(Cover.tsx)도 P1을 멈춘 값으로 그린다.
-// 흐르는 알갱이는 홈 위의 점선(stroke-dasharray)이고, 점선 시작점을 t에 비례해 옮겨 흐르게 한다.
+// 소리 길은 홈 위의 굵은 선 하나와 방향 표시(삼각형) 하나다. 나레이션이 그 길을 말하는 동안(on)만 삼각형이 길을 따라 가고,
+// 나머지 때는 길 가운데쯤에 멈춰 방향만 알린다(2026-12-13 사용자: 「한 화면에 소리흐름이 너무 복잡하다」).
 
 export type P = [number, number];
 export type Rect = [number, number, number, number];
 export type K = 'v' | 'd' | 'g';
 export const COL: Record<K, string> = {v: GREEN, d: INK, g: GRAY};
 export const NAME: Record<K, string> = {v: '목소리', d: '드럼', g: '기타'};
-const FLOW_V = 120; // 알갱이가 흐르는 빠르기(px/초)
+const FLOW_V = 180; // 방향 표시가 가는 빠르기(px/초)
 
 export const pts = (p: P[]) => 'M' + p.map((q) => `${q[0]} ${q[1]}`).join(' L');
 /** 꺾은선 위에서 처음부터 d만큼 간 점 */
@@ -26,17 +28,43 @@ export function along(p: P[], d: number): P {
 export const plen = (p: P[]) => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
 
 const Groove: React.FC<{d: string; w: number}> = ({d, w}) => <path d={d} stroke={GROOVE} strokeWidth={w} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
-/** 한 소리의 알갱이 */
-const Flow: React.FC<{d: string; w: number; color: string; t: number}> = ({d, w, color, t}) =>
-  w < 1 ? null : <path d={d} stroke={color} strokeWidth={w} fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="18 26" strokeDashoffset={(-FLOW_V * t).toFixed(1)} />;
-/** 섞인 소리: 세 색이 번갈아 흐른다 */
-const Mixed: React.FC<{d: string; w: number; t: number}> = ({d, w, t}) => (
-  <>
-    {[GREEN, INK, GRAY].map((c, i) => (
-      <path key={c} d={d} stroke={c} strokeWidth={w} fill="none" strokeLinejoin="round" strokeDasharray="14 58" strokeDashoffset={(-FLOW_V * t + i * 24).toFixed(1)} />
-    ))}
-  </>
-);
+/** 꺾은선 위 d 자리의 방향(도) */
+function heading(p: P[], d: number) {
+  let rest = d;
+  for (let i = 1; i < p.length; i++) {
+    const L = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+    if (rest <= L || i === p.length - 1) return (Math.atan2(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0]) * 180) / Math.PI;
+    rest -= L;
+  }
+  return 0;
+}
+/** 방향 표시(삼각형). 꼭짓점이 가는 쪽 */
+const Head: React.FC<{p: P[]; d: number; s: number; color: string; o?: number}> = ({p, d, s, color, o = 1}) => {
+  const [x, y] = along(p, d);
+  return <path d={`M${s} 0 L${-s * 0.7} ${-s * 0.8} L${-s * 0.7} ${s * 0.8}Z`} fill={color} stroke="#fff" strokeWidth={3} strokeLinejoin="round" opacity={o} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${heading(p, d).toFixed(1)})`} />;
+};
+/** 소리 길: 굵은 선 하나 + 방향 표시 하나. on이면 표시가 길을 따라 가고, 아니면 0.55 자리에 멈춘다 */
+const Flow: React.FC<{p: P[]; w: number; color: string; t: number; on?: boolean; head?: boolean}> = ({p, w, color, t, on, head = true}) => {
+  if (w < 1) return null;
+  const L = plen(p);
+  const d = on ? (FLOW_V * t) % L : L * 0.55;
+  return (
+    <>
+      <path d={pts(p)} stroke={color} strokeWidth={w} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      {head || on ? <Head p={p} d={d} s={Math.max(13, w * 1.25)} color={color} o={on ? Math.min(1, d / 30, (L - d) / 30) : 1} /> : null}
+    </>
+  );
+};
+/** 한 소리가 길을 처음부터 따라 그어지는 선(u 0~1)과 그 끝의 방향 표시 */
+const Trail: React.FC<{p: P[]; u: number; o: number; color: string; w: number}> = ({p, u, o, color, w}) => {
+  const L = plen(p);
+  return (
+    <g opacity={o}>
+      <path d={pts(p)} stroke={color} strokeWidth={w} fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${L} ${L}`} strokeDashoffset={(L * (1 - u)).toFixed(1)} />
+      <Head p={p} d={Math.max(1, u * L)} s={w * 1.3} color={color} />
+    </g>
+  );
+};
 
 const Txt: React.FC<{x: number; y: number; s: number; w?: number; c?: string; a?: 'start' | 'middle' | 'end'; o?: number; children: React.ReactNode}> = ({x, y, s, w = 700, c = MUTED, a = 'start', o = 1, children}) => (
   <text x={x} y={y} fontSize={s} fontWeight={w} fill={c} textAnchor={a} opacity={o} letterSpacing="-0.02em">
@@ -103,12 +131,12 @@ export const Blobs: React.FC<{geo: Geo; s: BlobS}> = ({geo, s}) => {
 };
 
 /** 크기 막대: 여덟 칸(아래 다섯 초록, 노랑, 빨강 둘). n = 켜진 칸 수 */
-export const Meter: React.FC<{x: number; yb: number; n: number; blink?: number}> = ({x, yb, n, blink = 1}) => (
+export const Meter: React.FC<{x: number; yb: number; n: number}> = ({x, yb, n}) => (
   <g>
     {Array.from({length: 8}, (_, i) => {
       const on = i < Math.round(n);
       const c = on ? (i < 5 ? GREEN : i === 5 ? YELLOW : RED) : '#d5d8dd';
-      return <rect key={i} x={x} y={yb - i * 18} width={26} height={14} rx={4} fill={c} opacity={on && i === Math.round(n) - 1 && i >= 6 ? blink : 1} />;
+      return <rect key={i} x={x} y={yb - i * 18} width={26} height={14} rx={4} fill={c} />;
     })}
   </g>
 );
@@ -129,11 +157,11 @@ const Ghost: React.FC<{x: number; cy: number; w: number; h: number; o: number; s
     </g>
   );
 
-const Notes: React.FC<{x: number; y: number; s: number; o: number; t: number; n: number}> = ({x, y, s, o, t, n}) =>
+const Notes: React.FC<{x: number; y: number; s: number; o: number; n: number}> = ({x, y, s, o, n}) =>
   o <= 0 ? null : (
     <g opacity={o}>
       {Array.from({length: n}, (_, i) => (
-        <Txt key={i} x={x + i * s * 1.3} y={y - 8 * Math.sin(2 * Math.PI * (t * 0.9 + i * 0.3))} s={s} w={900} c={GREEN} a="middle">
+        <Txt key={i} x={x + i * s * 1.3} y={y - (i % 2) * 10} s={s} w={900} c={GREEN} a="middle">
           ♪
         </Txt>
       ))}
@@ -152,16 +180,16 @@ export const P1_DG: Rect = [690, 870, 256, 140];
 export const P1_MON: Rect = [388, 742, 214, 214];
 export const P1_GEO: Geo = {v: [120, 500, 150, 90, 40], d: [64, 560, 150, 104, 34], g: [204, 566, 150, 98, 34], ds: [70, 630, 90, 40, 26], gs: [264, 632, 90, 38, 26]};
 export const P1_ROW: Record<K, number> = {v: 820, d: 900, g: 980};
-const EAR1: P = [485, 528];
-// 소리가 지나는 길: 무대 → 믹서(아래 케이블 y 1040) → 믹서 칸의 그 줄 → 「보컬 모니터로」 케이블 → 모니터 → 귀
-const TAIL: P[] = [[800, 1064], [800, 1152], [560, 1152], [560, 944], [495, 860], [485, 560]];
+// 한 소리가 지나는 길(s2에서 차례로 그어진다): 무대 → 믹서로 가는 케이블(y 1040) → 믹서 칸의 그 줄 끝까지.
+// 믹서 → 보컬 모니터 길은 s2 첫머리에 따로 보였으므로 여기서는 잇지 않는다(선이 믹서 칸을 비스듬히 가로지르지 않게)
+const IN = (row: number): P[] => [[696, 1040], [696, row], [930, row]];
 export const ROUTE: Record<K, P[]> = {
-  v: [[604, 600], [604, 1040], [690, 1040], [730, 820], [930, 820], ...TAIL],
-  d: [[140, 950], [140, 1040], [690, 1040], [730, 900], [930, 900], ...TAIL],
-  g: [[306, 950], [306, 1040], [690, 1040], [730, 980], [930, 980], ...TAIL],
+  v: [[604, P1_CLAMP[1]], [604, 1040], ...IN(820)],
+  d: [[140, 950], [140, 1040], ...IN(900)],
+  g: [[306, 950], [306, 1040], ...IN(980)],
 };
 // s4 첫머리에 노란 빛이 한 바퀴 도는 고리: 마이크 → 스탠드 → 믹서 → 「보컬 모니터로」 → 모니터 → 호 → 마이크
-export const LOOP1: P[] = [[566, 552], [604, 600], [604, 1040], [690, 1040], [800, 1064], [800, 1152], [560, 1152], [560, 944], [495, 860], [495, 760], [530, 610], [566, 552]];
+export const LOOP1: P[] = [P1_MICHEAD, [604, P1_CLAMP[1]], [604, 1040], [690, 1040], [800, 1064], [800, 1152], [560, 1152], [560, 944], [495, 860], [495, 760], [540, 640], P1_MICHEAD];
 
 export type P1S = {
   t: number;
@@ -177,20 +205,22 @@ export type P1S = {
   balloonRot: number;
   ear: number; // 귀 → 칸 점선이 보이는 정도
   mixGlow: number;
-  outGlow: number;
+  outOn: boolean; // 「보컬 모니터로」 길의 방향 표시가 가는 중
   wig: Record<K, number>; // 까딱임(도)
-  bundles: {k: K; u: number}[]; // 알갱이 묶음이 길을 간 정도(0~1)
+  trails: {k: K; u: number; o: number}[]; // 한 소리가 자기 길을 따라 그어진 정도(0~1)
   notes: number;
   target?: {r: Rect; o: number};
   lap: number; // 고리 위 노란 빛(0~1, 음수면 없음)
-  arrow: number; // s7 말풍선 → 드럼·기타 줄 화살표(0~1)
 };
 
-export const P1: React.FC<{s: P1S}> = ({s}) => {
+/** part: 3D 보컬(Vocal.tsx)의 뒤에 깔 것(back)과 앞에 얹을 것(front). 주지 않으면 둘 다 */
+export const P1: React.FC<{s: P1S; part?: 'back' | 'front'}> = ({s, part}) => {
   const {t} = s;
   const lapLen = plen(LOOP1);
   return (
     <svg className="layer" width={1080} height={1920}>
+      {part !== 'front' ? (
+      <>
       <Txt x={70} y={428} s={28} w={800}>무대</Txt>
       <Txt x={700} y={428} s={28} w={800}>방송실</Txt>
       <rect x={664} y={420} width={6} height={840} rx={3} fill="#eef0f2" />
@@ -200,20 +230,19 @@ export const P1: React.FC<{s: P1S}> = ({s}) => {
       <rect x={54} y={440} width={310} height={240} rx={30} fill="#f1f2f4" stroke="#d5d8dd" strokeWidth={2} />
       <Txt x={72} y={474} s={28} w={800} c={INK}>귀에 들리는 소리</Txt>
       <Blobs geo={P1_GEO} s={s.blobs} />
-      <Notes x={170} y={500} s={30} o={s.notes} t={t} n={2} />
+      <Notes x={170} y={500} s={30} o={s.notes} n={2} />
 
       {/* 케이블: 무대 → 믹서, 믹서 → 보컬 모니터 */}
       <Groove d={pts([[140, 950], [140, 1040]])} w={22} />
       <Groove d={pts([[306, 950], [306, 1040]])} w={22} />
       <Groove d={pts([[604, 960], [604, 1040]])} w={22} />
       <Groove d={pts([[140, 1040], [680, 1040]])} w={22} />
-      <Flow d={pts([[140, 950], [140, 1040]])} w={10} color={INK} t={t} />
-      <Flow d={pts([[306, 950], [306, 1040]])} w={10} color={GRAY} t={t} />
-      <Flow d={pts([[604, 960], [604, 1040]])} w={10} color={GREEN} t={t} />
-      <Mixed d={pts([[140, 1040], [680, 1040]])} w={12} t={t} />
-      {s.outGlow > 0 ? <path d={pts([[800, 1064], [800, 1152], [560, 1152], [560, 944]])} stroke={YELLOW} strokeWidth={34} fill="none" strokeLinejoin="round" strokeLinecap="round" opacity={0.7 * s.outGlow} /> : null}
+      <Flow p={[[140, 950], [140, 1040]]} w={10} color={INK} t={t} head={false} />
+      <Flow p={[[306, 950], [306, 1040]]} w={10} color={GRAY} t={t} head={false} />
+      <Flow p={[[604, 960], [604, 1040]]} w={10} color={GREEN} t={t} head={false} />
+      <Flow p={[[140, 1040], [680, 1040]]} w={12} color={INK} t={t} />
       <Groove d={pts([[800, 1064], [800, 1152], [560, 1152], [560, 944]])} w={24} />
-      <Mixed d={pts([[800, 1064], [800, 1152], [560, 1152], [560, 944]])} w={s.outW} t={t} />
+      <Flow p={[[800, 1064], [800, 1152], [560, 1152], [560, 944]]} w={s.outW} color={INK} t={t} on={s.outOn} />
       <Txt x={584} y={1202} s={28}>보컬 모니터로</Txt>
 
       {/* 무대: 드럼, 기타 앰프, 보컬과 마이크 스탠드, 모니터와 호 */}
@@ -225,9 +254,14 @@ export const P1: React.FC<{s: P1S}> = ({s}) => {
       <g transform={`rotate(${s.wig.g} 306 950)`}>
         <Amp x={236} y={758} s={1} />
       </g>
-      <SingerFull x={391} y={202} s={0.5} />
+      {/* 마이크 스탠드(기둥과 받침). 마이크는 3D로 보컬과 같이 그린다 */}
+      <line x1={604} y1={P1_CLAMP[1]} x2={604} y2={954} stroke="#8a8f97" strokeWidth={8} strokeLinecap="round" />
+      <path d="M604 934 L570 960 M604 934 L638 960 M604 934 L604 960" stroke={INK} strokeWidth={5} strokeLinecap="round" />
+      </>
+      ) : null}
+      {part !== 'back' ? (
+      <>
       <Txt x={436} y={700} s={28} a="end">보컬</Txt>
-      <MicStand hx={566} hy={552} px={604} py={600} floor={960} wiggle={s.wig.v} />
       {[[828, 50, 22], [812, 86, 32], [794, 122, 42]].map(([y, w, h]) => (
         <path key={y} d={arcPath(495, y, w, h)} fill="none" stroke={INK} strokeWidth={s.arcW} strokeLinecap="round" />
       ))}
@@ -235,7 +269,7 @@ export const P1: React.FC<{s: P1S}> = ({s}) => {
       <Txt x={470} y={1000} s={28} a="middle">모니터</Txt>
       {/* 귀의 노란 고리와 칸까지 점선 */}
       <circle cx={EAR1[0]} cy={EAR1[1]} r={21} fill="none" stroke={YELLOW} strokeWidth={5} />
-      <line x1={366} y1={EAR1[1]} x2={462} y2={EAR1[1]} stroke={YELLOW} strokeWidth={5} strokeDasharray="12 9" opacity={s.ear} />
+      <line x1={366} y1={EAR1[1]} x2={EAR1[0] - 23} y2={EAR1[1]} stroke={YELLOW} strokeWidth={5} strokeDasharray="12 9" opacity={s.ear} />
 
       {/* 방송실: 믹서와 그 안의 「보컬 모니터로 보내는 양」 칸 */}
       <g className="s2">
@@ -250,7 +284,7 @@ export const P1: React.FC<{s: P1S}> = ({s}) => {
         <g key={k}>
           <circle cx={710} cy={P1_ROW[k]} r={10} fill={COL[k]} stroke={INK} strokeWidth={2} />
           <Groove d={pts([[738, P1_ROW[k]], [922, P1_ROW[k]]])} w={16} />
-          <Flow d={pts([[738, P1_ROW[k]], [922, P1_ROW[k]]])} w={s.flows[k]} color={COL[k]} t={t} />
+          <Flow p={[[738, P1_ROW[k]], [922, P1_ROW[k]]]} w={s.flows[k]} color={COL[k]} t={t} head={false} />
         </g>
       ))}
       {s.ghostV ? <Ghost x={900} cy={P1_ROW.v} w={24} h={44} o={s.ghostV.o} strike={s.ghostV.strike} /> : null}
@@ -259,15 +293,10 @@ export const P1: React.FC<{s: P1S}> = ({s}) => {
       ))}
 
       {/* 지나가는 알갱이 묶음(s2) */}
-      {s.bundles.map(({k, u}) => {
-        const L = plen(ROUTE[k]);
-        return [0, 1, 2].map((j) => {
-          const d = u * L - j * 24;
-          if (d < 0 || u >= 1) return null;
-          const [x, y] = along(ROUTE[k], d);
-          return <circle key={`${k}${j}`} cx={x} cy={y} r={12 - j * 2} fill={COL[k]} stroke={k === 'd' ? '#fff' : INK} strokeWidth={2.5} />;
-        });
-      })}
+      {/* 한 소리씩 차례로 자기 길을 따라 그어진다(s2) */}
+      {s.trails.map(({k, u, o}) => (
+        <Trail key={k} p={ROUTE[k]} u={u} o={o} color={COL[k]} w={12} />
+      ))}
 
       {/* 고리 위 노란 빛(s4) */}
       {s.lap >= 0 ? (
@@ -287,42 +316,39 @@ export const P1: React.FC<{s: P1S}> = ({s}) => {
           <Txt x={820} y={518} s={30} w={800} c={INK} a="middle">더 주세요!</Txt>
         </g>
       ) : null}
-      {s.arrow > 0 ? (
-        <g opacity={Math.min(1, s.arrow * 2)}>
-          <path d="M944 540 C1000 620 1000 880 950 930" fill="none" stroke={YELLOW} strokeWidth={7} strokeDasharray="16 10" strokeLinecap="round" pathLength={100} />
-          <path d="M962 914 L946 934 L970 940" fill="none" stroke={YELLOW} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" opacity={s.arrow >= 1 ? 1 : 0} />
-        </g>
-      ) : null}
       {s.target ? <Dash r={s.target.r} o={s.target.o} /> : null}
+      </>
+      ) : null}
     </svg>
   );
 };
 
 /* ------------------------------------------------------------------ P2 귀에 들리는 소리(크게) */
 export const P2_GEO: Geo = {v: [230, 650, 380, 230, 60], d: [74, 740, 380, 330, 72], g: [404, 750, 380, 320, 72], ds: [74, 1030, 200, 90, 40], gs: [584, 1035, 200, 85, 40]};
-const EAR2: P = [880, 700];
-export type P2S = {t: number; title: string; blobs: BlobS; stage: number; ear: number; wob: number};
-export const P2: React.FC<{s: P2S}> = ({s}) => (
+export type P2S = {t: number; title: string; blobs: BlobS; stage: number; wob: number};
+// 보컬의 머리와 어깨는 3D(Vocal.tsx의 VocalP2)가 back과 front 사이에 그린다. 가슴 아래 자른 곳은 front의 선이 맺는다
+export const P2: React.FC<{s: P2S; part?: 'back' | 'front'}> = ({s, part}) => (
   <svg className="layer" width={1080} height={1920}>
-    <rect x={54} y={414} width={750} height={790} rx={30} fill="#f1f2f4" stroke="#d5d8dd" strokeWidth={2} />
-    <Txt x={84} y={470} s={38} w={800} c={INK}>{s.title}</Txt>
-    <g transform={`translate(${s.wob} 0)`}>
-      <Blobs geo={P2_GEO} s={s.blobs} />
-    </g>
-    <Txt x={818} y={574} s={28}>보컬의 귀</Txt>
-    <SingerBust x={748} y={244} s={0.7} />
-    <circle cx={EAR2[0]} cy={EAR2[1]} r={30 + 6 * s.ear} fill="none" stroke={YELLOW} strokeWidth={6} />
-    <line x1={806} y1={EAR2[1]} x2={846 - 6 * s.ear} y2={EAR2[1]} stroke={YELLOW} strokeWidth={6} strokeDasharray="10 8" />
+    {part !== 'front' ? (
+      <>
+        <rect x={54} y={414} width={750} height={790} rx={30} fill="#f1f2f4" stroke="#d5d8dd" strokeWidth={2} />
+        <Txt x={84} y={470} s={38} w={800} c={INK}>{s.title}</Txt>
+        <g transform={`translate(${s.wob} 0)`}>
+          <Blobs geo={P2_GEO} s={s.blobs} />
+        </g>
+      </>
+    ) : null}
+    {part !== 'back' ? (
+    <>
+    <Txt x={818} y={560} s={28}>보컬의 귀</Txt>
+    <circle cx={EAR2[0]} cy={EAR2[1]} r={34} fill="none" stroke={YELLOW} strokeWidth={6} />
     {s.stage > 0 ? (
       <g opacity={s.stage}>
-        <Txt x={820} y={924} s={28}>무대 소리</Txt>
-        {[952, 1000].map((y, i) => (
-          <g key={y}>
-            <line x1={822} y1={y} x2={920} y2={y} stroke={INK} strokeWidth={6} strokeDasharray="14 10" strokeDashoffset={(-60 * s.t + i * 12).toFixed(1)} />
-            <path d={`M912 ${y - 10} L926 ${y} L912 ${y + 10}`} fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
-          </g>
-        ))}
+        <Txt x={820} y={1010} s={28}>무대 소리</Txt>
+        <Flow p={[[822, 1056], [926, 1056]]} w={8} color={INK} t={s.t} on />
       </g>
+    ) : null}
+    </>
     ) : null}
   </svg>
 );
@@ -330,15 +356,17 @@ export const P2: React.FC<{s: P2S}> = ({s}) => (
 /* ------------------------------------------------------------------ P3 모니터와 마이크 사이(고리) */
 export const P3_ARM_A: P[] = [[598, 515], [250, 515], [250, 733]];
 export const P3_ARM_B: P[] = [[250, 862], [250, 1058], [576, 1058]];
-export type P3S = {t: number; hx: number; down: boolean; fw: number; arcW: number; red: number; meter: number; blink: number; ghost: number; meterOn: number};
+export type P3S = {t: number; hx: number; down: boolean; fw: number; arcW: number; red: number; meter: number; ghost: number; meterOn: number; loopOn: boolean};
+// 고리 한 바퀴(줄로 이어진 쪽): 마이크 꼬리 → 믹서 조각 → 모니터. 방향 표시 하나가 이 길을 돈다
+const P3_LOOP: P[] = [...P3_ARM_A, ...P3_ARM_B];
 export const P3: React.FC<{s: P3S}> = ({s}) => {
   const loopC = s.red > 0.5 ? RED : GREEN;
   return (
     <svg className="layer" width={1080} height={1920}>
       <Groove d={pts(P3_ARM_A)} w={26} />
       <Groove d={pts(P3_ARM_B)} w={26} />
-      <Flow d={pts(P3_ARM_A)} w={s.fw} color={loopC} t={s.t} />
-      <Flow d={pts(P3_ARM_B)} w={s.fw} color={loopC} t={s.t} />
+      <Flow p={P3_ARM_A} w={s.fw} color={loopC} t={s.t} head={false} />
+      <Flow p={P3_ARM_B} w={s.fw} color={loopC} t={s.t} head={false} />
       {/* 보컬 마이크(머리가 오른쪽, 꼬리에서 고리 홈이 나간다) */}
       <g className="s2">
         <Mic x={860} y={515} s={3.2} deg={180} />
@@ -356,14 +384,16 @@ export const P3: React.FC<{s: P3S}> = ({s}) => {
       </g>
       <Txt x={72} y={770} s={28} w={800} c={INK}>믹서 · 목소리 → 보컬 모니터</Txt>
       <Groove d={pts([[96, 818], [432, 818]])} w={24} />
-      <Flow d={pts([[96, 818], [432, 818]])} w={s.fw} color={GREEN} t={s.t} />
+      <Flow p={[[96, 818], [432, 818]]} w={s.fw} color={GREEN} t={s.t} head={false} />
       <Ghost x={200} cy={818} w={40} h={66} o={s.ghost} />
       <Cap x={s.hx} cy={818} w={40} h={66} rise={1} down={s.down} />
       {s.meterOn > 0 ? (
         <g opacity={s.meterOn}>
-          <Meter x={904} yb={1122} n={s.meter} blink={s.blink} />
+          <Meter x={904} yb={1122} n={s.meter} />
         </g>
       ) : null}
+      {/* 방향 표시 하나: 올리는 동안부터 고리를 돈다(믹서 조각 아래로 지나간다) */}
+      <Head p={P3_LOOP} d={s.loopOn ? (FLOW_V * 1.4 * s.t) % plen(P3_LOOP) : plen(P3_LOOP) * 0.2} s={20} color={loopC} />
       {s.red > 0 ? <rect x={150} y={470} width={760} height={640} rx={60} fill="none" stroke={RED} strokeWidth={6} strokeDasharray="22 14" opacity={s.red} /> : null}
     </svg>
   );
@@ -394,12 +424,12 @@ export const P4: React.FC<{s: P4S}> = ({s}) => (
     <rect x={54} y={414} width={900} height={390} rx={30} fill="#f1f2f4" stroke="#d5d8dd" strokeWidth={2} />
     <Txt x={84} y={460} s={32} w={800} c={INK}>{s.title}</Txt>
     <Blobs geo={P4_GEO} s={s.blobs} />
-    <Notes x={440} y={490} s={36} o={s.notes} t={s.t} n={3} />
+    <Notes x={440} y={490} s={36} o={s.notes} n={3} />
     <Meter x={912} yb={780} n={s.meter} />
     <Txt x={64} y={854} s={30} w={800} c={INK}>믹서 · 보컬 모니터로 보내는 양 (AUX 샌드)</Txt>
     <Groove d={pts([[893, 925], [893, 1155]])} w={26} />
     <Groove d={pts([[893, 1040], [1012, 1040]])} w={28} />
-    <Mixed d={pts([[893, 1040], [1012, 1040]])} w={18} t={s.t} />
+    <Flow p={[[893, 1040], [1012, 1040]]} w={18} color={INK} t={s.t} />
     {(['v', 'd', 'g'] as K[]).map((k) => {
       const cy = P4_ROW[k];
       return (
@@ -411,7 +441,7 @@ export const P4: React.FC<{s: P4S}> = ({s}) => (
           <Txt x={134} y={cy + 12} s={32} w={800} c={INK}>{NAME[k]}</Txt>
           <circle cx={226} cy={cy - 24} r={10} fill={COL[k]} stroke={INK} strokeWidth={2} />
           <Groove d={pts([[258, cy], [880, cy]])} w={28} />
-          <Flow d={pts([[258, cy], [880, cy]])} w={s.flows[k]} color={COL[k]} t={s.t} />
+          <Flow p={[[258, cy], [880, cy]]} w={s.flows[k]} color={COL[k]} t={s.t} head={false} />
           {s.ghost[k] !== undefined ? <Ghost x={s.ghost[k] as number} cy={cy} w={44} h={76} o={1} /> : null}
           <Cap x={s.hx[k]} cy={cy} w={44} h={76} rise={s.rise} down={s.down === k} />
         </g>

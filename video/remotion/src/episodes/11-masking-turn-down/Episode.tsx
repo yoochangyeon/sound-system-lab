@@ -7,6 +7,7 @@ import {Defs, Voices} from '../../shared/parts';
 import type {SceneSpec, TimedProps} from '../../shared/timing';
 import {INK, RED, YELLOW} from './Art';
 import './episode.css';
+import {chain, P1_MAP, P2_MAP, VocalP1, VocalP2} from './Vocal';
 import {type BlobS, type K, P1, P1_BALLOON, P1_DG, P1_EAR, P1_LOOP, P1_MIX, P1_MON, type P1S, P2, type P2S, P3, type P3S, P4, P4_HX, P4_ROW, type P4S, type Rect} from './Pics';
 
 // 11 “더 주세요”, 올리면 될까요? 기획서·스토리보드: video/episodes/11-masking-turn-down/
@@ -86,7 +87,10 @@ function zoomXf(zm: Zoom, z: number) {
   const p1 = `translate(${(c[0] - k * zm.cs[0]).toFixed(2)}px, ${(c[1] - k * zm.cs[1]).toFixed(2)}px) scale(${k.toFixed(4)})`;
   const m = k / zm.s;
   const det = `translate(${(c[0] - m * zm.ct[0]).toFixed(2)}px, ${(c[1] - m * zm.ct[1]).toFixed(2)}px) scale(${m.toFixed(4)})`;
-  return {p1, det};
+  // 3D 보컬은 CSS로 키우지 않고 같은 변환을 카메라에 넘긴다(숫자)
+  const a1: [number, number] = [c[0] - k * zm.cs[0], c[1] - k * zm.cs[1]];
+  const ad: [number, number] = [c[0] - m * zm.ct[0], c[1] - m * zm.ct[1]];
+  return {p1, det, a1, k, ad, m};
 }
 
 type TagItem = [text: string, kind: '' | 'red' | 'green' | 'off', at: number];
@@ -121,27 +125,29 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const p1Op = detail ? tween(z, 0.35, 0.25, 1, 0) : 1;
   const detOp = detail ? tween(z, 0.4, 0.25, 0, 1) : 0;
   const still = z === 0 || z === 1;
+  const p1Map = xf ? chain(xf.a1, xf.k, P1_MAP) : P1_MAP;
+  const p2Map = xf && detail === 'p2' ? chain(xf.ad, xf.m, P2_MAP) : P2_MAP;
+  // 보컬의 숨·고개·입·깜빡임은 보컬이 말하는 동안(말풍선)만 간다. 그 밖에는 멈춘 시각에 머문다(시각을 그 구간에서만 센다)
+  const liveW: [number, number][] = [[S0, S0 + 2.6], [S6 + 3.5, S6 + 5.3]];
+  const tv = 0.4 + liveW.reduce((a, [w0, w1]) => a + Math.min(Math.max(t - w0, 0), w1 - w0), 0);
 
   // ---------------------------------------------------------------- 시험음에 맞춰 뛰는 덩어리
+  // 한 순간에 움직이는 것은 나레이션이 말하는 것 하나(많아야 둘)다. 시험음 동안은 가리는 쪽(드럼·기타)만 타에 맞춰 뛰고 목소리·귀·미터는 멈춘다.
+  // 늘 숨 쉬듯 움직이던 덩어리, 9 Hz로 떨던 기타, 함께 뛰던 미터는 뺐다(2026-12-13 사용자: 「한 화면에 소리흐름이 너무 복잡하다」)
   const hits = [tA, tC, tC2].flatMap((s0) => [0, 0.45, 0.9, 1.35].map((d) => s0 + d));
   const drumHit = Math.max(0, ...hits.map((h) => (t >= h && t < h + 0.45 ? Math.exp(-7 * (t - h)) : 0)));
-  const inTone = (s0: number) => t >= s0 && t < s0 + 1.8;
-  const toneOn = inTone(tA) || inTone(tC) || inTone(tC2);
-  const shimmer = toneOn ? 0.5 + 0.5 * Math.sin(2 * Math.PI * 9 * t) : 0;
-  const notesAt = [tA, tC, tC2].flatMap((s0) => [0, 0.5, 1.0].map((d) => s0 + d));
-  const voiceNote = Math.max(0, ...notesAt.map((h) => bump(t, h, 0.45)));
 
   // ---------------------------------------------------------------- P1 상태
   const fixed = t >= S6; // s7: 고친 상태로 돌아온다
-  const p1Pulse = (at: number) => bump(t, at, 0.5);
+  // 소리 셋이 차례로 자기 길을 따라 그어진다(한 번에 하나). 0.55초에 다 그어지고 0.2초에 걷힌다
   const src: [K, number][] = [['v', S1 + 4.5], ['d', S1 + 5.2], ['g', S1 + 5.85]];
   const p1Blobs: BlobS = {
     cd: fixed ? 1 : 0,
     cg: fixed ? 1 : 0,
     fill: 1,
-    pv: 6 * (p1Pulse(S1 + 4.5) + bump(t, S0 + 7.3, 0.4)) + 2 * Math.sin(2 * Math.PI * 1.6 * t),
-    pd: 10 * p1Pulse(S1 + 5.2),
-    pg: 10 * p1Pulse(S1 + 5.85),
+    pv: 6 * bump(t, S0 + 7.3, 0.4),
+    pd: 0,
+    pg: 0,
     glow: fixed ? tween(t, S6 + 8.1, 0.8, 0, 1.6) : 0,
   };
   const p1HandleV = win(t, [[S0 + 2.9, S1]], 0.3, 0.3);
@@ -157,14 +163,14 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     down: t >= S0 + 3.6 && t < S0 + 5.4 ? 'v' : fixed && bump(t, S6 + 6.5, 0.7) > 0 ? 'd' : null,
     ghostV: fixed
       ? {o: win(t, [[S6 + 1.8, S6 + 2.9]], 0.2), strike: tween(t, S6 + 2.3, 0.3, 0, 1, 'power1.out')}
-      : {o: p1HandleV * (0.55 + 0.45 * Math.cos(2 * Math.PI * 1.5 * (t - S0 - 2.9))), strike: 0},
+      : {o: p1HandleV * 0.8, strike: 0},
     balloon: Math.max(t < S1 + 0.3 ? Math.min(pop(t, S0 + 0.3), tween(t, S1, 0.3, 1, 0, 'power2.in')) : 0, t >= S6 + 3.5 ? Math.min(pop(t, S6 + 3.5), tween(t, S6 + 5.3, 0.3, 1, 0, 'power2.in')) : 0),
     balloonRot: wob(t, S0 + 0.5, 0.9, 5) + wob(t, S6 + 3.7, 0.8, 4),
     ear: t >= S0 + 1.4 && t < S0 + 2.6 ? 0.5 + 0.5 * Math.cos(2 * Math.PI * 2 * (t - S0 - 1.4)) : 0,
     mixGlow: bump(t, S1 + 0.3, 1.0),
-    outGlow: win(t, [[S1 + 0.5, S1 + 2.4]]),
+    outOn: inAny(t, [[S1 + 0.3, S1 + 2.8]]),
     wig: {v: wob(t, S1 + 4.5, 0.5, 6), d: wob(t, S1 + 5.2, 0.5, 4), g: wob(t, S1 + 5.85, 0.5, 4)},
-    bundles: src.filter(([, at]) => t >= at && t < at + 1.0).map(([k, at]) => ({k, u: (t - at) / 1.0})),
+    trails: src.filter(([, at]) => t >= at && t < at + 0.75).map(([k, at]) => ({k, u: tween(t, at, 0.55, 0, 1, 'power1.inOut'), o: tween(t, at + 0.55, 0.2, 1, 0)})),
     notes: fixed ? tween(t, S6 + 0.8, 0.3, 0, 1) : 0,
     target: inAny(t, [[S1 + 6.25, S1 + 7.2]])
       ? {r: P1_EAR, o: tween(t, S1 + 6.25, 0.2, 0, 1)}
@@ -174,7 +180,6 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
           ? {r: P1_MIX, o: tween(t, S4 + 0.5, 0.2, 0, 1)}
           : undefined,
     lap: t >= S3 + 0.4 && t < S3 + 1.4 ? tween(t, S3 + 0.45, 0.5, 0, 1, 'power1.inOut') : -1,
-    arrow: t >= S6 + 4.5 && t < S6 + 5.6 ? Math.min(tween(t, S6 + 4.5, 0.4, 0, 1), tween(t, S6 + 5.3, 0.3, 1, 0)) : 0,
   };
 
   // ---------------------------------------------------------------- P2 상태
@@ -186,12 +191,11 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       cd: 0,
       cg: 0,
       fill: fillP2,
-      pv: 14 * voiceNote + 12 * bump(t, S2 + 6.5, 0.45) + 3 * Math.sin(2 * Math.PI * 1.2 * t),
-      pd: 26 * drumHit + 14 * bump(t, S2 + 0.3, 0.5) + 4 * Math.sin(2 * Math.PI * 1.1 * t + 1),
-      pg: 10 * shimmer + 14 * bump(t, S2 + 0.3, 0.5) + 4 * Math.sin(2 * Math.PI * 0.9 * t + 2),
+      pv: 12 * bump(t, S2 + 6.5, 0.45),
+      pd: 22 * drumHit + 14 * bump(t, S2 + 0.3, 0.5),
+      pg: 22 * drumHit + 14 * bump(t, S2 + 0.3, 0.5),
     },
     stage: win(t, [[S2 + 0.3, S2 + 2.4]]),
-    ear: toneOn ? 0.5 * drumHit + 0.5 * shimmer : bump(t, S1 + 7.3, 0.5),
     wob: wob(t, S2 + 1.4, 1.0, 12),
   };
 
@@ -207,7 +211,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     arcW: 7 + 7 * up,
     red: red3,
     meter: 5 + 3 * up,
-    blink: red3 > 0.5 ? 0.35 + 0.65 * (Math.floor(t * 6) % 2) : 1,
+    loopOn: inAny(t, [[S3 + 2.3, S3 + 5.5]]),
     ghost: up > 0.02 ? Math.min(1, up * 4) : 0,
     meterOn: tween(t, S3 + 1.35, 0.3, 0, 1),
   };
@@ -232,9 +236,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       cd: 1 - aD,
       cg: 1 - aG,
       fill: 1,
-      pv: 12 * voiceNote + 2 * Math.sin(2 * Math.PI * 1.2 * t),
-      pd: (aD > 0.5 ? 22 : 8) * drumHit + 3 * Math.sin(2 * Math.PI * 1.1 * t + 1),
-      pg: (aG > 0.5 ? 8 : 3) * shimmer + 3 * Math.sin(2 * Math.PI * 0.9 * t + 2),
+      pv: 0,
+      pd: aD > 0.5 ? 22 * drumHit : 0,
+      pg: aG > 0.5 ? 22 * drumHit : 0,
       glow: t < S5 ? tween(t, S4 + 5.2, 0.8, 0, 1.6) : 0,
     },
     hx: {v: P4_HX.v, d: hxD, g: hxG},
@@ -242,7 +246,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     down: inAny(t, [[S4 + 3.0, S4 + 3.9], [S5 + 1.4, S5 + 2.1]]) ? 'd' : inAny(t, [[S4 + 3.85, S4 + 4.7]]) ? 'g' : null,
     ghost: p4Ghost,
     flows: {v: 18, d: 8 + 20 * aD, g: 8 + 18 * aG},
-    meter: 3 + aD + aG + (toneOn ? 0.6 * drumHit : 0),
+    meter: 3 + aD + aG,
     notes: t >= tC2 && t < S6 ? tween(t, tC2, 0.3, 0, 1) : 0,
     keep: pop(t, S4 + 1.8),
   };
@@ -299,18 +303,14 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
 
   // ---------------------------------------------------------------- 딱지 줄(판 안 맨 아래 y 1228~1278)
   const tagSets: [number, TagItem[]][] = [
+    // 자막과 같은 말을 되풀이하던 딱지(모니터 믹스 풀이, 목소리는 작지 않아요, 하울링이 나기 쉬워요)는 뺐고, 딱지는 한 번에 하나만 둔다(줄이기 전·뒤 짝은 빼고)
     [0, []],
-    [S1 + 1.2, [['모니터 믹스: 그 사람을 위해 따로 섞은 소리', '', S1 + 1.2]]],
-    [S1 + 6.25, []],
     [S1 + 7.3, [['목소리·드럼·기타를 본떠 만든 소리', '', S1 + 7.3]]],
     [S2, []],
-    [S2 + 3.4, [['목소리는 작지 않아요', '', S2 + 3.4]]],
     [S2 + 5.4, [['묻혔어요', 'red', S2 + 5.4]]],
     [S3, []],
-    [S3 + 4.1, [['하울링이 나기 쉬워요', 'red', S3 + 4.1]]],
-    [S3 + 5.6, []],
     [S4 + 5.2, [['목소리가 또렷해요', 'green', S4 + 5.2]]],
-    [S4 + 6.2, [['목소리가 또렷해요', 'green', S4 + 5.2], ['메인 스피커로 가는 양은 그대로', '', S4 + 6.2]]],
+    [S4 + 6.2, [['메인 스피커로 가는 양은 그대로', '', S4 + 6.2]]],
     [S5, [['줄이기 전', 'off', S5], ['줄인 뒤', 'off', S5 + 0.1]]],
     [tC, [['줄이기 전', 'red', S5], ['줄인 뒤', 'off', S5 + 0.1]]],
     [tC2, [['줄이기 전', 'off', S5], ['줄인 뒤', 'green', S5 + 0.1]]],
@@ -377,12 +377,32 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
         {/* 흰 판(그대로 있다)과 그 안에서 오가는 그림 넷 */}
         <div className="panel abs" style={{left: 30, top: 390, width: 1020, height: 900}} />
         <div className="view">
-          <div className="pic" style={{transform: xf ? xf.p1 : undefined, opacity: p1Op, display: p1Op > 0 ? 'block' : 'none'}}>
-            <P1 s={p1} />
-          </div>
-          {detail === 'p2' ? (
-            <div className="pic" style={{transform: xf?.det, opacity: detOp}}>
-              <P2 s={p2} />
+          {/* P1: 그림 뒤 → 3D 보컬 → 그림 앞. 보컬 칸은 transform 없이 카메라로 키운다 */}
+          {/* 세 층을 한 묶음으로 옅게 한다(층마다 옅게 하면 3D 보컬만 진해 보였다) */}
+          {p1Op > 0 ? (
+            <div className="grp" style={{opacity: p1Op}}>
+              <div className="pic" style={{transform: xf ? xf.p1 : undefined}}>
+                <P1 s={p1} part="back" />
+              </div>
+              <div className="pic">
+                <VocalP1 t={tv} map={p1Map} />
+              </div>
+              <div className="pic" style={{transform: xf ? xf.p1 : undefined}}>
+                <P1 s={p1} part="front" />
+              </div>
+            </div>
+          ) : null}
+          {detail === 'p2' && detOp > 0 ? (
+            <div className="grp" style={{opacity: detOp}}>
+              <div className="pic" style={{transform: xf?.det}}>
+                <P2 s={p2} part="back" />
+              </div>
+              <div className="pic">
+                <VocalP2 t={tv} map={p2Map} />
+              </div>
+              <div className="pic" style={{transform: xf?.det}}>
+                <P2 s={p2} part="front" />
+              </div>
             </div>
           ) : null}
           {detail === 'p3' ? (

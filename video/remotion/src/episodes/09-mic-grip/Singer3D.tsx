@@ -250,11 +250,13 @@ const Eye: React.FC<{az: number; blink: number; look: [number, number]}> = ({az,
   );
 };
 
-const Head: React.FC<{t: number; mouth: number; blink: number}> = ({mouth, blink}) => {
+const Head: React.FC<{t: number; mouth: number; blink: number; earK?: number}> = ({mouth, blink, earK}) => {
   const brow = (az: number) => onHead(az, 17, 0.6);
   const nose = onHead(0, -9, 0);
   const m = onHead(0, -27, 0.4);
-  const ear = onHead(97, -6, -4);
+  // earK(11편): 귀를 earK배로 키워 머리카락 위로 낸다
+  const ear = onHead(97, -6, earK ? 10 : -4);
+  const ek = earK ?? 1;
   return (
     <group>
       <Part geo={HEAD_GEO} color={SKIN} line={SKIN_LINE} w={2.6} />
@@ -277,8 +279,8 @@ const Head: React.FC<{t: number; mouth: number; blink: number}> = ({mouth, blink
         return <mesh key={az} geometry={SPHERE_LO} material={flat('#f2a796')} position={c.p} quaternion={decalQ(c.n)} scale={[10, 5, 1.6]} />;
       })}
       {/* 귀(화면 쪽) */}
-      <Part geo={SPHERE} color={SKIN} line={SKIN_LINE} w={1.8} position={ear.p} quaternion={decalQ(ear.n, -8)} scale={[13, 24, 7]} />
-      <mesh geometry={SPHERE_LO} material={toon('#e0a283')} position={ear.p.clone().add(ear.n.clone().multiplyScalar(4))} quaternion={decalQ(ear.n, -8)} scale={[7, 15, 3]} />
+      <Part geo={SPHERE} color={SKIN} line={SKIN_LINE} w={1.8} position={ear.p} quaternion={decalQ(ear.n, -8)} scale={[13 * ek, 24 * ek, 7 * ek]} />
+      <mesh geometry={SPHERE_LO} material={toon('#e0a283')} position={ear.p.clone().add(ear.n.clone().multiplyScalar(4 * ek))} quaternion={decalQ(ear.n, -8)} scale={[7 * ek, 15 * ek, 3 * ek]} />
       <Hair />
     </group>
   );
@@ -421,6 +423,23 @@ export type Singer3DProps = {
   yel: string;
   /** 화면 확대: 가운데 (cx, cy)를 k배 */
   zoom?: {cx: number; cy: number; k: number};
+  // 아래는 11편이 쓰는 선택 속성이다. 주지 않으면 09편 그대로 그린다
+  /** 화면 = (ox, oy) + k·세계 좌표. 주면 zoom 대신 쓴다 */
+  map?: {ox: number; oy: number; k: number};
+  /** 캔버스가 덮는 화면 칸(기본: 09편 판의 그림 칸) */
+  box?: {x: number; y: number; w: number; h: number};
+  /** 이 세계 y 아래를 잘라 낸다(기본 1064) */
+  floor?: number;
+  /** 머리 방향(°, 기본 -52). 0에 가까울수록 옆얼굴이 되어 화면 쪽 귀가 정면으로 보인다 */
+  headYaw?: number;
+  /** 'down'이면 마이크를 쥐지 않고 팔을 옆구리로 내린다 */
+  arm?: 'hold' | 'down';
+  /** false면 마이크를 그리지 않는다 */
+  mic?: boolean;
+  /** 바지와 신발을 바닥(floor)까지 그린다 */
+  legs?: boolean;
+  /** 화면 쪽 귀를 이 배율로 키워 머리카락 위로 낸다 */
+  earK?: number;
 };
 
 // 캔버스는 판의 그림 칸(x 30~1050, y 380~1100)만 덮는다. 바닥 선(y 1064) 아래는 잘라 낸다
@@ -430,6 +449,15 @@ const CW = 1020;
 const CH = 720;
 const FLOOR = 1064;
 const MOUTH: [number, number] = [300, 700];
+const PANTS = '#3a3f47';
+
+/** 11편: 화면 쪽 귀의 세계 좌표(y는 화면 방향). 입은 늘 (300, 700)이다 */
+export function singerEar(headYawDeg = -52): [number, number] {
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rad(headYawDeg), 0, 'YXZ'));
+  const hp = v(MOUTH[0], -MOUTH[1], 40).sub(MOUTH_LOCAL.clone().applyQuaternion(q));
+  const e = onHead(97, -6, 0).p.applyQuaternion(q).add(hp);
+  return [e.x, -e.y];
+}
 
 const TORSO_GEO = (() => {
   const prof: [number, number][] = [
@@ -496,8 +524,10 @@ const Mic: React.FC<{ventCol: string; ventRed: boolean; ventFlash: number; red: 
 );
 
 /** 사람과 마이크 전체. Stage가 판 위에 얹는다 */
-export const Singer3D: React.FC<Singer3DProps> = ({t, head, deg, handS, squeeze, ventRed, ventFlash, red, yel, zoom}) => {
+export const Singer3D: React.FC<Singer3DProps> = ({t, head, deg, handS, squeeze, ventRed, ventFlash, red, yel, zoom, map, box, floor, headYaw: headYawDeg = -52, arm = 'hold', mic = true, legs = false, earK}) => {
   const z = zoom ?? {cx: 540, cy: 760, k: 1};
+  const {x: BX, y: BY, w: BW, h: BH} = box ?? {x: CX, y: CY, w: CW, h: CH};
+  const fl = floor ?? FLOOR;
   // 카메라: 확대할 때는 보이는 범위를 좁힌다(SVG도 같은 값으로 커진다)
   const cam = useMemo(() => {
     const c = new THREE.OrthographicCamera(0, CW, 0, -CH, 1, 4000);
@@ -505,12 +535,12 @@ export const Singer3D: React.FC<Singer3DProps> = ({t, head, deg, handS, squeeze,
     c.position.set(0, 0, 1500);
     return c;
   }, []);
-  const toWorldX = (sx: number) => z.cx + (sx - z.cx) / z.k;
-  const toWorldY = (sy: number) => z.cy + (sy - z.cy) / z.k;
-  cam.left = toWorldX(CX);
-  cam.right = toWorldX(CX + CW);
-  cam.top = -toWorldY(CY);
-  cam.bottom = -toWorldY(CY + CH);
+  const toWorldX = (sx: number) => (map ? (sx - map.ox) / map.k : z.cx + (sx - z.cx) / z.k);
+  const toWorldY = (sy: number) => (map ? (sy - map.oy) / map.k : z.cy + (sy - z.cy) / z.k);
+  cam.left = toWorldX(BX);
+  cam.right = toWorldX(BX + BW);
+  cam.top = -toWorldY(BY);
+  cam.bottom = -toWorldY(BY + BH);
   cam.updateProjectionMatrix();
 
   // 살아 있는 작은 움직임: 숨(3.4초), 고개 까딱(박자), 입 벌림, 눈 깜빡임
@@ -522,7 +552,7 @@ export const Singer3D: React.FC<Singer3DProps> = ({t, head, deg, handS, squeeze,
 
   // 몸: 화면 쪽으로 15° 돌아섰다. 머리는 28° 돌려 얼굴 앞쪽이 보인다
   const torsoYaw = rad(-15);
-  const headYaw = rad(-52);
+  const headYaw = rad(headYawDeg);
   const headRoll = rad(1.2 * beat);
   const neckBase = v(205, -808 + 1.6 * breath, 0);
   const torsoQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, torsoYaw, 0));
@@ -558,8 +588,9 @@ export const Singer3D: React.FC<Singer3DProps> = ({t, head, deg, handS, squeeze,
   const ev2 = ev.clone().multiplyScalar(Math.cos(roll)).sub(eu.clone().multiplyScalar(Math.sin(roll)));
   eu = eu2;
   ev = ev2;
-  const W = grip.clone().add(eu.clone().multiplyScalar(reach));
-  const E = ik(S, W, L1, L2, pole);
+  const down = arm === 'down';
+  const W = down ? S.clone().add(v(18, -360, 8)) : grip.clone().add(eu.clone().multiplyScalar(reach));
+  const E = down ? S.clone().add(v(-10, -190, 14)) : ik(S, W, L1, L2, pole);
   const sleeveEnd = S.clone().lerp(E, 0.46);
   const handLine = h > 0.5 ? red : SKIN_LINE;
 
@@ -572,19 +603,19 @@ export const Singer3D: React.FC<Singer3DProps> = ({t, head, deg, handS, squeeze,
   const micQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -rad(deg)));
 
   return (
-    <div style={{position: 'absolute', left: CX, top: CY, width: CW, height: CH, filter: 'drop-shadow(0 8px 16px rgba(21, 23, 26, 0.22))'}}>
+    <div style={{position: 'absolute', left: BX, top: BY, width: BW, height: BH, filter: 'drop-shadow(0 8px 16px rgba(21, 23, 26, 0.22))'}}>
       <ThreeCanvas
-        width={CW}
-        height={CH}
+        width={BW}
+        height={BH}
         orthographic
         flat
         camera={cam}
         gl={{antialias: true, alpha: true, preserveDrawingBuffer: true}}
         onCreated={({gl}) => {
           gl.localClippingEnabled = true;
-          gl.clippingPlanes = [new THREE.Plane(v(0, 1, 0), FLOOR)];
+          gl.clippingPlanes = [new THREE.Plane(v(0, 1, 0), fl)];
         }}
-        style={{width: CW, height: CH}}
+        style={{width: BW, height: BH}}
       >
         <ambientLight intensity={0.95} />
         <directionalLight position={[-900, 800, 420]} intensity={2.6} />
@@ -606,19 +637,41 @@ export const Singer3D: React.FC<Singer3DProps> = ({t, head, deg, handS, squeeze,
 
         {/* 머리 */}
         <group position={headPos} quaternion={headQ}>
-          <Head t={t} mouth={mouth} blink={blink} />
+          <Head t={t} mouth={mouth} blink={blink} earK={earK} />
         </group>
 
+        {/* 다리(11편): 엉덩이에서 바닥까지 바지, 발끝이 앞(+x)을 향한 신발 */}
+        {legs
+          ? [-44, 44].map((zz) => {
+              const hip = tl(-4, -300, zz);
+              const ank = v(hip.x + 10 + (zz > 0 ? 14 : 0), -fl + 34, hip.z);
+              const knee = hip.clone().lerp(ank, 0.5).add(v(6, 0, 0));
+              return (
+                <group key={zz}>
+                  <Seg a={hip} b={knee} r1={44} r2={38} color={PANTS} line={INK} />
+                  <Seg a={knee} b={ank} r1={38} r2={32} color={PANTS} line={INK} />
+                  <Part geo={SPHERE} color={BODY} line={INK} w={2.2} position={[ank.x + 24, -fl + 16, ank.z]} scale={[50, 17, 27]} />
+                </group>
+              );
+            })
+          : null}
+
         {/* 마이크 */}
-        <group position={micHead} quaternion={micQ}>
-          <Mic ventCol={ventCol} ventRed={ventRed} ventFlash={ventFlash} red={red} />
-        </group>
+        {mic ? (
+          <group position={micHead} quaternion={micQ}>
+            <Mic ventCol={ventCol} ventRed={ventRed} ventFlash={ventFlash} red={red} />
+          </group>
+        ) : null}
 
         {/* 마이크를 든 팔과 손 */}
         <Seg a={S} b={E} r1={27} r2={25} color={SKIN} line={SKIN_LINE} />
         <Seg a={E} b={W} r1={25} r2={19} color={SKIN} line={SKIN_LINE} />
         <Seg a={S} b={sleeveEnd} r1={38} r2={35} color={SHIRT} line={INK} />
-        <Hand grip={grip} a={ax} eu={eu} ev={ev} rb={rb} h={h} sq={sq} line={handLine} />
+        {down ? (
+          <Part geo={SPHERE} color={SKIN} line={SKIN_LINE} w={2} position={W.clone().add(v(4, -24, 0))} scale={[22, 30, 20]} />
+        ) : (
+          <Hand grip={grip} a={ax} eu={eu} ev={ev} rb={rb} h={h} sq={sq} line={handLine} />
+        )}
       </ThreeCanvas>
     </div>
   );

@@ -26,10 +26,22 @@
     <img src="icon.svg" alt="" width="72" height="72">
     <h1>릴스</h1>
     <label for="password" class="sr">비밀번호</label>
-    <input class="field" id="password" name="password" type="password" autocomplete="current-password" placeholder="비밀번호" required>
+    <div class="pw">
+      <input class="field" id="password" name="password" type="password" autocomplete="current-password" placeholder="비밀번호" required>
+      <button type="button" class="pw-eye" id="pw-eye" aria-pressed="false" aria-label="비밀번호 보기">보기</button>
+    </div>
     <p class="err" id="login-err" role="alert"></p>
-    <button type="submit" class="bb press">들어가기</button>
+    <button type="submit" class="bb press" id="login-go">들어가기</button>
   </form>
+</section>
+
+<!-- 서버에 닿지 않을 때: 비밀번호를 묻지 않고 다시 시도만 준다 -->
+<section class="login" id="down" hidden>
+  <div class="login-in">
+    <img class="plain" src="mue.svg" alt="" width="96" height="91">
+    <p class="down-t" id="down-t" role="alert"></p>
+    <button type="button" class="bb press" id="retry">다시 시도</button>
+  </div>
 </section>
 
 <div class="app" id="app" hidden>
@@ -129,7 +141,7 @@
 <!-- 바텀 시트: 확인, 메모, Claude에게 시키기. 아래에서 올라온다 -->
 <dialog class="ovl" id="sheet" aria-labelledby="sheet-t">
   <div class="sheet" tabindex="-1">
-    <h2 class="sheet-t" id="sheet-t"></h2>
+    <div class="sheet-grab" id="sheet-grab"><h2 class="sheet-t" id="sheet-t"></h2></div>
     <div class="sheet-body" id="sheet-body"></div>
   </div>
 </dialog>

@@ -49,6 +49,7 @@ const ago = (min) => new Date(Date.now() - min * 60e3).toISOString();
 const hist = (min, o) => db.put({ pk: 'studio#history', sk: `${ago(min)}#${min}`, at: ago(min), id: 'board', from: null, to: null, note: null, ...o });
 hist(50, { kind: 'request', action: 'request', by: 'web', note: '다음 편 주제 후보 세 개만 골라 줘' });
 hist(48, { kind: 'reply', action: 'reply', by: 'agent', re: `${ago(50)}#50`, state: 'done', note: '후보 셋을 골랐습니다.\n1. 모니터 스피커 각도\n2. 무선 마이크 끊김\n3. 리버브 양' });
+hist(6, { kind: 'request', action: 'request', by: 'web', note: '06편 자막 크기 좀 봐 줘' }); // 답이 없는 명령: 「아직 받지 않음」을 본다
 hist(30, { kind: 'episode', id: eps.at(-1).id, action: 'agent', by: 'agent', from: 'scripted', to: 'editing' });
 db.put({ pk: 'studio#comment', sk: 'instagram#demo1', episode: eps[0].id, platform: 'instagram', author: 'sound_kim', text: '저희 교회도 딱 이 문제였어요. 다음 편도 기다릴게요!', at: ago(120), foundAt: ago(90) });
 

@@ -96,7 +96,7 @@
 - 어느 편을 만들지는 사용자가 고른다. 주제 없이 기획자를 부르면 번호가 가장 앞선 `planned` 편으로 기획하고, 마지막 답에 스스로 골랐다고 적는다
 - `npm run test:unit`이 두 파일의 형식을 검사한다(`video/episodes.test.ts`: id 형식, 상태 이름, 레슨·폴더·기획 파일이 실제로 있는지, 상태별 필수 칸, 릴스 주소가 겹치지 않는지, 레퍼런스 주소, 화면의 상태 목록이 검사와 같은지). 화면에 빨간 알림이 뜨면 JSON이 깨졌거나 상태 이름이나 값의 꼴이 틀린 것이다
 - 상태를 더하거나 이름을 바꾸면 여섯 곳을 같이 고친다: 이 표, `video/board/index.html`의 `STATUS`·`STAGES`, `video/studio/web/app.js`의 `STATUS`·`STAGES`, `video/studio/api/index.mjs`의 `MOVES`, `video/episodes.test.ts`, 스킬 `video-board`. 칸을 더하면 `video/tools/board.mjs`의 `ORDER`도 고친다
-- 웹 상황판 화면(`video/studio/web/`)을 고칠 때는 `docs/reels-board-plan.md` 「웹앱」의 디자인 규칙을 따른다(2026-12-12 사용자 요청으로 앱처럼 다시 만들었다). 인라인 스크립트·스타일을 쓰지 않고(CSP), 새 파일은 `deploy.sh`의 복사 목록과 `sw.js`의 `SHELL`에 같이 적는다. 고친 뒤 `node video/studio/dev.mjs`로 휴대폰 폭에서 눌러 보고 `npx vitest run --project unit video/studio`를 돌린 다음 `bash video/studio/deploy.sh web`으로 올린다
+- 웹 상황판 화면(`video/studio/web/`)을 고칠 때는 `docs/reels-board-plan.md` 「웹앱」의 디자인 규칙과 사용성 규칙을 따른다(2026-12-12 사용자 요청으로 앱처럼 다시 만들었다. 버튼을 더하면 누른 뒤 반응(보내는 중·결과 알림·되돌리기나 확인)을 같이 만든다). 인라인 스크립트·스타일을 쓰지 않고(CSP), 새 파일은 `deploy.sh`의 복사 목록과 `sw.js`의 `SHELL`에 같이 적는다. 고친 뒤 `node video/studio/dev.mjs`로 휴대폰 폭에서 눌러 보고 `npx vitest run --project unit video/studio`를 돌린 다음 `bash video/studio/deploy.sh web`으로 올린다
 - 화면 서버는 `127.0.0.1`에만 열리고 `video/` 폴더를 그대로 내준다. 업로더는 이 서버로 `out/`의 영상·커버·캡션을 Aside에 넘긴다(스킬 `instagram-upload`)
 
 ## 환경

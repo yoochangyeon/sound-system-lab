@@ -1,5 +1,5 @@
 /* 릴스 상황판 웹앱. 색은 사이트 「불빛」(src/styles/tokens.css): 회백 바탕, 먹색 글자·버튼, 색은 작은 불빛으로만.
-   짜임은 차곡 앱 디자인에서 배웠다: 글자 6단계, 모서리 6단계, 좌우 여백 24, 누르는 곳 44 이상, 그림자는 탭 바에만.
+   짜임: 글자 6단계, 모서리 6단계, 좌우 여백 24, 누르는 곳 44 이상, 그림자는 탭 바에만.
    규칙은 docs/reels-board-plan.md 「웹앱」. CSP 때문에 인라인 스타일을 쓰지 않는다(움직이는 값은 JS 가 style 속성으로 넣는다) */
 @font-face {
   font-family: 'Pretendard Variable';
@@ -29,7 +29,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 15px/22px var(--font); letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
 [hidden] { display: none !important; }
 h1, h2, h3, p, ol, ul, dl, dd { margin: 0; padding: 0; font-size: inherit; font-weight: inherit; list-style: none; }
-button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; -webkit-appearance: none; appearance: none; -webkit-user-select: none; user-select: none; }
+button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; touch-action: manipulation; -webkit-appearance: none; appearance: none; -webkit-user-select: none; user-select: none; }
 a { color: inherit; }
 img { display: block; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -57,6 +57,11 @@ img { display: block; }
 /* 시작·로그인 */
 .boot { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: var(--bg); }
 .boot img, .login img { border-radius: 20px; }
+.login img.plain { border-radius: 0; }
+.pw { position: relative; width: 100%; }
+.pw .field { padding-right: 72px; }
+.pw-eye { position: absolute; top: 6px; right: 6px; height: 44px; min-width: 56px; padding: 0 12px; border-radius: 12px; font-size: 13px; font-weight: 600; color: var(--sub); text-align: center; }
+.down-t { margin: 4px 0 12px; font-size: 17px; line-height: 24px; font-weight: 600; color: var(--strong); text-align: center; }
 .login { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; overflow-y: auto; }
 .login-in { width: min(360px, 100%); display: grid; gap: 12px; justify-items: center; padding-bottom: 12dvh; }
 .login h1 { margin: 4px 0 20px; font-size: 22px; line-height: 30px; font-weight: 700; color: var(--strong); }
@@ -77,7 +82,7 @@ img { display: block; }
 .views { position: relative; flex: 1; min-height: 0; }
 .scr { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(100px + var(--sab)); scrollbar-width: none; }
 .scr[inert] { visibility: hidden; }
-.alert { position: absolute; top: 8px; left: 16px; right: 16px; z-index: 3; padding: 12px 16px; border-radius: 16px; background: var(--red-soft); color: var(--red-text); font-weight: 600; }
+.alert { position: absolute; top: 8px; left: 16px; right: 16px; z-index: 3; padding: 12px 16px; border-radius: 16px; background: var(--red-soft); color: var(--red-text); font-weight: 600; cursor: pointer; }
 .ptr { position: absolute; top: 0; left: 50%; z-index: 4; display: flex; width: 36px; height: 36px; margin-left: -18px; align-items: center; justify-content: center; border-radius: 999px; background: var(--surface); color: var(--strong); box-shadow: 0 0 0 1px var(--line), 0 2px 8px rgb(0 0 0 / 0.08); transform: translateY(-48px); opacity: 0; pointer-events: none; }
 .ptr.rest { transition: transform var(--t-base) var(--ease-out), opacity var(--t-base) var(--ease-out); }
 .ptr .ic { width: 18px; height: 18px; stroke-width: 2.4; }
@@ -117,7 +122,7 @@ img { display: block; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips.scroll { flex-wrap: nowrap; overflow-x: auto; padding: 8px 24px 4px; scrollbar-width: none; }
-.chip { display: inline-flex; height: 40px; flex: none; align-items: center; gap: 6px; padding: 0 16px; border-radius: 999px; background: var(--fill); color: var(--body); font-weight: 500; text-decoration: none; }
+.chip { display: inline-flex; height: 44px; flex: none; align-items: center; gap: 6px; padding: 0 16px; border-radius: 999px; background: var(--fill); color: var(--body); font-weight: 500; text-decoration: none; }
 .chip small { font-size: 13px; opacity: 0.6; font-variant-numeric: tabular-nums; }
 .chip[aria-pressed='true'] { background: var(--point); color: var(--on-point); font-weight: 600; }
 
@@ -151,6 +156,8 @@ textarea.field { height: auto; min-height: 128px; max-height: 40dvh; padding: 16
 .talk time, .talk .state { padding: 0 6px; font-size: 11px; line-height: 14px; color: var(--sub); font-variant-numeric: tabular-nums; }
 .talk .state.wait { font-weight: 600; color: var(--strong); }
 .talk .state.done { font-weight: 600; color: var(--green); }
+.talk .state.late { font-weight: 600; color: var(--red-text); }
+.talk .hint { padding: 0 6px; font-size: 11px; line-height: 14px; color: var(--sub); }
 
 /* 유리 탭 바: 가운데는 「Claude에게 시키기」 */
 .tabbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 0 12px max(12px, var(--sab)); pointer-events: none; }
@@ -178,6 +185,9 @@ dialog.out::backdrop { animation: scrim-out var(--t-exit) var(--ease-in) forward
 .ovl[open] { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: var(--kb); }
 .sheet { width: 100%; max-width: 560px; max-height: 85%; overflow-y: auto; padding: 28px 24px calc(16px + var(--sab)); border-radius: 24px 24px 0 0; background: var(--surface); animation: in-up var(--t-slow) var(--ease-move); }
 .ovl.out .sheet { animation: out-down var(--t-exit) var(--ease-in) forwards; }
+/* 시트 머리: 잡고 아래로 끌면 닫힌다 */
+.sheet-grab { position: relative; margin: -28px -24px 0; padding: 28px 24px 0; touch-action: none; }
+.sheet-grab::before { content: ''; position: absolute; top: 10px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 999px; background: var(--line-2); }
 .sheet-t { margin-bottom: 20px; font-size: 22px; line-height: 30px; font-weight: 700; letter-spacing: -0.02em; color: var(--strong); }
 .sheet-sub { margin: -12px 0 24px; color: var(--body); }
 
@@ -196,8 +206,10 @@ dialog.out::backdrop { animation: scrim-out var(--t-exit) var(--ease-in) forward
 .log { display: grid; gap: 10px; }
 .log li { font-size: 13px; line-height: 18px; color: var(--sub); font-variant-numeric: tabular-nums; }
 
-.toast { position: fixed; inset: auto 0 calc(104px + var(--sab) + var(--kb)) 0; width: fit-content; max-width: calc(100vw - 48px); margin: 0 auto; padding: 12px 20px; border: 0; border-radius: 999px; overflow: visible; background: var(--strong); color: #fff; font-weight: 500; pointer-events: none; translate: 0 8px; scale: 0.95; opacity: 0; transition: translate var(--t-fast) var(--ease-in), scale var(--t-fast) var(--ease-in), opacity var(--t-fast) var(--ease-in); }
+.toast { position: fixed; inset: auto 0 calc(104px + var(--sab) + var(--kb)) 0; display: flex; align-items: center; gap: 4px; width: fit-content; max-width: calc(100vw - 32px); margin: 0 auto; padding: 12px 20px; border: 0; border-radius: 999px; overflow: visible; background: var(--strong); color: #fff; font-weight: 500; pointer-events: none; translate: 0 8px; scale: 0.95; opacity: 0; transition: translate var(--t-fast) var(--ease-in), scale var(--t-fast) var(--ease-in), opacity var(--t-fast) var(--ease-in); }
 .toast.on { translate: 0 0; scale: 1; opacity: 1; transition-duration: var(--t-base); transition-timing-function: var(--ease-spring); }
+.toast.act { pointer-events: auto; padding-right: 8px; }
+.toast-a { flex: none; min-width: 44px; height: 44px; margin: -12px 0; padding: 0 12px; border-radius: 999px; font-weight: 700; color: var(--yellow); }
 
 @keyframes in-up { from { transform: translateY(100%); } }
 @keyframes out-down { to { transform: translateY(100%); } }

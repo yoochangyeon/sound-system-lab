@@ -28,6 +28,7 @@ const ACTION_LABEL = { approve: '승인', revise: '고쳐 달라', 'allow-post':
 const FILE_LABEL = { 'script.md': '기획서', 'storyboard.html': '스토리보드', mp4: '영상', 'cover.png': '커버', 'cover.grid.png': '격자', 'caption.txt': '캡션' };
 const PLATFORM = { instagram: ['인스타그램', 'instagramUrl'], youtube: ['유튜브', 'youtubeUrl'] };
 const NOTE_TITLE = { revise: '무엇을 고칠까요?', drop: '왜 안 만드나요?', note: '메모 남기기' };
+const NOTE_HINT = { revise: '고칠 곳을 적어 주세요', drop: '까닭을 적어 주세요', note: 'Claude가 읽습니다' };
 const ICON = {
   right: 'M9 18l6-6-6-6',
   out: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3',
@@ -40,6 +41,7 @@ let snap = '';
 let view = localStorage.getItem('view') in VIEWS ? localStorage.getItem('view') : 'todo';
 let openId = null;
 let lastRead = 0;
+let entered = false; // 상황판을 한 번이라도 받아 앱 화면에 들어왔는가
 let epFilter = 'all';
 let topicFilter = 'candidate';
 
@@ -67,16 +69,28 @@ function icon(d, cls = 'ic') {
 const dot = (status) => h('span', { class: `dot ${STATUS[status]?.light || ''}`, 'aria-hidden': 'true' });
 const label = (status) => STATUS[status]?.label || status;
 const fmtTime = (iso) => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const fmtClock = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+// 알림은 맨 위에 열린 dialog 안에 둔다. 모달 dialog 는 바깥을 못 누르게 막아서, 밖에 두면 「되돌리기」가 눌리지 않는다.
+// 그 위에 보이도록 popover 로 다시 올린다(없는 브라우저에서는 그냥 뜬다)
+function homeToast(show) {
+  const t = $('toast');
+  const home = stack.at(-1) || document.body;
+  if (t.parentNode !== home) home.append(t);
+  if (t.showPopover && (show || t.classList.contains('on'))) { if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); }
+}
 const empty = (text) => h('div', { class: 'empty' }, h('img', { src: 'mue.svg', alt: '', width: '96', height: '91' }), h('p', null, text));
 const lessons = (item) => (item.lessons || []).map((l) => l.replace('src/content/lessons/', '')).join('\n');
-function toast(msg) {
+// 알림 한 줄. doText 를 주면 버튼이 붙고(되돌리기·보기) 5초 동안 떠 있다
+function toast(msg, doText, fn) {
   const t = $('toast');
-  t.textContent = msg;
-  // 열린 dialog 위에 보이도록 맨 위 층으로 다시 올린다(popover). 없는 브라우저에서는 그냥 뜬다
-  if (t.showPopover) { if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); }
+  const hide = () => { clearTimeout(toast.t); t.classList.remove('on', 'act'); };
+  t.replaceChildren(h('span', null, msg));
+  if (doText) t.append(h('button', { type: 'button', class: 'toast-a', onclick: () => { hide(); fn(); } }, doText));
+  homeToast(true);
   t.classList.add('on');
+  t.classList.toggle('act', !!doText);
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => t.classList.remove('on'), 2600);
+  toast.t = setTimeout(hide, doText ? 5000 : 2600);
 }
 
 // ---- API ----
@@ -86,16 +100,19 @@ async function sha256(text) {
 }
 async function api(path, body) {
   const opt = { credentials: 'same-origin', cache: 'no-store' };
+  const fail = (msg, status) => Object.assign(new Error(msg), { status });
   if (body !== undefined) {
     const text = JSON.stringify(body);
     // x-amz-content-sha256: CloudFront OAC 가 함수 주소로 서명해 넘길 때 필요하다. x-studio: 다른 사이트 요청 막기
-    Object.assign(opt, { method: 'POST', body: text, headers: { 'content-type': 'application/json', 'x-studio': '1', 'x-amz-content-sha256': await sha256(text) } });
+    // keepalive: 앱을 닫는 순간에 보낸 것도 끝까지 간다
+    Object.assign(opt, { method: 'POST', body: text, keepalive: true, headers: { 'content-type': 'application/json', 'x-studio': '1', 'x-amz-content-sha256': await sha256(text) } });
   }
-  const r = await fetch('/studio-api/' + path, opt);
+  let r;
+  try { r = await fetch('/studio-api/' + path, opt); } catch { throw fail('연결이 끊겼습니다.', 0); }
   let data = {};
   try { data = await r.json(); } catch { /* 빈 응답 */ }
-  if (r.status === 401 && path !== 'login') { showLogin(); throw new Error(data.error || '로그인이 필요합니다.'); }
-  if (!r.ok) throw new Error(data.error || `요청이 실패했습니다(${r.status}).`);
+  if (r.status === 401 && path !== 'login') { showLogin(entered ? '로그인이 풀렸습니다. 다시 들어와 주세요.' : ''); throw fail(data.error || '로그인이 필요합니다.', 401); }
+  if (!r.ok) throw fail(data.error || `요청이 실패했습니다(${r.status}).`, r.status);
   return data;
 }
 // 서명 주소는 5분짜리다. 목록의 작은 그림은 4분 동안 같은 주소를 다시 쓴다
@@ -122,6 +139,7 @@ function back() { if (stack.length > backs) { backs++; history.back(); } }
 function closeTop(now) {
   const dlg = stack.pop();
   if (!dlg) return;
+  homeToast(); // 닫히는 층에 있던 알림을 남는 층으로 옮긴다
   const done = () => { clearTimeout(timer); dlg.closing = null; dlg.classList.remove('out'); if (dlg.open) dlg.close(); };
   const timer = now ? 0 : setTimeout(done, 260); // --t-exit
   if (now) return done();
@@ -140,54 +158,90 @@ function openSheet(title, ...kids) {
   $('sheet-body').replaceChildren(...kids.filter(Boolean));
   openLayer($('sheet'));
 }
-function confirmSheet(title, sub, ok, onOk) {
+function confirmSheet(title, sub, ok, onOk, cancel = '취소') {
+  let done = false;
   openSheet(title, sub ? h('p', { class: 'sheet-sub' }, sub) : null, h('div', { class: 'btns' },
-    h('button', { type: 'button', class: 'bb gray press', onclick: back }, '취소'),
-    h('button', { type: 'button', class: 'bb press', onclick: () => { back(); onOk(); } }, ok)));
+    h('button', { type: 'button', class: 'bb gray press', onclick: back }, cancel),
+    ok ? h('button', { type: 'button', class: 'bb x2 press', onclick: () => { if (done) return; done = true; back(); onOk(); } }, ok) : null));
 }
 // 글을 적어 보내는 시트. 닫아도 쓰던 글은 남는다. onSend 가 true 를 주면 닫는다
-const drafts = new Map();
-function noteSheet(title, key, onSend) {
-  const ta = h('textarea', { class: 'field', maxlength: '2000', 'aria-label': title, enterkeyhint: 'send', autofocus: true });
+let drafts = new Map();
+try { drafts = new Map(Object.entries(JSON.parse(localStorage.getItem('drafts') || '{}'))); } catch { /* 깨진 값은 버린다 */ }
+const saveDrafts = () => localStorage.setItem('drafts', JSON.stringify(Object.fromEntries(drafts)));
+function noteSheet(title, key, onSend, hint) {
+  // 마우스·키보드에서는 Enter 로 보내고, 휴대폰 키보드의 Enter 는 줄 바꿈이다(보내기는 버튼으로)
+  const desk = matchMedia('(pointer: fine)').matches;
+  const ta = h('textarea', { class: 'field', maxlength: '2000', 'aria-label': title, placeholder: hint, enterkeyhint: desk ? 'send' : null, autofocus: true });
   ta.value = drafts.get(key) || '';
   const send = h('button', { type: 'submit', class: 'bb press' }, '보내기');
-  const sync = () => { if (ta.value) drafts.set(key, ta.value); else drafts.delete(key); send.disabled = !ta.value.trim(); };
+  const sync = () => { if (ta.value) drafts.set(key, ta.value); else drafts.delete(key); saveDrafts(); send.disabled = !ta.value.trim(); };
   ta.addEventListener('input', sync);
-  ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); form.requestSubmit(); } });
+  ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && desk) { e.preventDefault(); form.requestSubmit(); } });
   const form = h('form', { class: 'note', onsubmit: async (e) => {
     e.preventDefault();
     const text = ta.value.trim();
     if (!text || send.disabled) return;
-    send.disabled = true;
-    if (await onSend(text)) { drafts.delete(key); back(); } else send.disabled = false;
+    send.disabled = true; send.textContent = '보내는 중…';
+    if (await onSend(text)) { drafts.delete(key); saveDrafts(); back(); } else { send.disabled = false; send.textContent = '보내기'; }
   } }, ta, send);
   sync();
   openSheet(title, form);
 }
 
-// ---- 로그인 ----
-function showLogin() {
+// ---- 들어오기: 시작 화면 → 상황판을 받으면 앱, 로그인이 없으면 로그인, 끊겼으면 다시 시도 화면 ----
+function screen(id) { for (const k of ['boot', 'login', 'down', 'app']) $(k).hidden = k !== id; }
+function showLogin(msg) {
+  if (!$('login').hidden) return;
   while (stack.length) closeTop(true);
-  $('boot').hidden = true; $('app').hidden = true; $('login').hidden = false;
+  entered = false; snap = '';
+  screen('login');
+  $('login-err').textContent = msg || '';
   $('password').focus();
 }
+function showDown(msg) { $('down-t').textContent = msg; screen('down'); }
+function enter() {
+  entered = true;
+  screen('app');
+  if (waiting() && view !== 'todo') show('todo'); // 내 차례가 있으면 그것부터 보여 준다
+  // 앱이 다시 읽히기 전에 보던 편·주제로 돌아간다
+  try { const o = JSON.parse(sessionStorage.getItem('open')); if (o) openDetail(o.kind, o.id); } catch { /* 없음 */ }
+  installHint();
+}
+const pw = $('password');
+pw.addEventListener('input', () => { $('login-err').textContent = ''; }); // 다시 치기 시작하면 오류 글을 지운다
+$('pw-eye').addEventListener('click', (e) => {
+  const show = pw.type === 'password';
+  pw.type = show ? 'text' : 'password';
+  e.currentTarget.textContent = show ? '숨기기' : '보기';
+  e.currentTarget.setAttribute('aria-pressed', String(show));
+  pw.focus();
+});
 $('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const btn = e.target.querySelector('button');
-  btn.disabled = true; $('login-err').textContent = '';
+  const btn = $('login-go');
+  if (btn.disabled) return;
+  btn.disabled = true; btn.textContent = '들어가는 중…'; $('login-err').textContent = '';
   try {
-    await api('login', { password: $('password').value });
-    $('password').value = '';
-    $('login').hidden = true; $('app').hidden = false;
+    await api('login', { password: pw.value });
+    pw.value = ''; pw.type = 'password'; $('pw-eye').textContent = '보기'; $('pw-eye').setAttribute('aria-pressed', 'false');
     await load();
   } catch (err) {
     $('login-err').textContent = err.message;
     e.target.classList.remove('shake'); void e.target.offsetWidth; e.target.classList.add('shake');
+    if (err.status === 401) pw.select(); // 틀린 비밀번호는 바로 덮어 칠 수 있게 고른다
   }
-  btn.disabled = false;
+  btn.disabled = false; btn.textContent = '들어가기';
 });
-$('logout').addEventListener('click', () => confirmSheet('로그아웃할까요?', null, '로그아웃', async () => {
+$('retry').addEventListener('click', async (e) => {
+  const b = e.currentTarget;
+  b.disabled = true; b.textContent = '다시 시도하는 중…';
+  await Promise.all([load(), new Promise((r) => setTimeout(r, 400))]);
+  b.disabled = false; b.textContent = '다시 시도';
+});
+$('logout').addEventListener('click', () => confirmSheet('로그아웃할까요?', '다시 들어오려면 비밀번호가 필요합니다. 쓰던 글은 지워집니다.', '로그아웃', async () => {
   try { await api('logout', {}); } catch { /* 이미 나감 */ }
+  drafts.clear(); saveDrafts(); sessionStorage.removeItem('open');
+  navigator.clearAppBadge?.().catch(() => {});
   showLogin();
 }));
 
@@ -207,46 +261,90 @@ function show(v) {
 for (const b of document.querySelectorAll('.tab')) b.addEventListener('click', () => show(b.dataset.view));
 
 // ---- Claude에게 시키기(자유 명령) ----
-$('fab').addEventListener('click', () => noteSheet('Claude에게 시키기', 'request', async (text) => {
+async function request(text) {
   try {
     await api('requests', { text });
-    await load();
-    show('talk');
-    $('v-talk').scrollTop = $('v-talk').scrollHeight;
+    await load(true);
     return true;
   } catch (err) { toast(err.message); return false; }
-}));
+}
+$('fab').addEventListener('click', () => noteSheet('Claude에게 시키기', 'request', async (text) => {
+  if (!(await request(text))) return false;
+  show('talk'); // 보낸 말과 「받기 전 → 하는 중 → 끝남」이 여기 보인다
+  $('v-talk').scrollTop = $('v-talk').scrollHeight;
+  return true;
+}, '예: 다음 편 주제 후보 골라 줘'));
 
 // ---- 읽기 ----
-async function load() {
+// own: 내가 방금 한 일 때문에 다시 읽는 것(알림을 띄우지 않는다)
+async function load(own) {
   try {
     const next = await api('board');
     lastRead = Date.now();
     $('alert').hidden = true;
     const s = JSON.stringify(next);
-    if (s !== snap) { snap = s; state = next; render(); } // 바뀐 것이 없으면 다시 그리지 않는다
+    if (s !== snap) { // 바뀐 것이 없으면 다시 그리지 않는다
+      const prev = state;
+      snap = s; state = next; render();
+      if (entered && !own) notice(prev, next);
+    }
+    if (!entered) enter();
+    return true;
   } catch (err) {
-    if (!$('app').hidden) { $('alert').textContent = err.message; $('alert').hidden = false; }
+    if (err.status === 401) return false; // 로그인 화면으로 갔다
+    if (!entered) showDown(err.status ? err.message : '서버에 닿지 않습니다.');
+    else down(err.status ? err.message : '연결이 끊겼습니다');
+    return false;
   }
+}
+// 끊긴 동안에는 마지막으로 받은 화면을 그대로 두고, 언제 것인지 알린다. 다시 이어지면 스스로 읽는다
+function down(msg) { $('alert').textContent = `${msg} · ${fmtClock(lastRead)}에 받은 화면입니다`; $('alert').hidden = false; }
+$('alert').addEventListener('click', () => refresh($('refresh')));
+window.addEventListener('offline', () => { if (entered) down('연결이 끊겼습니다'); });
+window.addEventListener('online', () => { if (entered || !$('down').hidden) load(); });
+
+// 보고 있는 동안 남이 바꾼 것을 한 줄로 알린다: 내 차례가 된 편 → Claude 의 답 → 새 댓글
+function notice(prev, next) {
+  const was = new Map(prev.episodes.map((e) => [e.id, e.status]));
+  const mine = next.episodes.find((e) => STATUS[e.status]?.mine && was.get(e.id) !== e.status);
+  const had = new Set(prev.history.map((x) => x.sk));
+  const reply = next.history.find((x) => x.kind === 'reply' && x.by === 'agent' && !had.has(x.sk));
+  const old = new Set((prev.comments || []).map((c) => c.key));
+  const cms = (next.comments || []).filter((c) => !old.has(c.key)).length;
+  const go = (fn) => (stack.length ? [] : ['보기', fn]); // 다른 것을 열어 둔 동안에는 알리기만 한다
+  if (mine) toast(`내 차례: ${label(mine.status)} · ${mine.title}`, ...go(() => openDetail('episode', mine.id)));
+  else if (reply && view !== 'talk') toast('Claude가 답했습니다.', ...go(() => show('talk')));
+  else if (cms) toast(`새 댓글 ${cms}건`, ...(view === 'todo' ? [] : go(() => show('todo'))));
 }
 async function refresh(spinner) {
   if (spinner.classList.contains('go')) return;
   spinner.classList.add('go');
-  await load();
+  await Promise.all([load(), new Promise((r) => setTimeout(r, 600))]); // 너무 빨리 끝나면 눌린 줄 모른다
   spinner.classList.remove('go');
 }
 $('refresh').addEventListener('click', () => refresh($('refresh')));
-setInterval(() => { if (!document.hidden && !$('app').hidden) load(); }, 20000);
+// 20초마다 다시 읽는다. 보낸 명령의 답을 기다리는 동안(10분까지)은 8초마다
+const WAIT_MS = 180e3; // 이만큼 지나도 받지 않으면 Mac 쪽이 꺼져 있을 수 있다고 알린다
+const answered = (x) => state.history.some((y) => y.kind === 'reply' && y.re === x.sk);
+const finished = (x) => state.history.some((y) => y.kind === 'reply' && y.re === x.sk && y.state === 'done');
+const openReq = () => state.history.some((x) => x.kind === 'request' && Date.now() - new Date(x.at) < 600e3 && !finished(x));
+(function tick() {
+  setTimeout(async () => {
+    if (!document.hidden && entered) { await load(); if (openReq()) renderTalk(); }
+    tick();
+  }, entered && openReq() ? 8000 : 20000);
+})();
 
-// 화면 파일이 새로 배포됐으면 다음에 앱으로 돌아올 때 다시 읽는다(홈 화면 앱은 며칠씩 떠 있다). 쓰던 글이 있으면 건드리지 않는다
+// 화면 파일이 새로 배포됐으면 다음에 앱으로 돌아올 때 다시 읽는다(홈 화면 앱은 며칠씩 떠 있다). 쓰던 글은 기기에 남아 있어 잃지 않는다
 const getVersion = () => fetch('version.txt', { cache: 'no-store' }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
 let version = null;
 getVersion().then((v) => { version = v; });
 document.addEventListener('visibilitychange', async () => {
-  if (document.hidden || $('app').hidden) return;
+  if (document.hidden) return flushSeen(); // 앱을 내리면 미뤄 둔 「확인」을 바로 보낸다
+  if (!entered) return;
   if (Date.now() - lastRead > 5000) load();
   const v = await getVersion();
-  if (v && version && v !== version && !stack.length && !drafts.size) location.reload();
+  if (v && version && v !== version && !stack.length) location.reload();
 });
 
 // 당겨서 새로 고침: 맨 위에서 손가락으로 끌어내리면 동그라미가 따라 내려오고, 64px 을 넘겨 놓으면 다시 읽는다
@@ -286,11 +384,14 @@ if (window.visualViewport) {
 
 // ---- 그리기 ----
 const byId = (a, b) => a.id.localeCompare(b.id);
-const waiting = () => state.episodes.filter((e) => STATUS[e.status]?.mine && !(e.status === 'ready' && e.postApprovedAt)).length + (state.comments || []).length;
+const comments = () => (state.comments || []).filter((c) => !seenSoon.has(c.key));
+const waiting = () => state.episodes.filter((e) => STATUS[e.status]?.mine && !(e.status === 'ready' && e.postApprovedAt)).length + comments().length;
 function renderBadges() {
   const seen = localStorage.getItem('talkSeen') || '';
   const replies = view === 'talk' ? 0 : state.history.filter((x) => x.by === 'agent' && x.kind === 'reply' && x.at > seen).length;
   for (const [id, n] of [['b-todo', waiting()], ['b-talk', replies]]) { $(id).hidden = !n; $(id).textContent = n; }
+  // 홈 화면 아이콘의 숫자(되는 기기에서만). 앱을 열어 본 때의 값이다
+  if (entered && navigator.setAppBadge) (waiting() ? navigator.setAppBadge(waiting()) : navigator.clearAppBadge()).catch(() => {});
 }
 function render() {
   const eps = [...state.episodes].sort(byId);
@@ -304,7 +405,7 @@ function render() {
 
 // 할 일: 새 댓글 → 내 차례. 그 아래 진행 중
 function renderTodo(eps) {
-  const cms = [...(state.comments || [])].sort((a, b) => String(b.at || b.foundAt).localeCompare(String(a.at || a.foundAt)));
+  const cms = comments().sort((a, b) => String(b.at || b.foundAt).localeCompare(String(a.at || a.foundAt)));
   const cards = [...cms.map((c) => commentCard(c, eps.find((e) => e.id === c.episode))), ...eps.filter((e) => STATUS[e.status]?.mine).map(taskCard)];
   $('todo-hero').hidden = !cards.length;
   $('todo-count').textContent = `${waiting()}건`;
@@ -345,11 +446,6 @@ function taskCard(e) {
 function commentCard(c, ep) {
   const [where, urlKey] = PLATFORM[c.platform] || [c.platform, ''];
   const url = ep?.[urlKey];
-  const done = async (ev) => {
-    ev.currentTarget.disabled = true;
-    try { await api('comments/seen', { key: c.key }); } catch (err) { toast(err.message); }
-    await load();
-  };
   return h('article', { class: 'tcard' },
     h('div', { class: 'tcard-m' },
       h('p', { class: 'st' }, h('span', { class: 'dot red', 'aria-hidden': 'true' }), `새 댓글 · ${where}`),
@@ -357,7 +453,7 @@ function commentCard(c, ep) {
       h('p', { class: 'sub' }, `${c.author} · ${ep ? ep.title : c.episode} · ${fmtTime(c.at || c.foundAt)}`)),
     h('div', { class: 'btns' },
       /^https:\/\//.test(url || '') ? h('a', { class: 'bb md gray press', href: url, target: '_blank', rel: 'noopener noreferrer' }, '열기') : null,
-      h('button', { type: 'button', class: 'bb md x2 press', onclick: done }, '확인')));
+      h('button', { type: 'button', class: 'bb md x2 press', onclick: () => seeComment(c) }, '확인')));
 }
 function epRow(e) {
   return h('button', { type: 'button', class: 'row press press-soft', onclick: () => openDetail('episode', e.id) },
@@ -413,7 +509,6 @@ function renderTalk() {
   const scr = $('v-talk');
   const atEnd = scr.scrollHeight - scr.scrollTop - scr.clientHeight < 80;
   const list = [...state.history].reverse();
-  const replies = (sk) => list.filter((x) => x.kind === 'reply' && x.re === sk);
   // 같은 쪽이 같은 동작을 잇달아 한 것(에이전트가 주제 열 개를 올린 것 등)은 한 줄로 묶는다
   const rows = [];
   for (const x of list) {
@@ -427,9 +522,10 @@ function renderTalk() {
       else return h('li', { class: 'sys' }, `${x[0].by === 'web' ? '나' : 'Claude'} · ${ACTION_LABEL[x[0].action] || x[0].action} ${x.length}건 · ${fmtTime(x[x.length - 1].at)}`);
     }
     if (x.kind === 'request') {
-      const r = replies(x.sk);
-      const st = !r.length ? ['wait', '받기 전'] : r.some((y) => y.state === 'done') ? ['done', '끝남'] : ['', '하는 중'];
-      return h('li', { class: 'me' }, h('div', { class: 'bubble' }, x.note), h('span', null, h('time', { datetime: x.at }, fmtTime(x.at)), h('span', { class: `state ${st[0]}` }, st[1])));
+      const late = !answered(x) && Date.now() - new Date(x.at) > WAIT_MS;
+      const st = finished(x) ? ['done', '끝남'] : answered(x) ? ['', '하는 중'] : late ? ['late', '아직 받지 않음'] : ['wait', '받기 전'];
+      return h('li', { class: 'me' }, h('div', { class: 'bubble' }, x.note), h('span', null, h('time', { datetime: x.at }, fmtTime(x.at)), h('span', { class: `state ${st[0]}` }, st[1])),
+        late ? h('span', { class: 'hint' }, 'Mac에서 Claude가 기다리고 있어야 받습니다.') : null);
     }
     if (x.kind === 'reply') return h('li', { class: 'ai' }, h('div', { class: 'bubble' }, x.note), h('time', { datetime: x.at }, `Claude · ${fmtTime(x.at)}`));
     return h('li', { class: 'sys' }, logLine(x, (x.kind === 'episode' ? state.episodes : state.topics).find((y) => y.id === x.id)?.title || x.id));
@@ -439,35 +535,72 @@ function renderTalk() {
 }
 
 // ---- 동작 ----
+// 되돌릴 수 없는 일(승인·게시 승인)은 무슨 일이 생기는지 적어 한 번 묻고, 글이 필요한 일은 글을 받고, 되돌릴 수 있는 일은 바로 하고 「되돌리기」를 준다
 function decisions(kind, item) {
   if (kind === 'episode') {
     if (item.status === 'drafted') return [['revise', '고쳐 줘', 'gray'], ['approve', '기획 승인', 'x2']];
     if (item.status === 'rendered') return [['revise', '고쳐 줘', 'gray'], ['approve', '영상 승인', 'x2']];
     if (item.status === 'ready') return [['revise', '다시 편집', 'gray'], ...(item.postApprovedAt ? [] : [['allow-post', '게시 승인', 'x2']])];
   } else {
-    if (item.status === 'candidate') return [['drop', '안 만들기', 'gray danger']];
+    if (item.status === 'candidate') return [['drop', '안 만들기', 'gray danger'], ['make', '이 주제로 만들기', 'x2']];
     if (item.status === 'dropped') return [['restore', '후보로 되살리기', 'x2']];
   }
   return [];
 }
+const busy = new Map(); // 보내는 중인 것: id → 동작. 그동안 그 편·주제의 버튼을 잠근다
 const decisionButtons = (kind, item, size = '') => decisions(kind, item).map(([action, text, cls]) =>
-  h('button', { type: 'button', class: `bb press ${cls} ${size}`, onclick: () => decide(kind, item, action) }, text));
-// 승인은 한 번 더 묻고, 고쳐 달라·안 만들기·메모는 글을 받는다
+  h('button', { type: 'button', class: `bb press ${cls} ${size}`, disabled: busy.has(item.id), onclick: () => decide(kind, item, action) }, busy.get(item.id) === action ? '보내는 중…' : text));
 function decide(kind, item, action) {
   const go = (note) => act(kind, item, action, note);
-  if (action === 'approve') return confirmSheet(item.status === 'drafted' ? '기획을 승인할까요?' : '영상을 승인할까요?', item.title, '승인', go);
-  if (action === 'allow-post') return confirmSheet('게시를 승인할까요?', `「${item.title}」 인스타그램·유튜브에 올라갑니다.`, '게시 승인', go);
-  if (NOTE_TITLE[action]) return noteSheet(NOTE_TITLE[action], `${action}:${item.id}`, go);
+  const name = `「${item.title}」`;
+  if (action === 'approve') return item.status === 'drafted'
+    ? confirmSheet('기획을 승인할까요?', `${name} 편집 대기로 넘어갑니다.`, '기획 승인', go)
+    : confirmSheet('영상을 승인할까요?', `${name} 업로드 대기로 넘어갑니다. 게시는 따로 승인합니다.`, '영상 승인', go);
+  if (action === 'allow-post') return confirmSheet('게시를 승인할까요?', `${name} 인스타그램·유튜브에 올라갑니다. 올린 영상은 바꿀 수 없습니다.`, '게시 승인', go);
+  if (action === 'make') {
+    const text = `주제 ${name}(${item.id})를 다음 편으로 올려 기획해 줘`;
+    return confirmSheet('이 주제로 만들까요?', `Claude에게 이렇게 보냅니다: ${text}`, '보내기', async () => {
+      busy.set(item.id, action); render();
+      const ok = await request(text);
+      busy.delete(item.id); render();
+      if (ok) toast('Claude에게 보냈습니다. 답은 「대화」에 옵니다.');
+    });
+  }
+  if (NOTE_TITLE[action]) return noteSheet(NOTE_TITLE[action], `${action}:${item.id}`, go, NOTE_HINT[action]);
   return go();
 }
+const DONE = { 'allow-post': '게시를 승인했습니다.', revise: '고쳐 달라고 보냈습니다.', note: '메모를 남겼습니다.', drop: '후보에서 뺐습니다.', restore: '후보로 되살렸습니다.' };
 async function act(kind, item, action, note) {
+  if (busy.has(item.id)) return false;
+  busy.set(item.id, action); render();
   let ok = true;
   try {
     const r = await api(`${kind === 'episode' ? 'episodes' : 'topics'}/${item.id}/${action}`, { from: item.status, note });
-    toast(r.from !== r.to ? `${label(r.from)} → ${label(r.to)}` : '보냈습니다.');
-  } catch (err) { toast(err.message); ok = false; }
-  await load();
+    const msg = action === 'approve' ? (r.from === 'drafted' ? '기획을 승인했습니다.' : '영상을 승인했습니다.') : DONE[action] || '보냈습니다.';
+    // 주제를 뺀 것은 바로 되돌릴 수 있다
+    if (action === 'drop') toast(msg, '되돌리기', () => act(kind, { ...item, status: r.to }, 'restore'));
+    else toast(msg);
+  } catch (err) {
+    ok = false;
+    toast(err.status === 409 ? '그사이 상태가 바뀌었습니다. 다시 확인해 주세요.' : err.message);
+  }
+  busy.delete(item.id);
+  await load(true);
+  render();
   return ok;
+}
+// 댓글 「확인」은 바로 치우고 5초 동안 되돌릴 수 있다. 서버에는 그 뒤에(앱을 내리면 바로) 보낸다
+const seenSoon = new Map(); // key → 미뤄 둔 타이머
+function sendSeen(key) {
+  clearTimeout(seenSoon.get(key));
+  seenSoon.set(key, 0);
+  return api('comments/seen', { key }).then(() => load(true), (err) => toast(err.message)).finally(() => { seenSoon.delete(key); render(); });
+}
+function flushSeen() { for (const [key, timer] of seenSoon) if (timer) sendSeen(key); }
+function seeComment(c) {
+  seenSoon.set(c.key, setTimeout(() => sendSeen(c.key), 5000));
+  render();
+  toast('댓글을 확인했습니다.', '되돌리기', () => { if (!seenSoon.get(c.key)) return; clearTimeout(seenSoon.get(c.key)); seenSoon.delete(c.key); render(); });
 }
 function fileChip(key, text) {
   return h('button', { type: 'button', class: 'chip press', onclick: async () => {
@@ -481,6 +614,7 @@ function fileChip(key, text) {
 function openDetail(kind, id) {
   if (!(kind === 'episode' ? state.episodes : state.topics).some((x) => x.id === id)) return;
   openId = { kind, id };
+  sessionStorage.setItem('open', JSON.stringify(openId));
   $('d-body').replaceChildren();
   renderDetail();
   openLayer($('detail'));
@@ -506,8 +640,14 @@ function renderDetail() {
     if (player?.dataset.key !== (mp4 || cover)) player = null;
     if (!player && mp4) {
       player = h('video', { controls: true, playsinline: true, preload: 'metadata', 'aria-label': `${item.title} 영상`, 'data-key': mp4 });
-      fileUrl(mp4).then((u) => { player.src = u; }).catch((e) => toast(e.message));
-      if (cover) fileUrl(cover).then((u) => { player.poster = u; }).catch(() => {});
+      const v = player;
+      let tries = 0;
+      const put = (at) => fileUrl(mp4).then((u) => { v.src = u; if (at) v.currentTime = at; }).catch((e) => toast(e.message));
+      // 서명 주소는 5분짜리라 오래 멈췄다 다시 틀면 끊긴다. 새 주소를 받아 보던 자리부터 잇는다
+      v.addEventListener('error', () => { if (tries++ < 2) put(v.currentTime); else toast('영상을 불러오지 못했습니다.'); });
+      v.addEventListener('playing', () => { tries = 0; });
+      put(0);
+      if (cover) fileUrl(cover).then((u) => { v.poster = u; }).catch(() => {});
     } else if (!player && cover) {
       player = h('img', { alt: `${item.title} 커버`, 'data-key': cover });
       fileUrl(cover).then((u) => { player.src = u; }).catch(() => {});
@@ -533,11 +673,36 @@ function renderDetail() {
   const memo = h('button', { type: 'button', class: `bb gray press${btns.length ? ' sq' : ''}`, 'aria-label': '메모 남기기', onclick: () => decide(kind, item, 'note') }, btns.length ? icon(ICON.pen) : '메모 남기기');
   $('d-foot').replaceChildren(memo, ...btns);
 }
-$('detail').addEventListener('close', () => { openId = null; $('d-body').replaceChildren(); }); // 영상도 멈춘다
+$('detail').addEventListener('close', () => { openId = null; sessionStorage.removeItem('open'); $('d-body').replaceChildren(); }); // 영상도 멈춘다
+
+// 시트는 머리(손잡이·제목)를 잡고 아래로 끌어 닫을 수 있다
+{
+  const sh = $('sheet').firstElementChild;
+  let from = null;
+  const move = (d, rest) => { sh.style.transition = rest ? 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none'; sh.style.transform = d ? `translateY(${d}px)` : ''; };
+  $('sheet-grab').addEventListener('touchstart', (e) => { from = { y: e.touches[0].clientY, d: 0 }; }, { passive: true });
+  $('sheet-grab').addEventListener('touchmove', (e) => { if (from) { from.d = Math.max(0, e.touches[0].clientY - from.y); move(from.d); } }, { passive: true });
+  const end = () => { if (!from) return; const d = from.d; from = null; if (d > 80) back(); else move(0, true); };
+  $('sheet-grab').addEventListener('touchend', end);
+  $('sheet-grab').addEventListener('touchcancel', end);
+  $('sheet').addEventListener('close', () => { sh.style.transition = ''; sh.style.transform = ''; });
+}
+
+// 홈 화면에 추가 안내: 휴대폰 브라우저 탭으로 열었을 때 한 번만. 막지 않는다
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
+function installHint() {
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone || localStorage.getItem('installHint') || !matchMedia('(pointer: coarse)').matches || stack.length) return;
+  localStorage.setItem('installHint', '1');
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  const why = '주소창 없이 앱처럼 열립니다.';
+  if (installEvent) confirmSheet('홈 화면에 추가할까요?', why, '추가', () => installEvent.prompt(), '나중에');
+  else confirmSheet('홈 화면에 추가해 두세요', `${why} ${ios ? '공유 버튼을 누르고 「홈 화면에 추가」를 고르세요.' : '브라우저 메뉴에서 「홈 화면에 추가」를 고르세요.'}`, null, null, '브라우저에서 계속');
+}
 
 // ---- 시작 ----
 show(view);
-api('session').then(() => { $('boot').hidden = true; $('app').hidden = false; load(); })
-  .catch((err) => { if ($('login').hidden) { showLogin(); $('login-err').textContent = `서버에 닿지 않습니다: ${err.message}`; } });
+load();
 // 서비스 워커(sw.js): 앱 껍데기만 캐시한다. /studio-api/ 는 건드리지 않는다
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

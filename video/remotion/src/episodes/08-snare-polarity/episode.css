@@ -1,0 +1,74 @@
+/* 08 화면. 규칙은 모두 편 뿌리 .e08 안에 둔다(한 번들에 모든 편의 CSS가 같이 실려 이름이 부딪친다). 커버(.e08-cover)도 같은 그림(.board)을 쓴다.
+   바탕은 초록 #0a7548 한 장. 바탕 위 글자는 흰색·연초록 #cfeadd·노랑 #ffbe1a, 그림은 흰 판 위(video/CLAUDE.md 「화면 규칙」).
+   그림자 세 단: 판(흰 판, 먹색 조작부 칸) 0 14px 30px, 부품(마이크) 0 8px 16px, 손으로 움직이는 것·떠 있는 것 0 6px 10px(누르는 동안 0 2px 4px).
+   영역: 위 데드존 0~220 / 제목 240~360 / 흰 판 390~1290(기획서 고침 2: x 30~1050) / 자막 1310~1450 / 아래 데드존 1480~ */
+.e08, .e08-cover {
+  & { background: #0a7548; color: #15171a; }
+  .abs { position: absolute; }
+  svg { display: block; overflow: visible; }
+
+  .board { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  .board > div, .board .layer { position: absolute; }
+  .board .layer { left: 0; top: 0; }
+  .panel { background: #fff; border: 1px solid #e0e0e0; border-radius: 40px; box-shadow: 0 14px 30px rgba(3, 40, 24, 0.4); }
+  .part { background: #fff; border: 3px solid #15171a; border-radius: 24px; box-shadow: 0 8px 16px rgba(21, 23, 26, 0.22); }
+  .mic { width: 200px; height: 110px; }
+  .mic svg { position: absolute; left: 0; top: 0; }
+  .lamp { position: absolute; left: 161px; top: 5px; width: 26px; height: 26px; border-radius: 50%; border: 5px solid #b9bdc4; background: #fff; }
+  .lamp i { position: absolute; left: -5px; top: -5px; width: 26px; height: 26px; border-radius: 50%; background: #14c476; border: 3px solid #15171a; }
+  .tung { left: 70px; top: 740px; width: 268px; height: 100px; text-align: center; line-height: 100px; font-weight: 900; }
+  .dname { left: 70px; top: 860px; width: 268px; text-align: center; font-size: 28px; font-weight: 700; color: #555b64; }
+  .okdot { left: 916px; top: 720px; width: 28px; height: 28px; border-radius: 50%; background: #14c476; border: 3px solid #15171a; }
+  .mrg { width: 34px; height: 34px; border-radius: 50%; background: #ffbe1a; color: #15171a; font-size: 18px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+
+  /* 조작부 칸(먹색 판). 솟아오를 때 홈 높이(칸 가운데)에서 위아래로 펼쳐진다 */
+  .tile { height: 220px; background: #15171a; border-radius: 30px; box-shadow: 0 14px 30px rgba(3, 40, 24, 0.4); transform-origin: 50% 50%; z-index: 3; }
+  .tile > div, .tile > div > div { position: absolute; }
+  .tlab { height: 34px; text-align: center; line-height: 34px; font-size: 28px; font-weight: 700; color: #cfeadd; white-space: nowrap; }
+  .tstate { height: 40px; text-align: center; line-height: 40px; font-size: 34px; font-weight: 800; color: #fff; }
+  .slot { width: 14px; height: 112px; background: #555b64; border-radius: 7px; }
+  .cap { width: 78px; height: 30px; background: #f1f2f4; border-radius: 8px; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
+  .cap::after { content: ''; position: absolute; left: 10px; right: 10px; top: 13px; height: 4px; border-radius: 2px; background: #15171a; }
+  .cap.down { box-shadow: 0 2px 4px rgba(21, 23, 26, 0.35); }
+  .btn { width: 104px; height: 62px; border-radius: 16px; background: #f1f2f4; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); display: flex; align-items: center; justify-content: center; }
+  .btn i { width: 26px; height: 26px; border-radius: 50%; border: 5px solid #8a8f97; }
+  .btn.on { background: #ffbe1a; }
+  .btn.on i { background: #15171a; border-color: #15171a; }
+  .btn.down, .btn.on { box-shadow: 0 2px 4px rgba(21, 23, 26, 0.35); }
+  .bring { left: 0px; top: 64px; width: 120px; height: 78px; border: 5px dashed #ffbe1a; border-radius: 22px; }
+}
+
+.e08 {
+  /* 제목 A안: 노랑 불빛 점(문제일 때 빨강) + 연초록 라벨 + 흰 질문(핵심 단어 노란 글자) */
+  #title { position: absolute; left: 0; top: 0; width: 1080px; height: 380px; z-index: 30; }
+  #title .lab { position: absolute; left: 120px; top: 244px; height: 32px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; color: #cfeadd; }
+  #tdot { width: 16px; height: 16px; border-radius: 50%; }
+  #title .q { position: absolute; left: 120px; top: 288px; font-size: 60px; font-weight: 800; color: #fff; letter-spacing: -0.03em; white-space: nowrap; display: flex; align-items: center; gap: 14px; }
+  #title .u { color: #ffbe1a; }
+  #title .ok { width: 54px; height: 54px; border-radius: 50%; background: #ffbe1a; color: #15171a; font-size: 38px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+
+  /* 자막: 흰 글자 두 줄, 핵심 단어만 노란 글자 */
+  .caption { position: absolute; left: 120px; width: 840px; top: 1310px; height: 140px; display: flex; flex-direction: column; justify-content: center;
+    text-align: center; color: #fff; font-size: 50px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; z-index: 40; }
+  .caption mark { background: none; color: #ffbe1a; font-weight: 800; }
+
+  .mue { position: absolute; z-index: 12; }
+  .mue svg { width: 100%; height: 100%; }
+
+  /* 판 위에 얹는 것: 딱지(판 안 맨 아래 한 줄 y 1172~1232), 끔·켬 칸, 포인터, 물음표, 손가락 */
+  .tag { position: absolute; height: 60px; display: flex; align-items: center; justify-content: center; background: #15171a; color: #fff; border-radius: 24px;
+    font-size: 30px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); z-index: 4; }
+  .tag.sm { height: 46px; font-size: 28px; border-radius: 18px; }
+  .tag.off { background: #f1f2f4; color: #555b64; border: 3px solid #d5d8dd; box-shadow: none; font-size: 34px; }
+  .tag.red { background: #f0443c; font-size: 34px; }
+  .tag.green { background: #14c476; color: #15171a; font-size: 34px; font-weight: 800; }
+  .ptr { position: absolute; border: 8px solid #ffbe1a; border-radius: 36px; z-index: 6; }
+  .qm { position: absolute; width: 64px; height: 64px; border-radius: 50%; background: #ffbe1a; color: #15171a; font-size: 44px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); z-index: 5; }
+  .ruler { position: absolute; width: 10px; border-radius: 5px; background: #ffbe1a; z-index: 2; }
+  .ydot { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #ffbe1a; border: 3px solid #15171a; z-index: 5; }
+  .hand { position: absolute; z-index: 8; filter: drop-shadow(0 6px 5px rgba(21, 23, 26, 0.3)); }
+
+  .end { position: absolute; left: 240px; top: 1040px; width: 600px; text-align: center; color: #fff; font-size: 48px; font-weight: 800; line-height: 1.4; }
+  .end small { display: block; font-size: 36px; font-weight: 700; color: #cfeadd; }
+}

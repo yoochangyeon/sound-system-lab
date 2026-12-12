@@ -8,6 +8,8 @@ import {Cover as Cover06} from './episodes/06-feedback-loop/Cover';
 import {Episode as Episode06, SCRIPT as SCRIPT06} from './episodes/06-feedback-loop/Episode';
 import {Cover as Cover07} from './episodes/07-monitor-pre-fader/Cover';
 import {Episode as Episode07, SCRIPT as SCRIPT07} from './episodes/07-monitor-pre-fader/Episode';
+import {Cover as Cover08} from './episodes/08-snare-polarity/Cover';
+import {Episode as Episode08, SCRIPT as SCRIPT08} from './episodes/08-snare-polarity/Episode';
 import {Cover as Cover09} from './episodes/09-mic-grip/Cover';
 import {Episode as Episode09, SCRIPT as SCRIPT09} from './episodes/09-mic-grip/Episode';
 import {FPS, timeScenes} from './shared/timing';
@@ -24,6 +26,8 @@ export const Root: React.FC = () => (
     <Still id="06-feedback-loop-cover" component={Cover06} width={1080} height={1920} />
     <Composition id="07-monitor-pre-fader" component={Episode07} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT07, scenes: []}} calculateMetadata={timeScenes} />
     <Still id="07-monitor-pre-fader-cover" component={Cover07} width={1080} height={1920} />
+    <Composition id="08-snare-polarity" component={Episode08} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT08, scenes: []}} calculateMetadata={timeScenes} />
+    <Still id="08-snare-polarity-cover" component={Cover08} width={1080} height={1920} />
     <Composition id="09-mic-grip" component={Episode09} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT09, scenes: []}} calculateMetadata={timeScenes} />
     <Still id="09-mic-grip-cover" component={Cover09} width={1080} height={1920} />
   </>

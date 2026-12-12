@@ -19,27 +19,12 @@ export const P1_MAP: Map = {ox: 391, oy: 202, k: 0.5};
 export const P1_MIC = {head: [352, 762] as [number, number], deg: 50};
 const along = (h: [number, number], deg: number, d: number): [number, number] => [h[0] + Math.cos((deg * Math.PI) / 180) * d, h[1] + Math.sin((deg * Math.PI) / 180) * d];
 const toScreen = (m: Map, w: [number, number]): [number, number] => [m.ox + m.k * w[0], m.oy + m.k * w[1]];
-export const P1_MICHEAD = toScreen(P1_MAP, P1_MIC.head);
 /** 스탠드가 마이크를 무는 자리(머리에서 110) */
 export const P1_CLAMP = toScreen(P1_MAP, along(P1_MIC.head, P1_MIC.deg, 110));
 export const EAR1 = toScreen(P1_MAP, singerEar());
-
-/* P2 귀: 머리를 옆얼굴 쪽으로 돌려(-20°) 화면 쪽 귀가 정면으로 보이게 하고, 귀를 1.6배로 키워 머리카락 위로 낸다(그대로는 머리카락에 덮였다). 귀가 (830, 700)에 오게 놓는다.
-   판 오른쪽 칸(x 804~1050)에 옆얼굴이 들어가는 크기가 0.8배다(1.05배는 얼굴 앞이 판 밖으로 잘렸다) */
-const P2_YAW = -20;
-const P2_K = 0.8;
-export const EAR2: [number, number] = [830, 700];
-const ear2 = singerEar(P2_YAW);
-export const P2_MAP: Map = {ox: EAR2[0] - P2_K * ear2[0], oy: EAR2[1] - P2_K * ear2[1], k: P2_K};
-// 어깨 아래에서 자른다: 화면 y 940
-const P2_FLOOR = (940 - P2_MAP.oy) / P2_K;
 
 const common = {handS: 135, squeeze: 0, ventRed: false, ventFlash: 0, red: RED, yel: YELLOW, box: BOX, arm: 'down' as const};
 
 export const VocalP1: React.FC<{t: number; map: Map}> = ({t, map}) => (
   <Singer3D t={t} head={P1_MIC.head} deg={P1_MIC.deg} map={map} floor={1530} legs earK={1.4} {...common} />
-);
-
-export const VocalP2: React.FC<{t: number; map: Map}> = ({t, map}) => (
-  <Singer3D t={t} head={[0, 0]} deg={0} map={map} headYaw={P2_YAW} mic={false} floor={P2_FLOOR} earK={1.6} {...common} />
 );

@@ -1,7 +1,7 @@
 import React from 'react';
 
 // 11 물건 그림. 좌표는 화면(1080×1920) 그대로 쓰도록 놓는 자리(x, y)와 배율(s)을 받는다.
-// 보컬(사람)은 09편의 three.js 모델(Singer3D)을 Vocal.tsx가 놓는다. 여기에는 물건만 있다.
+// 보컬(사람)은 09편의 three.js 모델(Singer3D)을 Vocal.tsx가 놓는다. 여기에는 물건만 있다(마이크, 건반, 기타 앰프, 발밑 모니터).
 // 부품은 두세 톤(밝은 면·기본·그늘)과 먹색 윤곽선으로 칠하고, 그림자는 감싸는 <g className="s2">(episode.css)가 준다.
 
 export const INK = '#15171a';
@@ -15,7 +15,6 @@ const DARK = '#2b2f35';
 const DARK2 = '#454a52';
 const METAL = '#c9cdd3';
 const METAL_HI = '#eef0f2';
-const HEAD = '#f7f6f2';
 
 const f1 = (n: number) => n.toFixed(1);
 
@@ -41,32 +40,63 @@ export const Mic: React.FC<{x: number; y: number; s: number; deg: number}> = ({x
   </g>
 );
 
-/** 드럼 세트(앞에서 본 꼴): 베이스 드럼, 탐, 스네어, 심벌. 놓는 자리 (x, y) = 왼쪽 위, 원래 크기 160×220 */
-export const DrumKit: React.FC<{x: number; y: number; s: number}> = ({x, y, s}) => (
-  <g className="s2">
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      {/* 심벌 스탠드와 심벌 */}
-      <line x1={140} y1={40} x2={140} y2={214} stroke="#8a8f97" strokeWidth={4} />
-      <path d="M140 196 L122 218 M140 196 L158 218" stroke={INK} strokeWidth={3} strokeLinecap="round" />
-      <ellipse cx={136} cy={34} rx={34} ry={8} transform="rotate(-12 136 34)" fill={METAL} stroke={INK} strokeWidth={3} />
-      <path d="M112 34 Q132 26 156 26" fill="none" stroke={METAL_HI} strokeWidth={3} strokeLinecap="round" transform="rotate(-12 136 34)" />
-      {/* 스네어(왼쪽, 받침 위) */}
-      <line x1={26} y1={128} x2={26} y2={214} stroke="#8a8f97" strokeWidth={4} />
-      <path d="M26 196 L10 218 M26 196 L42 218" stroke={INK} strokeWidth={3} strokeLinecap="round" />
-      <rect x={0} y={104} width={52} height={24} rx={3} fill={DARK2} stroke={INK} strokeWidth={3} />
-      <ellipse cx={26} cy={104} rx={26} ry={7} fill={HEAD} stroke={INK} strokeWidth={3} />
-      {/* 베이스 드럼: 둥근 앞가죽과 테 */}
-      <circle cx={80} cy={160} r={58} fill={DARK} stroke={INK} strokeWidth={3} />
-      <circle cx={80} cy={160} r={48} fill={HEAD} stroke={INK} strokeWidth={2.5} />
-      <circle cx={80} cy={160} r={18} fill="none" stroke={METAL} strokeWidth={3} />
-      <path d="M44 138 Q56 118 80 114" fill="none" stroke="#fff" strokeWidth={4} strokeLinecap="round" />
-      <path d="M40 206 L30 220 M120 206 L130 220" stroke={INK} strokeWidth={4} strokeLinecap="round" />
-      {/* 탐(베이스 드럼 위) */}
-      <rect x={58} y={74} width={46} height={30} rx={4} fill={DARK2} stroke={INK} strokeWidth={3} />
-      <ellipse cx={81} cy={74} rx={23} ry={7} fill={HEAD} stroke={INK} strokeWidth={3} />
+/** 건반(신시사이저)을 X자 스탠드에 올린 꼴. 조금 위에서 본 앞모습. 놓는 자리 (x, y) = 몸통 왼쪽 위, 원래 크기 170×206(위판이 y -14까지).
+ *  08편 스네어처럼 부품을 제자리에 그린다: 위판(손잡이 넷·슬라이더 둘, 글자·화면 없음), 흰 건반 열넷과 검은 건반(2·3 묶음), 양 끝 볼, X자 다리·가운데 볼트·고무발.
+ *  몸통은 밝은 면·기본·그늘 세 톤의 단색 띠(빛은 왼쪽 위), 윤곽선은 먹색 3px. 로고·모델명 없음 */
+export const Keys: React.FC<{x: number; y: number; s: number}> = ({x, y, s}) => {
+  const W = 11; // 흰 건반 폭(열넷 = 154)
+  const kx = 8;
+  const black = [0, 1, 3, 4, 5, 7, 8, 10, 11, 12]; // 그 흰 건반 오른쪽에 검은 건반이 있다(도·레 / 파·솔·라)
+  return (
+    <g className="s2">
+      <g transform={`translate(${x} ${y}) scale(${s})`}>
+        {/* X자 스탠드: 다리 둘이 엇갈리고 가운데 볼트로 묶인다 */}
+        {[[34, 56, 138, 196], [136, 56, 32, 196]].map(([x1, y1, x2, y2], i) => (
+          <g key={i}>
+            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={INK} strokeWidth={11} strokeLinecap="round" />
+            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={i ? '#8d959f' : METAL} strokeWidth={6} strokeLinecap="round" />
+          </g>
+        ))}
+        <circle cx={85} cy={126} r={7} fill={METAL_HI} stroke={INK} strokeWidth={2.5} />
+        {[[24, 196], [146, 196], [126, 196], [44, 196]].slice(0, 2).map(([fx, fy]) => (
+          <rect key={fx} x={fx - 12} y={fy - 3} width={24} height={8} rx={4} fill={INK} />
+        ))}
+        {/* 위판(조금 위에서 보여 사다리꼴) */}
+        <path d="M7 -14 L163 -14 L170 2 L0 2Z" fill="#3d424a" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+        {[22, 38, 54, 70].map((cx) => (
+          <g key={cx}>
+            <ellipse cx={cx} cy={-6} rx={5.5} ry={3.6} fill={METAL} stroke={INK} strokeWidth={1.6} />
+            <line x1={cx} y1={-9} x2={cx + 2} y2={-6} stroke={INK} strokeWidth={1.4} />
+          </g>
+        ))}
+        {[104, 122].map((sx) => (
+          <g key={sx}>
+            <rect x={sx} y={-10} width={12} height={6} rx={3} fill={DARK} />
+            <rect x={sx + 3} y={-11} width={6} height={8} rx={2} fill={METAL_HI} stroke={INK} strokeWidth={1.2} />
+          </g>
+        ))}
+        <circle cx={150} cy={-6} r={3.2} fill={GREEN} stroke={INK} strokeWidth={1.2} />
+        {/* 몸통 앞면: 기본·밝은 띠·그늘 띠 */}
+        <rect x={0} y={2} width={170} height={56} rx={6} fill={DARK} stroke={INK} strokeWidth={3} />
+        <rect x={3} y={4} width={164} height={5} fill="#3d424a" />
+        <rect x={3} y={49} width={164} height={6} rx={3} fill="#1f2227" />
+        {/* 흰 건반 열넷(밝은 면·기본·그늘) */}
+        <rect x={kx} y={12} width={W * 14} height={36} fill="#eceae4" stroke={INK} strokeWidth={2} />
+        <rect x={kx + 1} y={13} width={W * 14 - 2} height={4} fill="#fbfaf6" />
+        <rect x={kx + 1} y={42} width={W * 14 - 2} height={5} fill="#cfcdc6" />
+        {Array.from({length: 13}, (_, i) => (
+          <line key={i} x1={kx + W * (i + 1)} y1={12} x2={kx + W * (i + 1)} y2={48} stroke="#8d959f" strokeWidth={1.4} />
+        ))}
+        {black.map((i) => (
+          <rect key={i} x={kx + W * (i + 1) - 3.5} y={12} width={7} height={21} rx={1.5} fill={INK} />
+        ))}
+        {/* 양 끝 볼 */}
+        <rect x={-2} y={0} width={9} height={58} rx={4} fill="#3d424a" stroke={INK} strokeWidth={2.5} />
+        <rect x={163} y={0} width={9} height={58} rx={4} fill="#1f2227" stroke={INK} strokeWidth={2.5} />
+      </g>
     </g>
-  </g>
-);
+  );
+};
 
 /** 기타 앰프(앞에서 본 꼴): 손잡이, 조절판, 그릴. 원래 크기 140×190 */
 export const Amp: React.FC<{x: number; y: number; s: number}> = ({x, y, s}) => (

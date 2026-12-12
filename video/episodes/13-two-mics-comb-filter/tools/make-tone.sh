@@ -25,4 +25,9 @@ $FF -i one.wav -f lavfi -t 0.25 -i "anullsrc=r=${R}:cl=mono" -i two.wav -f lavfi
 U='(t-(0.0003+0.0012*(1-cos(2*PI*t/2))/2))'
 $FF -f lavfi -i "aevalsrc='st(0,${P//T/t});st(1,${SAW});st(0,${P//T/$U});0.5*(ld(1)+${SAW})*0.5*(1+0.15*sin(2*PI*3*t))':s=${R}:d=2.0" \
   -af "${SHAPE},afade=t=in:d=0.04,afade=t=out:st=1.94:d=0.06" sweep.wav </dev/null
-rm -f one.wav two.wav
+# 메인·서브(s7, 2.45초, 2026-12-13 고침): 둘 같이(같은 크기) 1.1초 → 쉼 0.25 → 메인·서브(서브 0.5배 = −6 dB) 1.1초.
+#  섞는 배율은 둘 같이와 같은 0.5라서 화면 곡선 combResponseDb(f, 1, false, g) − 6.02와 맞는다(g = 1 → 0.5)
+$FF -i one.wav -filter_complex "[0]asplit[a][b];[b]adelay=48S:all=1,volume=0.5[c];[a][c]amix=inputs=2:normalize=0,volume=0.5,atrim=0:1.1" mainsub.wav </dev/null
+$FF -i two.wav -f lavfi -t 0.25 -i "anullsrc=r=${R}:cl=mono" -i mainsub.wav \
+  -filter_complex "[0][1][2]concat=n=3:v=0:a=1" two-mainsub.wav </dev/null
+rm -f one.wav two.wav mainsub.wav

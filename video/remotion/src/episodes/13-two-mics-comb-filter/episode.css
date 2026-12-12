@@ -18,15 +18,16 @@
   svg.layer { pointer-events: none; }
 
   /* 믹서 조각(먹색 몸통, 밝은 손잡이) */
-  .mixer { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 880px 1180px; }
-  .mbody { left: 770px; top: 680px; width: 220px; height: 500px; background: #15171a; border-radius: 22px; box-shadow: 0 8px 16px rgba(21, 23, 26, 0.22); }
-  .mname { left: 770px; top: 690px; width: 220px; text-align: center; color: #cfd3d8; font-size: 28px; font-weight: 800; }
+  .mixer { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 860px 1180px; }
+  .mbody { left: 760px; top: 680px; width: 200px; height: 500px; background: #15171a; border-radius: 22px; box-shadow: 0 8px 16px rgba(21, 23, 26, 0.22); }
+  .mname { left: 760px; top: 690px; width: 200px; text-align: center; color: #cfd3d8; font-size: 28px; font-weight: 800; }
   .mlamp { top: 740px; width: 20px; height: 20px; border-radius: 50%; }
   .mgroove { top: 790px; width: 10px; height: 300px; background: #4b5058; border-radius: 5px; }
   .mcap { width: 56px; height: 32px; background: #d9dde2; border-radius: 6px; box-shadow: 0 6px 10px rgba(0, 0, 0, 0.45); }
   .mcap::after { content: ''; position: absolute; left: 6px; right: 6px; top: 14px; height: 4px; background: #6f7780; border-radius: 2px; }
   .mcap.held { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45); }
-  .mnum { top: 1104px; width: 44px; text-align: center; color: #fff; font-size: 36px; font-weight: 800; }
+  .mrole { top: 1140px; width: 100px; text-align: center; color: #ffbe1a; font-size: 28px; font-weight: 800; }
+  .mnum { top: 1100px; width: 44px; text-align: center; color: #fff; font-size: 36px; font-weight: 800; }
 
   /* 「들리는 소리」 칸·「위에서」 칸(바닥에 붙은 칸) */
   .minibox, .inset { position: absolute; left: 770px; top: 420px; width: 220px; height: 220px; background: #fff; border: 3px solid #c3c8cf; border-radius: 20px; box-sizing: border-box; }

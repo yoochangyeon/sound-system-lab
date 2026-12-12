@@ -23,32 +23,39 @@ export function combPath(x0: number, x1: number, y0: number, pxdb: number, tau: 
 }
 
 // ── 믹서 조각(A, D의 s7): 먹색 몸통에 채널 1·2. 홈은 몸통보다 밝은 회색, 손잡이는 밝은 회색에 가로 홈 한 줄
-export const CH_X = [830, 930];
+export const CH_X = [810, 910]; // 2026-12-13 고침: 오른쪽 버튼 기둥(x 940~)에 2번 손잡이·손가락이 가리지 않게 20px 왼쪽으로
 export const capY = (f: number) => 1050 - 250 * f; // 손잡이 위끝: 올림 800, 내림 1050
-export const Mixer: React.FC<{f: [number, number]; held: boolean; rise: number}> = ({f, held, rise}) => (
+const ROLE = ['메인', '서브'];
+export const Mixer: React.FC<{f: [number, number]; held: boolean; rise: number; roles?: [number, number]}> = ({f, held, rise, roles = [0, 0]}) => (
   <div className="mixer" style={{transform: `scaleY(${rise})`, opacity: Math.min(1, rise * 2)}}>
     <div className="mbody" />
     <div className="mname">믹서</div>
     {CH_X.map((x, i) => (
       <React.Fragment key={i}>
-        <div className="mlamp" style={{left: x - 10, background: f[i] > 0.5 ? GRN : '#4b5058'}} />
+        <div className="mlamp" style={{left: x - 10, background: f[i] > 0.05 ? GRN : '#4b5058'}} />
         <div className="mgroove" style={{left: x - 5}} />
         <div className={'mcap' + (held && i === 1 ? ' held' : '')} style={{left: x - 28, top: capY(f[i])}} />
         <div className="mnum" style={{left: x - 22}}>
           {i + 1}
         </div>
+        {roles[i] > 0 ? (
+          <div className="mrole" style={{left: x - 50, transform: `scale(${roles[i]})`}}>
+            {ROLE[i]}
+          </div>
+        ) : null}
       </React.Fragment>
     ))}
   </div>
 );
 
-// ── 「들리는 소리」 작은 칸(A): 점선 = 하나일 때, g = 2번 페이더(0이면 초록 곧은 선, 올라가면 빨간 빗살)
+// ── 「들리는 소리」 작은 칸(A): 점선 = 하나일 때, g = 2번 페이더(0이면 초록 곧은 선, 같은 크기면 빨간 빗살, 서브(0.5)면 얕은 초록 빗살)
+const combCol = (g: number) => (g > 0.75 ? RED : GRN);
 export const MiniBox: React.FC<{g: number; op: number}> = ({g, op}) => (
   <div className="minibox" style={{opacity: op}}>
     <div className="mtitle">들리는 소리</div>
     <svg className="layer" width={1080} height={1920} style={{left: -770, top: -420}}>
       <line x1={790} y1={545} x2={972} y2={545} stroke="#c3c8cf" strokeWidth={3} strokeDasharray="8 8" />
-      <path d={combPath(790, 972, 545, 2.9, 1, g)} stroke={g > 0.02 ? RED : GRN} strokeWidth={g > 0.02 ? 5 : 7} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+      <path d={combPath(790, 972, 545, 2.9, 1, g)} stroke={combCol(g)} strokeWidth={g > 0.75 ? 5 : 6} fill="none" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   </div>
 );
@@ -158,8 +165,7 @@ export const fx = (f: number) => GX0 + ((GX1 - GX0) * f) / 4000;
 export type CombS = {tau: number; g: number; draw: number; dots: number; teeth: number; callout: number; op: number; tf: string};
 
 export const Comb: React.FC<{s: CombS}> = ({s}) => {
-  const green = s.g < 0.03;
-  const col = green ? GRN : RED;
+  const col = combCol(s.g);
   const xp = GX0 + (GX1 - GX0) * s.draw;
   const yp = Y0 - Math.max(-24, combResponseDb(4000 * s.draw, s.tau, false, s.g)) * PXDB;
   const notches: number[] = [];
@@ -183,7 +189,7 @@ export const Comb: React.FC<{s: CombS}> = ({s}) => {
         ) : null}
         {notches.map((f, i) =>
           s.teeth > i && s.g > 0.03 ? (
-            <circle key={i} cx={fx(f)} cy={Y0 - Math.max(-24, combResponseDb(f, s.tau, false, s.g)) * PXDB} r={12} fill={RED} stroke="#fff" strokeWidth={3} opacity={Math.min(1, s.g * 1.5)} />
+            <circle key={i} cx={fx(f)} cy={Y0 - Math.max(-24, combResponseDb(f, s.tau, false, s.g)) * PXDB} r={12} fill={RED} stroke="#fff" strokeWidth={3} opacity={Math.max(0, Math.min(1, (s.g - 0.55) / 0.35))} />
           ) : null,
         )}
         {s.callout > 0 ? <line x1={fx(500)} y1={1012} x2={fx(500)} y2={1122} stroke={YEL} strokeWidth={5} opacity={s.callout} /> : null}

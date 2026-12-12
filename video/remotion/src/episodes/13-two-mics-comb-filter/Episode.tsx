@@ -8,13 +8,13 @@ import {Defs, Voices} from '../../shared/parts';
 import type {SceneSpec, TimedProps} from '../../shared/timing';
 import {Hand} from '../12-dca-keep-balance/Art';
 import {CH_X, Comb, type CombS, CombIcon, GRN, INK, LampTag, MiniBox, Mixer, RED, ROWS, Waves, type WaveS, YEL, capY} from './Pics';
-import {type Cam, MIC1, MIC2, PIN, Speaker3D, mouthAt, project} from './Speaker3D';
+import {type Cam, MIC1, MIC2, Speaker3D, mouthAt, project} from './Speaker3D';
 import './episode.css';
 
 // 13 양쪽 마이크, 왜 얇아질까요? 기획서·스토리보드: video/episodes/13-two-mics-comb-filter/
 // 그림 넷: A 정면(3D 말하는 사람·연설대·구즈넥 둘 + 믹서 조각·「들리는 소리」 칸) → B 위에서(같은 3D를 카메라만 위로 돌려 찍음)
 //  → C 파형 → D 빗살 곡선 → A. A ↔ B는 카메라의 각(phi)·배율(k)을 시각 t로 섞는다. B → C, C → D는 「창」(11편 방법), D → A는 D가 「들리는 소리」 칸으로 줄어든다.
-// 값 하나에 결과를 묶는다: 2번 페이더 f2 = 「들리는 소리」·D 곡선의 g, 고개 돌림 = D 곡선의 τ(입과 두 마이크 거리 차이에서 잰다).
+// 값 하나에 결과를 묶는다: 2번 페이더 f2 = 「들리는 소리」·D 곡선의 g(s7의 서브 0.5 = −6 dB, 골 깊이 20·log(1 − 0.5) = −6 dB), 고개 돌림 = D 곡선의 τ(입과 두 마이크 거리 차이에서 잰다).
 // 모든 값은 시각 t의 식이다. 장면 안 시각은 나레이션의 쉼(silencedetect)에 맞췄고, 시험음은 시간표(toneFrom)에서 잰다.
 
 const A = 'episodes/13-two-mics-comb-filter/assets/';
@@ -25,7 +25,8 @@ export const SCRIPT: SceneSpec[] = [
   {id: 's4', voice: A + 'voice/s4.mp3'},
   {id: 's5', voice: A + 'voice/s5.mp3'},
   {id: 's6', voice: A + 'voice/s6.mp3', tone: A + 'tone/sweep.wav', toneVolume: 0.3},
-  {id: 's7', voice: A + 'voice/s7.mp3'},
+  // s7: 나레이션 → 시험음(둘 같이 → 메인·서브) → D → A와 체크(1.6초). length = 0.25 + 7.28 + 0.2 + 2.45 + 1.6
+  {id: 's7', voice: A + 'voice/s7.mp3', tone: A + 'tone/two-mainsub.wav', toneVolume: 0.3, length: 11.78},
   {id: 's8', voice: A + 'voice/s8.mp3', length: 3.8},
 ];
 // 효과음: [파일, 장면 번호(0부터), 장면 시작부터 초]. 시험음 앞뒤 0.3초에는 두지 않는다
@@ -36,9 +37,9 @@ const SFX: [string, number, number][] = [
   ['whoosh', 3, 0.1],
   ['whoosh', 4, 0.1],
   ['pop', 5, 0.3],
-  ['click', 6, 4.9],
-  ['ding', 6, 5.6],
-  ['ding', 6, 9.5],
+  ['click', 6, 3.35],
+  ['ding', 6, 6.3],
+  ['ding', 6, 10.95],
 ];
 
 type Step = [at: number, dur: number, to: number, ease?: string];
@@ -107,19 +108,23 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const [S1, S2, S3, S4, S5, S6, S7, S8] = scenes.map((s) => s.from / fps);
   const T1 = scenes[0].toneFrom / fps; // 하나 1.1 → 쉼 0.25 → 둘 1.1 → 쉼 0.25 → 하나 1.1
   const T6 = scenes[5].toneFrom / fps; // 2초, τ 0.3 → 1.5 → 0.3 ms
+  const T7 = scenes[6].toneFrom / fps; // 둘 같이 1.1 → 쉼 0.25 → 메인·서브 1.1
   const twoOn = t >= T1 + 1.35 && t < T1 + 2.45;
   const toneA = t >= T1 && t < T1 + 3.8;
   const toneB = t >= T6 && t < T6 + 2.0;
+  const sameOn = t >= T7 && t < T7 + 1.1;
 
   // ── 값 ──
   const f2 = kf(t, 0, [
     [T1 + 1.15, 0.2, 1],
     [T1 + 2.5, 0.2, 0],
     [S2 + 0.3, 0.35, 1],
-    [S7 + 4.9, 0.6, 0],
+    [S7 + 3.35, 0.6, 0.5], // 「조금 낮춰」: 서브 = 메인의 절반(−6 dB)
+    [T7 - 0.5, 0.3, 1], // 시험음 앞: 같은 크기로
+    [T7 + 1.15, 0.2, 0.5], // 쉼 동안: 다시 서브
   ]);
-  const held = inAny(t, [[T1 + 1.05, T1 + 1.4], [T1 + 2.4, T1 + 2.75], [S2 + 0.25, S2 + 0.7], [S7 + 4.85, S7 + 5.55]]);
-  const handOn = win(t, [[S1 + 5.0, S2 + 1.0], [S7 + 4.3, S7 + 5.9]]);
+  const held = inAny(t, [[T1 + 1.05, T1 + 1.4], [T1 + 2.4, T1 + 2.75], [S2 + 0.25, S2 + 0.7], [S7 + 3.3, S7 + 4.0], [T7 - 0.55, T7 - 0.15], [T7 + 1.1, T7 + 1.4]]);
+  const handOn = win(t, [[S1 + 5.0, S2 + 1.0], [S7 + 2.7, S7 + 4.5], [T7 - 1.1, T7 + 1.9]]); // 서브로 내린 뒤에는 손을 빼서 「1 메인」 이름을 가리지 않는다
   // τ: s6에서 고개를 돌리면 1.0 → 0.62, 시험음 앞에 0.3, 시험음 동안 소리와 같은 식, s7 처음에 1.0으로 돌아온다
   let tau = kf(t, 1, [
     [S6 + 1.0, 1.0, 0.62],
@@ -135,9 +140,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const uAB = kf(t, 0, [[S3 + 0.1, 0.9, 1]]);
   const zBC = kf(t, 0, [[S4 + 0.1, 0.6, 1]]);
   const zCD = kf(t, 0, [[S5 + 0.1, 0.6, 1]]);
-  const zDA = kf(t, 0, [[S7 + 5.9, 0.6, 1]]);
+  const zDA = kf(t, 0, [[T7 + 2.5, 0.6, 1]]);
   const panelOut = tween(t, S8, 0.35, 0, 1, 'power2.in');
-  const inA = t < S3 + 0.1 || t >= S7 + 5.9;
+  const inA = t < S3 + 0.1 || t >= T7 + 2.5;
 
   // 3D 카메라와 그 위의 2D 자리
   const camAB = lerpCam(CAM_A, CAM_B, uAB);
@@ -155,7 +160,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const mo = P(M0);
   const m1 = P(MIC1);
   const m2 = P(MIC2);
-  const show3D = t < S4 + 0.1 + 0.6 * 0.6 || t >= S7 + 5.9;
+  const show3D = t < S4 + 0.1 + 0.6 * 0.6 || t >= T7 + 2.5;
   const op3D = t >= S7 ? tween(zDA, 0.3, 0.5, 0, 1) : 1 - tween(zBC, 0.35, 0.25, 0, 1);
 
   // A의 부품(믹서·「들리는 소리」·케이블): A → B에서 빠지고 D → A에서 돌아온다. 믹서는 s7에 D 위로 솟는다
@@ -189,7 +194,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const wr = (t - W0) * 200;
   const inB = t >= S3 + 0.6 && t < S4;
   const lamp1 = inB ? t >= reach1 : true;
-  const lamp2 = inB ? t >= reach2 : f2 > 0.5;
+  const lamp2 = inB ? t >= reach2 : f2 > 0.05;
 
   // C 파형: 음 ①(떨림 한 번 = 늦음) → 음 ②(떨림 반 번 = 늦음)
   const Pw = kf(t, 170, [[S4 + 7.6, 0.5, 340]]);
@@ -250,9 +255,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const i1 = project(inCam, MIC1);
   const i2 = project(inCam, MIC2);
 
-  // 핀 마이크(s7 끝)
-  const pin = tween(t, S7 + 6.7, 0.35, 0, 1, 'back.out(2)');
-  const pinP = project(CAM_A, PIN);
+  // s7 페이더 이름: 1번 메인, 2번 서브
+  const roles: [number, number] = t >= S7 ? [pop(t, S7 + 1.0), pop(t, S7 + 3.9)] : [0, 0];
 
   // 노란 실선 테두리(지금 말하는 곳)
   const tagW = 176;
@@ -261,9 +265,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S1 + 0.5, [tagA1[0] - 10, tagA1[1] - 10, tagW + 20, 74]],
     [S1 + 2.6, [tagA2[0] - 10, tagA2[1] - 10, tagW + 20, 74]],
     [S1 + 4.4, null],
-    [S7 + 1.2, [CH_X[0] - 36, 735, 72, 400]],
-    [S7 + 3.9, [CH_X[1] - 36, 735, 72, 400]],
-    [S7 + 4.85, null],
+    [S7 + 0.8, [CH_X[0] - 36, 735, 72, 450]],
+    [S7 + 2.5, [CH_X[1] - 36, 735, 72, 450]],
+    [T7 + 1.6, null],
   ];
   let ptr: Rect | null = null;
   let ptrOp = 0;
@@ -290,7 +294,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [rAB, Math.min(tween(t, S2 + 4.6, 0.3, 0, 1), tween(t, S3 + 0.1, 0.25, 1, 0))],
     [rBC, Math.min(tween(t, S3 + 6.7, 0.3, 0, 1), tween(t, S4 + 0.1, 0.25, 1, 0))],
     [[240, 810, 720, 280], Math.min(tween(t, S4 + 10.3, 0.3, 0, 1), tween(t, S5 + 0.1, 0.25, 1, 0))],
-    [[770, 420, 220, 220], Math.min(tween(t, S7 + 5.6, 0.3, 0, 1), tween(t, S7 + 5.95, 0.25, 1, 0))],
+    [[770, 420, 220, 220], Math.min(tween(t, T7 + 2.05, 0.3, 0, 1), tween(t, T7 + 2.55, 0.25, 1, 0))],
   ];
 
   // 딱지 줄(판 안 맨 아래 y 1204)
@@ -309,17 +313,23 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S6, null],
     [S6 + 4.3, ['깎이는 자리가 움직여요', 'red']],
     [S7, null],
-    [S7 + 5.6, ['다시 두꺼워져요', 'green']],
-    [S7 + 6.3, null],
+    [S7 + 5.5, ['서브를 6 dB 낮추면 → 덜 지워져요', 'green']],
+    [T7 - 0.75, null],
   ]);
-  const fakeOp = win(t, [[S1 + 4.6, T1 + 3.8], [T6 - 0.4, T6 + 2.0]]);
-  // 시험음 A의 차례 칩: 하나 → 둘 같이 → 하나
-  const chips = [
-    {txt: '하나', at: S1 + 1.9, on: t >= T1 && t < T1 + 1.25},
-    {txt: '둘 같이', at: S1 + 2.5, on: twoOn},
-    {txt: '다시 하나', at: S1 + 3.2, on: t >= T1 + 2.6 && t < T1 + 3.8},
-  ];
-  const chipsOut = tween(t, S2 + 0.1, 0.25, 1, 0);
+  const fakeOp = win(t, [[S1 + 4.6, T1 + 3.8], [T6 - 0.4, T6 + 2.0], [T7 - 0.6, T7 + 2.45]]);
+  // 시험음의 차례 칩: s1 하나 → 둘 같이 → 하나, s7 둘 같이 → 메인·서브
+  const chips =
+    t < S3
+      ? [
+          {txt: '하나', at: S1 + 1.9, on: t >= T1 && t < T1 + 1.25 ? 'on' : ''},
+          {txt: '둘 같이', at: S1 + 2.5, on: twoOn ? 'red' : ''},
+          {txt: '다시 하나', at: S1 + 3.2, on: t >= T1 + 2.6 && t < T1 + 3.8 ? 'on' : ''},
+        ]
+      : [
+          {txt: '둘 같이', at: T7 - 0.6, on: sameOn ? 'red' : ''},
+          {txt: '메인·서브', at: T7 - 0.4, on: t >= T7 + 1.35 && t < T7 + 2.45 ? 'on' : ''},
+        ];
+  const chipsOut = t < S3 ? tween(t, S2 + 0.1, 0.25, 1, 0) : t >= S7 ? tween(t, T7 + 2.5, 0.25, 1, 0) : 0;
 
   const [capAt, capNode] = pick<React.ReactNode>(t, [
     [0, cap('연설대 양쪽 마이크를', <><mark>하나씩, 둘 같이</mark> 들어 봐요</>)],
@@ -335,14 +345,15 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S5 + 6.1, cap('이것을', <><mark>콤 필터</mark>라고 해요</>)],
     [S6, cap('고개를 돌리면', <><mark>거리 차이</mark>가 바뀌어요</>)],
     [S6 + 4.2, cap('깎이는 자리가 움직여', <>소리가 <mark>휙휙</mark> 바뀌어요</>)],
-    [S7, cap('같은 목소리는', <>마이크 <mark>하나만</mark> 올려요</>)],
-    [S7 + 3.9, cap('다른 하나는', <><mark>페이더</mark>를 내려 두세요</>)],
-    [S7 + 6.4, cap(<><mark>핀 마이크</mark>와 같이 켤 때도</>, '같아요')],
+    [S7, cap('한쪽은', <><mark>메인</mark>으로 두고</>)],
+    [S7 + 2.45, cap('다른 쪽은 조금 낮춰', <><mark>서브</mark>로 두세요</>)],
+    [S7 + 5.4, cap('크기가 다르면', <>덜 <mark>지워져요</mark></>)],
+    [T7 - 0.2, cap(<>둘 같이 → <mark>메인·서브</mark></>, '본떠 만든 목소리예요')],
     [S8, null],
     [S8 + 0.4, cap('궁금한 주제가 있으면', <><mark>댓글</mark>로 남겨 주세요</>)],
   ]);
 
-  const problem = twoOn || (t >= S2 && t < S3) || (t >= S4 + 7.6 && t < S7 + 5.6);
+  const problem = twoOn || sameOn || (t >= S2 && t < S3) || (t >= S4 + 7.6 && t < S7 + 3.6);
   const titleOp = 1 - panelOut;
 
   // 시험음 동안 마이크 머리의 먹색 동심원(A). 마이크 2는 「둘 같이」 동안만
@@ -365,7 +376,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
           <span>
             <span className="u">양쪽 마이크</span>, 왜 얇아질까요?
           </span>
-          <span className="ok" style={{transform: `scale(${pop(t, S7 + 9.5)})`}}>
+          <span className="ok" style={{transform: `scale(${pop(t, T7 + 3.2)})`}}>
             ✓
           </span>
         </div>
@@ -387,7 +398,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
 
               {show3D && op3D > 0 ? (
                 <div className="layer" style={{opacity: op3D}}>
-                  <Speaker3D t={life} cam={cam} mouth={mouth} pin={t >= S7 ? pin : 0} />
+                  <Speaker3D t={life} cam={cam} mouth={mouth} />
                 </div>
               ) : null}
 
@@ -402,7 +413,6 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
                     <circle cx={mo[0]} cy={mo[1]} r={13} fill={RED} stroke="#fff" strokeWidth={4} />
                   </g>
                 ) : null}
-                {pin > 0 && t >= S7 ? <line x1={244} y1={827} x2={pinP[0] - 12} y2={pinP[1] + 4} stroke={INK} strokeWidth={3} opacity={Math.min(1, pin)} /> : null}
               </svg>
               {bOp > 0 ? (
                 <>
@@ -439,7 +449,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
               {/* 믹서 조각과 「들리는 소리」 칸 */}
               {mixOp > 0 && mixRise > 0 ? (
                 <div className="layer" style={{opacity: mixOp}}>
-                  <Mixer f={[1, f2]} held={held} rise={mixRise} />
+                  <Mixer f={[1, f2]} held={held} rise={mixRise} roles={roles} />
                 </div>
               ) : null}
               {miniOp > 0 && (inA || t < S3 + 1.0) ? <MiniBox g={f2} op={miniOp} /> : null}
@@ -472,12 +482,6 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
                   <LampTag x={tag2[0]} y={tag2[1]} text="마이크 2" on={f2 > 0.5} op={tagOp} />
                 </>
               ) : null}
-              {pin > 0 && t >= S7 ? (
-                <div className="mtag" style={{left: 60, top: 800, transform: `scale(${pop(t, S7 + 6.7)})`}}>
-                  <i style={{background: GRN}} />
-                  핀 마이크
-                </div>
-              ) : null}
 
               {/* 물음표(s2 질문) */}
               {t >= S2 + 3.9 && t < S3 + 0.3 ? (
@@ -497,7 +501,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
                 <div className="chips" style={{opacity: chipsOut}}>
                   {chips.map((c, i) =>
                     t >= c.at ? (
-                      <div key={i} className={'chip' + (c.on ? (i === 1 ? ' red' : ' on') : '')} style={{transform: `scale(${pop(t, c.at) * (c.on ? 1.08 : 1)})`}}>
+                      <div key={i} className={'chip ' + c.on} style={{transform: `scale(${pop(t, c.at) * (c.on ? 1.08 : 1)})`}}>
                         {c.txt}
                       </div>
                     ) : null,

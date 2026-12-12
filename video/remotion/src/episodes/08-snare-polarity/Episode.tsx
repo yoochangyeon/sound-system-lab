@@ -6,6 +6,7 @@ import {tween, wipe} from '../../shared/motion';
 import {Defs, Voices} from '../../shared/parts';
 import type {SceneSpec, TimedProps} from '../../shared/timing';
 import {BH, Board, CY, type Copy, INK, RED, YELLOW} from './Board';
+import {BTN_Z, PTR_Z, WA, WCY, Waves, type Line} from './Waves';
 import './episode.css';
 
 // 08 마이크 둘인데 왜 얇아질까요? 기획서·스토리보드: video/episodes/08-snare-polarity/
@@ -71,7 +72,7 @@ const R: Record<string, Rect> = {
 
 /** 손가락(07편과 같은 그림). 끝이 (x, y)에 오고 손은 오른쪽 아래로 빠진다 */
 const Finger: React.FC<{x: number; y: number; on: number}> = ({x, y, on}) => (
-  <svg className="hand" width={1} height={1} style={{left: x, top: y + (1 - on) * 110, opacity: Math.min(1, on * 2)}}>
+  <svg className="hand" width={1} height={1} style={{left: x, top: y + (1 - on) * 110, opacity: Math.min(1, on * 2), zIndex: 11}}>
     <g transform="rotate(-28)">
       <rect x={-21} y={-4} width={42} height={124} rx={21} fill="#ffe2c2" stroke={INK} strokeWidth={4} />
       <rect x={-11} y={4} width={22} height={18} rx={8} fill="#fff6ea" stroke={INK} strokeWidth={3} />
@@ -103,7 +104,11 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const hitsB = three(tB);
   const hitsOff = three(tC);
   const hitsOn = three(tC + 1.7);
-  const slow = [S0 + 0.6, S0 + 1.8, S2 + 5.0, S4 + 0.1, S4 + 0.9, S8 + 8.2];
+  const slow = [S0 + 0.6, S0 + 1.8, S2 + 5.0, S8 + 8.2];
+  // 파형 그림(Waves.tsx): s5 첫머리에 판의 파형 칸 기둥이 판 크기로 커지고, s8 첫머리에 돌아온다. s5~s7은 그 안에서 설명한다
+  const Z_IN = S4 + 0.35;
+  const Z_OUT = S7;
+  const ZB = Z_OUT + 0.6;
   const tones = [...hitsA, ...hitsB, ...hitsOff, ...hitsOn];
 
   // 페이더 양, 아래 마이크 방향, 섞은 소리의 크기. 극성 반전 단추를 누르는 순간 아래 파형이 뒤집히기 시작한다(0.5초, 가운데 선이 축)
@@ -114,7 +119,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const m = kf(t, BH, [
     [S1 + 1.6, 0.6, 0],
     [S6 + 5.8, 0.3, 2 * BH],
-    [S7 + 0.1, 0.01, 0],
+    [S7 + 0.7, 0.01, 0],
     [tC + 1.7, 0.01, 2 * BH],
     [S8 + 0.3, 0.3, 0],
     [S8 + 0.8, 0.6, BH],
@@ -151,17 +156,15 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   clr('M', S3 + 0.1, 0.3);
   sweep('T', S3 + 3.0);
   sweep('B', S3 + 4.9);
-  for (const h of [S4 + 0.1, S4 + 0.9]) {
-    clr('T', h + 0.3, 0.08);
-    clr('B', h + 0.3, 0.08);
-    sweep('T', h + 0.4);
-    sweep('B', h + 0.4);
-  }
+  // s5~s7의 판(파형 그림에 덮여 있다): 커지기 전에 위·아래 칸을 비우고, 돌아올 때는 극성 반전을 켠 모양(둘 다 같은 쪽, 섞은 소리 두 배)으로 서 있다
+  clr('T', S4, 0.25);
+  clr('B', S4, 0.25);
   ev.M.forEach((s) => s.push([S4 + 5.9, 0.01, 1]));
-  // s7: 두 덩어리가 섞은 칸으로 내려오는 동안 빨간 줄을 비우고, 쌓인 뒤 큰 덩어리로 바뀐다
   clr('M', S6 + 4.85, 0.15);
   ev.M.forEach((s) => s.push([S6 + 5.8, 0.01, 1]));
-  clr('M', S7 + 0.1, 0.3);
+  ev.T.forEach((s) => s.push([S6 + 6.0, 0.01, 1]));
+  ev.B.forEach((s) => s.push([S6 + 6.0, 0.01, 1]));
+  clr('M', S7 + 0.7, 0.3);
   hitsOff.forEach((h, k) => {
     repop('T', h + 0.3, k);
     repop('B', h + 0.3, k);
@@ -209,7 +212,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
 
   // 조작부 칸: 아래 페이더(s2), 극성 반전(s6~s9), s9에는 위 페이더와 아래 칸이 붙는다
   const tileBot = kf(t, 0, [[S1 + 0.6, 0.3, 1, 'power2.out'], [S1 + 3.0, 0.3, 0, 'power2.in']]);
-  const tilePol = t >= S5 ? tween(t, S5, 0.3, 0, 1, 'power2.out') : 0;
+  // 극성 반전 칸은 s6에 파형 그림 안에서 솟아오르고, 돌아올 때 판 자리로 미끄러져 들어간다(그동안 판의 칸은 숨긴다)
+  const tilePol = t >= ZB ? 1 : 0;
   const tileTop = t >= S8 ? tween(t, S8, 0.3, 0, 1, 'power2.out') : 0;
   const join = t >= S8 ? tween(t, S8, 0.3, 0, 1, 'power2.out') : 0;
   const [, btnOn] = pick<boolean>(t, [[0, false], [S6 + 2.2, true], [S7 + 3.4, false], [tC + 1.45, true], [S8 + 0.3, false], [S8 + 4.8, true], [S8 + 5.8, false], [S8 + 6.6, true]]);
@@ -218,9 +222,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const stateFlip = Math.min(1, ...[...presses, S8 + 0.3].map((c) => (Math.abs(t - c) < 0.15 ? Math.abs(Math.cos((Math.PI * (t - c + 0.15)) / 0.3)) : 1)));
   const [, name] = pick<string>(t, [[0, '극성 반전'], [S5 + 7.5, '위상 반전'], [S5 + 9.3, '극성 반전']]);
   const nameFlip = Math.min(1, ...[S5 + 7.5, S5 + 9.3].map((c) => (Math.abs(t - c) < 0.15 ? Math.abs(Math.cos((Math.PI * (t - c + 0.15)) / 0.3)) : 1)));
-  // s6 미리 보기: 아래 파형의 노란 점선 본이 같은 축·같은 속도(0.5초)로 뒤집혔다 돌아온다
-  const pv = kf(t, -1, [[S5 + 3.4, 0.5, 1], [S5 + 4.4, 0.5, -1], [S5 + 5.4, 0.5, 1], [S5 + 6.2, 0.5, -1], [S5 + 8.0, 0.5, 1], [S5 + 8.7, 0.5, -1]]);
-  const previewOn = t >= S5 + 3.2 && t < S6;
+  // s6 미리 보기: 아래 파형의 노란 점선 본이 같은 축·같은 속도(0.5초)로 한 번 뒤집혔다 돌아온다(되풀이하지 않는다)
+  const pv = kf(t, -1, [[S5 + 4.0, 0.5, 1], [S5 + 5.6, 0.5, -1]]);
+  const previewOn = t >= S5 + 3.8 && t < S5 + 6.3;
   const btnRing = previewOn ? tween(pv, -1, 0.4, 0, 1) : 0;
 
   // 손가락
@@ -228,7 +232,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const BTN: [number, number] = [592, 1043];
   const capY = (f: number, top: boolean) => (top ? 601 : 1101) - 82 * f;
   let fp: [number, number] = BTN;
-  if (t < S6) fp = [439, capY(botF, false)];
+  if (t >= S5 && t < Z_OUT) fp = BTN_Z;
+  else if (t < S6) fp = [439, capY(botF, false)];
   else if (t >= S8) {
     const a: [number, number] = [439, capY(topF, true)];
     const b: [number, number] = [439, capY(botF, false)];
@@ -251,53 +256,37 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S3 + 2.0, R.topMic],
     [S3 + 3.9, R.botMic],
     [S4, null],
-    [S4 + 3.5, R.mix],
-    [S5 + 0.2, R.polTile],
-    [S5 + 2.8, R.botWave],
-    [S5 + 6.9, R.polTile],
-    [S6, R.botMic],
-    [S6 + 1.9, R.polTile],
-    [S6 + 4.7, R.mix],
-    [S7, null],
     [S8 + 4.3, R.polTile],
     [S8 + 7.0, null],
   ];
-  let ptr: Rect | null = null;
-  let ptrOp = 0;
-  for (let i = 0; i < ptrList.length; i++) {
-    const [at, r] = ptrList[i];
-    if (t < at) break;
-    const prev = i > 0 ? ptrList[i - 1][1] : null;
-    if (r && prev) {
-      const u = tween(t, at, 0.35, 0, 1, 'power2.inOut');
-      ptr = r.map((v, j) => prev[j] + (v - prev[j]) * u) as Rect;
-      ptrOp = 1;
-    } else if (r) {
-      ptr = r;
-      ptrOp = tween(t, at, 0.2, 0, 1);
-    } else if (prev) {
-      ptr = prev;
-      ptrOp = tween(t, at, 0.2, 1, 0);
-    } else ptr = null;
-  }
+  const ptrAt = (list: [number, Rect | null][]): [Rect | null, number] => {
+    let ptr: Rect | null = null;
+    let ptrOp = 0;
+    for (let i = 0; i < list.length; i++) {
+      const [at, r] = list[i];
+      if (t < at) break;
+      const prev = i > 0 ? list[i - 1][1] : null;
+      if (r && prev) {
+        const u = tween(t, at, 0.35, 0, 1, 'power2.inOut');
+        ptr = r.map((v, j) => prev[j] + (v - prev[j]) * u) as Rect;
+        ptrOp = 1;
+      } else if (r) {
+        ptr = r;
+        ptrOp = tween(t, at, 0.2, 0, 1);
+      } else if (prev) {
+        ptr = prev;
+        ptrOp = tween(t, at, 0.2, 1, 0);
+      } else ptr = null;
+    }
+    return [ptr, ptrOp];
+  };
+  const [ptr, ptrOp] = ptrAt(ptrList);
 
   // 판 위에 얹는 것들
   const copies: Copy[] = [];
   if (t >= S2 && t < S3) copies.push({cy: CY.mix, h: BH * tween(t, S2, 0.3, 0, 1), color: '#8a8f97', dashed: true});
-  if (t >= S4 + 3.7 && t < S4 + 5.9) {
-    const u = tween(t, S4 + 3.7, 0.8, 0, 1, 'power2.inOut');
-    const c = tween(t, S4 + 4.7, 1.2, 1, 0, 'power2.inOut');
-    copies.push({cy: CY.top + (CY.mix - CY.top) * u, h: BH * c}, {cy: CY.bot + (CY.mix - CY.bot) * u, h: -BH * c});
-  }
-  if (t >= S6 + 4.9 && t < S6 + 5.8) {
-    const u = tween(t, S6 + 4.9, 0.6, 0, 1, 'power2.inOut');
-    const st = tween(t, S6 + 5.5, 0.3, 0, 1, 'power2.out');
-    copies.push({cy: CY.top + (CY.mix - CY.top) * u, h: BH}, {cy: CY.bot + (CY.mix - 20 * st - CY.bot) * u, h: BH});
-  }
-  if (previewOn) copies.push({cy: CY.bot, h: BH * pv, color: YELLOW, dashed: true});
-  if (t >= S6 + 2.2 && t < S6 + 3.2) copies.push({cy: CY.bot, h: -BH, color: '#8a8f97', dashed: true});
 
-  const arrows = win(t, [[S0 + 1.2, S0 + 1.9], [S0 + 2.4, S0 + 3.0], [tA, tA + 1.5], [tB, tB + 1.5], [S4 + 3.5, S4 + 4.6], [S6 + 4.8, S6 + 5.8], [tC, tC + 3.15]], 0.2);
+  const arrows = win(t, [[S0 + 1.2, S0 + 1.9], [S0 + 2.4, S0 + 3.0], [tA, tA + 1.5], [tB, tB + 1.5], [tC, tC + 3.15]], 0.2);
   const mixLabel = inAny(t, [[tA - 0.2, S1], [tB - 0.2, S2], [S7, S8]]) ? '지금 들리는 소리' : '섞은 소리';
   const okDot = !red && m > 80 && visMean > 0.5;
 
@@ -317,12 +306,6 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const [rAt, rTag] = pick<string>(t, [
     [S2 + 2.2, '마이크 1개 → 2개, 소리는 ↓'],
     [S3, ''],
-    [S4 + 2.0, '서로 거꾸로'],
-    [S4 + 3.5, ''],
-    [S5 + 0.5, '극성 반전 = 위아래로 뒤집기'],
-    [S6, ''],
-    [S6 + 3.8, '방향이 같다'],
-    [S7, ''],
     [S8 + 7.6, '더 두꺼운 쪽 = 켬'],
     [S9, ''],
   ]);
@@ -354,7 +337,75 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   ]);
   const capAnimAt = capAtT;
 
+  // 파형 그림의 값. 한 순간에 움직이는 것은 지금 말하는 것 하나(창, 펜, 미끄러지는 본, 뒤집힘, 포인터 가운데 하나)
+  function wavesAt(): React.ComponentProps<typeof Waves>['s'] {
+    const zu = t < Z_OUT ? tween(t, Z_IN, 0.6, 0, 1, 'power2.inOut') : tween(t, Z_OUT, 0.6, 1, 0, 'power2.inOut');
+    const frame = t < Z_OUT ? Math.min(tween(t, S4, 0.2, 0, 1), tween(zu, 0.6, 0.4, 1, 0)) : Math.min(tween(1 - zu, 0, 0.4, 0, 1), tween(t, ZB, 0.3, 1, 0));
+    // s5: 펜 끝을 묶은 세로 점선 하나가 지나가며 위·아래 파형을 같은 순간에 반대쪽으로 그린다
+    const drawn = tween(t, S4 + 1.15, 1.2, 0, 1, 'power1.inOut');
+    const pen = t >= S4 + 1.15 && t < S4 + 2.4 ? 420 + 565 * drawn : null;
+    const lines: Line[] = [];
+    // s5: 두 파형의 본이 가운데 칸으로 모여 맞붙고, 서로 깎여 납작해진다
+    if (t >= S4 + 4.0 && t < S4 + 5.8) {
+      const u = tween(t, S4 + 4.0, 0.8, 0, 1, 'power2.inOut');
+      const c = tween(t, S4 + 5.0, 0.8, 1, 0, 'power2.inOut');
+      lines.push({cy: WCY.top + (WCY.mix - WCY.top) * u, a: WA * c}, {cy: WCY.bot + (WCY.mix - WCY.bot) * u, a: -WA * c});
+    }
+    if (previewOn) lines.push({cy: WCY.bot, a: WA * pv, color: YELLOW, dashed: true, width: 6});
+    if (t >= S6 + 2.2 && t < S6 + 3.2) lines.push({cy: WCY.bot, a: -WA, color: '#8a8f97', dashed: true});
+    // s7: 같은 쪽이 된 두 본이 가운데 칸으로 모여 포개지고, 두 배 높이가 된다
+    if (t >= S6 + 4.9 && t < S6 + 5.5) {
+      const u = tween(t, S6 + 4.9, 0.6, 0, 1, 'power2.inOut');
+      lines.push({cy: WCY.top + (WCY.mix - WCY.top) * u, a: WA}, {cy: WCY.bot + (WCY.mix - WCY.bot) * u, a: WA * pol});
+    }
+    const [zp, zpOp] = ptrAt([
+      [0, null],
+      [S5 + 0.2, PTR_Z.tile],
+      [S5 + 3.6, PTR_Z.bot],
+      [S5 + 6.9, PTR_Z.tile],
+      [S6 + 4.6, PTR_Z.mix],
+      [Z_OUT - 0.3, null],
+    ]);
+    const [tagAt, tag] = pick<React.ReactNode>(t, [
+      [0, null],
+      [S4 + 0.95, (<><b>파형</b>마이크가 받은 떨림을 그린 모양</>)],
+      [S5 + 0.5, (<><b>극성</b>신호의 +와 − 방향</>)],
+      [S5 + 7.3, (<><b>위상 반전</b>믹서 매뉴얼에 적힌 이 단추의 이름</>)],
+      [S6, null],
+    ]);
+    return {
+      zu,
+      frame,
+      top: WA * topF,
+      bot: WA * botF * pol,
+      drawn,
+      yellow: t >= S6 + 3.3 && t < S6 + 3.9,
+      mix: WA * (1 + tween(t, S6 + 5.5, 0.3, 0, 1, 'power2.out')),
+      mixOn: t >= S6 + 5.5 ? 1 : 0,
+      red: t >= S4 + 5.7 ? Math.min(tween(t, S4 + 5.7, 0.2, 0, 1), tween(t, S6 + 4.85, 0.15, 1, 0)) : 0,
+      lines,
+      pen,
+      tile: t >= S5 && t < ZB ? tween(t, S5, 0.3, 0, 1, 'power2.out') : 0,
+      tileBack: t >= Z_OUT ? 1 - zu : 0,
+      btn: {
+        name: name ?? '극성 반전',
+        nameFlip,
+        nameYellow: inAny(t, [[S5 + 0.5, S5 + 2.7], [S5 + 6.9, S6]]),
+        btnOn: btnOn ?? false,
+        btnDown: pressed,
+        btnBounce: bump(t, S5 + 0.5, 0.3),
+        btnRing,
+        stateFlip,
+      },
+      ptr: zp,
+      ptrOp: zpOp,
+      tag,
+      tagScale: pop(t, tagAt),
+    };
+  }
+
   const rigOn = tween(t, S9, 0.3, 1, 0);
+  const waves = wavesAt();
   const tag = (at: number, text: string, left: number, width: number, cls = '') =>
     text ? (
       <div className={'tag ' + cls} style={{left, top: 1172, width, transform: `scale(${pop(t, at)})`}}>
@@ -364,11 +415,6 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   // s4 간격 자: 위 마이크 아래(582) ~ 가죽 가운데, 가죽 가운데 ~ 아래 마이크 위(1018). 가죽이 휘는 만큼 위는 늘고 아래는 준다
   const rulerOn = t >= S3 + 0.3 && t < S4 ? Math.min(tween(t, S3 + 0.3, 0.3, 0, 1), tween(t, S4 - 0.3, 0.3, 1, 0)) : 0;
   const headC = 685 + bend;
-  // s5 펜: 위 칸과 아래 칸의 펜 끝을 묶는 세로 점선
-  const pens = [S4 + 0.5, S4 + 1.3].filter((a) => t >= a && t < a + 0.65);
-  // s7 노란 점: 아래 마이크에서 홈을 따라 극성 반전 단추까지
-  const dotOn = t >= S6 + 0.4 && t < S6 + 2.4;
-  const dotX = 264 + 238 * tween(t, S6 + 0.4, 0.6, 0, 1, 'power1.inOut');
 
   return (
     <div className="ep aa e08" ref={scope}>
@@ -464,20 +510,6 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
             </>
           ) : null}
 
-          {/* s5: 펜 끝을 묶는 세로 점선 */}
-          {pens.map((a) => {
-            const x = 684 + 250 * Math.min(1, (t - a) / 0.6);
-            return <div key={a} className="abs" style={{left: x - 3, top: 470, width: 0, height: 660, borderLeft: `6px dashed ${YELLOW}`, zIndex: 2}} />;
-          })}
-
-          {/* s7: 아래 마이크에서 단추까지 노란 점선 */}
-          {dotOn ? (
-            <>
-              <div className="abs" style={{left: 264, top: CY.bot - 3, width: dotX - 264, height: 0, borderTop: `6px dashed ${YELLOW}`, zIndex: 4}} />
-              <div className="ydot" style={{left: dotX - 12, top: CY.bot - 12, opacity: tween(t, S6 + 2.2, 0.2, 1, 0)}} />
-            </>
-          ) : null}
-
           {/* 딱지 줄(판 안 맨 아래 y 1172~1232) */}
           {t < S9 ? tag(lAt, lTag ?? '', 54, 380) : null}
           {t < S9 ? tag(rAt, rTag ?? '', 460, 470) : null}
@@ -493,6 +525,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
           ) : null}
 
           {ptr && ptrOp > 0 ? <div className="ptr" style={{left: ptr[0], top: ptr[1], width: ptr[2], height: ptr[3], opacity: ptrOp}} /> : null}
+          {t >= S4 && t < ZB + 0.3 ? <Waves s={waves} /> : null}
           {fingerOn > 0 ? <Finger x={fp[0]} y={fp[1] + pressDy} on={fingerOn} /> : null}
         </Board>
       </div>

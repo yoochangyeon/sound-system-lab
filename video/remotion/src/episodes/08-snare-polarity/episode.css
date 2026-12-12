@@ -69,6 +69,13 @@
   .ydot { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #ffbe1a; border: 3px solid #15171a; z-index: 5; }
   .hand { position: absolute; z-index: 8; filter: drop-shadow(0 6px 5px rgba(21, 23, 26, 0.3)); }
 
+  /* 파형 그림(Waves.tsx): 판의 파형 칸 기둥이 커지는 창, 그 테두리(노란 점선), 용어 풀이 딱지(판 안 맨 아래 y 1196~1258, 가운데 x 525) */
+  .zwin { position: absolute; overflow: hidden; z-index: 10; }
+  .zframe { position: absolute; box-sizing: border-box; border: 6px dashed #ffbe1a; z-index: 10; }
+  .ztag { position: absolute; height: 62px; padding: 0 30px; display: flex; align-items: center; gap: 16px; background: #15171a; color: #fff; border-radius: 24px;
+    font-size: 32px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
+  .ztag b { color: #ffbe1a; font-weight: 800; }
+
   .end { position: absolute; left: 240px; top: 1040px; width: 600px; text-align: center; color: #fff; font-size: 48px; font-weight: 800; line-height: 1.4; }
   .end small { display: block; font-size: 36px; font-weight: 700; color: #cfeadd; }
 }

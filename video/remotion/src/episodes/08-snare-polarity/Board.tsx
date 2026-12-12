@@ -10,8 +10,8 @@ export const GREEN = '#14c476';
 export const RED = '#f0443c';
 export const YELLOW = '#ffbe1a';
 const GROOVE = '#dde1e6';
-const GRAY = '#b9bdc4';
-const FONT = 'Pretendard Variable,sans-serif';
+export const GRAY = '#b9bdc4';
+export const FONT = 'Pretendard Variable,sans-serif';
 
 /** 파형 칸 셋의 가운데 선(y)과 덩어리 자리(x) */
 export const CY = {top: 550, mix: 810, bot: 1050};
@@ -374,16 +374,7 @@ export const Board: React.FC<{s: BoardState; children?: React.ReactNode}> = ({s,
             </div>
           ) : null}
           <div style={{position: 'absolute', left: 110 * join, top: 0, width: 120, height: 220}}>
-            <div className="tlab" style={{left: 0, top: 14, width: 120, color: s.nameYellow ? YELLOW : '#fff', transform: `scaleY(${s.nameFlip ?? 1})`}}>
-              {s.name ?? '극성 반전'}
-            </div>
-            <div className={'btn' + (s.btnOn ? ' on' : '') + (s.btnDown ? ' down' : '')} style={{left: 8, top: 72 + (s.btnDown ? 4 : 0), transform: `scale(${1 + 0.12 * (s.btnBounce ?? 0)})`}}>
-              <i />
-            </div>
-            {s.btnRing ? <div className="bring" style={{opacity: s.btnRing}} /> : null}
-            <div className="tstate" style={{left: 0, top: 150, width: 120, color: s.btnOn ? YELLOW : '#fff', transform: `scaleY(${s.stateFlip ?? 1})`}}>
-              {s.btnOn ? '켬' : '끔'}
-            </div>
+            <PolButton s={s} />
           </div>
         </div>
       ) : null}
@@ -391,3 +382,19 @@ export const Board: React.FC<{s: BoardState; children?: React.ReactNode}> = ({s,
     </div>
   );
 };
+
+/** 극성 반전 칸의 속(이름표, 단추, 끔/켬). 파형 그림(Waves.tsx)의 같은 칸도 이것을 쓴다 */
+export const PolButton: React.FC<{s: Pick<BoardState, 'name' | 'nameFlip' | 'nameYellow' | 'btnOn' | 'btnDown' | 'btnBounce' | 'btnRing' | 'stateFlip'>}> = ({s}) => (
+  <>
+    <div className="tlab" style={{left: 0, top: 14, width: 120, color: s.nameYellow ? YELLOW : '#fff', transform: `scaleY(${s.nameFlip ?? 1})`}}>
+      {s.name ?? '극성 반전'}
+    </div>
+    <div className={'btn' + (s.btnOn ? ' on' : '') + (s.btnDown ? ' down' : '')} style={{left: 8, top: 72 + (s.btnDown ? 4 : 0), transform: `scale(${1 + 0.12 * (s.btnBounce ?? 0)})`}}>
+      <i />
+    </div>
+    {s.btnRing ? <div className="bring" style={{opacity: s.btnRing}} /> : null}
+    <div className="tstate" style={{left: 0, top: 150, width: 120, color: s.btnOn ? YELLOW : '#fff', transform: `scaleY(${s.stateFlip ?? 1})`}}>
+      {s.btnOn ? '켬' : '끔'}
+    </div>
+  </>
+);

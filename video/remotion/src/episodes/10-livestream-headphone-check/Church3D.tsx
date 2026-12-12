@@ -2,11 +2,12 @@ import {useThree} from '@react-three/fiber';
 import {ThreeCanvas} from '@remotion/three';
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
+import {Human} from './People3D';
 
 // 10 예배당: three.js로 코드에서 빚은 툰 셰이딩 3D(외부 모델·텍스처 파일 없음, 09-mic-grip/Singer3D.tsx와 같은 방식).
 // 좌표는 미터: x 왼쪽(-) ~ 오른쪽(+), y 바닥 0에서 위로, z 앞벽 0에서 뒤로 25. 무대는 z 0~4.6, 장의자는 z 7~18, 방송실은 뒤 왼쪽.
 // 카메라와 모든 값은 시각 t로만 정한다(useFrame·시계 없음). 판 위의 2D 그림(물결·막대)은 project()로 같은 카메라의 화면 자리를 받는다.
-// 사람은 자리표시다(몸통·머리·머리카락). 나중에 09의 사람 모델로 바꿀 수 있게 Person 하나로 모았다.
+// 멀리 있는 회중·무대의 사람은 자리표시(Person)다. 크게 보이는 두 사람(앉아서 듣는 사람, 방송실 봉사자)은 People3D.tsx의 Human이다.
 
 export type V3 = [number, number, number];
 export type Cam = {pos: V3; at: V3; fov: number};
@@ -312,8 +313,8 @@ const Guitar: React.FC<{p: V3}> = ({p}) => (
 
 /** 들으러 앉은 사람(카메라 앞): 오른쪽 장의자 통로 쪽 첫 자리 */
 export const LISTENER: V3 = [1.45, 0, 11.0];
-export const EAR_L: V3 = [LISTENER[0] - 0.11, HEAD_Y - 0.01, LISTENER[2] + 0.01];
-export const EAR_R: V3 = [LISTENER[0] + 0.11, HEAD_Y - 0.01, LISTENER[2] + 0.01];
+export const EAR_L: V3 = [LISTENER[0] - 0.09, HEAD_Y - 0.01, LISTENER[2]];
+export const EAR_R: V3 = [LISTENER[0] + 0.09, HEAD_Y - 0.01, LISTENER[2]];
 
 // 장의자 줄: z 7~18, 왼쪽·오른쪽 두 덩이(가운데 통로 x -0.85~0.85)
 const ROWS = Array.from({length: 12}, (_, i) => 7 + i);
@@ -358,32 +359,102 @@ const CROWD: Seat[] = (() => {
 
 // ---- 방송실(뒤 왼쪽) ----
 export const BOOTH: V3 = [-3.9, 0, 19.9];
-const Booth: React.FC = () => {
+const DESK_Y = 0.76;
+const MIX_TILT = 0.14;
+/** 믹서 윗면 가운데(방송실 카메라에서 창이 커지는 자리)와 네 귀퉁이 */
+export const MIXER: V3 = [BOOTH[0], DESK_Y + 0.09, BOOTH[2] + 0.02];
+export const MIXER_CORNERS: V3[] = [
+  [BOOTH[0] - 0.68, DESK_Y + 0.05, BOOTH[2] + 0.3],
+  [BOOTH[0] + 0.68, DESK_Y + 0.05, BOOTH[2] + 0.3],
+  [BOOTH[0] - 0.68, DESK_Y + 0.13, BOOTH[2] - 0.26],
+  [BOOTH[0] + 0.68, DESK_Y + 0.13, BOOTH[2] - 0.26],
+];
+/** 방송실 스피커 둘(가운데) */
+export const MON: V3[] = [
+  [BOOTH[0] - 0.98, DESK_Y + 0.2, BOOTH[2] - 0.12],
+  [BOOTH[0] + 0.98, DESK_Y + 0.2, BOOTH[2] - 0.12],
+];
+/** 봉사자 머리 가운데 */
+export const VOL_HEAD: V3 = [BOOTH[0] + 0.02, 1.2, BOOTH[2] + 0.56];
+const FADERS = [0.62, 0.5, 0.55, 0.7, 0.45, 0.6, 0.66, 0.52, 0.58, 0.4, 0.64, 0.5];
+
+/** 방송실 믹서: 비스듬한 몸체에 채널 줄 12개(손잡이 넷 + 페이더 홈과 덮개), 오른쪽 마스터 칸(검은 작은 화면, 손잡이, 마스터 페이더, 초록 불빛). 로고·글자 없음 */
+const Mixer3D: React.FC = () => (
+  <group position={[BOOTH[0], DESK_Y + 0.02, BOOTH[2] + 0.02]} rotation={[MIX_TILT, 0, 0]}>
+    <Solid g={BOX} p={[0, 0.04, 0]} s={[1.36, 0.08, 0.56]} c={C.ink} w={0.012} />
+    {/* 앞 모서리 손 받침 */}
+    <Solid g={BOX} p={[0, 0.05, 0.3]} s={[1.36, 0.06, 0.06]} c={C.ink2} w={0.01} />
+    {FADERS.map((f, i) => {
+      const x = -0.6 + i * 0.075;
+      return (
+        <group key={i} position={[x, 0.081, 0]}>
+          {[-0.22, -0.16, -0.1, -0.04].map((z, j) => (
+            <Solid key={j} g={CYL} p={[0, 0.008, z]} s={[0.026, 0.016, 0.026]} c={j === 0 ? '#c9ced4' : '#8d959f'} w={0.004} />
+          ))}
+          <mesh geometry={PLANE} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0.13]} scale={[0.008, 0.2, 1]} material={flat('#0b0c0e')} />
+          <Solid g={BOX} p={[0, 0.012, 0.22 - f * 0.18]} s={[0.04, 0.022, 0.026]} c="#e9ecef" w={0.004} />
+          <mesh geometry={PLANE} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0015, 0.02]} scale={[0.06, 0.004, 1]} material={flat('#4b5058')} />
+        </group>
+      );
+    })}
+    {/* 마스터 칸 */}
+    <mesh geometry={PLANE} rotation={[-Math.PI / 2, 0, 0]} position={[0.46, 0.0815, -0.13]} scale={[0.28, 0.16, 1]} material={flat('#2f343a')} />
+    <mesh geometry={PLANE} rotation={[-Math.PI / 2, 0, 0]} position={[0.46, 0.082, -0.13]} scale={[0.25, 0.13, 1]} material={flat('#121416')} />
+    {[0.37, 0.46, 0.55].map((x) => (
+      <Solid key={x} g={CYL} p={[x, 0.09, 0.0]} s={[0.034, 0.018, 0.034]} c="#c9ced4" w={0.004} />
+    ))}
+    {[0.42, 0.5].map((x) => (
+      <group key={x} position={[x, 0.081, 0]}>
+        <mesh geometry={PLANE} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0.15]} scale={[0.008, 0.18, 1]} material={flat('#0b0c0e')} />
+        <Solid g={BOX} p={[0, 0.012, 0.12]} s={[0.044, 0.022, 0.028]} c="#f0443c" w={0.004} />
+      </group>
+    ))}
+    <mesh geometry={new THREE.CircleGeometry(0.012, 12)} rotation={[-Math.PI / 2, 0, 0]} position={[0.6, 0.083, -0.2]} material={flat(C.green)} />
+  </group>
+);
+
+/** 방송실 스피커(작은 모니터): 몸통 + 우퍼·트위터. 봉사자 쪽(+z)을 조금 안으로 돌려 본다 */
+const BoothMonitor: React.FC<{p: V3; sd: number}> = ({p, sd}) => (
+  <group position={p} rotation={[0, -sd * 0.35, 0]}>
+    <Solid g={BOX} s={[0.2, 0.32, 0.24]} c={C.ink2} w={0.01} />
+    <mesh geometry={new THREE.CircleGeometry(0.07, 32)} position={[0, -0.05, 0.121]} material={toon('#555b64')} />
+    <mesh geometry={new THREE.CircleGeometry(0.045, 32)} position={[0, -0.05, 0.122]} material={toon(C.ink)} />
+    <mesh geometry={new THREE.CircleGeometry(0.025, 24)} position={[0, 0.095, 0.122]} material={toon(C.ink)} />
+    <Solid g={BOX} p={[0, -0.19, 0]} s={[0.14, 0.06, 0.16]} c="#9aa0a8" w={0.006} />
+  </group>
+);
+
+const Booth: React.FC<{hp: number | null}> = ({hp}) => {
   const [x, , z] = BOOTH;
   return (
     <group>
       {/* 낮은 칸막이 */}
       <Solid g={BOX} p={[x, 0.55, z - 0.75]} s={[3.6, 1.1, 0.1]} c={C.wains} w={0.016} />
       <Solid g={BOX} p={[x + 1.8, 0.55, z + 0.2]} s={[0.1, 1.1, 1.9]} c={C.wains} w={0.016} />
-      {/* 책상과 믹서 */}
-      <Solid g={BOX} p={[x, 0.78, z]} s={[3.0, 0.06, 0.8]} c={C.pewEnd} w={0.016} />
-      <Solid g={BOX} p={[x, 0.4, z + 0.3]} s={[2.8, 0.74, 0.05]} c={C.pewEnd} w={0.012} />
-      <Solid g={BOX} p={[x, 0.86, z - 0.02]} r={[0.18, 0, 0]} s={[1.5, 0.08, 0.6]} c={C.ink} w={0.012} />
-      {Array.from({length: 10}, (_, i) => (
-        <Solid key={i} g={BOX} p={[x - 0.62 + i * 0.12, 0.92, z + 0.08]} r={[0.18, 0, 0]} s={[0.04, 0.03, 0.08]} c={C.metal} w={0} />
+      <Solid g={BOX} p={[x, 1.12, z - 0.75]} s={[3.64, 0.05, 0.16]} c={C.pewEnd} w={0.012} />
+      {/* 책상(윗판과 다리) */}
+      <Solid g={BOX} p={[x, DESK_Y - 0.02, z]} s={[3.0, 0.05, 0.8]} c={C.pewEnd} w={0.014} />
+      {[-1.4, 1.4].map((dx) => (
+        <Solid key={dx} g={BOX} p={[x + dx, (DESK_Y - 0.04) / 2, z]} s={[0.05, DESK_Y - 0.04, 0.7]} c={C.pewEnd} w={0.01} />
       ))}
-      <mesh geometry={new THREE.CircleGeometry(0.02, 12)} rotation={[-Math.PI / 2 + 0.18, 0, 0]} position={[x + 0.6, 0.915, z - 0.2]} material={flat(C.green)} />
-      {/* 방송실 스피커 둘 */}
-      <Solid g={BOX} p={[x - 1.2, 1.0, z - 0.1]} s={[0.22, 0.34, 0.24]} c={C.ink} w={0.012} />
-      <Solid g={BOX} p={[x + 1.2, 1.0, z - 0.1]} s={[0.22, 0.34, 0.24]} c={C.ink} w={0.012} />
-      {/* 의자와 방송 봉사자 */}
-      <Solid g={BOX} p={[x, 0.45, z + 0.75]} s={[0.46, 0.06, 0.46]} c={C.ink2} w={0.012} />
-      <Person p={[x, 0, z + 0.72]} face={1} shirt="#e4e8ec" hair="#2b2420" />
+      <Mixer3D />
+      <BoothMonitor p={MON[0]} sd={-1} />
+      <BoothMonitor p={MON[1]} sd={1} />
+      {/* 의자: 다리 바퀴 받침, 기둥, 앉는 판, 등받이 */}
+      <group position={[x, 0, z + 0.78]}>
+        <Solid g={CYL} p={[0, 0.04, 0]} s={[0.5, 0.04, 0.5]} c={C.ink} w={0.008} />
+        <Solid g={CYL} p={[0, 0.25, 0]} s={[0.05, 0.42, 0.05]} c="#9aa0a8" w={0.006} />
+        <Solid g={BOX} p={[0, 0.48, -0.05]} s={[0.5, 0.07, 0.48]} c={C.ink2} w={0.01} />
+        {/* 등받이는 낮게(어깨 너머 카메라에서 앉은 사람의 등을 가리지 않게) */}
+        <Solid g={CYL} p={[0, 0.6, 0.22]} s={[0.025, 0.2, 0.025]} c="#9aa0a8" w={0.004} />
+        <Solid g={BOX} p={[0, 0.74, 0.24]} r={[-0.1, 0, 0]} s={[0.44, 0.2, 0.05]} c="#6b717a" w={0.01} />
+      </group>
+      <Human p={VOL_HEAD} shirt="#e4e8ec" shirt2="#c9cfd6" hair="#2b2420" pose="desk" reach={480} desk={330} hp={hp} />
     </group>
   );
 };
 
-/** 예배당 전체 */
+/** 예배당 전체(움직이지 않는 것). 방송실은 헤드폰이 움직여 따로 그린다 */
 const Scene: React.FC = () => (
   <group>
     <Room />
@@ -404,8 +475,8 @@ const Scene: React.FC = () => (
     {CROWD.map((s, i) => (
       <Person key={i} p={s.p} face={1} shirt={s.shirt} hair={s.hair} />
     ))}
-    <Person p={LISTENER} face={1} shirt="#8d959f" hair="#4b3f38" w={0.01} />
-    <Booth />
+    {/* 들으러 앉은 사람: 크게 보이므로 13편 방식의 사람으로 */}
+    <Human p={[LISTENER[0], HEAD_Y, LISTENER[2]]} shirt="#8d959f" shirt2="#6f7780" hair="#4b3f38" />
   </group>
 );
 
@@ -423,8 +494,9 @@ const Rig: React.FC<{cam: Cam}> = ({cam}) => {
   return null;
 };
 
-export const Church3D: React.FC<{cam: Cam}> = ({cam}) => {
+export const Church3D: React.FC<{cam: Cam; hp?: number | null}> = ({cam, hp = null}) => {
   const scene = useMemo(() => <Scene />, []);
+  const booth = useMemo(() => <Booth hp={hp} />, [hp]);
   return (
     <ThreeCanvas width={VIEW.w} height={VIEW.h} camera={{fov: cam.fov, position: cam.pos, near: 0.05, far: 200}} gl={{antialias: true, alpha: false, preserveDrawingBuffer: true}} style={{width: VIEW.w, height: VIEW.h}}>
       <color attach="background" args={['#f3f0ea']} />
@@ -432,6 +504,7 @@ export const Church3D: React.FC<{cam: Cam}> = ({cam}) => {
       <ambientLight intensity={1.5} />
       <directionalLight position={[-5, 12, 22]} intensity={2.2} />
       {scene}
+      {booth}
     </ThreeCanvas>
   );
 };

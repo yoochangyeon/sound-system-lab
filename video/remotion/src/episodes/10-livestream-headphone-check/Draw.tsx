@@ -101,7 +101,7 @@ export function Go({d, t, go, period = 1.2}: {d: string; t: number; go: [number,
   );
 }
 
-/** 세로 크기 막대. segs = [높이, 색] 아래부터 쌓는다 */
+/** 세로 크기 막대. segs = [높이, 색] 아래부터 쌓는다. 색 'st' = 줄무늬(믹서로 만든 울림, Pics.tsx의 Stripes 무늬) */
 export const Meter: React.FC<{x: number; y: number; w: number; h: number; segs: [number, string][]; rim?: string; rimW?: number}> = ({x, y, w, h, segs, rim, rimW = 5}) => {
   let yy = y + h - 6;
   return (
@@ -110,7 +110,7 @@ export const Meter: React.FC<{x: number; y: number; w: number; h: number; segs: 
       {segs.map(([hh, c], i) => {
         if (hh <= 0.5) return null;
         yy -= hh;
-        return <rect key={i} x={x + 7} y={yy} width={w - 14} height={hh} rx={4} fill={c} />;
+        return <rect key={i} x={x + 7} y={yy} width={w - 14} height={hh} rx={4} fill={c === 'st' ? 'url(#e10-st)' : c} />;
       })}
     </g>
   );

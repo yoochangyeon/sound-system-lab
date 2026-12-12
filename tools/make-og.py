@@ -9,8 +9,6 @@
 import importlib.util
 import json
 import re
-import subprocess
-import tempfile
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -161,17 +159,7 @@ def page(eyebrow, title, sub, chip_labels, panel):
             f'{chips(chip_labels, 80, 510)}{panel}</svg>')
 
 
-CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-
-
-def render(svg, out):
-    """SVG를 1200×630 PNG로 찍는다. Chrome이 CSS·글꼴을 화면과 같게 그린다."""
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
-        page = Path(tmp) / 'og.html'
-        page.write_text(f'<!doctype html><meta charset="utf-8"><style>html,body{{margin:0}}svg{{display:block}}</style>{svg}')
-        subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
-                        '--window-size=1200,630', f'--screenshot={out}', page.as_uri()], capture_output=True, check=True)
+render = brand.render_og
 
 
 def main():

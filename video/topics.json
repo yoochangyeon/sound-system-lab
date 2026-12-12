@@ -1,0 +1,4 @@
+{
+  "about": "릴스 주제 후보: video-scout가 인스타그램·유튜브를 조사해 쌓는다. 편으로 올리면 picked, 만들지 않기로 하면 dropped. 규칙은 video/CLAUDE.md 「상황판」, 형식 검사는 video/episodes.test.ts, 화면은 npm run board",
+  "topics": []
+}

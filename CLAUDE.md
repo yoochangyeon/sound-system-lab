@@ -49,7 +49,8 @@
 | `src/audio/library/` | 음원 라이브러리: 곡 매니페스트(소스·역할·구간·출처·믹서 배치). 곡 추가는 `docs/audio-pipeline.md` |
 | `tools/make-song.py`, `tools/songs/` | 멀티트랙에서 곡 소스를 만드는 도구와 곡별 설정(구간·묶음) |
 | `tools/make-brand.py` | 로고 「뮤」로 파비콘·홈 화면 아이콘·OG 이미지를 만드는 도구. 헤더 마크(`BaseLayout.astro`)는 같은 도형을 직접 적어 둔다 |
-| `video/` | 인스타그램 릴스 영상(HyperFrames + 일레븐랩스 나레이션). 사이트 빌드와 따로 돈다. 작업 규칙은 `video/CLAUDE.md` |
+| `video/` | 인스타그램 릴스 영상(HyperFrames + 일레븐랩스 나레이션). 사이트 빌드와 따로 돈다. 작업 규칙은 `video/CLAUDE.md`. 상황판(`video/episodes.json`·`topics.json`)은 `npm run board`로 본다 |
+| `.claude/agents/`, `.claude/skills/` | 서브에이전트(QA 셋, 릴스 넷)와 프로젝트 스킬(릴스용 여섯) |
 
 파일·폴더 이름은 영문 소문자와 하이픈(kebab-case)으로 짓는다. 한글 파일명은 쓰지 않는다. 내용(본문·제목)은 한국어로 쓴다.
 
@@ -84,6 +85,7 @@ npx astro check  # 타입 검사
 npm test         # Vitest 전체(unit + browser)
 npm run test:unit     # Node 테스트만(*.test.ts)
 npm run test:browser  # Chromium·WebKit 엔진 테스트만(*.browser.test.ts). 처음 한 번 npx playwright install chromium webkit
+npm run board    # 릴스 상황판 http://localhost:4330 (video/ 폴더를 127.0.0.1에만 내준다. 사이트와 상관없다)
 ```
 
 개발 서버는 `npx astro dev --background`로 띄우고 `npx astro dev stop`으로 끈다. 화면 확인은 Aside에서 `http://localhost:4321`을 바로 연다. Aside는 창 크기를 바꾸지 못하므로 휴대폰 폭 확인만 내장 브라우저(모바일 에뮬레이션)로 한다.
@@ -110,8 +112,11 @@ Astro 문서: https://docs.astro.build
 
 ## 릴스 영상
 
-- 레슨 내용을 30~60초 세로 영상으로 만들어 인스타그램에 올린다(주 1~2편). 영상 작업을 할 때는 **먼저 `video/CLAUDE.md`를 읽고 그 규칙을 따른다**(폴더 구조, 화면·애니메이션 규칙, 나레이션 만드는 법, 렌더·검수 순서). 기획은 `video/planning.md`(구성 틀, 레퍼런스에서 배운 것, 캐릭터 「뮤」).
-- 서브에이전트: `video-planner`(레슨 → 승인용 `script.md`), `video-producer`(승인된 원고 → 나레이션·장면·렌더·자체 검수). 둘 다 게시·커밋은 하지 않는다.
+- 레슨 내용을 1분 안팎의 세로 영상으로 만들어 인스타그램에 올린다(주 1~2편). 영상 작업을 할 때는 **먼저 `video/CLAUDE.md`를 읽고 그 규칙을 따른다**(폴더 구조, 화면·애니메이션 규칙, 나레이션 만드는 법, 렌더·검수 순서). 기획은 `video/planning.md`(구성 틀, 레퍼런스에서 배운 것, 캐릭터 「뮤」).
+- 서브에이전트 넷이 일을 나눠 한다(2026-12-12): `video-scout`(인스타그램·유튜브를 Aside로 조사해 주제 후보와 레퍼런스를 `video/topics.json`에 쌓음) → `video-planner`(기획서 `script.md`와 스토리보드 `storyboard.html`) → `video-editor`(승인된 기획대로 나레이션·장면·렌더·자체 검수, 썸네일, 편집 규칙 관리) → `video-uploader`(Aside로 인스타그램에 올림). 넷 다 커밋하지 않는다.
+- 스킬 여섯(`.claude/skills/`): `video-board`(상황판 고치기), `video-topic-research`(주제 조사), `video-storyboard`(기획서·스토리보드), `video-thumbnail`(커버), `video-edit-rules`(편집 규칙 관리), `instagram-upload`(Aside로 올리기). 에이전트 파일의 `skills:`에 붙여 두었고 메인 세션도 쓴다.
+- 상황판: 편마다 지금 상태(기획 중·편집 중·검수 대기 등)를 `video/episodes.json`에, 주제 후보를 `video/topics.json`에 적고 `npm run board`(`http://localhost:4330`)로 본다. 칸과 상태는 `video/CLAUDE.md` 「상황판」.
+- 사용자 승인이 세 번 있다: 기획 승인(`scripted`), 영상 승인(`ready`), 게시 승인(「이 편 올려」라는 사용자의 말. 보통 업로더가 돌려준 게시 확인서를 보고 한다). 상태는 사용자가 승인한 뒤 메인 세션이 바꾸고, 게시는 `video-uploader`만, 그 편의 게시 승인을 받은 뒤에만 한다.
 - 영상의 사실·수치는 레슨 원고를 벗어나지 않는다. 사이트처럼 무료·비상업이므로 광고·협찬을 넣지 않는다.
 - 렌더 결과(`video/out/`)는 Git·배포에 넣지 않는다.
 

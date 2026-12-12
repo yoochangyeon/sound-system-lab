@@ -1,18 +1,21 @@
 # 릴스 영상 작업 규칙
 
-인스타그램 릴스용 음향 이론 영상을 만드는 폴더다(주 1~2편). 사이트 레슨의 내용을 30~60초 세로 영상으로 옮긴다. 도구는 HyperFrames(HTML 장면 → MP4, Apache-2.0), 나레이션은 일레븐랩스. 조사 배경은 `docs/research/claude-code-js-video.md`.
+인스타그램 릴스용 음향 이론 영상을 만드는 폴더다(주 1~2편). 사이트 레슨의 내용을 1분 안팎의 세로 영상으로 옮긴다. 도구는 HyperFrames(HTML 장면 → MP4, Apache-2.0), 나레이션은 일레븐랩스. 조사 배경은 `docs/research/claude-code-js-video.md`.
 
 ## 폴더
 
 | 경로 | 내용 |
 |---|---|
-| `episodes.json` | 편 목록: 게시한 편, 만드는 중인 편, 계획한 편(아래 「편 목록」) |
-| `episodes/<번호>-<주제>/` | 한 편이 HyperFrames 프로젝트 하나다. `index.html`(장면), `cover.html`(커버), `script.md`(원고·근거·시간표), `timing.json`, `assets/voice/`(나레이션), `assets/tone/`(시험음), `assets/sfx/`(공용 효과음 복사본), `shared`(→ `../../shared` 링크) |
+| `episodes.json` | 상황판의 편: 편마다 지금 상태(기획 대기부터 게시까지, 아래 「상황판」) |
+| `topics.json` | 상황판의 주제 후보: `video-scout`가 인스타그램·유튜브를 조사해 쌓는 주제와 레퍼런스 |
+| `board/`, `index.html` | 상황판 화면(`npm run board` → `http://localhost:4330`). 위 두 파일을 읽어 보여 주기만 한다. `index.html`은 `board/`로 넘기는 한 줄이다 |
+| `episodes/<번호>-<주제>/` | 한 편이 HyperFrames 프로젝트 하나다. `script.md`(기획서: 장면표·근거·캡션), `storyboard.html`(스토리보드: 컷마다 화면 배치와 움직임), `index.html`(장면), `cover.html`(커버), `timing.json`, `assets/voice/`(나레이션), `assets/tone/`(시험음), `assets/sfx/`(공용 효과음 복사본), `shared`(→ `../../shared` 링크) |
 | `shared/` | 모든 편이 같이 쓰는 테마(`theme.css`), 모션 함수(`motion.js`), 폰트(Pretendard), 캐릭터 「뮤」 SVG(`character/`), 배경음악·효과음(`audio/`, 목록은 `audio/README.md`) |
 | `tools/timing.py` | 나레이션 길이로 장면 시간표를 채운다 |
 | `tools/finish.sh` | 렌더 뒤 마무리: 배경음악 섞기(덕킹), 음량 맞춤, 컨택트 시트 |
+| `tools/cover.sh` | 커버(썸네일)를 찍고 프로필 격자 미리보기를 만든다 |
 | `tools/phone-overlay.py` | 렌더 프레임에 휴대폰 인스타 UI 자리(머리줄·버튼 기둥·캡션)를 겹쳐 검수 이미지를 만든다 |
-| `out/` | 렌더 결과(Git에 넣지 않는다): `<편>.raw.mp4`(렌더 원본), `<편>.mp4`(올릴 것), `<편>.sheet.png`(검수), `<편>.cover.png`(커버) |
+| `out/` | 렌더 결과(Git에 넣지 않는다): `<편>.raw.mp4`(렌더 원본), `<편>.mp4`(올릴 것), `<편>.sheet.png`(검수), `<편>.cover.png`(커버), `<편>.cover.grid.png`(커버의 격자 미리보기), `<편>.caption.txt`(올릴 캡션, 업로더가 기획서에서 뽑는다) |
 
 ## 파일과 용량
 
@@ -20,7 +23,7 @@
 
 | 무엇 | Git | 크기(한 편) | 까닭 |
 |---|---|---|---|
-| 장면·원고·시간표·커버 원본(`index.html`, `script.md`, `timing.json`, `cover.html`, `package.json`, `hyperframes.json`, `meta.json`) | 넣는다 | 100KB 안팎 | 영상을 다시 만드는 정본 |
+| 기획서·스토리보드·장면·시간표·커버 원본(`script.md`, `storyboard.html`, `index.html`, `timing.json`, `cover.html`, `package.json`, `hyperframes.json`, `meta.json`) | 넣는다 | 100KB 안팎 | 영상을 다시 만드는 정본 |
 | 나레이션 `assets/voice/` | 넣는다 | 약 1MB | 다시 만들면 크레딧이 들고 같은 소리가 안 나온다 |
 | 시험음 `assets/tone/`, 효과음 복사본 `assets/sfx/` | 넣는다 | 0.5MB 안팎 | 렌더에 필요하다 |
 | 공용 소리 `shared/audio/` | 넣는다(한 벌) | 배경음악 1.4MB | 편마다 복사하지 않는다. 배경음악은 렌더 뒤에 넣으므로 편 폴더에 둘 필요가 없다 |
@@ -34,24 +37,56 @@
 - 편 폴더 이름은 `<두 자리 번호>-<kebab-case 주제>`다. 한글 파일명은 쓰지 않는다
 - HyperFrames CLI(`npx hyperframes@0.10.34`)는 npx 캐시(`~/.npm/_npx`)와 `~/.cache/hyperframes`(약 230MB, 렌더용 브라우저)에 한 번 받아 둔다. 저장소 용량과는 상관없다
 
-## 편 목록
+## 상황판
 
-`video/episodes.json`이 편 목록의 정본이다(2026-12-12 사용자 결정: 무엇을 올렸고, 무엇을 설명하고, 다음에 무엇을 만들지 한곳에 남긴다). 편 폴더의 `meta.json`은 HyperFrames가 만든 파일이라 쓰지 않는다.
+릴스가 지금 어디까지 왔는지 적는 곳이다(2026-12-12 사용자 결정: 어떤 영상이 기획 중이고 편집 중인지 JSON으로 관리하고, 로컬에서 웹으로 본다). 정본은 JSON 두 파일이고 화면은 읽어서 보여 주기만 한다. 편 폴더의 `meta.json`은 HyperFrames가 만든 파일이라 쓰지 않는다.
+
+| 파일 | 담는 것 |
+|---|---|
+| `video/topics.json` | 주제 후보(번호 없음)와 레퍼런스. `video-scout`가 조사해 쌓는다 |
+| `video/episodes.json` | 편(번호 있음)과 지금 상태 |
+| `video/board/index.html` | 상황판 화면. 저장소 루트에서 `npm run board` → `http://localhost:4330`. 5초마다 파일을 다시 읽는다 |
+
+편의 상태(`episodes.json`의 `status`)는 여덟 가지다. 화면은 주제 → 기획 → 편집 → 업로드 → 게시됨 다섯 줄로 보여 주고, 사용자 차례인 편을 맨 위에 올린다.
+
+| status | 화면 표시 | 뜻 | 이 상태로 바꾸는 쪽 |
+|---|---|---|---|
+| `planned` | 기획 대기 | 다음에 만들려고 줄 세운 편. 번호만 붙었다 | `video-planner` 또는 메인 세션 |
+| `planning` | 기획 중 | 기획서와 스토리보드를 쓰거나 고치는 중 | `video-planner` |
+| `drafted` | 기획 승인 대기 | 기획서와 스토리보드가 다 됐다. **사용자 차례** | `video-planner` |
+| `scripted` | 편집 대기 | 사용자가 기획을 승인했다 | 메인 세션(사용자 승인 뒤) |
+| `editing` | 편집 중 | 나레이션·장면·렌더·커버를 만들거나 고치는 중 | `video-editor` |
+| `rendered` | 검수 대기 | 영상과 커버가 다 됐다. **사용자 차례** | `video-editor` |
+| `ready` | 업로드 대기 | 사용자가 영상을 보고 승인했다. 올리라는 말을 기다린다. **사용자 차례** | 메인 세션(사용자 승인 뒤) |
+| `posted` | 게시됨 | 인스타그램에 올렸다 | `video-uploader`(릴스 주소를 확인한 뒤) |
+
+주제 후보의 상태(`topics.json`의 `status`)는 `candidate`(후보), `picked`(편으로 올림. `episode`에 그 편의 id), `dropped`(만들지 않음. `notes`에 까닭)다.
+
+편의 칸:
 
 | 칸 | 뜻 |
 |---|---|
 | `id` | 편 폴더 이름과 같다(`<두 자리 번호>-<kebab-case 주제>`) |
-| `status` | `planned`(계획) → `scripted`(원고 승인) → `rendered`(렌더·자체 검수 끝) → `posted`(인스타그램에 올림) |
-| `title`, `explains` | 1막 질문과, 이 편이 설명하는 것 한두 문장. 자세한 것은 `script.md` |
+| `status`, `updatedAt` | 위 표의 상태와, 상태를 마지막으로 바꾼 날(`YYYY-MM-DD`) |
+| `title`, `explains` | 첫 화면 질문과, 이 편이 설명하는 것 한두 문장. 자세한 것은 `script.md` |
 | `action` | 다 본 사람이 주일에 할 일 하나(`planning.md` 「한 편의 목표」). 없으면 `null` |
 | `lessons` | 근거 레슨 원고 경로(지금 있는 파일) |
 | `folder` | 편 폴더. `planned`일 때만 `null` |
 | `postedAt`, `instagramUrl` | 게시일과 릴스 주소. 게시 전에는 `null` |
 | `replaces` | 다시 만든 편이면 앞 편의 `id` |
+| `notes` | 그 밖에 적어 둘 것 |
 
-- 상태가 바뀌는 작업이 끝나면 같은 작업 안에서 고친다: 기획 승인 → `scripted`와 `folder`, 렌더 → `rendered`, 게시 → `posted`·`postedAt`·`instagramUrl`. 게시는 사용자가 하므로, 사용자가 올렸다고 알려 주면 그때 채운다
-- 새 주제를 계획하면 `planned`로 더한다. 기획자는 여기서 아직 안 만든 편을 고르고, 겹치는 주제를 만들지 않는다
-- `npm run test:unit`이 형식을 검사한다(`video/episodes.test.ts`: id 형식, 레슨·폴더가 실제로 있는지, 상태별 필수 칸)
+주제 후보의 칸은 `id`(번호 없는 kebab-case), `status`, `addedAt`, `title`(현장 질문), `why`(왜 이 주제인가), `action`, `lessons`(근거 레슨. 아직 없으면 빈 목록), `references`(주소 `url`, `platform`, `account`, 무엇을 참고할지 자기 말로 적은 `note`, 본 날짜 `checkedAt`), `episode`, `notes`다. 항목 틀과 고치는 순서는 스킬 `video-board`에 있다.
+
+- **승인 상태는 사용자만 넘긴다.** `scripted`(기획 승인)와 `ready`(영상 승인)는 사용자가 승인했다고 말한 뒤 메인 세션이 바꾼다. 서브에이전트는 이 두 상태로 바꾸지 않는다. 인스타그램 게시는 `ready`와 별도로 사용자가 그 편을 올리라고 말한 뒤에만 한다. 보통 업로더가 돌려준 게시 확인서를 보고 정한다(「새 편 만들기」 10단계)
+- 상태가 바뀌는 작업이 끝나면 같은 작업 안에서 고치고 `updatedAt`을 오늘로 적는다. 자기 단계의 상태만 바꾼다
+- 고쳐 달라는 요청이 오면 되돌린다: `drafted` → `planning`, `rendered`·`ready` → `editing`
+- 겹치는 주제를 만들지 않는다. 새 주제·새 편은 `action`(주일에 할 일)이 이미 있는 것과 같은지 먼저 본다
+- 다음 편은 `planned`인 편에서 고르고, 없으면 `topics.json`의 `candidate`를 편으로 올린다(주제는 `picked`가 되고 `episode`에 편 id를 적는다)
+- 어느 편을 만들지는 사용자가 고른다. 주제 없이 기획자를 부르면 번호가 가장 앞선 `planned` 편으로 기획하고, 마지막 답에 스스로 골랐다고 적는다
+- `npm run test:unit`이 두 파일의 형식을 검사한다(`video/episodes.test.ts`: id 형식, 상태 이름, 레슨·폴더·기획 파일이 실제로 있는지, 상태별 필수 칸, 릴스 주소가 겹치지 않는지, 레퍼런스 주소, 화면의 상태 목록이 검사와 같은지). 화면에 빨간 알림이 뜨면 JSON이 깨졌거나 상태 이름이나 값의 꼴이 틀린 것이다
+- 상태를 더하거나 이름을 바꾸면 네 곳을 같이 고친다: 이 표, `video/board/index.html`의 `STATUS`·`STAGES`, `video/episodes.test.ts`, 스킬 `video-board`
+- 화면 서버는 `127.0.0.1`에만 열리고 `video/` 폴더를 그대로 내준다. 업로더는 이 서버로 `out/`의 영상·커버·캡션을 Aside에 넘긴다(스킬 `instagram-upload`)
 
 ## 환경
 
@@ -62,20 +97,32 @@
 
 ## 새 편 만들기
 
-**사용자가 영상에 대해 정한 것은 같은 작업 안에서 이 문서, `video/planning.md`, 두 서브에이전트 파일(`.claude/agents/video-planner.md`·`video-producer.md`)에 함께 적는다**(2026-12-12 사용자 요청, `planning.md` 「결정을 남기는 법」).
+**사용자가 영상에 대해 정한 것은 같은 작업 안에서 이 문서, `video/planning.md`, 그 일을 하는 서브에이전트 파일(`.claude/agents/`의 `video-scout.md`·`video-planner.md`·`video-editor.md`·`video-uploader.md`)에 함께 적는다**(2026-12-12 사용자 요청, `planning.md` 「결정을 남기는 법」). 적는 순서와 형식은 스킬 `video-edit-rules`에 있고, 편집 규칙은 `video-editor`가 관리한다.
 
-기획(1~2단계)은 `video/planning.md`를 따른다. 구성 틀, 화면·소리·캡션 규칙, 레퍼런스에서 배운 것, 승인 전 확인표가 있다. 서브에이전트로 나눠 할 때는 기획을 `video-planner`, 제작(3~8단계)을 `video-producer`에 맡긴다(`.claude/agents/`).
+릴스 일은 네 서브에이전트가 나눠 한다(2026-12-12 사용자 결정: 주제 조사, 기획, 편집, 업로드로 나누고 저마다 지킬 규칙과 스킬을 붙여 둔다). 에이전트는 `.claude/agents/`, 스킬은 `.claude/skills/`에 있다. 넷 다 커밋하지 않고, 사용자에게 직접 묻지 못하므로 물을 것은 마지막 답으로 돌려준다.
+
+| 단계 | 에이전트 | 붙여 둔 스킬 | 결과 | 다음으로 넘어가는 조건 |
+|---|---|---|---|---|
+| 주제 조사 | `video-scout` | `video-topic-research`, `video-board` | `topics.json`의 주제 후보와 레퍼런스 | 사용자가 주제를 고른다 |
+| 기획(1~2단계) | `video-planner` | `video-storyboard`, `video-board` | 기획서 `script.md`, 스토리보드 `storyboard.html` | 사용자가 기획을 승인한다(`scripted`) |
+| 편집(3~9단계) | `video-editor` | `video-edit-rules`, `video-thumbnail`, `video-board` | `out/<편>.mp4`, 커버, 고친 편집 규칙 | 사용자가 영상을 승인한다(`ready`) |
+| 업로드(10단계) | `video-uploader` | `instagram-upload`, `video-board` | 게시 확인서, 릴스 주소 | 사용자가 확인서를 보고 게시를 승인한다 |
+
+기획(1~2단계)은 `video/planning.md`를 따른다. 구성 기본 틀, 화면·소리·캡션 규칙, 레퍼런스에서 배운 것, 승인 전 확인표가 있다.
 
 1. 레슨에서 주제를 고른다. 사실·수치는 레슨 원고와 그 출처 주석을 벗어나지 않는다. 새 사실이 필요하면 출처를 `script.md`에 적는다
-2. `script.md`에 장면표(나레이션·화면·자막)와 캡션 초안을 쓰고 사용자 승인을 받는다
+2. 기획서 `script.md`(구성, 장면표, 나레이션, 자막, 소리, 캡션)와 스토리보드 `storyboard.html`(컷마다 화면 배치와 움직임)을 쓰고 사용자 승인을 받는다. 구성은 6막에 묶이지 않는다(`planning.md` 「구성」). 쓰는 법과 스토리보드 틀은 스킬 `video-storyboard`
 3. 나레이션을 만든다(아래 「나레이션」)
 4. 프로젝트를 만든다:
    ```bash
    cd video/episodes
-   HYPERFRAMES_NO_TELEMETRY=1 npx -y hyperframes@0.10.34 init <번호>-<주제> --example blank --resolution portrait --non-interactive --skip-skills
+   tmp=$(mktemp -d)
+   (cd "$tmp" && HYPERFRAMES_NO_TELEMETRY=1 npx -y hyperframes@0.10.34 init <번호>-<주제> --example blank --resolution portrait --non-interactive --skip-skills)
+   cp -Rn "$tmp/<번호>-<주제>/." <번호>-<주제>/
+   rm -rf "$tmp"
    cd <번호>-<주제> && rm CLAUDE.md AGENTS.md && ln -s ../../shared shared
    ```
-   `package.json` 스크립트에 `HYPERFRAMES_NO_TELEMETRY=1`을 붙이고 `share`를 지운다. `01-hz-eq-numbers`를 본으로 삼는다
+   편 폴더에는 기획자가 둔 `script.md`·`storyboard.html`이 이미 있다. `hyperframes init`은 비어 있지 않은 폴더에서 `Directory already exists and is not empty`로 멈추므로, 임시 폴더에서 같은 이름으로 만든 뒤 만들어진 파일만 옮긴다(2026-12-12 확인: 옮긴 프로젝트가 `check`를 통과한다). `cp -Rn`은 이미 있는 파일을 덮어쓰지 않는다. 건너뛴 파일이 있으면 종료 코드 1을 내지만 나머지는 복사된다(오류가 아니다. `&&`로 잇지 않는다). **편 폴더를 비우거나 지우지 않는다.** 기획서와 스토리보드는 커밋 전이라 거기에만 있다. `package.json` 스크립트에 `HYPERFRAMES_NO_TELEMETRY=1`을 붙이고 `share`를 지운다. `01-hz-eq-numbers-v2`의 `package.json`을 본으로 삼는다
 5. 장면을 짜고 검사한다: `npx hyperframes check --safe-zone reels`(오류 0이 될 때까지)
 6. 정지 화면을 보고 고친다: `npx hyperframes snapshot --at <초,초,...> -o <스크래치 폴더>`. 렌더 전에 Claude가 이미지를 직접 읽는다
 7. 렌더하고 마무리한다(저장소 루트에서):
@@ -85,11 +132,17 @@
    ```
    1440×2560, 16 Mbps(약 90MB)로 크게 그려 올린다. 1080p 기본 품질(약 1.5 Mbps)은 인스타그램이 다시 압축하면 휴대폰에서도 흐려진다(2026-12-11 01편). `--include-outside-files`가 없으면 `shared/motion.js`가 렌더에서 빠진다(snapshot에서는 보여서 놓치기 쉽다)
 8. 컨택트 시트(`out/<편>.sheet.png`)를 보고, 장면이 넘어가는 순간이 비거나 깜빡이는지 확인한다. 그다음 사용자가 영상을 직접 보고 듣고 검수한다
-9. 커버를 만든다(「화면 규칙」의 커버 규칙):
+9. 커버(썸네일)를 만든다(「화면 규칙」의 커버 규칙, 스킬 `video-thumbnail`). 저장소 루트에서:
    ```bash
-   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1080,1920 --virtual-time-budget=3000 --screenshot="$PWD/video/out/<편>.cover.png" "file://$PWD/video/episodes/<편>/cover.html"
+   video/tools/cover.sh <편>
    ```
-   `hyperframes snapshot`은 단일 HTML을 가로(1920×1080)로 찍으므로 쓰지 않는다. 저장소의 Playwright 브라우저는 버전이 안 맞아 뜨지 않을 수 있으니 설치된 Chrome을 쓴다. 게시할 때 이 이미지를 커버로 올린다(올린 뒤에도 휴대폰 인스타그램 앱의 릴스 `⋯` → 수정 → 커버 수정으로 바꿀 수 있다. 웹(instagram.com)의 수정 화면에는 커버 항목이 없어 브라우저로는 못 바꾼다, 2026-12-12 확인)
+   `out/<편>.cover.png`(1080×1920)와 `out/<편>.cover.grid.png`(프로필 격자에 보이는 가운데 3:4만 잘라 줄인 미리보기)가 나온다. 둘 다 직접 열어 본다. `hyperframes snapshot`은 단일 HTML을 가로(1920×1080)로 찍으므로 쓰지 않는다. 저장소의 Playwright 브라우저는 버전이 안 맞아 뜨지 않을 수 있으니 스크립트는 설치된 Chrome을 쓴다. 게시할 때 이 이미지를 커버로 올린다(올린 뒤에도 휴대폰 인스타그램 앱의 릴스 `⋯` → 수정 → 커버 수정으로 바꿀 수 있다. 웹(instagram.com)의 수정 화면에는 커버 항목이 없어 브라우저로는 못 바꾼다, 2026-12-12 확인)
+10. 인스타그램에 올린다(2026-12-12 사용자 결정: 업로더 에이전트가 Aside로 등록한다. 스킬 `instagram-upload`). 올린 영상은 바꿀 수 없으므로 두 번에 나눠 한다
+    - 준비: `video-uploader`가 파일(`out/<편>.mp4`, 커버), 캡션(기획서 「캡션」 절의 글 그대로), 로그인된 계정(`unmute_please_`), 프로필의 맨 위 릴스(같은 편이 이미 올라가 있지 않은지)를 확인하고 **게시 확인서**를 돌려준다. 인스타그램에는 아무것도 남기지 않는다
+    - 게시: 사용자가 확인서를 보고 그 편을 올리라고 승인하면, 메인 세션이 그 말과 확인서의 「파일 값」, 「정할 것」에 대한 사용자의 답을 적어 `video-uploader`를 다시 부른다. Aside로 내용을 채우고(공유하기 전에서 멈춰 확인서와 맞춰 본다) 「공유하기」를 한 번 누른다. 사용자가 처음부터 「이 편 올려 줘」라고 했으면 그 말이 게시 승인이다. 그래도 준비에서 걸린 것이 있거나, 「정할 것」(AI 라벨 등)에 답이 없거나, 승인한 뒤 파일이 바뀌었으면 올리지 않고 확인서를 돌려준다
+    - 새 릴스의 주소와 캡션 첫 줄을 확인한 뒤 상황판을 `posted`·`postedAt`·`instagramUrl`로 고치고 기획서 「캡션」 절에 게시 기록 한 줄을 남긴다. 올라갔는지 모르겠으면 다시 올리지 않고 프로필에서 먼저 확인한다. 사용자가 직접 올린 릴스는 업로더가 주소만 기록한다
+    - 비밀번호·인증 코드는 넣지 않는다. 로그인이 풀려 있으면 사용자가 Aside에서 직접 로그인한다. 광고·유료 파트너십·다른 앱 공유는 켜지 않는다
+    - 인스타그램 웹의 작성 화면은 아직 끝까지 해 보지 않았다(2026-12-12). 첫 게시 때 본 것으로 스킬 `instagram-upload`의 「아직 확인하지 못한 것」을 고친다
 
 ## 화면 규칙
 
@@ -100,7 +153,7 @@
   | 위 데드존 | 0~220 | 아무것도 두지 않는다(바탕만) |
   | 제목 | 240~360 | 편 내내 남는 질문 한 줄. 띠·판 없이 글자만 쓴다(아래) |
   | 주 그림 | 400~1280 | 장면의 핵심 그림. 무게중심을 y 900 언저리에 둔다. 가로는 60~1020px을 쓴다(좁게 몰지 않는다) |
-  | 자막 | 1310~1450 | 두 줄 |
+  | 자막 | 1310~1450 | 두 줄. 가로는 120~960px에 가운데 정렬한다 |
   | 아래 데드존 | 1480~1920 | 아무것도 두지 않는다(계정 이름·캡션 자리) |
 
   오른쪽 960~1080px에는 글자와 「뮤」의 얼굴을 두지 않는다(버튼 기둥). 그림의 가장자리가 걸치는 것은 된다. `hyperframes check --safe-zone reels`의 옛 기준(위 300 ~ 아래 1240)과 다르므로, 영역은 이 표로 snapshot에서 직접 확인한다
@@ -108,8 +161,8 @@
 - 글자는 28px 이상, 본문은 50px 안팎. 색 대비 3:1 이상(check가 잰다)
 - 첫 프레임이 썸네일이다. 0초에 제목과 핵심 그림이 이미 보여야 한다
 - **커버(게시용 썸네일 이미지)는 초록 바탕으로 따로 만든다**(2026-12-12 사용자 결정). 프로필 격자에서 `#f9f9f9` 흰 바탕 커버가 묻혀 보이지 않았다. 02편부터는 영상 바탕도 같은 초록이다(아래 바탕 규칙)
-  - 편 폴더의 `cover.html`(1080×1920, 01-v2가 본)을 Chrome headless로 찍어 `out/<편>.cover.png`로 둔다(아래 9단계)
-  - 바탕은 「불빛」 초록 `#0a7548` 단색 한 장. 라벨은 노랑 불빛 점 + 연초록 글자(`#cfeadd`), 질문은 흰 글자 118px·800, 핵심 단어는 노란 글자(`#ffbe1a`). 노랑 형광펜 밑줄은 흰 글자와 겹쳐 읽기 어려우므로 커버에서는 쓰지 않는다
+  - 편 폴더의 `cover.html`(1080×1920, 01-v2가 본)을 `video/tools/cover.sh`로 찍어 `out/<편>.cover.png`로 둔다(「새 편 만들기」 9단계)
+  - 바탕은 「불빛」 초록 `#0a7548` 단색 한 장. 라벨은 노랑 불빛 점 + 연초록 글자(`#cfeadd`, 40px·700), 질문은 흰 글자 118px·800·자간 -0.04em, 핵심 단어는 노란 글자(`#ffbe1a`). 노랑 형광펜 밑줄은 흰 글자와 겹쳐 읽기 어려우므로 커버에서는 쓰지 않는다
   - 그림은 1장면 그림을 흰 판(흰 면 + 1px 선)에 크게 넣고, 「뮤」를 오른쪽 아래에 둔다
   - 모든 내용을 프로필 격자에 보이는 가운데 3:4 구간(y 240~1680) 안에 둔다
 - 장면이 시작되면 바로 무언가 나타난다. 빈 화면이 0.3초를 넘지 않는다
@@ -149,7 +202,7 @@
   - Taehyung(`m3gJBS8OofDJfycyA2Ip`): 젊은 남성, 친근하고 또렷함
   - Jisoo(`iWLjl1zCuqXRkW6494ve`): 젊은 여성, 또렷하고 차분함
   - 01편은 이 결정 전에 Mina(`aiUUgjHa4mpHf6UenZuf`)로 만들었다
-- 말투는 해요체. 한 장면에 한두 문장, 한 편 30~60초
+- 말투는 해요체. 한 장면에 한두 문장. 한 편의 길이는 기획서를 따른다(기본 45~60초, `planning.md` 「한 편의 목표」)
 - 숫자와 영어는 읽는 대로 한글로 적는다: `1k` → 「일 케이」, `Hz` → 「헤르츠」, `EQ` → 「이큐」. 화면 자막에는 숫자·기호를 그대로 쓴다
 - 받은 파일: `creative_get_generations`의 `preview_url`을 `curl`로 `assets/voice/s<장면>.mp3`에 받는다. `ffprobe`로 길이를 재서 장면 시간을 정한다
 - 장면 길이 = 0.25초(앞 여유) + 나레이션 + (시험음이 있으면 0.2초 + 시험음) + 0.35초(뒤 여유)

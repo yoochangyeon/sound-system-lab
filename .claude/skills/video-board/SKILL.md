@@ -1,0 +1,110 @@
+---
+name: video-board
+description: 릴스 상황판(video/episodes.json 편 목록, video/topics.json 주제 후보)을 읽고 고치는 법. 편의 상태를 바꿀 때, 주제 후보를 편으로 올릴 때, 지금 무엇이 기획 중·편집 중·검수 대기인지 답할 때, 상황판 웹을 띄울 때 쓴다. "02편 상태 바꿔 줘", "상황판 보여 줘", "지금 뭐가 편집 중이야", "이 주제 다음 편으로 올려 줘"에 쓴다.
+---
+
+# 릴스 상황판
+
+릴스 한 편이 지금 어디까지 왔는지 적는 곳이다. 정본은 JSON 두 파일이고, 웹 화면은 그 파일을 읽어 보여 주기만 한다. 칸 뜻의 정본은 `video/CLAUDE.md` 「상황판」이다. 이 스킬은 고치는 순서를 적는다.
+
+| 파일 | 담는 것 | 주로 고치는 쪽 |
+|---|---|---|
+| `video/topics.json` | 주제 후보(번호 없음)와 레퍼런스 | `video-scout` |
+| `video/episodes.json` | 편(번호 있음)과 지금 상태 | `video-planner`, `video-editor`, `video-uploader`, 메인 세션 |
+| `video/board/index.html` | 상황판 화면. 읽기만 한다 | 상태를 더하거나 바꿀 때만 고친다 |
+
+## 편의 상태 (`episodes.json`의 `status`)
+
+| status | 화면 표시 | 뜻 | 이 상태로 바꾸는 쪽 |
+|---|---|---|---|
+| `planned` | 기획 대기 | 다음에 만들려고 줄 세운 편. 번호만 붙었다 | `video-planner` 또는 메인 세션 |
+| `planning` | 기획 중 | 기획서와 스토리보드를 쓰거나 고치는 중 | `video-planner`(시작할 때) |
+| `drafted` | 기획 승인 대기 | 기획서와 스토리보드가 다 됐다. **사용자 차례** | `video-planner`(끝낼 때) |
+| `scripted` | 편집 대기 | 사용자가 기획을 승인했다 | 메인 세션(사용자 승인 뒤) |
+| `editing` | 편집 중 | 나레이션·장면·렌더·커버를 만들거나 고치는 중 | `video-editor`(시작할 때) |
+| `rendered` | 검수 대기 | 영상과 커버가 다 됐다. **사용자 차례** | `video-editor`(끝낼 때) |
+| `ready` | 업로드 대기 | 사용자가 영상을 보고 승인했다. 올리라는 말을 기다린다. **사용자 차례** | 메인 세션(사용자 승인 뒤) |
+| `posted` | 게시됨 | 인스타그램에 올렸다 | `video-uploader`(게시를 확인한 뒤) |
+
+되돌아가는 길: 사용자가 기획을 고치라고 하면 `drafted` → `planning`, 영상을 고치라고 하면 `rendered`·`ready` → `editing`.
+
+## 주제 후보의 상태 (`topics.json`의 `status`)
+
+| status | 뜻 |
+|---|---|
+| `candidate` | 조사해 쌓아 둔 후보. 화면의 「주제」 줄에 보인다 |
+| `picked` | 편으로 올렸다. `episode`에 그 편의 id를 적는다 |
+| `dropped` | 만들지 않기로 했다. `notes`에 까닭을 적는다 |
+
+## 지킬 것
+
+1. **승인 상태는 사용자만 넘긴다.** `scripted`(기획 승인)와 `ready`(영상 승인)는 사용자가 승인했다고 말한 뒤에 메인 세션이 바꾼다. 서브에이전트는 이 두 상태로 바꾸지 않는다. 호출한 쪽이 「사용자가 승인했다」고 적어 줬는데 상태가 아직 그대로면, 바꾸지 말고 그 사실을 보고한다
+2. `posted`는 인스타그램에서 게시된 릴스 주소를 확인한 뒤에만 쓴다. `postedAt`과 `instagramUrl`을 같이 채운다
+3. 상태를 바꾸면 그 편의 `updatedAt`을 오늘 날짜(`YYYY-MM-DD`)로 고친다
+4. Edit 도구로 그 항목의 줄만 고친다. 파일을 통째로 다시 쓰지 않는다(다른 에이전트가 같은 파일의 다른 항목을 고치고 있을 수 있다)
+5. 자기 단계의 상태만 바꾼다(표의 「바꾸는 쪽」). 다른 단계의 상태가 틀려 보이면 고치지 말고 보고한다
+6. 게시한 편(`posted`)은 `instagramUrl`·`notes` 말고는 고치지 않는다
+7. 고친 뒤 형식 검사를 돌린다. 실패하면 고치고 다시 돌린다
+
+   ```bash
+   npx vitest run --project unit video/
+   ```
+
+## 항목 틀
+
+편(`episodes.json`의 `episodes`에 더한다):
+
+```json
+{
+  "id": "07-<kebab-case 주제>",
+  "status": "planned",
+  "updatedAt": "YYYY-MM-DD",
+  "title": "<첫 화면 질문>",
+  "explains": "<이 편이 설명하는 것 한두 문장>",
+  "action": "<다 본 사람이 주일에 할 일 하나>",
+  "lessons": ["src/content/lessons/<주>/<레슨>.mdx"],
+  "folder": null,
+  "postedAt": null,
+  "instagramUrl": null,
+  "replaces": null,
+  "notes": ""
+}
+```
+
+주제 후보(`topics.json`의 `topics`에 더한다):
+
+```json
+{
+  "id": "<kebab-case 주제, 번호 없음>",
+  "status": "candidate",
+  "addedAt": "YYYY-MM-DD",
+  "title": "<현장 질문>",
+  "why": "<왜 이 주제인가: 누가 언제 겪는 일인지, 레퍼런스에서 본 반응>",
+  "action": "<주일에 할 일 후보. 아직 없으면 null>",
+  "lessons": ["src/content/lessons/<주>/<레슨>.mdx"],
+  "references": [
+    { "url": "https://…", "platform": "instagram", "account": "<계정·채널 이름>", "note": "<무엇을 참고하나. 자기 말로 한 줄>", "checkedAt": "YYYY-MM-DD" }
+  ],
+  "episode": null,
+  "notes": ""
+}
+```
+
+- `platform`은 `instagram`·`youtube`·`web` 중 하나다
+- `folder`는 `planned`일 때만 `null`이다. `planning`부터는 `video/episodes/<id>`이고 그 폴더가 실제로 있어야 한다
+- `lessons`는 지금 있는 레슨 파일이어야 한다. 주제 후보는 근거 레슨이 아직 없으면 `[]`로 두고 `notes`에 적는다. 편은 레슨이 하나 이상 있어야 한다
+
+## 주제 후보를 편으로 올리기
+
+1. 번호를 정한다: `episodes.json`에서 가장 큰 번호 + 1(두 자리). 게시한 편을 다시 만드는 것이면 같은 번호에 `-v2`를 붙이고 `replaces`에 앞 편의 id를 적는다
+2. `episodes.json`에 위 틀로 더한다. `title`·`action`·`lessons`는 주제 후보에서 옮기고 `explains`를 쓴다. 바로 기획을 시작하면 `planning`과 `folder`로, 줄만 세워 두면 `planned`로 둔다
+3. `topics.json`의 그 주제를 `"status": "picked"`, `"episode": "<편 id>"`로 고친다
+4. 형식 검사를 돌린다
+
+## 화면 띄우기
+
+```bash
+npm run board
+```
+
+`http://localhost:4330`에서 본다. 5초마다 파일을 다시 읽는다. Claude 데스크톱 앱에서는 미리보기 `video-board`(`.claude/launch.json`)로 띄운다. 화면에 빨간 알림이 뜨면 JSON이 깨졌거나 상태 이름이나 값의 꼴이 틀린 것이다.

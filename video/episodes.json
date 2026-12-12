@@ -1,9 +1,10 @@
 {
-  "about": "릴스 편 목록: 게시한 편, 만드는 중인 편, 계획한 편. 규칙은 video/CLAUDE.md 「편 목록」. 형식 검사는 video/episodes.test.ts",
+  "about": "릴스 상황판의 편 목록: 기획 대기부터 게시까지 편마다 지금 상태를 적는다. 주제 후보는 video/topics.json. 규칙은 video/CLAUDE.md 「상황판」, 형식 검사는 video/episodes.test.ts, 화면은 npm run board",
   "episodes": [
     {
       "id": "01-hz-eq-numbers",
       "status": "posted",
+      "updatedAt": "2026-12-11",
       "title": "Hz와 EQ 숫자(100·1k·10k)",
       "explains": "Hz는 소리가 1초에 떠는 횟수이고, 숫자가 작으면 낮은 소리, 크면 높은 소리다. 100·1k·10k가 각각 어떤 소리인지 시험음으로 들려준다",
       "action": null,
@@ -17,6 +18,7 @@
     {
       "id": "01-hz-eq-numbers-v2",
       "status": "posted",
+      "updatedAt": "2026-12-12",
       "title": "EQ의 100 · 1k · 10k, 무슨 숫자?",
       "explains": "Hz와 k의 뜻, 100·1k·10k에 어떤 악기·목소리가 있는지, 목소리가 웅웅거리면 HPF로 낮은 쪽을 깎는다",
       "action": "목소리가 웅웅거리면 EQ에서 HPF를 켜고 100 Hz 아래를 깎는다",
@@ -30,6 +32,7 @@
     {
       "id": "02-phantom-power",
       "status": "planned",
+      "updatedAt": "2026-12-12",
       "title": "콘덴서 마이크 소리가 안 나요",
       "explains": "다이내믹과 콘덴서 마이크의 차이, 콘덴서는 믹서가 보내는 전기(팬텀 파워 48V)가 있어야 소리가 난다",
       "action": "콘덴서 마이크 채널의 48V를 켠다",
@@ -43,6 +46,7 @@
     {
       "id": "03-wireless-mic-check",
       "status": "planned",
+      "updatedAt": "2026-12-12",
       "title": "무선 마이크가 안 나올 때 볼 세 가지",
       "explains": "무선 마이크는 마이크와 수신기가 한 쌍이다. 소리가 안 나면 배터리, 채널, 안테나 순으로 본다",
       "action": "배터리 → 채널 → 안테나 순서로 확인한다",
@@ -56,6 +60,7 @@
     {
       "id": "04-gain-before-fader",
       "status": "planned",
+      "updatedAt": "2026-12-12",
       "title": "게인과 페이더, 무엇부터 올리나",
       "explains": "게인은 들어오는 크기, 페이더는 내보내는 크기다. 입력 미터로 게인을 먼저 맞추고 페이더는 나중에 맞춘다",
       "action": "입력 미터가 −18 근처에 오도록 게인을 먼저 맞추고, 그다음 페이더를 올린다",
@@ -69,6 +74,7 @@
     {
       "id": "05-monitor-send",
       "status": "planned",
+      "updatedAt": "2026-12-12",
       "title": "\"제 소리 좀 더 주세요\"",
       "explains": "무대 모니터는 회중석과 다른 길(AUX 센드)로 간다. 모니터는 프리로 떼므로 AUX를 올려도 회중석 소리는 그대로다",
       "action": "채널 페이더가 아니라 그 사람 모니터로 가는 AUX 센드를 올린다",
@@ -82,6 +88,7 @@
     {
       "id": "06-feedback-loop",
       "status": "planned",
+      "updatedAt": "2026-12-12",
       "title": "하울링은 왜 나나",
       "explains": "스피커 소리가 마이크로 되돌아오면 고리가 생겨 하울링이 난다. 마이크 뒤(널)를 스피커 쪽으로 두고 거리를 벌리면 여유가 생긴다",
       "action": "마이크 뒤쪽을 스피커로 향하게 두고, 마이크 머리를 손으로 감싸지 않게 한다",

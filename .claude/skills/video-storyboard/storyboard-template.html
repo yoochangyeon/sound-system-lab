@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>스토리보드 · NN 주제</title>
+<style>
+/* 릴스 스토리보드 틀. 원본은 .claude/skills/video-storyboard/storyboard-template.html이고,
+   편 폴더(video/episodes/<편>/storyboard.html)에 복사해 채운다. 이 <style>은 고치지 않는다.
+   화면 좌표는 영상과 같은 1080×1920이다. 틀이 1/4로 줄여 보여 준다. 영역은 video/CLAUDE.md 「화면 규칙」 표와 같다. */
+@font-face {
+  font-family: 'Pretendard Variable';
+  src: url('../../shared/fonts/PretendardVariable.woff2') format('woff2-variations');
+  font-weight: 45 920;
+  font-display: swap;
+}
+:root { --green: #0a7548; --ink: #15171a; --yellow: #ffbe1a; --mint: #cfeadd; --red: #f0443c; --line: #e0e0e0; --bg: #f9f9f9; --muted: #555b64; --faint: #666c75; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink); font: 14px/1.55 'Pretendard Variable', Pretendard, -apple-system, system-ui, 'Apple SD Gothic Neo', sans-serif; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: break-word; }
+.doc h1 { margin: 0 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+.doc p { margin: 0; color: var(--muted); }
+.plan { margin: 14px 0 8px; border-collapse: collapse; background: #fff; }
+.plan th, .plan td { padding: 6px 10px; text-align: left; vertical-align: top; border: 1px solid var(--line); }
+.plan th { font-size: 12px; color: var(--faint); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 20px; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
+.key i { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: 3px; }
+
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.cut { display: grid; gap: 10px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; break-inside: avoid; }
+.cut > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cut > header b { font-size: 15px; font-weight: 800; }
+.cut > header span { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cut dl { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 4px 8px; margin: 0; font-size: 13px; }
+.cut dt { color: var(--faint); }
+.cut dd { margin: 0; }
+
+/* 화면 한 장: 1080×1920을 1/4(270×480)로 줄인다 */
+.frame { position: relative; width: 270px; height: 480px; margin: 0 auto; overflow: hidden; background: var(--green); border-radius: 8px; }
+.canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform: scale(0.25); transform-origin: 0 0; color: #fff; }
+.canvas > * { position: absolute; }
+/* 안내선: 빗금 = 위·아래 데드존(0~220, 1480~1920), 점선 = 오른쪽 버튼 기둥(960~1080) */
+.canvas::before { content: ''; position: absolute; z-index: 5; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.24) 0 14px, rgba(0, 0, 0, 0.1) 14px 28px) top / 100% 220px no-repeat,
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.24) 0 14px, rgba(0, 0, 0, 0.1) 14px 28px) bottom / 100% 440px no-repeat; }
+.canvas::after { content: ''; position: absolute; z-index: 5; left: 960px; top: 220px; width: 120px; height: 1260px; pointer-events: none; border-left: 4px dashed rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.06); }
+
+/* 제목: 편 내내 위에 남는 질문. 자리는 고정이다(라벨 y 240, 질문 y 284) */
+.t-label { left: 120px; top: 240px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; line-height: 1.2; color: var(--mint); }
+.t-label::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--yellow); }
+.t-label.problem::before { background: var(--red); }
+.t-q { left: 120px; top: 284px; font-size: 60px; font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; white-space: nowrap; }
+/* 자막: 두 줄. 자리는 고정이다(y 1310~1450) */
+.sub { left: 120px; width: 840px; top: 1310px; height: 140px; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 50px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; }
+.canvas mark { background: none; color: var(--yellow); }
+/* 그림 자리: style에 left·top·width·height를 1080×1920 좌표로 준다. 주 그림 영역은 x 60~1020, y 400~1280 */
+.panel, .dark, .obj, .note { display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: 40px; font-weight: 700; line-height: 1.3; }
+.panel { align-items: flex-start; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 40px; }
+.dark { align-items: flex-start; color: #fff; background: var(--ink); border-radius: 40px; }
+.obj { color: var(--ink); background: rgba(255, 255, 255, 0.75); border: 5px dashed #8a8a8a; border-radius: 28px; }
+.note { color: #fff; font-size: 34px; font-weight: 600; border: 4px dashed rgba(255, 255, 255, 0.65); border-radius: 24px; }
+.dot { border-radius: 50%; background: #14c476; }
+.dot.red { background: var(--red); }
+.dot.yellow { background: var(--yellow); }
+img.mue { object-fit: contain; }
+</style>
+</head>
+<body>
+
+<header class="doc">
+  <h1>NN 편 제목(첫 화면 질문)</h1>
+  <p>스토리보드 · 예상 길이 00초 · 컷 00개 · 기획서 <code>script.md</code> · 작성 YYYY-MM-DD</p>
+  <table class="plan">
+    <thead><tr><th>막</th><th>장면</th><th>시간</th><th>이 막이 하는 일</th></tr></thead>
+    <tbody>
+      <tr><td>1 질문</td><td>s1</td><td>0~4초</td><td>현장에서 듣는 말로 묻는다</td></tr>
+      <tr><td>2 …</td><td>s2</td><td>4~10초</td><td>…</td></tr>
+    </tbody>
+  </table>
+  <ul class="key">
+    <li><i style="background: repeating-linear-gradient(135deg, #0a5a38 0 3px, #0a7548 3px 6px)"></i>빗금: 데드존. 비운다</li>
+    <li><i style="background: #0a7548; border-right: 2px dashed #fff"></i>점선 오른쪽: 버튼 기둥. 글자와 뮤 얼굴을 두지 않는다</li>
+    <li><i style="background: #fff; border: 1px solid #cecece"></i>흰 판: 그림을 그리는 판</li>
+    <li><i style="background: #fff; border: 2px dashed #8a8a8a"></i>점선 상자: 물건 그림 자리</li>
+    <li><i style="background: #ffbe1a"></i>노란 글자: 핵심 단어</li>
+  </ul>
+</header>
+
+<main>
+  <!-- 컷 하나 = 화면이 바뀌는 순간 하나(2~3초). 아래 두 컷은 쓰는 법을 보여 주는 예다. 지우고 이 편의 컷으로 채운다.
+       .canvas 안의 요소는 모두 .canvas 바로 아래에 두고 1080×1920 좌표로 놓는다. 뒤에 쓴 것이 위에 그려진다. -->
+  <section class="cut">
+    <header><b>컷 1</b><span>s1 · 0.0~1.5초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">라벨</div>
+      <div class="t-q">끝까지 남는 질문, <mark>핵심 단어</mark></div>
+      <div class="panel" style="left: 90px; top: 440px; width: 900px; height: 560px">흰 판: 이 장면의 핵심 그림(이름은 판 위쪽에 적힌다)</div>
+      <div class="obj" style="left: 150px; top: 640px; width: 240px; height: 280px">물건 1</div>
+      <div class="obj" style="left: 420px; top: 640px; width: 240px; height: 280px">물건 2</div>
+      <img class="mue" src="../../shared/character/mue-question.svg" alt="뮤(갸웃)" style="left: 620px; top: 980px; width: 300px; height: 283px">
+      <div class="sub"><span>자막 첫 줄 <mark>핵심 단어</mark></span><span>자막 둘째 줄</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>이 컷에 걸치는 문장(기획서 장면표 그대로)</dd>
+      <dt>움직임</dt><dd>0.0 질문과 판이 이미 보인다 → 0.8 물건 둘이 차례로 튀어 오른다</dd>
+      <dt>소리</dt><dd>효과음 톡(0.8)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w0/00-lesson.mdx</code></dd>
+    </dl>
+  </section>
+
+  <section class="cut">
+    <header><b>컷 2</b><span>s1 · 1.5~4.0초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">문제일 때는 빨간 점</div>
+      <div class="t-q">끝까지 남는 질문, <mark>핵심 단어</mark></div>
+      <div class="dark" style="left: 90px; top: 440px; width: 900px; height: 300px">먹색 판: 숫자·조작부</div>
+      <div class="panel" style="left: 90px; top: 780px; width: 560px; height: 460px">흰 판: 곡선·미터</div>
+      <div class="dot red" style="left: 560px; top: 820px; width: 40px; height: 40px"></div>
+      <div class="note" style="left: 690px; top: 800px; width: 250px; height: 150px">바탕 위 메모</div>
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 690px; top: 1010px; width: 240px; height: 226px">
+      <div class="sub"><span>자막은 요지만 <mark>두 줄</mark></span><span>나레이션을 그대로 옮기지 않는다</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷과 같은 문장이 이어지면 「앞 컷에서 이어짐」이라고 쓴다</dd>
+      <dt>움직임</dt><dd>1.5 먹색 판의 스위치가 켜진다 → 2.6 곡선 왼쪽 끝이 내려간다</dd>
+      <dt>소리</dt><dd>효과음 딸깍(1.5)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w0/00-lesson.mdx</code></dd>
+    </dl>
+  </section>
+</main>
+
+</body>
+</html>

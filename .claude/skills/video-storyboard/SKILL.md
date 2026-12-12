@@ -132,7 +132,7 @@ cp .claude/skills/video-storyboard/storyboard-template.html video/episodes/<편>
 - 컷 1만 보고 무슨 영상인지 안다
 - 장면 하나가 컷 하나로 3초 넘게 서 있지 않다
 
-사용자는 상황판(`npm run board`)에서 그 편을 눌러 「스토리보드 열기」로 본다.
+상황판을 `drafted`로 고친 뒤 `node video/tools/board.mjs push`를 돌리면 기획서와 스토리보드가 웹 상황판(reels.changyeon.dev)의 「내 차례」에 올라가고, 사용자는 거기서 열어 보고 승인한다. 로컬에서는 `npm run board`에서 그 편을 눌러 「스토리보드 열기」로 본다.
 
 ## 5. 상황판
 

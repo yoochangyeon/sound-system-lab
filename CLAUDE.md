@@ -115,7 +115,7 @@ Astro 문서: https://docs.astro.build
 - 레슨 내용을 1분 안팎의 세로 영상으로 만들어 인스타그램에 올린다(주 1~2편). 영상 작업을 할 때는 **먼저 `video/CLAUDE.md`를 읽고 그 규칙을 따른다**(폴더 구조, 화면·애니메이션 규칙, 나레이션 만드는 법, 렌더·검수 순서). 기획은 `video/planning.md`(구성 틀, 레퍼런스에서 배운 것, 캐릭터 「뮤」).
 - 서브에이전트 넷이 일을 나눠 한다(2026-12-12): `video-scout`(인스타그램·유튜브를 Aside로 조사해 주제 후보와 레퍼런스를 `video/topics.json`에 쌓음) → `video-planner`(기획서 `script.md`와 스토리보드 `storyboard.html`) → `video-editor`(승인된 기획대로 나레이션·장면·렌더·자체 검수, 썸네일, 편집 규칙 관리) → `video-uploader`(Aside로 인스타그램에 올림). 넷 다 커밋하지 않는다.
 - 스킬 일곱(`.claude/skills/`): `video-board`(상황판 고치기), `video-topic-research`(주제 조사), `video-storyboard`(기획서·스토리보드), `video-thumbnail`(커버), `video-edit-rules`(편집 규칙 관리), `instagram-upload`(Aside로 올리기), `youtube-upload`(같은 영상을 유튜브 채널 @unmute_please에 쇼츠로 올리기). 에이전트 파일의 `skills:`에 붙여 두었고 메인 세션도 쓴다.
-- 상황판: 편마다 지금 상태(기획 중·편집 중·검수 대기 등)를 `video/episodes.json`에, 주제 후보를 `video/topics.json`에 적고 `npm run board`(`http://localhost:4330`)로 본다. 칸과 상태는 `video/CLAUDE.md` 「상황판」.
+- 상황판: 편마다 지금 상태(기획 중·편집 중·검수 대기 등)를 `video/episodes.json`에, 주제 후보를 `video/topics.json`에 적는다. 사용자는 웹 상황판 https://reels.changyeon.dev (비밀번호, 승인·메모 가능)로 보고, 에이전트는 JSON을 고치기 전후에 `node video/tools/board.mjs pull`·`push`로 맞춘다. 로컬은 `npm run board`(`http://localhost:4330`). 칸과 상태는 `video/CLAUDE.md` 「상황판」.
 - 사용자 승인이 세 번 있다: 기획 승인(`scripted`), 영상 승인(`ready`), 게시 승인(「이 편 올려」라는 사용자의 말. 보통 업로더가 돌려준 게시 확인서를 보고 한다). 상태는 사용자가 승인한 뒤 메인 세션이 바꾸고, 게시는 `video-uploader`만, 그 편의 게시 승인을 받은 뒤에만 한다.
 - 영상의 사실·수치는 레슨 원고를 벗어나지 않는다. 사이트처럼 무료·비상업이므로 광고·협찬을 넣지 않는다.
 - 렌더 결과(`video/out/`)는 Git·배포에 넣지 않는다.

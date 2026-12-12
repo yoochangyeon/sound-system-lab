@@ -2,8 +2,9 @@
 // 사용자 혼자 비밀번호로 쓴다. 데이터는 course-live 테이블의 studio#… 항목(역할이 다른 항목에 닿지 못한다).
 //
 // 항목(pk / sk):
-//   studio#episode / <편 id>          data = episodes.json 의 편 하나 그대로
-//   studio#topic   / <주제 id>        data = topics.json 의 주제 하나 그대로
+//   studio#episode / <편 id>          data = episodes.json 의 편 하나 그대로, rev(바뀔 때마다 +1), files(S3 에 올린 파일 목록, board.mjs push 가 적음)
+//   studio#topic   / <주제 id>        data = topics.json 의 주제 하나 그대로, rev
+//   JSON 두 파일은 에이전트가 고치는 작업본이다. video/tools/board.mjs pull·push 가 rev 를 보고 이 항목들과 맞춘다
 //   studio#history / <ISO 시각>#<난수> 누가·무엇을·언제(kind, id, action, from, to, note, by)
 //   studio#session / sha256(토큰)     로그인 쿠키, expires_at(TTL) 30일
 //   studio#rate    / login#<누구>#<10분 창> 틀린 비밀번호 횟수, expires_at
@@ -136,7 +137,7 @@ export function createHandler(deps) {
   async function board() {
     const [eps, tps, hist] = await Promise.all([db.query(PK.episode), db.query(PK.topic), db.query(PK.history, { desc: true, limit: 50 })]);
     const strip = ({ pk, sk, ...rest }) => rest;
-    return json(200, { episodes: eps.map((i) => i.data), topics: tps.map((i) => i.data), history: hist.map(strip) });
+    return json(200, { episodes: eps.map((i) => ({ ...i.data, files: i.files || [] })), topics: tps.map((i) => i.data), history: hist.map(strip) });
   }
 
   async function act(kind, id, action, body) {
@@ -241,12 +242,13 @@ async function realDeps() {
       bump: (pk, sk, ttl) => doc.send(new UpdateCommand({ TableName, Key: { pk, sk }, UpdateExpression: 'ADD n :one SET expires_at = :t', ExpressionAttributeValues: { ':one': 1, ':t': ttl } })),
       change: ({ pk, sk, expect, set, history }) => {
         const names = { '#d': 'data', '#s': 'status' };
-        const values = { ':from': expect };
+        const values = { ':from': expect, ':one': 1 };
+        names['#rev'] = 'rev';
         const parts = Object.entries(set).map(([k, v], i) => { names[`#k${i}`] = k; values[`:v${i}`] = v; return `#d.#k${i} = :v${i}`; });
         const ops = [{ Put: { TableName, Item: history } }];
         ops.unshift(parts.length
-          ? { Update: { TableName, Key: { pk, sk }, UpdateExpression: 'SET ' + parts.join(', '), ConditionExpression: '#d.#s = :from', ExpressionAttributeNames: names, ExpressionAttributeValues: values } }
-          : { ConditionCheck: { TableName, Key: { pk, sk }, ConditionExpression: '#d.#s = :from', ExpressionAttributeNames: { '#d': 'data', '#s': 'status' }, ExpressionAttributeValues: values } });
+          ? { Update: { TableName, Key: { pk, sk }, UpdateExpression: 'SET ' + parts.join(', ') + ' ADD #rev :one', ConditionExpression: '#d.#s = :from', ExpressionAttributeNames: names, ExpressionAttributeValues: values } }
+          : { ConditionCheck: { TableName, Key: { pk, sk }, ConditionExpression: '#d.#s = :from', ExpressionAttributeNames: { '#d': 'data', '#s': 'status' }, ExpressionAttributeValues: { ':from': expect } } });
         return doc.send(new TransactWriteCommand({ TransactItems: ops }));
       },
     },

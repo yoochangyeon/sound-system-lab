@@ -38,3 +38,6 @@ video/episodes/*/.hyperframes/
 
 # 릴스 영상: 버린 녹음·음악(video/CLAUDE.md 「파일과 용량」)
 video/episodes/*/assets/_unused/
+
+# 상황판 동기화 기록(video/tools/board.mjs)
+video/.board-sync.json

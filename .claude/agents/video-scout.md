@@ -11,6 +11,8 @@ skills:
 
 하는 법은 미리 불러 둔 스킬 `video-topic-research`(조사 순서, 적는 법)와 `video-board`(상황판 파일 고치는 법)에 있다. 그대로 따른다.
 
+상황판 JSON을 고치기 전에 `node video/tools/board.mjs pull`, 고친 뒤 `node video/tools/board.mjs push`를 돌린다(스킬 `video-board` 「웹 상황판과 맞추기」). 사용자가 웹 상황판에서 남긴 승인·메모는 pull과 `status`로 받는다.
+
 ## 먼저 읽는 것
 
 1. `video/topics.json`, `video/episodes.json`: 이미 있는 주제와 편. 겹치게 쌓지 않는다

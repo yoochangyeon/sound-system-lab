@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 960" width="1440" height="960" font-family="-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+  <!-- 뮤트 좀 풀어주세요 인프라 구성도(학습 사이트 + 릴스 상황판). 정본은 이 파일 하나다. 구성이 바뀌면 같은 작업에서 고친다(infra/README.md).
+       공용 자원(CloudFront·S3·WAF·DynamoDB 표)의 정의는 course 저장소 infra/(web.yaml, studio.yaml)에 있고 그쪽 그림은 course/infra/architecture.svg. 마지막 갱신: 2026-12-12 -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#545b64"/></marker>
+    <style>
+      .t{font-size:15px;fill:#232f3e}.s{font-size:12.5px;fill:#545b64}.b{font-weight:700}
+      .ln{stroke:#545b64;stroke-width:1.6;fill:none;marker-end:url(#a)}.dash{stroke-dasharray:7 5}
+      .lb{font-size:12.5px;fill:#232f3e}.ico{font-size:22px;font-weight:700;fill:#fff;text-anchor:middle}
+      .bg{fill:#fff;stroke:none}
+    </style>
+  </defs>
+  <rect width="1440" height="960" fill="#fff"/>
+  <text x="40" y="48" font-size="24" class="b" fill="#232f3e">뮤트 좀 풀어주세요 · 인프라 (AWS 계정 179686849380, 공용 구성)</text>
+  <text x="40" y="74" class="s">학습 사이트 sound.changyeon.dev + 릴스 상황판 reels.changyeon.dev · 모두 운영 중 · 갱신 2026-12-12 · 정본 infra/architecture.svg</text>
+
+  <!-- 릴스 상황판 API 바탕 -->
+  <rect x="640" y="540" width="740" height="320" rx="10" fill="#f5f9ff" stroke="#147EBA" stroke-width="1.5"/>
+  <text x="660" y="846" class="t b">릴스 상황판 API · 스택 studio-api (course/infra/studio.yaml)</text>
+
+  <!-- 화살표 -->
+  <path d="M150 200H556" class="ln"/><rect x="370" y="182" width="180" height="18" class="bg"/><text x="374" y="196" class="lb">① sound.changyeon.dev (공개)</text>
+  <path d="M150 440C330 440 470 400 560 372" class="ln"/><rect x="190" y="412" width="250" height="18" class="bg"/><text x="194" y="426" class="lb">② reels.changyeon.dev (비밀번호 · noindex)</text>
+  <path d="M358 190V280H556" class="ln"/><rect x="366" y="230" width="108" height="18" class="bg"/><text x="370" y="244" class="lb">*.changyeon.dev</text>
+  <path d="M640 300H896" class="ln"/><rect x="676" y="282" width="196" height="18" class="bg"/><text x="680" y="296" class="lb">정적 파일 GET (OAC, sites/ 만)</text>
+  <path d="M598 380V660H726" class="ln"/><rect x="606" y="476" width="146" height="18" class="bg"/><text x="610" y="490" class="lb">/studio-api/* (OAC)</text>
+  <path d="M806 680H1056" class="ln"/><rect x="842" y="662" width="180" height="18" fill="#f5f9ff"/><text x="846" y="676" class="lb">studio#… 항목만 읽기·쓰기</text>
+  <path d="M806 704C930 710 950 796 1056 796" class="ln"/><rect x="900" y="752" width="128" height="18" fill="#f5f9ff"/><text x="904" y="766" class="lb">비밀번호 해시 읽기</text>
+  <path d="M764 620C800 540 900 470 938 384" class="ln dash"/><rect x="866" y="520" width="150" height="18" class="bg"/><text x="870" y="534" class="lb">5분 서명 주소 만들기</text>
+  <path d="M150 470C420 520 800 470 910 384" class="ln dash"/><rect x="196" y="480" width="168" height="18" class="bg"/><text x="200" y="494" class="lb">③ 영상·기획서 (서명 주소)</text>
+  <path d="M150 760H520V900H1300V720" class="ln"/><rect x="760" y="882" width="290" height="18" class="bg"/><text x="764" y="896" class="lb">board.mjs pull · push (작업본 JSON ↔ DB)</text>
+  <path d="M150 730H540V410H966V384" class="ln"/><rect x="548" y="740" width="78" height="54" class="bg"/><text x="552" y="754" class="lb">s3 sync</text><text x="552" y="772" class="s">사이트 dist/</text><text x="552" y="790" class="s">상황판 web/</text>
+
+  <!-- 방문자 -->
+  <g transform="translate(60 150)">
+    <circle cx="40" cy="22" r="20" fill="#fff" stroke="#232f3e" stroke-width="3"/><path d="M0 92c0-28 18-44 40-44s40 16 40 44z" fill="#fff" stroke="#232f3e" stroke-width="3"/>
+    <text x="40" y="120" class="t" text-anchor="middle">수강생</text><text x="40" y="138" class="s" text-anchor="middle">휴대폰 · 브라우저</text>
+  </g>
+  <!-- 사용자(운영자) -->
+  <g transform="translate(60 390)">
+    <rect x="14" y="0" width="52" height="88" rx="9" fill="#fff" stroke="#232f3e" stroke-width="3"/><rect x="24" y="12" width="32" height="56" rx="3" fill="#e2f6eb"/><circle cx="40" cy="78" r="3.5" fill="#232f3e"/>
+    <text x="40" y="112" class="t" text-anchor="middle">운영자</text><text x="40" y="130" class="s" text-anchor="middle">밖에서 승인 · 메모</text>
+  </g>
+  <!-- Mac -->
+  <g transform="translate(40 690)">
+    <rect x="10" y="0" width="100" height="66" rx="6" fill="#fff" stroke="#232f3e" stroke-width="3"/><path d="M0 74h120l-8 10H8z" fill="#232f3e"/>
+    <text x="60" y="108" class="t" text-anchor="middle">운영자 Mac</text>
+    <text x="60" y="126" class="s" text-anchor="middle">Claude Code · 릴스 에이전트</text>
+    <text x="60" y="142" class="s" text-anchor="middle">AWS 프로필 claude-admin</text>
+  </g>
+
+  <!-- Route 53 -->
+  <g transform="translate(320 90)"><rect width="76" height="76" rx="10" fill="#8C4FFF"/><text x="38" y="47" class="ico">53</text>
+    <text x="38" y="94" class="lb b" text-anchor="middle">Route 53</text></g>
+  <!-- CloudFront -->
+  <g transform="translate(560 262)"><rect width="76" height="76" rx="10" fill="#8C4FFF"/><circle cx="38" cy="38" r="22" fill="none" stroke="#fff" stroke-width="3"/><path d="M16 38h44M38 16c-10 12-10 32 0 44M38 16c10 12 10 32 0 44" stroke="#fff" stroke-width="2.4" fill="none"/>
+    <text x="38" y="-26" class="lb b" text-anchor="middle">CloudFront E2YN5JNNKFNNG3</text><text x="38" y="-10" class="s" text-anchor="middle">정액 Free 플랜 · WAF course-web</text></g>
+  <g transform="translate(660 350)" class="s">
+    <text x="0" y="-6">응답 머리글(호스트별)</text>
+    <text x="0" y="12">sound: 검색 허용</text>
+    <text x="0" y="30">reels: noindex · CSP · no-store</text>
+  </g>
+  <!-- S3 -->
+  <g transform="translate(900 262)"><rect width="76" height="76" rx="10" fill="#7AA116"/><path d="M18 24h40l-5 36H23z" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="38" cy="24" rx="20" ry="6" fill="#7AA116" stroke="#fff" stroke-width="3"/>
+    <text x="38" y="-10" class="lb b" text-anchor="middle">S3 (비공개)</text></g>
+  <g transform="translate(1000 230)"><rect width="380" height="150" rx="8" fill="#f3f8e8" stroke="#7AA116" stroke-width="1.5"/>
+    <text x="16" y="26" class="lb b">changyeon-sites-179686849380</text>
+    <text x="16" y="52" class="lb">sites/sound/ — 학습 사이트(Astro 빌드)</text>
+    <text x="16" y="74" class="lb">sites/reels/ — 상황판 화면(video/studio/web)</text>
+    <text x="16" y="96" class="lb">studio/reels/ — 기획서·스토리보드·영상·커버·캡션</text>
+    <text x="16" y="116" class="s">   CloudFront로는 안 나간다. 5분 서명 주소로만 연다</text>
+    <text x="16" y="138" class="s">deploy/ — Lambda 코드 zip</text></g>
+
+  <!-- Lambda -->
+  <g transform="translate(726 622)"><rect width="76" height="76" rx="10" fill="#ED7100"/><text x="38" y="52" class="ico" style="font-size:34px">λ</text>
+    <text x="38" y="94" class="lb b" text-anchor="middle">studio-api</text><text x="38" y="110" class="s" text-anchor="middle">Node 24 · arm64</text>
+    <text x="38" y="126" class="s" text-anchor="middle">함수 URL(IAM 인증)</text></g>
+  <!-- DynamoDB -->
+  <g transform="translate(1060 642)"><rect width="76" height="76" rx="10" fill="#C925D1"/><ellipse cx="38" cy="22" rx="20" ry="7" fill="none" stroke="#fff" stroke-width="3"/><path d="M18 22v32c0 9 40 9 40 0V22M18 38c0 9 40 9 40 0" fill="none" stroke="#fff" stroke-width="3"/></g>
+  <g transform="translate(1148 650)" class="s">
+    <text x="0" y="0" class="lb b">DynamoDB course-live</text>
+    <text x="0" y="18">studio#episode · topic (rev)</text>
+    <text x="0" y="34">studio#history · session</text>
+    <text x="0" y="50">studio#rate (로그인 잠금)</text></g>
+  <!-- SSM -->
+  <g transform="translate(1060 768)"><rect width="56" height="56" rx="9" fill="#E7157B"/><text x="28" y="34" class="ico" style="font-size:14px">SSM</text></g>
+  <g transform="translate(1128 790)" class="s"><text x="0" y="0" class="lb b">/studio/password-hash</text><text x="0" y="18">scrypt 해시만 둔다</text></g>
+
+  <!-- 범례 -->
+  <g transform="translate(40 900)" class="s">
+    <path d="M0 -4H40" class="ln"/><text x="50" y="0">요청 · 배포</text>
+    <path d="M150 -4H190" class="ln dash"/><text x="200" y="0">서명 주소로 S3를 바로 연다</text>
+  </g>
+</svg>

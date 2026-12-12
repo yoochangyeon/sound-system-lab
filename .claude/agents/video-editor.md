@@ -17,6 +17,8 @@ skills:
 
 상황판은 스킬 `video-board`대로 고친다.
 
+상황판 JSON을 고치기 전에 `node video/tools/board.mjs pull`, 고친 뒤 `node video/tools/board.mjs push`를 돌린다(스킬 `video-board` 「웹 상황판과 맞추기」). 사용자가 웹 상황판에서 남긴 승인·메모는 pull과 `status`로 받는다.
+
 ## 먼저 읽는 것
 
 1. `video/CLAUDE.md` 전부. 폴더, 환경, 「새 편 만들기」, 화면·애니메이션·나레이션·소리 규칙, 「01편에서 배운 것」. 편집 규칙의 기준이다

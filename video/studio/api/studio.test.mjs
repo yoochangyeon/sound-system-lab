@@ -24,6 +24,7 @@ function fakeDb() {
       const i = m.get(k(pk, sk));
       if (!i || i.data.status !== from) throw Object.assign(new Error('x'), { name: 'TransactionCanceledException' });
       Object.assign(i.data, set);
+      if (Object.keys(set).length) i.rev = (i.rev || 0) + 1;
       m.set(k(history.pk, history.sk), structuredClone(history));
     },
   };
@@ -62,6 +63,7 @@ describe('로그인', () => {
     expect(b.statusCode).toBe(200);
     expect(b.data.episodes.map((e) => e.id)).toEqual(['07-x', '08-y']);
     expect(b.data.topics).toHaveLength(1);
+    expect(b.data.episodes[0].files).toEqual([]);
   });
   it('세션 항목에는 토큰 자체가 아니라 해시만 남는다', async () => {
     const c = await loginCookie();
@@ -119,6 +121,7 @@ describe('상태 바꾸기', () => {
     const b = (await res(ev('GET', 'board', { cookie: c }))).data;
     expect(b.episodes[0]).toMatchObject({ status: 'scripted', updatedAt: '2026-12-12' });
     expect(b.history[0]).toMatchObject({ kind: 'episode', id: '07-x', action: 'approve', from: 'drafted', to: 'scripted', by: 'web' });
+    expect(db.m.get('studio#episode|07-x').rev).toBe(1);
   });
   it('영상 승인 rendered → ready, 게시 승인은 상태를 그대로 두고 postApprovedAt 만 적는다', async () => {
     const c = await loginCookie();

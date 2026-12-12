@@ -35,7 +35,7 @@ Mac(에이전트) ─ board.mjs ─ DynamoDB · S3 (프로필 claude-admin)
 | 6 | 구성도: 이 저장소 `infra/architecture.svg`·`.png` 새로 그림(course 그림 형식), course 구성도에 `sites/reels/`·`studio-api` 추가 | 둘 다 | 2시간 |
 | 7 | 배포·검증: 로그인, 틀린 비밀번호 잠금, 로그인 없이 401, 서명 주소 만료, 휴대폰 화면, 검색 차단(noindex) | | 2시간 |
 
-진행: 1단계 2026-12-12 완료(스택 `studio-api`, `/studio-api/*`). 2단계 2026-12-12 완료(로그인·상황판 읽기·승인·고쳐 달라·게시 승인·메모·주제 만들지 않음·파일 서명 주소, 단위 테스트 17개, 실서버에서 시험 세션으로 확인 뒤 정리). POST에는 본문 해시 머리글 `x-amz-content-sha256`이 있어야 한다(CloudFront OAC).
+진행: 1단계 2026-12-12 완료(스택 `studio-api`, `/studio-api/*`). 2단계 2026-12-12 완료(로그인·상황판 읽기·승인·고쳐 달라·게시 승인·메모·주제 만들지 않음·파일 서명 주소, 단위 테스트 17개, 실서버에서 시험 세션으로 확인 뒤 정리). POST에는 본문 해시 머리글 `x-amz-content-sha256`이 있어야 한다(CloudFront OAC). 3~7단계 2026-12-12 완료: 항목에 `rev`·`files`를 더했고, 작업본 JSON은 그대로 두고 `video/tools/board.mjs`(pull·push·status)로 DB와 맞추기로 했다(에이전트가 고치던 방식을 바꾸지 않으려고). 첫 이전은 편 5개·주제 12개·파일 22개. 화면은 `video/studio/web/`, 배포는 `bash video/studio/deploy.sh`. 이 저장소의 인프라 그림은 `infra/architecture.svg`. 남은 일: 사용자가 비밀번호를 정하는 것(아래).
 
 합계 약 2.5일. 1이 끝나야 2·7을 실서버에서 시험할 수 있다. 4와 5는 2의 API 모양이 정해진 뒤 따로 진행할 수 있다.
 

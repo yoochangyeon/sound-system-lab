@@ -1,17 +1,18 @@
 ---
 name: video-board
-description: 릴스 상황판(video/episodes.json 편 목록, video/topics.json 주제 후보)을 읽고 고치는 법. 편의 상태를 바꿀 때, 주제 후보를 편으로 올릴 때, 지금 무엇이 기획 중·편집 중·검수 대기인지 답할 때, 상황판 웹을 띄울 때 쓴다. "02편 상태 바꿔 줘", "상황판 보여 줘", "지금 뭐가 편집 중이야", "이 주제 다음 편으로 올려 줘"에 쓴다.
+description: 릴스 상황판(video/episodes.json 편 목록, video/topics.json 주제 후보)을 읽고 고치는 법. 편의 상태를 바꿀 때, 주제 후보를 편으로 올릴 때, 지금 무엇이 기획 중·편집 중·검수 대기인지 답할 때, 웹 상황판(reels.changyeon.dev)과 맞출 때(pull·push), 상황판 웹을 띄울 때 쓴다. "02편 상태 바꿔 줘", "상황판 보여 줘", "지금 뭐가 편집 중이야", "이 주제 다음 편으로 올려 줘"에 쓴다.
 ---
 
 # 릴스 상황판
 
-릴스 한 편이 지금 어디까지 왔는지 적는 곳이다. 정본은 JSON 두 파일이고, 웹 화면은 그 파일을 읽어 보여 주기만 한다. 칸 뜻의 정본은 `video/CLAUDE.md` 「상황판」이다. 이 스킬은 고치는 순서를 적는다.
+릴스 한 편이 지금 어디까지 왔는지 적는 곳이다. 에이전트는 JSON 두 파일(작업본)을 고치고, `video/tools/board.mjs`로 웹 상황판의 DB와 맞춘다(아래 「웹 상황판과 맞추기」). 칸 뜻의 정본은 `video/CLAUDE.md` 「상황판」이다. 이 스킬은 고치는 순서를 적는다.
 
 | 파일 | 담는 것 | 주로 고치는 쪽 |
 |---|---|---|
 | `video/topics.json` | 주제 후보(번호 없음)와 레퍼런스 | `video-scout` |
 | `video/episodes.json` | 편(번호 있음)과 지금 상태 | `video-planner`, `video-editor`, `video-uploader`, 메인 세션 |
-| `video/board/index.html` | 상황판 화면. 읽기만 한다 | 상태를 더하거나 바꿀 때만 고친다 |
+| `video/studio/web/` | 웹 상황판 화면(reels.changyeon.dev). API는 `video/studio/api/` | 상태를 더하거나 바꿀 때만 고친다 |
+| `video/board/index.html` | 로컬 상황판 화면(작업본을 읽기만 한다) | 상태를 더하거나 바꿀 때만 고친다 |
 
 ## 편의 상태 (`episodes.json`의 `status`)
 
@@ -36,6 +37,19 @@ description: 릴스 상황판(video/episodes.json 편 목록, video/topics.json 
 | `picked` | 편으로 올렸다. `episode`에 그 편의 id를 적는다 |
 | `dropped` | 만들지 않기로 했다. `notes`에 까닭을 적는다 |
 
+## 웹 상황판과 맞추기 (pull → 고치기 → push)
+
+상황판은 웹(https://reels.changyeon.dev, 비밀번호로 잠김)에도 있다. 사용자는 밖에서 웹으로 승인·고쳐 달라·게시 승인·메모를 남기고, 그러면 DB(DynamoDB `course-live`의 `studio#…` 항목)가 먼저 바뀐다. JSON 두 파일은 에이전트가 고치는 작업본이다(2026-12-12 사용자 결정).
+
+1. JSON을 읽거나 고치기 **전에** 받는다: `node video/tools/board.mjs pull`. 웹에서 바뀐 상태가 작업본에 들어온다. `!`로 시작하는 줄(양쪽에서 바뀜)이 나오면 고치지 말고 그 줄을 보고한다
+2. 아래 「지킬 것」대로 JSON을 고친다
+3. 고친 **뒤에** 올린다: `node video/tools/board.mjs push`. 편의 기획서·스토리보드(편 폴더)와 영상·커버·캡션(`video/out/`)도 같이 S3에 올라가 웹의 「파일」에 뜬다. 렌더나 커버를 다시 만들었으면 상태를 안 바꿨어도 push 한다
+4. 웹에서 사용자가 남긴 말(고쳐 달라·메모)은 `node video/tools/board.mjs status`의 「최근 이력」에 「」로 나온다. 웹에서 「고쳐 달라」를 누르면 상태는 이미 되돌아가 있다(`drafted` → `planning` 등). 그 메모가 고칠 점이다
+5. 웹 「기획 승인」·「영상 승인」은 사용자의 승인이다. pull 해서 `scripted`·`ready`가 들어오면 그대로 따른다. 웹 「게시 승인」은 그 편 항목의 `postApprovedAt`(날짜)으로 들어온다. 메인 세션은 이것을 그 편의 게시 승인(인스타그램·유튜브 둘 다)으로 보고 업로더를 부를 때 적어 준다. 업로더는 지금처럼 호출한 쪽이 적어 준 승인만 따른다
+6. AWS 자격(프로필 `claude-admin`)이 없거나 pull·push가 실패하면 작업본만 고치고, 실패한 명령과 오류 한 줄을 마지막 답에 적는다
+
+동기화 기록은 `video/.board-sync.json`(Git 밖)에 있다. 지우면 다음 pull이 처음부터 맞춘다.
+
 ## 지킬 것
 
 1. **승인 상태는 사용자만 넘긴다.** `scripted`(기획 승인)와 `ready`(영상 승인)는 사용자가 승인했다고 말한 뒤에 메인 세션이 바꾼다. 서브에이전트는 이 두 상태로 바꾸지 않는다. 호출한 쪽이 「사용자가 승인했다」고 적어 줬는데 상태가 아직 그대로면, 바꾸지 말고 그 사실을 보고한다
@@ -44,7 +58,7 @@ description: 릴스 상황판(video/episodes.json 편 목록, video/topics.json 
 4. Edit 도구로 그 항목의 줄만 고친다. 파일을 통째로 다시 쓰지 않는다(다른 에이전트가 같은 파일의 다른 항목을 고치고 있을 수 있다)
 5. 자기 단계의 상태만 바꾼다(표의 「바꾸는 쪽」). 다른 단계의 상태가 틀려 보이면 고치지 말고 보고한다
 6. 게시한 편(`posted`)은 `instagramUrl`·`youtubeUrl`·`notes` 말고는 고치지 않는다. `youtubeUrl`은 유튜브에 올라간 쇼츠 주소(`https://www.youtube.com/shorts/<id>`)를 확인한 뒤에만 쓴다(스킬 `youtube-upload`). `posted`가 아닌 편에는 `null`이다
-7. 고친 뒤 형식 검사를 돌린다. 실패하면 고치고 다시 돌린다
+7. 고친 뒤 형식 검사를 돌리고 push 한다. 검사가 실패하면 고치고 다시 돌린다
 
    ```bash
    npx vitest run --project unit video/
@@ -103,6 +117,8 @@ description: 릴스 상황판(video/episodes.json 편 목록, video/topics.json 
 4. 형식 검사를 돌린다
 
 ## 화면 띄우기
+
+사용자에게는 웹 상황판 https://reels.changyeon.dev 를 알려 준다. 로컬 화면은 작업본을 그대로 본다:
 
 ```bash
 npm run board

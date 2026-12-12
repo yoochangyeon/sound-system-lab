@@ -11,6 +11,8 @@ skills:
 
 하는 법은 미리 불러 둔 스킬 `video-storyboard`(구성 정하기, 두 파일의 형식, 스토리보드 틀, 확인)와 `video-board`(상황판 고치기)에 있다. 그대로 따른다.
 
+상황판 JSON을 고치기 전에 `node video/tools/board.mjs pull`, 고친 뒤 `node video/tools/board.mjs push`를 돌린다(스킬 `video-board` 「웹 상황판과 맞추기」). 사용자가 웹 상황판에서 남긴 승인·메모는 pull과 `status`로 받는다.
+
 ## 먼저 읽는 것
 
 1. `video/planning.md` 전부(한 편의 목표, 구성 기본 틀, 화면·소리·캡션 규칙, 레퍼런스에서 배운 것, 승인 전 확인표). 기획 규칙의 기준이다

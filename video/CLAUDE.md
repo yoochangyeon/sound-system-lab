@@ -42,13 +42,15 @@
 
 ## 상황판
 
-릴스가 지금 어디까지 왔는지 적는 곳이다(2026-12-12 사용자 결정: 어떤 영상이 기획 중이고 편집 중인지 JSON으로 관리하고, 로컬에서 웹으로 본다). 정본은 JSON 두 파일이고 화면은 읽어서 보여 주기만 한다. 편 폴더의 `meta.json`은 HyperFrames가 만든 파일이라 쓰지 않는다.
+릴스가 지금 어디까지 왔는지 적는 곳이다(2026-12-12 사용자 결정: 어떤 영상이 기획 중이고 편집 중인지 JSON으로 관리하고, 로컬에서 웹으로 본다). 같은 날 웹 상황판 https://reels.changyeon.dev 를 더했다(사용자 결정: 밖에서도 보고 승인·고쳐 달라·게시 승인·메모를 남긴다. 비밀번호로 잠김). 사용자는 웹을 보고, 에이전트는 JSON 두 파일(작업본)을 고친 뒤 `video/tools/board.mjs`로 웹의 DB와 맞춘다. 웹 구성과 계획은 `docs/reels-board-plan.md`, 인프라 그림은 `infra/architecture.svg`. 편 폴더의 `meta.json`은 HyperFrames가 만든 파일이라 쓰지 않는다.
 
 | 파일 | 담는 것 |
 |---|---|
 | `video/topics.json` | 주제 후보(번호 없음)와 레퍼런스. `video-scout`가 조사해 쌓는다 |
 | `video/episodes.json` | 편(번호 있음)과 지금 상태 |
-| `video/board/index.html` | 상황판 화면. 저장소 루트에서 `npm run board` → `http://localhost:4330`. 5초마다 파일을 다시 읽는다 |
+| `video/board/index.html` | 로컬 상황판 화면(작업본을 읽기만 한다). 저장소 루트에서 `npm run board` → `http://localhost:4330`. 5초마다 파일을 다시 읽는다 |
+| `video/studio/` | 웹 상황판: 화면 `web/`, API `api/index.mjs`(Lambda `studio-api`), 비밀번호 도구 `set-password.mjs`, 배포 `deploy.sh` |
+| `video/tools/board.mjs` | 작업본 ↔ 웹 DB 동기화: `pull`(웹에서 바뀐 것 받기), `push`(작업본과 편 파일 올리기), `status`(DB 상태와 웹 메모) |
 
 편의 상태(`episodes.json`의 `status`)는 여덟 가지다. 화면은 주제 → 기획 → 편집 → 업로드 → 게시됨 다섯 줄로 보여 주고, 사용자 차례인 편을 맨 위에 올린다.
 
@@ -82,6 +84,8 @@
 
 주제 후보의 칸은 `id`(번호 없는 kebab-case), `status`, `addedAt`, `title`(현장 질문), `why`(왜 이 주제인가), `action`, `lessons`(근거 레슨. 아직 없으면 빈 목록), `references`(주소 `url`, `platform`, `account`, 무엇을 참고할지 자기 말로 적은 `note`, 본 날짜 `checkedAt`), `episode`, `notes`다. 항목 틀과 고치는 순서는 스킬 `video-board`에 있다.
 
+- **JSON을 고치기 전에 `node video/tools/board.mjs pull`, 고친 뒤 `push` 한다.** 렌더·커버를 다시 만들었을 때도 push 해야 웹에 새 파일이 뜬다. 겹침(양쪽에서 바뀜)이 나오면 고치지 말고 보고한다. 자세한 순서는 스킬 `video-board` 「웹 상황판과 맞추기」
+- 웹에서 사용자가 누른 「기획 승인」·「영상 승인」은 사용자의 승인이다(pull 하면 `scripted`·`ready`가 들어온다). 「고쳐 달라」는 상태를 되돌리고 메모를 이력에 남긴다(`board.mjs status`). 「게시 승인」은 그 편의 `postApprovedAt`으로 들어오고, 메인 세션은 이를 게시 승인으로 보고 업로더를 부를 때 적어 준다
 - **승인 상태는 사용자만 넘긴다.** `scripted`(기획 승인)와 `ready`(영상 승인)는 사용자가 승인했다고 말한 뒤 메인 세션이 바꾼다. 서브에이전트는 이 두 상태로 바꾸지 않는다. 인스타그램 게시는 `ready`와 별도로 사용자가 그 편을 올리라고 말한 뒤에만 한다. 보통 업로더가 돌려준 게시 확인서를 보고 정한다(「새 편 만들기」 10단계)
 - 상태가 바뀌는 작업이 끝나면 같은 작업 안에서 고치고 `updatedAt`을 오늘로 적는다. 자기 단계의 상태만 바꾼다
 - 고쳐 달라는 요청이 오면 되돌린다: `drafted` → `planning`, `rendered`·`ready` → `editing`
@@ -89,7 +93,7 @@
 - 다음 편은 `planned`인 편에서 고르고, 없으면 `topics.json`의 `candidate`를 편으로 올린다(주제는 `picked`가 되고 `episode`에 편 id를 적는다)
 - 어느 편을 만들지는 사용자가 고른다. 주제 없이 기획자를 부르면 번호가 가장 앞선 `planned` 편으로 기획하고, 마지막 답에 스스로 골랐다고 적는다
 - `npm run test:unit`이 두 파일의 형식을 검사한다(`video/episodes.test.ts`: id 형식, 상태 이름, 레슨·폴더·기획 파일이 실제로 있는지, 상태별 필수 칸, 릴스 주소가 겹치지 않는지, 레퍼런스 주소, 화면의 상태 목록이 검사와 같은지). 화면에 빨간 알림이 뜨면 JSON이 깨졌거나 상태 이름이나 값의 꼴이 틀린 것이다
-- 상태를 더하거나 이름을 바꾸면 네 곳을 같이 고친다: 이 표, `video/board/index.html`의 `STATUS`·`STAGES`, `video/episodes.test.ts`, 스킬 `video-board`
+- 상태를 더하거나 이름을 바꾸면 여섯 곳을 같이 고친다: 이 표, `video/board/index.html`의 `STATUS`·`STAGES`, `video/studio/web/app.js`의 `STATUS`·`STAGES`, `video/studio/api/index.mjs`의 `MOVES`, `video/episodes.test.ts`, 스킬 `video-board`. 칸을 더하면 `video/tools/board.mjs`의 `ORDER`도 고친다
 - 화면 서버는 `127.0.0.1`에만 열리고 `video/` 폴더를 그대로 내준다. 업로더는 이 서버로 `out/`의 영상·커버·캡션을 Aside에 넘긴다(스킬 `instagram-upload`)
 
 ## 환경

@@ -9,7 +9,8 @@
 //   node video/tools/board.mjs comments <파일|->   읽어 온 댓글 목록(JSON 배열)에서 처음 보는 것만 DB 에 올린다. 웹의 「새 댓글」 칸에 뜬다
 //   node video/tools/board.mjs remove <episode|topic> <id>   작업본에서 이미 뺀 항목을 DB 에서도 지운다(rev 가 그대로일 때만)
 //   node video/tools/board.mjs watch [초]   웹에서 사용자가 새로 남긴 것(승인·고쳐 달라·메모·자유 명령)이 생길 때까지 기다렸다가 출력하고 끝난다.
-//       기본 60초마다 DB 를 본다(토큰을 쓰지 않는다). 어디까지 봤는지는 .board-sync.json 의 watchSince 에 남아, 다시 켜도 놓친 것을 받는다
+//       기본 60초마다 DB 를 본다(토큰을 쓰지 않는다). 어디까지 봤는지는 .board-sync.json 의 watchSince 에 남아, 다시 켜도 놓친 것을 받는다.
+//       여러 세션이 같이 띄워도 된다: 이력 항목에 claimedAt 을 먼저 쓴(조건부 쓰기) 세션 하나만 그 요청을 받는다
 //   node video/tools/board.mjs say "<답>" [--re <명령 sk>] [--done]   웹 「대화」에 에이전트의 답을 남긴다(--done 이면 그 명령을 끝남으로 표시)
 //       [{ "episode": "04-gain-before-fader", "platform": "instagram"|"youtube", "id": "<댓글 id>", "author": "…", "text": "…", "at": "<ISO 시각 또는 null>" }]
 //
@@ -220,7 +221,16 @@ function status() {
 // ---- watch · say ----
 const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const recent = (n) => query('studio#history', ['--no-scan-index-forward', '--max-items', String(n)]);
-export const freshFromWeb = (items, since) => items.filter((x) => x.by === 'web' && x.sk > since).sort((a, b) => a.sk.localeCompare(b.sk));
+export const freshFromWeb = (items, since) => items.filter((x) => x.by === 'web' && x.sk > since && !x.claimedAt).sort((a, b) => a.sk.localeCompare(b.sk));
+// 감시를 여러 세션이 띄워도 한 요청은 한 세션만 받는다: 이력 항목에 claimedAt 을 먼저 쓴 쪽이 가져간다
+export const claim = (sk) => {
+  try {
+    aws(['dynamodb', 'update-item', '--table-name', TABLE, '--key', JSON.stringify({ pk: { S: 'studio#history' }, sk: { S: sk } }),
+      '--update-expression', 'SET claimedAt = :t', '--condition-expression', 'attribute_exists(pk) AND attribute_not_exists(claimedAt)',
+      '--expression-attribute-values', JSON.stringify({ ':t': { S: now() } })], { quiet: true });
+    return true;
+  } catch (e) { if (String(e.stderr).includes('ConditionalCheckFailed')) return false; throw e; }
+};
 function watch(sec = 60) {
   let since = loadSnap().watchSince;
   if (!since) {
@@ -228,9 +238,12 @@ function watch(sec = 60) {
     const s = loadSnap(); s.watchSince = since; saveSnap(s);
   }
   for (let wait = sec * 1000; ; ) {
-    let items;
-    try { items = recent(40); wait = sec * 1000; } catch (e) { console.error(`DB를 읽지 못했다. ${Math.round(wait / 1000)}초 뒤 다시 본다: ${String(e.message).split('\n')[0]}`); sleep(wait); wait = Math.min(wait * 2, 900e3); continue; }
-    const fresh = freshFromWeb(items, since);
+    const fresh = [];
+    try { for (const x of freshFromWeb(recent(40), since)) if (claim(x.sk)) fresh.push(x); wait = sec * 1000; }
+    catch (e) {
+      console.error(`DB를 읽지 못했다. ${Math.round(wait / 1000)}초 뒤 다시 본다: ${String(e.stderr || e.message).trim().split('\n').pop()}`);
+      if (!fresh.length) { sleep(wait); wait = Math.min(wait * 2, 900e3); continue; }
+    }
     if (fresh.length) {
       for (const x of fresh) {
         const what = x.kind === 'request' ? '명령' : `${x.id} ${x.action}${x.from !== x.to ? ` (${x.from} → ${x.to})` : ''}`;

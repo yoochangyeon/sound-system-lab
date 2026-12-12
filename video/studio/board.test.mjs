@@ -31,4 +31,8 @@ describe('watch', () => {
     const items = [{ sk: 'c', by: 'web' }, { sk: 'b', by: 'agent' }, { sk: 'd', by: 'web' }, { sk: 'a', by: 'web' }];
     expect(freshFromWeb(items, 'b').map((x) => x.sk)).toEqual(['c', 'd']);
   });
+  it('다른 세션이 이미 가져간 것은 고르지 않는다', async () => {
+    const { freshFromWeb } = await import('../tools/board.mjs');
+    expect(freshFromWeb([{ sk: 'c', by: 'web', claimedAt: '2026-12-12T00:00:00Z' }, { sk: 'd', by: 'web' }], 'b').map((x) => x.sk)).toEqual(['d']);
+  });
 });

@@ -6,6 +6,8 @@ import {Cover as Cover04} from './episodes/04-gain-before-fader/Cover';
 import {Episode as Episode04, SCRIPT as SCRIPT04} from './episodes/04-gain-before-fader/Episode';
 import {Cover as Cover06} from './episodes/06-feedback-loop/Cover';
 import {Episode as Episode06, SCRIPT as SCRIPT06} from './episodes/06-feedback-loop/Episode';
+import {Cover as Cover07} from './episodes/07-monitor-pre-fader/Cover';
+import {Episode as Episode07, SCRIPT as SCRIPT07} from './episodes/07-monitor-pre-fader/Episode';
 import {FPS, timeScenes} from './shared/timing';
 
 // 편마다 영상(<편 id>)과 커버(<편 id>-cover)를 한 줄씩 건다.
@@ -18,5 +20,7 @@ export const Root: React.FC = () => (
     <Still id="04-gain-before-fader-cover" component={Cover04} width={1080} height={1920} />
     <Composition id="06-feedback-loop" component={Episode06} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT06, scenes: []}} calculateMetadata={timeScenes} />
     <Still id="06-feedback-loop-cover" component={Cover06} width={1080} height={1920} />
+    <Composition id="07-monitor-pre-fader" component={Episode07} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT07, scenes: []}} calculateMetadata={timeScenes} />
+    <Still id="07-monitor-pre-fader-cover" component={Cover07} width={1080} height={1920} />
   </>
 );

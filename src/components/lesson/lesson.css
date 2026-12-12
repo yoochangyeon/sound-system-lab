@@ -70,6 +70,23 @@
   margin: 0;
   color: var(--muted);
 }
+/* 이 레슨이 답하는 현장 질문 한 줄과 짧은 답 */
+.lesson-qa {
+  margin-top: 20px;
+  padding-left: 14px;
+  border-left: 3px solid var(--line);
+}
+.lesson-q {
+  margin: 0;
+  font-size: 17px;
+  line-height: 26px;
+  font-weight: 700;
+}
+.lesson-a {
+  margin: 4px 0 0;
+  font-size: 16px;
+  line-height: 26px;
+}
 .lesson-goal {
   display: flex;
   gap: 12px;

@@ -112,6 +112,15 @@ export function quizJsonLd(site: URL, quiz: QuizMeta): JsonLd {
   };
 }
 
+/** 레슨이 답하는 현장 질문 하나. 화면에 보이는 질문·답과 같은 글을 쓴다 */
+export function faqJsonLd(url: string, question: string, answer: string): JsonLd {
+  return {
+    '@type': 'FAQPage',
+    '@id': `${url}#faq`,
+    mainEntity: [{ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } }],
+  };
+}
+
 export function breadcrumbJsonLd(items: { name: string; url: string }[]): JsonLd {
   return {
     '@type': 'BreadcrumbList',

@@ -21,6 +21,7 @@ export const GET: APIRoute = async ({ site }) => {
     for (const l of inPart) {
       const code = part.key === 'advanced' ? '' : `${lessonCode(l)} `;
       out.push(`### ${code}${l.data.title}`, '', `주소: ${abs(lessonHref(l))}`, '', `요약: ${l.data.summary}`, '');
+      if (l.data.question && l.data.answer) out.push(`질문: ${l.data.question}`, `답: ${l.data.answer}`, '');
       if (l.data.goal) out.push(`목표: ${l.data.goal}`, '');
       out.push(mdxToPlain(l.body ?? '', figAlt), '');
     }

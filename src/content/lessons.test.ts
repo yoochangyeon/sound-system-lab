@@ -28,6 +28,15 @@ describe('레슨 원고 표기', () => {
     expect(files.length).toBeGreaterThan(0);
   });
 
+  // 레슨 첫 화면과 FAQ 구조화 데이터(검색·AI 답변)에 쓰는 현장 질문과 답(2026-12-12)
+  it('레슨마다 현장 질문과 답이 있다', () => {
+    const missing = files.filter((f) => {
+      const front = readFileSync(join(root, f), 'utf8').split('\n---')[0];
+      return !/^question: \S/m.test(front) || !/^answer: \S/m.test(front);
+    });
+    expect(missing).toEqual([]);
+  });
+
   for (const f of files) {
     const lines = proseLines(readFileSync(join(root, f), 'utf8'));
 

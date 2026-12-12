@@ -12,6 +12,10 @@ const lessons = defineCollection({
     summary: z.string(),
     /** 이 레슨이 끝나면 할 수 있는 것(커리큘럼 5장 「목표」). 홈과 레슨 첫 카드에 보인다 */
     goal: z.string().optional(),
+    /** 이 레슨이 답하는 현장 질문(봉사자의 말, '~요' 체). 레슨 첫 화면과 FAQ 구조화 데이터에 쓴다. answer와 같이 쓴다 */
+    question: z.string().optional(),
+    /** question에 대한 한두 문장 답('~한다' 체). 사실은 이 레슨 본문을 벗어나지 않는다 */
+    answer: z.string().optional(),
     /** 홈 레슨 카드에 보이는 핵심 키워드, 두 개까지 */
     topics: z.array(z.string()).max(2).default([]),
     minutes: z.number().default(15),

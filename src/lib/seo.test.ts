@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { breadcrumbJsonLd, courseJsonLd, courseId, jsonLdGraph, lessonJsonLd } from './seo';
+import { breadcrumbJsonLd, courseJsonLd, courseId, faqJsonLd, jsonLdGraph, lessonJsonLd } from './seo';
 
 const site = new URL('https://example.test');
 
@@ -30,5 +30,15 @@ describe('레슨과 코스 연결', () => {
   it('키워드가 없으면 keywords를 넣지 않는다', () => {
     const lesson = lessonJsonLd(site, { title: 't', summary: 's', url: 'https://example.test/x/', topics: [] });
     expect(lesson).not.toHaveProperty('keywords');
+  });
+});
+
+describe('faqJsonLd', () => {
+  it('질문 하나와 답을 FAQPage로 낸다', () => {
+    const faq = faqJsonLd('https://example.test/x/', '하울링은 왜 생겨요?', '소리가 되돌아가 돈다.');
+    expect(faq).toMatchObject({
+      '@type': 'FAQPage',
+      mainEntity: [{ '@type': 'Question', name: '하울링은 왜 생겨요?', acceptedAnswer: { '@type': 'Answer', text: '소리가 되돌아가 돈다.' } }],
+    });
   });
 });

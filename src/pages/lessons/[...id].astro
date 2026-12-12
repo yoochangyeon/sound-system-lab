@@ -8,7 +8,7 @@ import QuizRunner from '../../components/quiz/QuizRunner';
 import { ADVANCED, lessonCode, lessonHref, quizHref, sortedLessons, weekOf, type Lesson } from '../../lib/lessons';
 import { SITE_NAME } from '../../lib/release';
 import { lastModified } from '../../lib/modified';
-import { breadcrumbJsonLd, lessonJsonLd } from '../../lib/seo';
+import { breadcrumbJsonLd, faqJsonLd, lessonJsonLd } from '../../lib/seo';
 import { checksFor, figsFor } from '../../quiz';
 import '../../components/lesson/lesson.css';
 import '../../components/fig/fig.css';
@@ -57,6 +57,7 @@ const jsonLd = [
     { name: crumb, url: new URL(week ? `/#${week.key}` : '/#advanced', site).href },
     { name: lesson.data.title, url },
   ]),
+  ...(lesson.data.question && lesson.data.answer ? [faqJsonLd(url, lesson.data.question, lesson.data.answer)] : []),
 ];
 ---
 
@@ -86,6 +87,14 @@ const jsonLd = [
         <p class="eyebrow">{week ? `${week.no}주 · ${code}` : ADVANCED.name}</p>
         <h1>{lesson.data.title}</h1>
         <p class="lesson-summary">{lesson.data.summary}</p>
+        {
+          lesson.data.question && lesson.data.answer && (
+            <div class="lesson-qa">
+              <p class="lesson-q">{lesson.data.question}</p>
+              <p class="lesson-a">{lesson.data.answer}</p>
+            </div>
+          )
+        }
         {
           lesson.data.goal && (
             <div class="lesson-goal">

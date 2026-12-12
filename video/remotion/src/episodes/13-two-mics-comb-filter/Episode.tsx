@@ -19,14 +19,15 @@ import './episode.css';
 
 const A = 'episodes/13-two-mics-comb-filter/assets/';
 export const SCRIPT: SceneSpec[] = [
-  {id: 's1', voice: A + 'voice/s1.mp3', tone: A + 'tone/one-two-one.wav', toneVolume: 0.3},
+  // 시험음은 일레븐랩스로 만든 말소리에 두 마이크 식을 건 것(tools/make-tone.sh). toneVolume은 톱니파 때와 들리는 크기(약 −22 LUFS)를 맞춘 값
+  {id: 's1', voice: A + 'voice/s1.mp3', tone: A + 'tone/one-two-one.wav', toneVolume: 1},
   {id: 's2', voice: A + 'voice/s2.mp3'},
   {id: 's3', voice: A + 'voice/s3.mp3'},
   {id: 's4', voice: A + 'voice/s4.mp3'},
   {id: 's5', voice: A + 'voice/s5.mp3'},
-  {id: 's6', voice: A + 'voice/s6.mp3', tone: A + 'tone/sweep.wav', toneVolume: 0.3},
+  {id: 's6', voice: A + 'voice/s6.mp3', tone: A + 'tone/sweep.wav', toneVolume: 0.75},
   // s7: 나레이션 → 시험음(둘 같이 → 메인·서브) → D → A와 체크(1.6초). length = 0.25 + 7.28 + 0.2 + 2.45 + 1.6
-  {id: 's7', voice: A + 'voice/s7.mp3', tone: A + 'tone/two-mainsub.wav', toneVolume: 0.3, length: 11.78},
+  {id: 's7', voice: A + 'voice/s7.mp3', tone: A + 'tone/two-mainsub.wav', toneVolume: 1, length: 11.78},
   {id: 's8', voice: A + 'voice/s8.mp3', length: 3.8},
 ];
 // 효과음: [파일, 장면 번호(0부터), 장면 시작부터 초]. 시험음 앞뒤 0.3초에는 두지 않는다
@@ -333,7 +334,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
 
   const [capAt, capNode] = pick<React.ReactNode>(t, [
     [0, cap('연설대 양쪽 마이크를', <><mark>하나씩, 둘 같이</mark> 들어 봐요</>)],
-    [T1 - 0.2, cap(<>하나 → <mark>둘 같이</mark> → 다시 하나</>, '본떠 만든 목소리예요')],
+    [T1 - 0.2, cap(<>하나 → <mark>둘 같이</mark> → 다시 하나</>, 'AI 목소리에 늦은 소리를 섞었어요')],
     [S2, cap('둘을 같이 켜면', <>속이 빈 것처럼 <mark>얇아져요</mark></>)],
     [S2 + 3.7, cap('마이크가 둘인데', <><mark>왜</mark> 더 얇아질까요?</>)],
     [S3, cap('입에서 두 마이크까지', <><mark>거리</mark>가 조금 달라요</>)],
@@ -348,7 +349,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S7, cap('한쪽은', <><mark>메인</mark>으로 두고</>)],
     [S7 + 2.45, cap('다른 쪽은 조금 낮춰', <><mark>서브</mark>로 두세요</>)],
     [S7 + 5.4, cap('크기가 다르면', <>덜 <mark>지워져요</mark></>)],
-    [T7 - 0.2, cap(<>둘 같이 → <mark>메인·서브</mark></>, '본떠 만든 목소리예요')],
+    [T7 - 0.2, cap(<>둘 같이 → <mark>메인·서브</mark></>, 'AI 목소리에 늦은 소리를 섞었어요')],
     [S8, null],
     [S8 + 0.4, cap('궁금한 주제가 있으면', <><mark>댓글</mark>로 남겨 주세요</>)],
   ]);
@@ -515,7 +516,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
               ) : null}
               {fakeOp > 0 ? (
                 <div className="tag soft" style={{left: 574, top: 1204, opacity: fakeOp}}>
-                  목소리를 본떠 만든 소리
+                  AI로 만든 목소리
                 </div>
               ) : null}
             </div>

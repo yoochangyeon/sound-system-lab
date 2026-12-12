@@ -6,6 +6,7 @@
 
 | 경로 | 내용 |
 |---|---|
+| `episodes.json` | 편 목록: 게시한 편, 만드는 중인 편, 계획한 편(아래 「편 목록」) |
 | `episodes/<번호>-<주제>/` | 한 편이 HyperFrames 프로젝트 하나다. `index.html`(장면), `cover.html`(커버), `script.md`(원고·근거·시간표), `timing.json`, `assets/voice/`(나레이션), `assets/tone/`(시험음), `assets/sfx/`(공용 효과음 복사본), `shared`(→ `../../shared` 링크) |
 | `shared/` | 모든 편이 같이 쓰는 테마(`theme.css`), 모션 함수(`motion.js`), 폰트(Pretendard), 캐릭터 「뮤」 SVG(`character/`), 배경음악·효과음(`audio/`, 목록은 `audio/README.md`) |
 | `tools/timing.py` | 나레이션 길이로 장면 시간표를 채운다 |
@@ -28,10 +29,29 @@
 
 - 한 편이 Git에 남기는 것은 2MB 안팎이다. 100편이어도 저장소가 200MB를 넘지 않으므로 Git LFS는 쓰지 않는다. 한 파일이 5MB를 넘으면(긴 음악, 영상 소스) 넣기 전에 사용자에게 묻는다
 - `out/`은 한 편에 약 130MB(렌더 원본 90MB + 올릴 파일 40~90MB)다. `finish.sh`는 배경음악을 섞은 중간 파일(`.music.mov`)을 지운다. 게시하고 사용자 검수가 끝나면 `<편>.raw.mp4`도 지운다(`rm video/out/<편>.raw.mp4`). 올린 파일 `<편>.mp4`와 커버는 남긴다
-- **게시한 편의 폴더는 고치지 않는다.** 올린 영상은 바꿀 수 없으므로 폴더가 그 영상의 기록이다. 커버(`cover.html`)만 고칠 수 있다. 다시 만들 때는 `<번호>-<주제>-v2`처럼 새 폴더를 만든다. 지금 01편(`01-hz-eq-numbers`, 2026-12-11)과 01-v2(`01-hz-eq-numbers-v2`, 2026-12-12)가 게시한 편이다
+- **게시한 편의 폴더는 고치지 않는다.** 올린 영상은 바꿀 수 없으므로 폴더가 그 영상의 기록이다. 커버(`cover.html`)만 고칠 수 있다. 다시 만들 때는 `<번호>-<주제>-v2`처럼 새 폴더를 만든다. 게시한 편은 `episodes.json`에서 `status`가 `posted`인 편이다
 - 같은 편 안에서 녹음을 다시 받으면 쓰는 것만 `assets/voice/`에 두고 버린 것은 `assets/_unused/`로 옮긴다(01-v2는 다시 받은 녹음이 `assets/voice/v3/`에 있다. 게시한 편이라 경로를 그대로 둔다)
 - 편 폴더 이름은 `<두 자리 번호>-<kebab-case 주제>`다. 한글 파일명은 쓰지 않는다
 - HyperFrames CLI(`npx hyperframes@0.10.34`)는 npx 캐시(`~/.npm/_npx`)와 `~/.cache/hyperframes`(약 230MB, 렌더용 브라우저)에 한 번 받아 둔다. 저장소 용량과는 상관없다
+
+## 편 목록
+
+`video/episodes.json`이 편 목록의 정본이다(2026-12-12 사용자 결정: 무엇을 올렸고, 무엇을 설명하고, 다음에 무엇을 만들지 한곳에 남긴다). 편 폴더의 `meta.json`은 HyperFrames가 만든 파일이라 쓰지 않는다.
+
+| 칸 | 뜻 |
+|---|---|
+| `id` | 편 폴더 이름과 같다(`<두 자리 번호>-<kebab-case 주제>`) |
+| `status` | `planned`(계획) → `scripted`(원고 승인) → `rendered`(렌더·자체 검수 끝) → `posted`(인스타그램에 올림) |
+| `title`, `explains` | 1막 질문과, 이 편이 설명하는 것 한두 문장. 자세한 것은 `script.md` |
+| `action` | 다 본 사람이 주일에 할 일 하나(`planning.md` 「한 편의 목표」). 없으면 `null` |
+| `lessons` | 근거 레슨 원고 경로(지금 있는 파일) |
+| `folder` | 편 폴더. `planned`일 때만 `null` |
+| `postedAt`, `instagramUrl` | 게시일과 릴스 주소. 게시 전에는 `null` |
+| `replaces` | 다시 만든 편이면 앞 편의 `id` |
+
+- 상태가 바뀌는 작업이 끝나면 같은 작업 안에서 고친다: 기획 승인 → `scripted`와 `folder`, 렌더 → `rendered`, 게시 → `posted`·`postedAt`·`instagramUrl`. 게시는 사용자가 하므로, 사용자가 올렸다고 알려 주면 그때 채운다
+- 새 주제를 계획하면 `planned`로 더한다. 기획자는 여기서 아직 안 만든 편을 고르고, 겹치는 주제를 만들지 않는다
+- `npm run test:unit`이 형식을 검사한다(`video/episodes.test.ts`: id 형식, 레슨·폴더가 실제로 있는지, 상태별 필수 칸)
 
 ## 환경
 

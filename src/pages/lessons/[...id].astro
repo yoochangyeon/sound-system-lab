@@ -8,7 +8,7 @@ import QuizRunner from '../../components/quiz/QuizRunner';
 import { ADVANCED, lessonCode, lessonHref, quizHref, sortedLessons, weekOf, type Lesson } from '../../lib/lessons';
 import { SITE_NAME } from '../../lib/release';
 import { lastModified } from '../../lib/modified';
-import { breadcrumbJsonLd, faqJsonLd, lessonJsonLd } from '../../lib/seo';
+import { breadcrumbJsonLd, faqJsonLd, lessonJsonLd, ogImage } from '../../lib/seo';
 import { checksFor, figsFor } from '../../quiz';
 import '../../components/lesson/lesson.css';
 import '../../components/fig/fig.css';
@@ -61,7 +61,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={lesson.data.title} description={lesson.data.summary} ogType="article" jsonLd={jsonLd} bare>
+<BaseLayout title={lesson.data.title} description={lesson.data.summary} ogType="article" image={ogImage(`/og/lessons/${lesson.id}.png`)} imageAlt={`${lesson.data.title} — ${SITE_NAME}`} jsonLd={jsonLd} bare>
   <FigDefs />
   <div class="lesson-top">
     <div class="lesson-top-in">

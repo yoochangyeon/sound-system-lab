@@ -7,7 +7,7 @@ import { WEEKS, courseLessons, lessonCode, lessonHref, quizHref, weekOf } from '
 import { FINAL_COUNT, FINAL_PASS, WEEKLY_PASS, WEEK_QUIZ, figsFor, finalPools } from '../../quiz';
 import { SITE_NAME } from '../../lib/release';
 import { lastModified, sourceOf } from '../../lib/modified';
-import { breadcrumbJsonLd, quizJsonLd } from '../../lib/seo';
+import { breadcrumbJsonLd, ogImage, quizJsonLd } from '../../lib/seo';
 import '../../components/fig/fig.css';
 
 export function getStaticPaths() {
@@ -46,7 +46,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} image={ogImage(`/og/quiz/${key}.png`)} imageAlt={`${title} — ${SITE_NAME}`} jsonLd={jsonLd}>
   <FigDefs />
   <section class="quiz-page">
     <p class="eyebrow">{final ? `종합 · ${FINAL_COUNT}문제 · ${FINAL_PASS}문제 이상 통과` : `${week!.no}주 · 주간 퀴즈 · 10문제 · ${WEEKLY_PASS}문제 이상 통과`}</p>

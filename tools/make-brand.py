@@ -3,6 +3,7 @@
 
 사용법(저장소 루트에서): python3 tools/make-brand.py
 필요한 것: rsvg-convert(brew install librsvg), 컴퓨터에 설치된 Pretendard 글꼴(OG 이미지 글자).
+레슨·퀴즈마다 따로 쓰는 OG 이미지는 tools/make-og.py가 만든다(이 파일의 glyph·색을 가져다 쓴다).
 헤더의 마크(src/layouts/BaseLayout.astro)는 같은 도형을 직접 적어 두었으니 도형을 고치면 같이 고친다.
 """
 import struct

@@ -1,4 +1,6 @@
 // 검색·공유용 메타데이터와 구조화 데이터(JSON-LD). 값만 만들고, <head>에 넣는 일은 BaseLayout이 한다.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { SITE_NAME } from './release';
 
 /** 이름에 '음향'이 없어서 홈 제목과 공유 문구에 붙이는 검색어 */
@@ -9,6 +11,11 @@ export const SITE_DESCRIPTION =
   '교회 방송실 봉사자를 위한 무료 음향 6주 과정. 소리와 방송실 장비, 연결, 믹서, 모니터와 하울링, EQ와 컴프레서, 예배 운용을 그림으로 배우고 퀴즈로 확인합니다.';
 export const DEFAULT_OG_IMAGE = '/og/default.png';
 export const OG_IMAGE_ALT = `${SITE_NAME} — ${SITE_TAGLINE}`;
+
+/** 페이지 전용 공유 이미지(tools/make-og.py가 public/og/ 아래에 만든다). 아직 안 만들었으면 사이트 기본 이미지 */
+export function ogImage(path: string): string {
+  return existsSync(join(process.cwd(), 'public', path)) ? path : DEFAULT_OG_IMAGE;
+}
 
 type JsonLd = Record<string, unknown>;
 

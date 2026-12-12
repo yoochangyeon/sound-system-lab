@@ -101,26 +101,36 @@ img.mue { object-fit: contain; }
 .canvas .acct { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 64px; font-weight: 800; line-height: 1.3; color: #fff; }
 .canvas .acct small { font-size: 44px; font-weight: 600; color: #cfeadd; }
 .canvas svg { overflow: visible; }
+/* 고침 1: 그림 넷(무대와 방송실, 콘솔, 높낮이 모양, 소리 길) */
+.canvas .zone { background: #eef0f2; border-radius: 26px; }
+.canvas .zone.booth { background: #f4f5f7; border: 4px dashed #c9ced6; }
+.canvas .zlabel { font-size: 30px; font-weight: 800; color: #555b64; }
+.canvas .snd { display: flex; align-items: center; justify-content: center; color: #15171a; font-weight: 800; line-height: 1; }
+.canvas .snd.ghost2 { color: #b9bdc4; }
+.canvas .bubble { display: flex; align-items: center; justify-content: center; background: #fff; border: 4px solid #15171a; border-radius: 40px; font-size: 40px; font-weight: 800; color: #15171a; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
+.canvas .bubble.dash { border-style: dashed; border-color: #8a8a8a; color: #8a8a8a; box-shadow: none; }
+.canvas .mlabel { display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; color: #15171a; }
+.canvas .via { display: flex; align-items: center; justify-content: center; background: #f0443c; color: #fff; border-radius: 50%; font-size: 34px; font-weight: 800; }
 </style>
 </head>
 <body>
 
 <header class="doc">
   <h1>12 반주만 한 번에 줄이려면요? (DCA)</h1>
-  <p>스토리보드 · 예상 길이 약 62초 · 컷 22개 · 기획서 <code>script.md</code> · 작성 2026-12-12</p>
+  <p>스토리보드 · 예상 길이 약 62초 · 컷 22개 · 기획서 <code>script.md</code> · 작성 2026-12-12 · 고침 1 2026-12-12(그림 넷으로 넘어갔다 돌아온다. 기획서 「고침 1」)</p>
   <table class="plan">
-    <thead><tr><th>막</th><th>장면</th><th>시간</th><th>이 막이 하는 일</th></tr></thead>
+    <thead><tr><th>막</th><th>장면</th><th>시간</th><th>그림</th><th>이 막이 하는 일</th></tr></thead>
     <tbody>
-      <tr><td>1 문제</td><td>s1~s2</td><td>0~13.3초</td><td>말이 시작되면 반주를 잔잔하게 줄여야 하는데, 반주 채널 여섯에 손은 둘이다(손 둘로 두 칸만 내려간다)</td></tr>
-      <tr><td>2 한 줄 답</td><td>s3</td><td>13.3~22.0초</td><td>DCA: 묶어 둔 채널의 페이더를 한 손으로 같이 움직이는 페이더. DCA 칸이 솟아오르고 조종선으로 여섯 칸을 묶는다</td></tr>
-      <tr><td>3 균형 그대로</td><td>s4</td><td>22.0~33.4초</td><td>DCA −8 dB → 모두 8 dB씩, 높낮이 모양이 그대로 내려간다. 시험음으로 0 → −8 dB를 들려준다</td></tr>
-      <tr><td>4 소리는 안 지나간다</td><td>s5</td><td>33.4~42.6초</td><td>소리는 채널마다 메인으로 가고 DCA로는 조종(노란 점)만 간다</td></tr>
-      <tr><td>5 할 일</td><td>s6</td><td>42.6~51.3초</td><td>1 미리 묶어 두고 2 말이 시작되면 DCA 하나만 내린다. 목소리는 그대로, 반주만 잔잔하게</td></tr>
-      <tr><td>6 정리</td><td>s7</td><td>51.3~58.4초</td><td>처음 질문에 답한다: DCA 하나를 내리면 반주끼리 균형이 그대로 남는다</td></tr>
-      <tr><td>7 끝 화면</td><td>s8</td><td>58.4~62.1초</td><td>계정 이름과 「궁금한 주제가 있으면 댓글로 남겨 주세요」</td></tr>
+      <tr><td>1 문제</td><td>s1~s2</td><td>0~13.3초</td><td>A → B</td><td>무대와 방송실: 말이 시작되면 반주를 잔잔하게 줄여야 한다. 콘솔로 다가가: 반주 채널 여섯에 손은 둘</td></tr>
+      <tr><td>2 한 줄 답</td><td>s3</td><td>13.3~22.0초</td><td>B</td><td>채널 칸이 좁혀 모이고 DCA 칸이 솟는다. 조종선이 여섯 칸을 묶는다</td></tr>
+      <tr><td>3 균형 그대로</td><td>s4</td><td>22.0~33.4초</td><td>B → C</td><td>DCA −8 dB → 모두 8 dB씩. 미터만 크게 키워 높낮이 모양이 그대로 내려앉는 것을 보이고, 0 → −8 dB를 들려준다</td></tr>
+      <tr><td>4 소리는 안 지나간다</td><td>s5</td><td>33.4~42.6초</td><td>D</td><td>소리 길만 크게: 소리는 채널마다 메인으로 가고 DCA로는 조종(노란 점)만 간다</td></tr>
+      <tr><td>5 할 일</td><td>s6</td><td>42.6~51.3초</td><td>B → A</td><td>1 미리 묶어 두고 2 말이 시작되면 DCA 하나만 내린다. 무대로 물러나 목소리는 그대로, 반주만 잔잔하게</td></tr>
+      <tr><td>6 정리</td><td>s7</td><td>51.3~58.4초</td><td>B</td><td>처음 질문에 답한다: DCA 하나를 내리면 반주끼리 균형이 그대로 남는다</td></tr>
+      <tr><td>7 끝 화면</td><td>s8</td><td>58.4~62.1초</td><td>끝 화면</td><td>계정 이름과 「궁금한 주제가 있으면 댓글로 남겨 주세요」</td></tr>
     </tbody>
   </table>
-  <p>믹서 그림 읽는 법: 위 줄 = 악기·마이크 그림(초록 테두리 = 지금 소리 남). 흰 칸 = 채널(왼쪽 회색 홈과 먹색 손잡이 = 채널 페이더, 오른쪽 초록 막대 = 그 채널이 메인으로 내보내는 크기). 칸 아래 회색 홈 속 초록 알갱이 = 흐르는 소리(굵기 = 크기, 영상에서는 위에서 아래로, 버스에서는 오른쪽 스피커로 흐른다). 노란 칸 = DCA(노란 손잡이). 노란 점선 = 조종선(소리가 아니라 「얼마나 줄일지」만 간다), 노란 점 = 조종이 가는 순간. 회색 점선 눈금·선 = 처음 높이, 노란 선 = 여섯 미터 꼭대기의 높낮이 모양(= 균형). 판 아래쪽 먹색 알약 = 딱지. 판 밖에는 제목·질문·자막만 있다.</p>
+  <p>그림 넷: <b>A 무대와 방송실</b>(위 무대의 악기·마이크 스탠드·메인 스피커 둘, 아래 방송실의 작은 콘솔. 음표 = 반주 소리, 말풍선 = 목소리) · <b>B 콘솔</b>(A의 작은 콘솔로 다가간 그림. 흰 칸 = 채널: 회색 홈과 먹색 손잡이 = 채널 페이더, 초록 막대 = 메인으로 내보내는 크기. 칸 아래 홈 속 초록 알갱이 = 흐르는 소리, 굵기 = 크기. 노란 칸 = DCA, 노란 점선 = 조종선, 노란 점 = 조종이 가는 순간) · <b>C 높낮이 모양</b>(B의 여섯 미터만 크게 키운 그림. 회색 점선 = 처음 꼭대기 모양, 노란 선 = 지금 꼭대기 모양 = 균형) · <b>D 소리가 가는 길</b>(B의 채널 칸을 작은 상자로 접고 소리 길을 길게 늘인 그림. DCA 아래 빈 점선 홈과 ✕ = 소리가 지나가지 않는다). 넘어갈 때는 늘 같은 자리·같은 색의 부품(콘솔, 미터, DCA 칸, 조종선)이 커지거나 접히며 이어진다. 판 밖에는 제목·질문·자막만 있다.</p>
   <ul class="key">
     <li><i style="background: repeating-linear-gradient(135deg, #0a5a38 0 3px, #0a7548 3px 6px)"></i>빗금: 데드존. 비운다</li>
     <li><i style="background: #0a7548; border-right: 2px dashed #fff"></i>점선 오른쪽: 버튼 기둥. 글자와 뮤 얼굴을 두지 않는다</li>
@@ -140,75 +150,46 @@ img.mue { object-fit: contain; }
       <div class="t-label">DCA · 반주 한 번에 줄이기</div>
       <div class="t-q">반주만 <mark>한 번에</mark> 줄이려면요?</div>
       <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px;padding: 0"></div>
-      <div class="ico" style="left: 48px; top: 410px; width: 96px; height: 80px">킥</div>
-      <div class="part" style="left: 48px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 72px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 110px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 110px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 102px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 54px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 84px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 87px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="ico" style="left: 154px; top: 410px; width: 96px; height: 80px">스네어</div>
-      <div class="part" style="left: 154px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 178px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 216px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 216px; top: 680px; width: 22px; height: 310px"></div>
-      <div class="gtick" style="left: 208px; top: 677px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 160px; top: 666px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 190px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 194px; top: 1040px; width: 16px; height: 62px"></div>
-      <div class="ico" style="left: 260px; top: 410px; width: 96px; height: 80px">탐</div>
-      <div class="part" style="left: 260px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 284px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 322px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 322px; top: 710px; width: 22px; height: 280px"></div>
-      <div class="gtick" style="left: 314px; top: 707px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 266px; top: 696px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 296px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 301px; top: 1040px; width: 14px; height: 62px"></div>
-      <div class="ico" style="left: 366px; top: 410px; width: 96px; height: 80px">베이스</div>
-      <div class="part" style="left: 366px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 390px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 428px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 428px; top: 670px; width: 22px; height: 320px"></div>
-      <div class="gtick" style="left: 420px; top: 667px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 372px; top: 656px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 402px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 406px; top: 1040px; width: 17px; height: 62px"></div>
-      <div class="ico" style="left: 472px; top: 410px; width: 96px; height: 80px">기타1</div>
-      <div class="part" style="left: 472px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 496px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 534px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 534px; top: 700px; width: 22px; height: 290px"></div>
-      <div class="gtick" style="left: 526px; top: 697px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 478px; top: 686px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 508px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 513px; top: 1040px; width: 15px; height: 62px"></div>
-      <div class="ico" style="left: 578px; top: 410px; width: 96px; height: 80px">기타2</div>
-      <div class="part" style="left: 578px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 602px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 640px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 640px; top: 730px; width: 22px; height: 260px"></div>
-      <div class="gtick" style="left: 632px; top: 727px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 584px; top: 716px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 614px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 620px; top: 1040px; width: 13px; height: 62px"></div>
-      <div class="ico" style="left: 700px; top: 410px; width: 96px; height: 80px">마이크</div>
-      <div class="part" style="left: 700px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 724px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 762px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="cap" style="left: 706px; top: 936px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 736px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="gv" style="left: 60px; top: 1100px; width: 810px; height: 28px"></div>
-      <div class="gv" style="left: 842px; top: 1100px; width: 28px; height: 52px"></div>
-      <div class="st" style="left: 66px; top: 1102px; width: 798px; height: 24px"></div>
-      <div class="part" style="left: 760px; top: 1150px; width: 190px; height: 128px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
+      <div class="zone" style="left: 50px; top: 410px; width: 980px; height: 450px"></div>
+      <div class="zlabel" style="left: 74px; top: 420px; width: 120px; height: 40px">무대</div>
+      <div class="part" style="left: 60px; top: 470px; width: 120px; height: 170px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
+      <div class="part" style="left: 830px; top: 470px; width: 120px; height: 170px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
+      <div class="ico on" style="left: 220px; top: 690px; width: 190px; height: 140px">드럼</div>
+      <div class="ico on" style="left: 430px; top: 690px; width: 120px; height: 140px">베이스</div>
+      <div class="ico on" style="left: 570px; top: 690px; width: 120px; height: 140px">기타</div>
+      <div class="ico" style="left: 720px; top: 670px; width: 90px; height: 170px;font-size: 28px">마이크</div>
+      <div class="snd" style="left: 200px; top: 470px; width: 80px; height: 80px;font-size: 84px">♪</div>
+      <div class="snd" style="left: 250px; top: 560px; width: 80px; height: 80px;font-size: 84px">♪</div>
+      <div class="snd" style="left: 680px; top: 470px; width: 80px; height: 80px;font-size: 84px">♪</div>
+      <div class="snd" style="left: 740px; top: 560px; width: 80px; height: 80px;font-size: 84px">♪</div>
+      <div class="gv" style="left: 496px; top: 840px; width: 28px; height: 110px"></div>
+      <div class="st v" style="left: 500px; top: 846px; width: 20px; height: 98px"></div>
+      <div class="zone booth" style="left: 50px; top: 890px; width: 980px; height: 380px"></div>
+      <div class="zlabel" style="left: 74px; top: 900px; width: 160px; height: 40px">방송실</div>
+      <div class="part" style="left: 420px; top: 950px; width: 480px; height: 290px;padding: 0"></div>
+      <div class="groove" style="left: 456px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 446px; top: 1082px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 510px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 500px; top: 1094px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 564px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 554px; top: 1106px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 618px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 608px; top: 1090px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 672px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 662px; top: 1102px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 726px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 716px; top: 1114px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 780px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 770px; top: 1202px; width: 28px; height: 16px"></div>
+      <div class="gv" style="left: 900px; top: 1080px; width: 44px; height: 28px"></div>
+      <div class="gv" style="left: 916px; top: 640px; width: 28px; height: 468px"></div>
+      <div class="st v" style="left: 920px; top: 646px; width: 20px; height: 456px"></div>
       <div class="sub"><span>노래가 끝나고</span><span><mark>말</mark>이 시작되면</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>A 무대와 방송실</dd>
       <dt>나레이션</dt><dd>노래가 끝나고 말이 시작되면, 반주는 끄지 않고 잔잔하게 깔아 둬야 할 때가 있어요.</dd>
-      <dt>움직임</dt><dd>0.0 질문과 믹서 그림(악기 여섯 칸 + 마이크 칸, 메인 버스, 메인 스피커)이 이미 있다(썸네일). <b>신호</b>: 악기 여섯 칸의 아래 홈에서 초록 알갱이가 메인 버스로 흘러 메인 스피커로 들어간다(굵기 = 미터 높이). 마이크 칸은 손잡이가 바닥, 미터가 비어 있고 홈에 알갱이가 없다. <b>부품</b>: 미터 여섯이 노래에 맞춰 조금씩 출렁이고 스피커 앞에 먹색 고리가 퍼진다</dd>
+      <dt>움직임</dt><dd>0.0 질문과 그림 A(위 무대: 드럼·베이스·기타·마이크 스탠드와 양쪽 메인 스피커 / 아래 방송실: 작은 콘솔)가 이미 있다(썸네일). <b>신호</b>: 무대에서 방송실로, 방송실에서 오른쪽 메인 스피커로 회색 홈 속 초록 알갱이가 흐른다. <b>부품</b>: 악기 셋의 초록 테두리가 박자에 맞춰 깜빡이고, 두 스피커 앞에서 큰 음표(반주)가 둥실 떠오른다. 콘솔의 작은 손잡이 여섯은 올라가 있고 마이크 손잡이는 바닥</dd>
       <dt>소리</dt><dd>효과음 톡(0.0). 배경음악 시작</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 첫 카드(반주를 잔잔하게 깔아 달라는 상황)</dd>
     </dl>
@@ -219,80 +200,48 @@ img.mue { object-fit: contain; }
       <div class="t-label">DCA · 반주 한 번에 줄이기</div>
       <div class="t-q">반주만 <mark>한 번에</mark> 줄이려면요?</div>
       <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px;padding: 0"></div>
-      <div class="ico" style="left: 48px; top: 410px; width: 96px; height: 80px">킥</div>
-      <div class="part" style="left: 48px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 72px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 110px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 110px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 102px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 54px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 84px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 87px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="ico" style="left: 154px; top: 410px; width: 96px; height: 80px">스네어</div>
-      <div class="part" style="left: 154px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 178px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 216px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 216px; top: 680px; width: 22px; height: 310px"></div>
-      <div class="gtick" style="left: 208px; top: 677px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 160px; top: 666px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 190px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 194px; top: 1040px; width: 16px; height: 62px"></div>
-      <div class="ico" style="left: 260px; top: 410px; width: 96px; height: 80px">탐</div>
-      <div class="part" style="left: 260px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 284px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 322px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 322px; top: 710px; width: 22px; height: 280px"></div>
-      <div class="gtick" style="left: 314px; top: 707px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 266px; top: 696px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 296px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 301px; top: 1040px; width: 14px; height: 62px"></div>
-      <div class="ico" style="left: 366px; top: 410px; width: 96px; height: 80px">베이스</div>
-      <div class="part" style="left: 366px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 390px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 428px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 428px; top: 670px; width: 22px; height: 320px"></div>
-      <div class="gtick" style="left: 420px; top: 667px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 372px; top: 656px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 402px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 406px; top: 1040px; width: 17px; height: 62px"></div>
-      <div class="ico" style="left: 472px; top: 410px; width: 96px; height: 80px">기타1</div>
-      <div class="part" style="left: 472px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 496px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 534px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 534px; top: 700px; width: 22px; height: 290px"></div>
-      <div class="gtick" style="left: 526px; top: 697px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 478px; top: 686px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 508px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 513px; top: 1040px; width: 15px; height: 62px"></div>
-      <div class="ico" style="left: 578px; top: 410px; width: 96px; height: 80px">기타2</div>
-      <div class="part" style="left: 578px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 602px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 640px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 640px; top: 730px; width: 22px; height: 260px"></div>
-      <div class="gtick" style="left: 632px; top: 727px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 584px; top: 716px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 614px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 620px; top: 1040px; width: 13px; height: 62px"></div>
-      <div class="ico on" style="left: 700px; top: 410px; width: 96px; height: 80px">마이크</div>
-      <div class="part" style="left: 700px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 724px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 762px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 762px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 754px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 706px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 736px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 739px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="gv" style="left: 60px; top: 1100px; width: 810px; height: 28px"></div>
-      <div class="gv" style="left: 842px; top: 1100px; width: 28px; height: 52px"></div>
-      <div class="st" style="left: 66px; top: 1101px; width: 798px; height: 26px"></div>
-      <div class="part" style="left: 760px; top: 1150px; width: 190px; height: 128px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
-      <div class="tag" style="left: 560px; top: 1156px; width: 180px; height: 60px">말 시작</div>
-      <div class="ring7" style="left: 690px; top: 400px; width: 116px; height: 650px"></div>
+      <div class="zone" style="left: 50px; top: 410px; width: 980px; height: 450px"></div>
+      <div class="zlabel" style="left: 74px; top: 420px; width: 120px; height: 40px">무대</div>
+      <div class="part" style="left: 60px; top: 470px; width: 120px; height: 170px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
+      <div class="part" style="left: 830px; top: 470px; width: 120px; height: 170px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
+      <div class="ico on" style="left: 220px; top: 690px; width: 190px; height: 140px">드럼</div>
+      <div class="ico on" style="left: 430px; top: 690px; width: 120px; height: 140px">베이스</div>
+      <div class="ico on" style="left: 570px; top: 690px; width: 120px; height: 140px">기타</div>
+      <div class="ico on" style="left: 720px; top: 670px; width: 90px; height: 170px;font-size: 28px">마이크</div>
+      <div class="snd" style="left: 200px; top: 470px; width: 80px; height: 80px;font-size: 84px">♪</div>
+      <div class="snd" style="left: 250px; top: 560px; width: 80px; height: 80px;font-size: 84px">♪</div>
+      <div class="snd" style="left: 680px; top: 470px; width: 80px; height: 80px;font-size: 84px">♪</div>
+      <div class="snd" style="left: 740px; top: 560px; width: 80px; height: 80px;font-size: 84px">♪</div>
+      <div class="bubble" style="left: 370px; top: 470px; width: 300px; height: 100px">말</div>
+      <div class="gv" style="left: 496px; top: 840px; width: 28px; height: 110px"></div>
+      <div class="st v" style="left: 500px; top: 846px; width: 20px; height: 98px"></div>
+      <div class="zone booth" style="left: 50px; top: 890px; width: 980px; height: 380px"></div>
+      <div class="zlabel" style="left: 74px; top: 900px; width: 160px; height: 40px">방송실</div>
+      <div class="part" style="left: 420px; top: 950px; width: 480px; height: 290px;padding: 0"></div>
+      <div class="groove" style="left: 456px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 446px; top: 1082px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 510px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 500px; top: 1094px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 564px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 554px; top: 1106px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 618px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 608px; top: 1090px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 672px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 662px; top: 1102px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 726px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 716px; top: 1114px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 780px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 770px; top: 1082px; width: 28px; height: 16px"></div>
+      <div class="gv" style="left: 900px; top: 1080px; width: 44px; height: 28px"></div>
+      <div class="gv" style="left: 916px; top: 640px; width: 28px; height: 468px"></div>
+      <div class="st v" style="left: 920px; top: 646px; width: 20px; height: 456px"></div>
+      <div class="tag" style="left: 54px; top: 1156px; width: 160px; height: 60px">말 시작</div>
       <div class="sub"><span>노래가 끝나고</span><span><mark>말</mark>이 시작되면</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>A 무대와 방송실</dd>
       <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
-      <dt>움직임</dt><dd><b>부품</b>: 노란 테두리가 마이크 칸에 앉는다. 마이크 그림에 초록 테두리가 켜지고(말 시작) 마이크 칸의 손잡이가 바닥에서 0 dB 자리까지 미끄러져 올라간다(0.6초). 손잡이를 따라 미터가 차오르고 마이크 칸 아래 홈에 알갱이가 흐르기 시작해 메인 버스가 조금 굵어진다. 딱지 「말 시작」</dd>
+      <dt>움직임</dt><dd><b>부품</b>: 마이크 스탠드에 초록 테두리가 켜지고(말 시작), 방송실 콘솔의 마이크 손잡이가 바닥에서 올라간다(0.5초). 스피커 사이에 말풍선 「말」이 톡 나오는데, 큰 음표들이 그 둘레를 그대로 덮고 있다. 딱지 「말 시작」</dd>
       <dt>소리</dt><dd>나레이션</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 첫 카드</dd>
     </dl>
@@ -303,88 +252,53 @@ img.mue { object-fit: contain; }
       <div class="t-label">DCA · 반주 한 번에 줄이기</div>
       <div class="t-q">반주만 <mark>한 번에</mark> 줄이려면요?</div>
       <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px;padding: 0"></div>
-      <div class="ico" style="left: 48px; top: 410px; width: 96px; height: 80px">킥</div>
-      <div class="part" style="left: 48px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 72px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 110px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 110px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 102px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 106px; top: 726px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 54px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 84px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 87px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="ico" style="left: 154px; top: 410px; width: 96px; height: 80px">스네어</div>
-      <div class="part" style="left: 154px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 178px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 216px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 216px; top: 680px; width: 22px; height: 310px"></div>
-      <div class="gtick" style="left: 208px; top: 677px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 212px; top: 756px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 160px; top: 666px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 190px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 194px; top: 1040px; width: 16px; height: 62px"></div>
-      <div class="ico" style="left: 260px; top: 410px; width: 96px; height: 80px">탐</div>
-      <div class="part" style="left: 260px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 284px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 322px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 322px; top: 710px; width: 22px; height: 280px"></div>
-      <div class="gtick" style="left: 314px; top: 707px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 318px; top: 786px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 266px; top: 696px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 296px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 301px; top: 1040px; width: 14px; height: 62px"></div>
-      <div class="ico" style="left: 366px; top: 410px; width: 96px; height: 80px">베이스</div>
-      <div class="part" style="left: 366px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 390px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 428px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 428px; top: 670px; width: 22px; height: 320px"></div>
-      <div class="gtick" style="left: 420px; top: 667px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 424px; top: 746px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 372px; top: 656px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 402px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 406px; top: 1040px; width: 17px; height: 62px"></div>
-      <div class="ico" style="left: 472px; top: 410px; width: 96px; height: 80px">기타1</div>
-      <div class="part" style="left: 472px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 496px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 534px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 534px; top: 700px; width: 22px; height: 290px"></div>
-      <div class="gtick" style="left: 526px; top: 697px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 530px; top: 776px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 478px; top: 686px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 508px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 513px; top: 1040px; width: 15px; height: 62px"></div>
-      <div class="ico" style="left: 578px; top: 410px; width: 96px; height: 80px">기타2</div>
-      <div class="part" style="left: 578px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 602px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 640px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 640px; top: 730px; width: 22px; height: 260px"></div>
-      <div class="gtick" style="left: 632px; top: 727px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 636px; top: 806px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 584px; top: 716px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 614px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 620px; top: 1040px; width: 13px; height: 62px"></div>
-      <div class="ico on" style="left: 700px; top: 410px; width: 96px; height: 80px">마이크</div>
-      <div class="part" style="left: 700px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 724px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 762px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 762px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 754px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 706px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 736px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 739px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="gv" style="left: 60px; top: 1100px; width: 810px; height: 28px"></div>
-      <div class="gv" style="left: 842px; top: 1100px; width: 28px; height: 52px"></div>
-      <div class="st" style="left: 66px; top: 1101px; width: 798px; height: 26px"></div>
-      <div class="part" style="left: 760px; top: 1150px; width: 190px; height: 128px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
-      <div class="ring7" style="left: 38px; top: 400px; width: 646px; height: 650px"></div>
-      <div class="tag" style="left: 54px; top: 1156px; width: 420px; height: 60px">끄지 말고 잔잔하게</div>
+      <div class="zone" style="left: 50px; top: 410px; width: 980px; height: 450px"></div>
+      <div class="zlabel" style="left: 74px; top: 420px; width: 120px; height: 40px">무대</div>
+      <div class="part" style="left: 60px; top: 470px; width: 120px; height: 170px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
+      <div class="part" style="left: 830px; top: 470px; width: 120px; height: 170px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
+      <div class="ico on" style="left: 220px; top: 690px; width: 190px; height: 140px">드럼</div>
+      <div class="ico on" style="left: 430px; top: 690px; width: 120px; height: 140px">베이스</div>
+      <div class="ico on" style="left: 570px; top: 690px; width: 120px; height: 140px">기타</div>
+      <div class="ico on" style="left: 720px; top: 670px; width: 90px; height: 170px;font-size: 28px">마이크</div>
+      <div class="snd" style="left: 200px; top: 470px; width: 80px; height: 80px;font-size: 84px">♪</div>
+      <div class="snd" style="left: 250px; top: 560px; width: 80px; height: 80px;font-size: 84px">♪</div>
+      <div class="snd" style="left: 680px; top: 470px; width: 80px; height: 80px;font-size: 84px">♪</div>
+      <div class="snd" style="left: 740px; top: 560px; width: 80px; height: 80px;font-size: 84px">♪</div>
+      <div class="snd ghost2" style="left: 330px; top: 600px; width: 60px; height: 60px;font-size: 46px">♪</div>
+      <div class="snd ghost2" style="left: 560px; top: 600px; width: 60px; height: 60px;font-size: 46px">♪</div>
+      <div class="bubble dash" style="left: 370px; top: 470px; width: 300px; height: 100px">말</div>
+      <div class="gv" style="left: 496px; top: 840px; width: 28px; height: 110px"></div>
+      <div class="st v" style="left: 500px; top: 846px; width: 20px; height: 98px"></div>
+      <div class="zone booth" style="left: 50px; top: 890px; width: 980px; height: 380px"></div>
+      <div class="zlabel" style="left: 74px; top: 900px; width: 160px; height: 40px">방송실</div>
+      <div class="part" style="left: 420px; top: 950px; width: 480px; height: 290px;padding: 0"></div>
+      <div class="groove" style="left: 456px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 446px; top: 1082px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 510px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 500px; top: 1094px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 564px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 554px; top: 1106px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 618px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 608px; top: 1090px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 672px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 662px; top: 1102px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 726px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 716px; top: 1114px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 780px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 770px; top: 1082px; width: 28px; height: 16px"></div>
+      <div class="gv" style="left: 900px; top: 1080px; width: 44px; height: 28px"></div>
+      <div class="gv" style="left: 916px; top: 640px; width: 28px; height: 468px"></div>
+      <div class="st v" style="left: 920px; top: 646px; width: 20px; height: 456px"></div>
+      <div class="ring7" style="left: 406px; top: 936px; width: 508px; height: 318px"></div>
+      <div class="tag" style="left: 54px; top: 1156px; width: 340px; height: 60px">끄지 말고 잔잔하게</div>
       <div class="sub"><span>반주는 끄지 않고</span><span><mark>잔잔하게</mark> 깔아 둬요</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>A 무대와 방송실</dd>
       <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
-      <dt>움직임</dt><dd><b>부품</b>: 노란 테두리가 마이크 칸에서 악기 여섯 칸 전체로 넓어지며 미끄러진다. 여섯 미터마다 지금보다 조금 낮은 자리에 회색 점선 눈금(가고 싶은 높이)이 하나씩 켜진다. 미터는 아직 그대로다. 딱지 「끄지 말고 잔잔하게」</dd>
+      <dt>움직임</dt><dd><b>부품</b>: 바라는 모습이 점선으로 겹쳐 보인다: 음표가 작은 회색 점선 음표로 줄고(꺼지지 않는다) 말풍선이 앞으로 나온다. 2.0에 노란 테두리가 방송실의 작은 콘솔로 내려가 앉는다(다음 장면에서 그리로 다가간다는 예고). 딱지 「끄지 말고 잔잔하게」</dd>
       <dt>소리</dt><dd>나레이션</dd>
-      <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 첫 카드(인용 「기도하는 동안 반주는 잔잔하게 깔아 주세요」를 교회 말 없이 풀었다)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 첫 카드, 「고르기」(계속 들려야 하면 DCA)</dd>
     </dl>
   </section>
   <section class="cut">
@@ -393,87 +307,88 @@ img.mue { object-fit: contain; }
       <div class="t-label problem">DCA · 반주 한 번에 줄이기</div>
       <div class="t-q">반주만 <mark>한 번에</mark> 줄이려면요?</div>
       <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px;padding: 0"></div>
-      <div class="ico" style="left: 48px; top: 410px; width: 96px; height: 80px">킥</div>
-      <div class="part" style="left: 48px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 72px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 110px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 110px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 102px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 106px; top: 726px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 54px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 84px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 87px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="ico" style="left: 154px; top: 410px; width: 96px; height: 80px">스네어</div>
-      <div class="part" style="left: 154px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 178px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 216px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 216px; top: 680px; width: 22px; height: 310px"></div>
-      <div class="gtick" style="left: 208px; top: 677px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 212px; top: 756px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 160px; top: 666px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 190px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 194px; top: 1040px; width: 16px; height: 62px"></div>
-      <div class="ico" style="left: 260px; top: 410px; width: 96px; height: 80px">탐</div>
-      <div class="part" style="left: 260px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 284px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 322px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 322px; top: 710px; width: 22px; height: 280px"></div>
-      <div class="gtick" style="left: 314px; top: 707px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 318px; top: 786px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 266px; top: 696px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 296px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 301px; top: 1040px; width: 14px; height: 62px"></div>
-      <div class="ico" style="left: 366px; top: 410px; width: 96px; height: 80px">베이스</div>
-      <div class="part" style="left: 366px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 390px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 428px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 428px; top: 670px; width: 22px; height: 320px"></div>
-      <div class="gtick" style="left: 420px; top: 667px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 424px; top: 746px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 372px; top: 656px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 402px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 406px; top: 1040px; width: 17px; height: 62px"></div>
-      <div class="ico" style="left: 472px; top: 410px; width: 96px; height: 80px">기타1</div>
-      <div class="part" style="left: 472px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 496px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 534px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 534px; top: 700px; width: 22px; height: 290px"></div>
-      <div class="gtick" style="left: 526px; top: 697px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 530px; top: 776px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 478px; top: 686px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 508px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 513px; top: 1040px; width: 15px; height: 62px"></div>
-      <div class="ico" style="left: 578px; top: 410px; width: 96px; height: 80px">기타2</div>
-      <div class="part" style="left: 578px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 602px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 640px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 640px; top: 730px; width: 22px; height: 260px"></div>
-      <div class="gtick" style="left: 632px; top: 727px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 636px; top: 806px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 584px; top: 716px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 614px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 620px; top: 1040px; width: 13px; height: 62px"></div>
-      <div class="ico on" style="left: 700px; top: 410px; width: 96px; height: 80px">마이크</div>
-      <div class="part" style="left: 700px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 724px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 762px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 762px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 754px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 706px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 736px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 739px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="gv" style="left: 60px; top: 1100px; width: 810px; height: 28px"></div>
-      <div class="gv" style="left: 842px; top: 1100px; width: 28px; height: 52px"></div>
-      <div class="st" style="left: 66px; top: 1101px; width: 798px; height: 26px"></div>
+      <div class="ico" style="left: 48px; top: 410px; width: 112px; height: 80px">킥</div>
+      <div class="part" style="left: 48px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 80px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 118px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 118px; top: 650px; width: 22px; height: 340px"></div>
+      <div class="gtick" style="left: 110px; top: 647px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 114px; top: 726px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 62px; top: 636px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 92px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 95px; top: 1040px; width: 18px; height: 62px"></div>
+      <div class="ico" style="left: 176px; top: 410px; width: 112px; height: 80px">스네어</div>
+      <div class="part" style="left: 176px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 208px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 246px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 246px; top: 680px; width: 22px; height: 310px"></div>
+      <div class="gtick" style="left: 238px; top: 677px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 242px; top: 756px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 190px; top: 666px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 220px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 224px; top: 1040px; width: 16px; height: 62px"></div>
+      <div class="ico" style="left: 304px; top: 410px; width: 112px; height: 80px">탐</div>
+      <div class="part" style="left: 304px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 336px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 374px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 374px; top: 710px; width: 22px; height: 280px"></div>
+      <div class="gtick" style="left: 366px; top: 707px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 370px; top: 786px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 318px; top: 696px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 348px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 353px; top: 1040px; width: 14px; height: 62px"></div>
+      <div class="ico" style="left: 432px; top: 410px; width: 112px; height: 80px">베이스</div>
+      <div class="part" style="left: 432px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 464px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 502px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 502px; top: 670px; width: 22px; height: 320px"></div>
+      <div class="gtick" style="left: 494px; top: 667px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 498px; top: 746px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 446px; top: 656px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 476px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 480px; top: 1040px; width: 17px; height: 62px"></div>
+      <div class="ico" style="left: 560px; top: 410px; width: 112px; height: 80px">기타1</div>
+      <div class="part" style="left: 560px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 592px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 630px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 630px; top: 700px; width: 22px; height: 290px"></div>
+      <div class="gtick" style="left: 622px; top: 697px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 626px; top: 776px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 574px; top: 686px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 604px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 609px; top: 1040px; width: 15px; height: 62px"></div>
+      <div class="ico" style="left: 688px; top: 410px; width: 112px; height: 80px">기타2</div>
+      <div class="part" style="left: 688px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 720px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 758px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 758px; top: 730px; width: 22px; height: 260px"></div>
+      <div class="gtick" style="left: 750px; top: 727px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 754px; top: 806px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 702px; top: 716px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 732px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 738px; top: 1040px; width: 13px; height: 62px"></div>
+      <div class="ico on" style="left: 816px; top: 410px; width: 112px; height: 80px">마이크</div>
+      <div class="part" style="left: 816px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 848px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 886px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 886px; top: 650px; width: 22px; height: 340px"></div>
+      <div class="gtick" style="left: 878px; top: 647px; width: 38px; height: 0px"></div>
+      <div class="cap" style="left: 830px; top: 636px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 860px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 863px; top: 1040px; width: 18px; height: 62px"></div>
+      <div class="gv" style="left: 60px; top: 1100px; width: 890px; height: 28px"></div>
+      <div class="gv" style="left: 922px; top: 1100px; width: 28px; height: 52px"></div>
+      <div class="st" style="left: 66px; top: 1101px; width: 878px; height: 26px"></div>
       <div class="part" style="left: 760px; top: 1150px; width: 190px; height: 128px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
-      <div class="tag" style="left: 54px; top: 1156px; width: 300px; height: 60px">반주 6채널</div>
-      <div class="ring7" style="left: 38px; top: 400px; width: 646px; height: 100px"></div>
+      <div class="tag" style="left: 54px; top: 1156px; width: 220px; height: 60px">반주 6채널</div>
+      <div class="ring7" style="left: 38px; top: 400px; width: 760px; height: 100px"></div>
       <div class="sub"><span>드럼·베이스·기타</span><span>반주 채널이 <mark>여섯 개</mark></span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>B 콘솔</dd>
       <dt>나레이션</dt><dd>그런데 드럼, 베이스, 기타까지 반주 채널은 여섯 개인데, 손은 두 개뿐이에요.</dd>
-      <dt>움직임</dt><dd>0.0 제목 라벨 점이 빨강. <b>부품</b>: 악기 그림 여섯이 왼쪽부터 차례로 통 튄다(칸마다 0.15초). 노란 테두리가 악기 그림 줄을 감싼다. 딱지 「반주 6채널」</dd>
-      <dt>소리</dt><dd>나레이션</dd>
+      <dt>움직임</dt><dd><b>넘어가기(0.0~0.6)</b>: 노란 테두리가 앉아 있던 방송실 콘솔이 그 자리에서 커져 판을 채운다. 작은 손잡이 일곱이 채널 칸 일곱(폭 112, 판 폭을 다 쓴다)이 되고, 무대는 위로 밀려 흐려지며 빠진다. 무대의 악기 그림은 칸 위 이름표(킥·스네어·탐·베이스·기타1·기타2·마이크)로 내려앉는다. 점선 눈금(가고 싶은 높이)은 A의 점선 음표에서 이어진다. 0.6 제목 라벨 점이 빨강. <b>부품</b>: 이름표 여섯이 왼쪽부터 차례로 통 튄다(칸마다 0.15초). 노란 테두리가 이름표 줄을 감싼다. 딱지 「반주 6채널」</dd>
+      <dt>소리</dt><dd>효과음 휙(0.0, 다가가기)</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 첫 카드(드럼·베이스·기타 여섯 채널)</dd>
     </dl>
   </section>
@@ -483,87 +398,88 @@ img.mue { object-fit: contain; }
       <div class="t-label problem">DCA · 반주 한 번에 줄이기</div>
       <div class="t-q">반주만 <mark>한 번에</mark> 줄이려면요?</div>
       <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px;padding: 0"></div>
-      <div class="ico" style="left: 48px; top: 410px; width: 96px; height: 80px">킥</div>
-      <div class="part" style="left: 48px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 72px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 110px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 110px; top: 730px; width: 22px; height: 260px"></div>
-      <div class="gtick" style="left: 102px; top: 727px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 106px; top: 726px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 54px; top: 716px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 84px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 90px; top: 1040px; width: 13px; height: 62px"></div>
-      <div class="ico" style="left: 154px; top: 410px; width: 96px; height: 80px">스네어</div>
-      <div class="part" style="left: 154px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 178px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 216px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 216px; top: 680px; width: 22px; height: 310px"></div>
-      <div class="gtick" style="left: 208px; top: 677px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 212px; top: 756px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 160px; top: 666px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 190px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 194px; top: 1040px; width: 16px; height: 62px"></div>
-      <div class="ico" style="left: 260px; top: 410px; width: 96px; height: 80px">탐</div>
-      <div class="part" style="left: 260px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 284px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 322px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 322px; top: 710px; width: 22px; height: 280px"></div>
-      <div class="gtick" style="left: 314px; top: 707px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 318px; top: 786px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 266px; top: 696px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 296px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 301px; top: 1040px; width: 14px; height: 62px"></div>
-      <div class="ico" style="left: 366px; top: 410px; width: 96px; height: 80px">베이스</div>
-      <div class="part" style="left: 366px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 390px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 428px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 428px; top: 750px; width: 22px; height: 240px"></div>
-      <div class="gtick" style="left: 420px; top: 747px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 424px; top: 746px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 372px; top: 736px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 402px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 408px; top: 1040px; width: 12px; height: 62px"></div>
-      <div class="ico" style="left: 472px; top: 410px; width: 96px; height: 80px">기타1</div>
-      <div class="part" style="left: 472px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 496px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 534px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 534px; top: 700px; width: 22px; height: 290px"></div>
-      <div class="gtick" style="left: 526px; top: 697px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 530px; top: 776px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 478px; top: 686px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 508px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 513px; top: 1040px; width: 15px; height: 62px"></div>
-      <div class="ico" style="left: 578px; top: 410px; width: 96px; height: 80px">기타2</div>
-      <div class="part" style="left: 578px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 602px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 640px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 640px; top: 730px; width: 22px; height: 260px"></div>
-      <div class="gtick" style="left: 632px; top: 727px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 636px; top: 806px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 584px; top: 716px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 614px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 620px; top: 1040px; width: 13px; height: 62px"></div>
-      <div class="ico on" style="left: 700px; top: 410px; width: 96px; height: 80px">마이크</div>
-      <div class="part" style="left: 700px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 724px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 762px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 762px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 754px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 706px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 736px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 739px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="gv" style="left: 60px; top: 1100px; width: 810px; height: 28px"></div>
-      <div class="gv" style="left: 842px; top: 1100px; width: 28px; height: 52px"></div>
-      <div class="st" style="left: 66px; top: 1102px; width: 798px; height: 24px"></div>
+      <div class="ico" style="left: 48px; top: 410px; width: 112px; height: 80px">킥</div>
+      <div class="part" style="left: 48px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 80px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 118px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 118px; top: 730px; width: 22px; height: 260px"></div>
+      <div class="gtick" style="left: 110px; top: 727px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 114px; top: 726px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 62px; top: 716px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 92px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 98px; top: 1040px; width: 13px; height: 62px"></div>
+      <div class="ico" style="left: 176px; top: 410px; width: 112px; height: 80px">스네어</div>
+      <div class="part" style="left: 176px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 208px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 246px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 246px; top: 680px; width: 22px; height: 310px"></div>
+      <div class="gtick" style="left: 238px; top: 677px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 242px; top: 756px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 190px; top: 666px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 220px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 224px; top: 1040px; width: 16px; height: 62px"></div>
+      <div class="ico" style="left: 304px; top: 410px; width: 112px; height: 80px">탐</div>
+      <div class="part" style="left: 304px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 336px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 374px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 374px; top: 710px; width: 22px; height: 280px"></div>
+      <div class="gtick" style="left: 366px; top: 707px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 370px; top: 786px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 318px; top: 696px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 348px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 353px; top: 1040px; width: 14px; height: 62px"></div>
+      <div class="ico" style="left: 432px; top: 410px; width: 112px; height: 80px">베이스</div>
+      <div class="part" style="left: 432px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 464px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 502px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 502px; top: 750px; width: 22px; height: 240px"></div>
+      <div class="gtick" style="left: 494px; top: 747px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 498px; top: 746px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 446px; top: 736px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 476px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 482px; top: 1040px; width: 12px; height: 62px"></div>
+      <div class="ico" style="left: 560px; top: 410px; width: 112px; height: 80px">기타1</div>
+      <div class="part" style="left: 560px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 592px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 630px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 630px; top: 700px; width: 22px; height: 290px"></div>
+      <div class="gtick" style="left: 622px; top: 697px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 626px; top: 776px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 574px; top: 686px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 604px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 609px; top: 1040px; width: 15px; height: 62px"></div>
+      <div class="ico" style="left: 688px; top: 410px; width: 112px; height: 80px">기타2</div>
+      <div class="part" style="left: 688px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 720px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 758px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 758px; top: 730px; width: 22px; height: 260px"></div>
+      <div class="gtick" style="left: 750px; top: 727px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 754px; top: 806px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 702px; top: 716px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 732px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 738px; top: 1040px; width: 13px; height: 62px"></div>
+      <div class="ico on" style="left: 816px; top: 410px; width: 112px; height: 80px">마이크</div>
+      <div class="part" style="left: 816px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 848px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 886px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 886px; top: 650px; width: 22px; height: 340px"></div>
+      <div class="gtick" style="left: 878px; top: 647px; width: 38px; height: 0px"></div>
+      <div class="cap" style="left: 830px; top: 636px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 860px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 863px; top: 1040px; width: 18px; height: 62px"></div>
+      <div class="gv" style="left: 60px; top: 1100px; width: 890px; height: 28px"></div>
+      <div class="gv" style="left: 922px; top: 1100px; width: 28px; height: 52px"></div>
+      <div class="st" style="left: 66px; top: 1102px; width: 878px; height: 24px"></div>
       <div class="part" style="left: 760px; top: 1150px; width: 190px; height: 128px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
-      <div class="hand" style="left: 88px; top: 698px; width: 64px; height: 64px">손</div>
-      <div class="hand" style="left: 406px; top: 718px; width: 64px; height: 64px">손</div>
-      <div class="tag" style="left: 54px; top: 1156px; width: 300px; height: 60px">손은 두 개</div>
+      <div class="hand" style="left: 96px; top: 698px; width: 64px; height: 64px">손</div>
+      <div class="hand" style="left: 480px; top: 718px; width: 64px; height: 64px">손</div>
+      <div class="tag" style="left: 54px; top: 1156px; width: 220px; height: 60px">손은 두 개</div>
       <div class="sub"><span>그런데 손은</span><span><mark>두 개</mark>뿐이에요</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>B 콘솔</dd>
       <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
-      <dt>움직임</dt><dd><b>부품</b>: 손 둘이 아래에서 올라와 킥과 베이스의 손잡이를 잡는다(손잡이가 눌리고 그림자가 짧아진다). 두 손잡이가 점선 눈금까지 내려가고(0.6초), 그 두 칸의 미터와 아래 홈의 알갱이가 같이 줄어든다. 두 칸의 점선 눈금에 노란 체크</dd>
+      <dt>움직임</dt><dd><b>부품</b>: 손 둘이 아래에서 올라와 킥과 베이스의 손잡이를 잡는다(눌림, 그림자 짧아짐). 두 손잡이가 점선 눈금까지 내려가고(0.6초), 두 칸의 미터와 아래 홈의 알갱이가 같이 준다. 두 칸의 점선 눈금에 노란 체크</dd>
       <dt>소리</dt><dd>효과음 딸깍(2.2, 손이 손잡이를 잡는다)</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 첫 카드(손은 두 개뿐이다)</dd>
     </dl>
@@ -574,88 +490,89 @@ img.mue { object-fit: contain; }
       <div class="t-label problem">DCA · 반주 한 번에 줄이기</div>
       <div class="t-q">반주만 <mark>한 번에</mark> 줄이려면요?</div>
       <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px;padding: 0"></div>
-      <div class="ico" style="left: 48px; top: 410px; width: 96px; height: 80px">킥</div>
-      <div class="part" style="left: 48px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 72px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 110px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 110px; top: 730px; width: 22px; height: 260px"></div>
-      <div class="gtick" style="left: 102px; top: 727px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 106px; top: 726px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 54px; top: 716px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 84px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 90px; top: 1040px; width: 13px; height: 62px"></div>
-      <div class="ico" style="left: 154px; top: 410px; width: 96px; height: 80px">스네어</div>
-      <div class="part" style="left: 154px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 178px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 216px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr red" style="left: 216px; top: 680px; width: 22px; height: 310px"></div>
-      <div class="gtick" style="left: 208px; top: 677px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 212px; top: 756px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 160px; top: 666px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 190px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 194px; top: 1040px; width: 16px; height: 62px"></div>
-      <div class="ico" style="left: 260px; top: 410px; width: 96px; height: 80px">탐</div>
-      <div class="part" style="left: 260px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 284px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 322px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr red" style="left: 322px; top: 710px; width: 22px; height: 280px"></div>
-      <div class="gtick" style="left: 314px; top: 707px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 318px; top: 786px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 266px; top: 696px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 296px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 301px; top: 1040px; width: 14px; height: 62px"></div>
-      <div class="ico" style="left: 366px; top: 410px; width: 96px; height: 80px">베이스</div>
-      <div class="part" style="left: 366px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 390px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 428px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 428px; top: 750px; width: 22px; height: 240px"></div>
-      <div class="gtick" style="left: 420px; top: 747px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 424px; top: 746px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 372px; top: 736px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 402px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 408px; top: 1040px; width: 12px; height: 62px"></div>
-      <div class="ico" style="left: 472px; top: 410px; width: 96px; height: 80px">기타1</div>
-      <div class="part" style="left: 472px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 496px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 534px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr red" style="left: 534px; top: 700px; width: 22px; height: 290px"></div>
-      <div class="gtick" style="left: 526px; top: 697px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 530px; top: 776px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 478px; top: 686px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 508px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 513px; top: 1040px; width: 15px; height: 62px"></div>
-      <div class="ico" style="left: 578px; top: 410px; width: 96px; height: 80px">기타2</div>
-      <div class="part" style="left: 578px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 602px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 640px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr red" style="left: 640px; top: 730px; width: 22px; height: 260px"></div>
-      <div class="gtick" style="left: 632px; top: 727px; width: 38px; height: 0px"></div>
-      <div class="ghost" style="left: 636px; top: 806px; width: 30px; height: 8px"></div>
-      <div class="cap" style="left: 584px; top: 716px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 614px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 620px; top: 1040px; width: 13px; height: 62px"></div>
-      <div class="ico on" style="left: 700px; top: 410px; width: 96px; height: 80px">마이크</div>
-      <div class="part" style="left: 700px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 724px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 762px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 762px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 754px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 706px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 736px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 739px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="gv" style="left: 60px; top: 1100px; width: 810px; height: 28px"></div>
-      <div class="gv" style="left: 842px; top: 1100px; width: 28px; height: 52px"></div>
-      <div class="st" style="left: 66px; top: 1102px; width: 798px; height: 24px"></div>
+      <div class="ico" style="left: 48px; top: 410px; width: 112px; height: 80px">킥</div>
+      <div class="part" style="left: 48px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 80px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 118px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 118px; top: 730px; width: 22px; height: 260px"></div>
+      <div class="gtick" style="left: 110px; top: 727px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 114px; top: 726px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 62px; top: 716px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 92px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 98px; top: 1040px; width: 13px; height: 62px"></div>
+      <div class="ico" style="left: 176px; top: 410px; width: 112px; height: 80px">스네어</div>
+      <div class="part" style="left: 176px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 208px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 246px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr red" style="left: 246px; top: 680px; width: 22px; height: 310px"></div>
+      <div class="gtick" style="left: 238px; top: 677px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 242px; top: 756px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 190px; top: 666px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 220px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 224px; top: 1040px; width: 16px; height: 62px"></div>
+      <div class="ico" style="left: 304px; top: 410px; width: 112px; height: 80px">탐</div>
+      <div class="part" style="left: 304px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 336px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 374px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr red" style="left: 374px; top: 710px; width: 22px; height: 280px"></div>
+      <div class="gtick" style="left: 366px; top: 707px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 370px; top: 786px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 318px; top: 696px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 348px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 353px; top: 1040px; width: 14px; height: 62px"></div>
+      <div class="ico" style="left: 432px; top: 410px; width: 112px; height: 80px">베이스</div>
+      <div class="part" style="left: 432px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 464px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 502px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 502px; top: 750px; width: 22px; height: 240px"></div>
+      <div class="gtick" style="left: 494px; top: 747px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 498px; top: 746px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 446px; top: 736px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 476px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 482px; top: 1040px; width: 12px; height: 62px"></div>
+      <div class="ico" style="left: 560px; top: 410px; width: 112px; height: 80px">기타1</div>
+      <div class="part" style="left: 560px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 592px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 630px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr red" style="left: 630px; top: 700px; width: 22px; height: 290px"></div>
+      <div class="gtick" style="left: 622px; top: 697px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 626px; top: 776px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 574px; top: 686px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 604px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 609px; top: 1040px; width: 15px; height: 62px"></div>
+      <div class="ico" style="left: 688px; top: 410px; width: 112px; height: 80px">기타2</div>
+      <div class="part" style="left: 688px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 720px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 758px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr red" style="left: 758px; top: 730px; width: 22px; height: 260px"></div>
+      <div class="gtick" style="left: 750px; top: 727px; width: 38px; height: 0px"></div>
+      <div class="ghost" style="left: 754px; top: 806px; width: 30px; height: 8px"></div>
+      <div class="cap" style="left: 702px; top: 716px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 732px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 738px; top: 1040px; width: 13px; height: 62px"></div>
+      <div class="ico on" style="left: 816px; top: 410px; width: 112px; height: 80px">마이크</div>
+      <div class="part" style="left: 816px; top: 508px; width: 112px; height: 532px"></div>
+      <div class="groove" style="left: 848px; top: 590px; width: 12px; height: 400px"></div>
+      <div class="trk" style="left: 886px; top: 590px; width: 22px; height: 400px"></div>
+      <div class="mtr" style="left: 886px; top: 650px; width: 22px; height: 340px"></div>
+      <div class="gtick" style="left: 878px; top: 647px; width: 38px; height: 0px"></div>
+      <div class="cap" style="left: 830px; top: 636px; width: 48px; height: 28px"></div>
+      <div class="gv" style="left: 860px; top: 1040px; width: 24px; height: 62px"></div>
+      <div class="st v" style="left: 863px; top: 1040px; width: 18px; height: 62px"></div>
+      <div class="gv" style="left: 60px; top: 1100px; width: 890px; height: 28px"></div>
+      <div class="gv" style="left: 922px; top: 1100px; width: 28px; height: 52px"></div>
+      <div class="st" style="left: 66px; top: 1102px; width: 878px; height: 24px"></div>
       <div class="part" style="left: 760px; top: 1150px; width: 190px; height: 128px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
-      <div class="hand" style="left: 88px; top: 698px; width: 64px; height: 64px">손</div>
-      <div class="hand" style="left: 406px; top: 718px; width: 64px; height: 64px">손</div>
-      <div class="tag red" style="left: 54px; top: 1156px; width: 300px; height: 60px">넷은 그대로</div>
-      <div class="tag" style="left: 54px; top: 1224px; width: 360px; height: 60px">손이 모자라요</div>
+      <div class="hand" style="left: 96px; top: 698px; width: 64px; height: 64px">손</div>
+      <div class="hand" style="left: 480px; top: 718px; width: 64px; height: 64px">손</div>
+      <div class="tag red" style="left: 54px; top: 1156px; width: 220px; height: 60px">넷은 그대로</div>
+      <div class="tag" style="left: 54px; top: 1224px; width: 250px; height: 60px">손이 모자라요</div>
       <div class="sub"><span>그런데 손은</span><span><mark>두 개</mark>뿐이에요</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>B 콘솔</dd>
       <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
-      <dt>움직임</dt><dd><b>부품</b>: 나머지 네 칸(스네어, 탐, 기타1, 기타2)의 미터가 빨갛게 깜빡이고 점선 눈금은 빈 채로 남는다. 손 둘은 손잡이를 쥔 채 좌우로 조금 떨린다(더 잡을 손이 없다). 딱지 「넷은 그대로」(빨강), 「손이 모자라요」</dd>
+      <dt>움직임</dt><dd><b>부품</b>: 나머지 넷(스네어, 탐, 기타1, 기타2)의 미터가 빨갛게 깜빡이고 점선 눈금은 빈 채로 남는다. 손 둘은 손잡이를 쥔 채 좌우로 조금 떨린다(더 잡을 손이 없다). 딱지 「넷은 그대로」(빨강), 「손이 모자라요」</dd>
       <dt>소리</dt><dd>나레이션</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 첫 카드</dd>
     </dl>
@@ -739,13 +656,14 @@ img.mue { object-fit: contain; }
       <div class="cap y" style="left: 861px; top: 636px; width: 60px; height: 28px"></div>
       <div class="read" style="left: 842px; top: 996px; width: 98px; height: 40px">0 dB</div>
       <div class="ring7" style="left: 826px; top: 400px; width: 130px; height: 650px"></div>
-      <div class="tag" style="left: 54px; top: 1156px; width: 200px; height: 60px">DCA</div>
+      <div class="tag" style="left: 54px; top: 1156px; width: 130px; height: 60px">DCA</div>
       <div class="sub"><span>이럴 때 쓰는 것이</span><span><mark>DCA</mark>예요</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>B 콘솔</dd>
       <dt>나레이션</dt><dd>이럴 때 쓰는 것이 디씨에이예요. 디씨에이는 묶어 둔 채널들의 페이더를 한 손으로 같이 움직이는 페이더예요.</dd>
-      <dt>움직임</dt><dd>0.0 먹색 쓸기. 손 둘이 빠지고 두 손잡이가 처음 자리로 돌아간다(점선 눈금은 걷힌다). <b>부품</b>: 마이크 칸 오른쪽, 메인 버스 위에서 <b>DCA 칸</b>이 솟아오른다(0.3초, 그림자가 생긴다). 노란 손잡이가 0 dB에 있고 아래 표시 「0 dB」. 노란 테두리가 DCA 칸에 앉는다. 딱지 「DCA」</dd>
-      <dt>소리</dt><dd>효과음 휙(0.0, 먹색 쓸기)</dd>
+      <dt>움직임</dt><dd><b>부품</b>: 손 둘이 빠지고 두 손잡이가 처음 자리로 돌아간다(점선 눈금은 걷힌다). 채널 칸 일곱이 왼쪽으로 좁혀 모이고(폭 112 → 96, 0.4초), 비는 오른쪽 자리에서 <b>DCA 칸</b>이 솟아오른다(0.3초, 그림자가 생긴다). 노란 손잡이가 0 dB, 아래 표시 「0 dB」. 노란 테두리가 DCA 칸에 앉는다. 딱지 「DCA」</dd>
+      <dt>소리</dt><dd>나레이션</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 「DCA: 페이더만 같이 움직인다」</dd>
     </dl>
   </section>
@@ -835,13 +753,14 @@ img.mue { object-fit: contain; }
       <div class="read" style="left: 842px; top: 996px; width: 98px; height: 40px">0 dB</div>
       <div class="ctl" style="left: 70px; top: 500px; width: 786px; height: 0px"></div>
       <div class="ctl v" style="left: 888px; top: 500px; width: 0px; height: 10px"></div>
-      <div class="tag" style="left: 54px; top: 1156px; width: 330px; height: 60px">반주 6채널을 묶음</div>
-      <div class="tag" style="left: 420px; top: 1224px; width: 300px; height: 60px">목소리는 안 묶음</div>
+      <div class="tag" style="left: 54px; top: 1156px; width: 420px; height: 60px">반주 6채널을 묶음</div>
+      <div class="tag" style="left: 54px; top: 1224px; width: 380px; height: 60px">목소리는 안 묶음</div>
       <div class="sub"><span><mark>묶어 둔</mark> 채널들의</span><span>페이더를 한 손으로</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>B 콘솔</dd>
       <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
-      <dt>움직임</dt><dd><b>부품</b>: DCA 칸 위에서 노란 점선(조종선)이 왼쪽으로 그려 나가며(0.8초) 악기 칸마다 내려앉고, 닿는 칸마다 「DCA 1」 노란 딱지가 톡 붙는다(기타2 → 킥 차례). 마이크 칸 위는 조종선이 지나가기만 하고 딱지가 붙지 않는다. 딱지 「반주 6채널을 묶음」, 「목소리는 안 묶음」</dd>
+      <dt>움직임</dt><dd><b>부품</b>: DCA 칸 위에서 노란 점선(조종선)이 왼쪽으로 그려 나가며(0.8초) 악기 칸마다 내려앉고, 닿는 칸마다 「DCA 1」 노란 딱지가 톡 붙는다(기타2 → 킥 차례). 마이크 칸 위는 지나가기만 하고 딱지가 붙지 않는다. 딱지 「반주 6채널을 묶음」, 「목소리는 안 묶음」</dd>
       <dt>소리</dt><dd>효과음 톡(3.0, 첫 「DCA 1」 딱지)</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 용어 「DCA」(묶인 채널의 페이더를 한 손으로 같이 움직이는 페이더)</dd>
     </dl>
@@ -939,12 +858,13 @@ img.mue { object-fit: contain; }
       <div class="pulse" style="left: 512px; top: 489px; width: 22px; height: 22px"></div>
       <div class="pulse" style="left: 618px; top: 489px; width: 22px; height: 22px"></div>
       <div class="hand" style="left: 896px; top: 638px; width: 64px; height: 64px">손</div>
-      <div class="tag" style="left: 54px; top: 1156px; width: 360px; height: 60px">한 손으로 같이</div>
+      <div class="tag" style="left: 54px; top: 1156px; width: 280px; height: 60px">한 손으로 같이</div>
       <div class="sub"><span>한 손으로 <mark>같이</mark></span><span>움직이는 페이더</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>B 콘솔</dd>
       <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
-      <dt>움직임</dt><dd><b>부품</b>: 손 하나가 DCA 손잡이를 잡아 조금 내렸다 올린다(2 dB만큼, 두 번). 그때마다 노란 점(조종) 여섯이 조종선을 따라 악기 칸으로 달려가고, 여섯 미터가 한꺼번에 조금 내려갔다 올라온다. 마이크 칸 미터는 그대로다. 딱지 「한 손으로 같이」</dd>
+      <dt>움직임</dt><dd><b>부품</b>: 손 하나가 DCA 손잡이를 잡아 조금 내렸다 올린다(2 dB만큼, 두 번). 그때마다 노란 점 여섯이 조종선을 따라 악기 칸으로 달려가고, 여섯 미터가 한꺼번에 조금 내려갔다 올라온다. 마이크 칸 미터는 그대로다. 딱지 「한 손으로 같이」</dd>
       <dt>소리</dt><dd>나레이션</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 용어 「DCA」</dd>
     </dl>
@@ -1047,8 +967,9 @@ img.mue { object-fit: contain; }
       <div class="sub"><span><mark>DCA</mark>를</span><span><mark>−8 dB</mark> 내리면</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>B 콘솔</dd>
       <dt>나레이션</dt><dd>디씨에이를 팔 데시벨 내리면, 묶인 채널이 모두 팔 데시벨씩 내려가요. 그래서 채널 사이의 균형은 그대로예요.</dd>
-      <dt>움직임</dt><dd><b>부품</b>: 손이 DCA 손잡이를 잡고(눌림, 그림자 짧아짐) 0 dB에서 −8 dB 자리까지 내린다(80px, 0.8초, 0.8초에 시작). 아래 표시가 「0 dB」 → 「−8 dB」. 손잡이가 내려가는 동안 노란 점 여섯이 조종선을 따라 흐르고, 여섯 미터와 아래 홈의 알갱이가 같은 시각에 같이 줄어든다. 채널 손잡이 여섯은 제자리다(「확인할 것」 2번). 마이크 칸은 그대로</dd>
+      <dt>움직임</dt><dd><b>부품</b>: 손이 DCA 손잡이를 잡고(눌림) 0 dB에서 −8 dB 자리까지 내린다(80px, 0.8초, 0.8초에 시작). 아래 표시 「0 dB」 → 「−8 dB」. 내려가는 동안 노란 점 여섯이 조종선을 흐르고, 여섯 미터와 아래 홈의 알갱이가 같은 시각에 같이 준다. 채널 손잡이 여섯은 제자리다(「확인할 것」 2번). 마이크 칸은 그대로</dd>
       <dt>소리</dt><dd>효과음 딸깍(0.8, DCA 손잡이)</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 「DCA: 페이더만 같이 움직인다」(DCA를 −8 dB로 내리면)</dd>
     </dl>
@@ -1151,12 +1072,13 @@ img.mue { object-fit: contain; }
       <div class="" style="left: 454px; top: 670px; width: 6px; height: 80px;background: #ffbe1a; border-radius: 3px"></div>
       <div class="" style="left: 560px; top: 700px; width: 6px; height: 80px;background: #ffbe1a; border-radius: 3px"></div>
       <div class="" style="left: 666px; top: 730px; width: 6px; height: 80px;background: #ffbe1a; border-radius: 3px"></div>
-      <div class="tag" style="left: 54px; top: 1156px; width: 420px; height: 60px">모두 −8 dB씩</div>
+      <div class="tag" style="left: 54px; top: 1156px; width: 330px; height: 60px">모두 −8 dB씩</div>
       <div class="sub"><span>묶인 채널이 <mark>모두</mark></span><span>8 dB씩 내려가요</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>B 콘솔</dd>
       <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
-      <dt>움직임</dt><dd><b>부품</b>: 여섯 미터 아래에 「−8」 노란 딱지가 한꺼번에 톡 붙는다. 미터 오른쪽에 처음 높이(채널 손잡이 높이)에서 지금 미터 꼭대기까지 노란 화살표가 같은 길이로 그어진다(여섯 개가 모두 80px). 딱지 「모두 −8 dB씩」</dd>
+      <dt>움직임</dt><dd><b>부품</b>: 여섯 미터 아래에 「−8」 노란 딱지가 한꺼번에 톡 붙는다. 미터 오른쪽에 처음 높이(채널 손잡이 높이)에서 지금 꼭대기까지 노란 화살표가 같은 길이로 그어진다(여섯 개 모두 80px). 딱지 「모두 −8 dB씩」</dd>
       <dt>소리</dt><dd>나레이션</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 「DCA: 페이더만 같이 움직인다」(묶인 채널이 모두 8 dB씩 내려가고)</dd>
     </dl>
@@ -1167,94 +1089,50 @@ img.mue { object-fit: contain; }
       <div class="t-label">DCA · 반주 한 번에 줄이기</div>
       <div class="t-q">반주만 <mark>한 번에</mark> 줄이려면요?</div>
       <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px;padding: 0"></div>
-      <div class="ico" style="left: 48px; top: 410px; width: 96px; height: 80px">킥</div>
-      <div class="part" style="left: 48px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 56px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 72px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 110px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 110px; top: 730px; width: 22px; height: 260px"></div>
-      <div class="gtick" style="left: 102px; top: 727px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 54px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 84px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 90px; top: 1040px; width: 13px; height: 62px"></div>
-      <div class="ico" style="left: 154px; top: 410px; width: 96px; height: 80px">스네어</div>
-      <div class="part" style="left: 154px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 162px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 178px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 216px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 216px; top: 760px; width: 22px; height: 230px"></div>
-      <div class="gtick" style="left: 208px; top: 757px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 160px; top: 666px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 190px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 197px; top: 1040px; width: 11px; height: 62px"></div>
-      <div class="ico" style="left: 260px; top: 410px; width: 96px; height: 80px">탐</div>
-      <div class="part" style="left: 260px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 268px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 284px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 322px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 322px; top: 790px; width: 22px; height: 200px"></div>
-      <div class="gtick" style="left: 314px; top: 787px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 266px; top: 696px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 296px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 303px; top: 1040px; width: 10px; height: 62px"></div>
-      <div class="ico" style="left: 366px; top: 410px; width: 96px; height: 80px">베이스</div>
-      <div class="part" style="left: 366px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 374px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 390px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 428px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 428px; top: 750px; width: 22px; height: 240px"></div>
-      <div class="gtick" style="left: 420px; top: 747px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 372px; top: 656px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 402px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 408px; top: 1040px; width: 12px; height: 62px"></div>
-      <div class="ico" style="left: 472px; top: 410px; width: 96px; height: 80px">기타1</div>
-      <div class="part" style="left: 472px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 480px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 496px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 534px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 534px; top: 780px; width: 22px; height: 210px"></div>
-      <div class="gtick" style="left: 526px; top: 777px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 478px; top: 686px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 508px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 515px; top: 1040px; width: 10px; height: 62px"></div>
-      <div class="ico" style="left: 578px; top: 410px; width: 96px; height: 80px">기타2</div>
-      <div class="part" style="left: 578px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 586px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 602px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 640px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 640px; top: 810px; width: 22px; height: 180px"></div>
-      <div class="gtick" style="left: 632px; top: 807px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 584px; top: 716px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 614px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 622px; top: 1040px; width: 8px; height: 62px"></div>
-      <div class="ico on" style="left: 700px; top: 410px; width: 96px; height: 80px">마이크</div>
-      <div class="part" style="left: 700px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 724px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 762px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 762px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 754px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 706px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 736px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 739px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="gv" style="left: 60px; top: 1100px; width: 810px; height: 28px"></div>
-      <div class="gv" style="left: 842px; top: 1100px; width: 28px; height: 52px"></div>
-      <div class="st" style="left: 66px; top: 1104px; width: 798px; height: 20px"></div>
-      <div class="part" style="left: 760px; top: 1150px; width: 190px; height: 128px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
-      <div class="part dca" style="left: 836px; top: 508px; width: 110px; height: 532px"></div>
-      <div class="read" style="left: 842px; top: 516px; width: 98px; height: 44px;color: #fff">DCA 1</div>
-      <div class="groove" style="left: 885px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="cap y" style="left: 861px; top: 716px; width: 60px; height: 28px"></div>
-      <div class="read" style="left: 842px; top: 996px; width: 98px; height: 40px">−8 dB</div>
-      <div class="ctl" style="left: 70px; top: 500px; width: 786px; height: 0px"></div>
-      <div class="ctl v" style="left: 888px; top: 500px; width: 0px; height: 10px"></div>
-      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><polyline points="121,650 227,680 333,710 439,670 545,700 651,730" fill="none" stroke="#8a8a8a" stroke-width="7" stroke-dasharray="14 10"/></svg>
-      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><polyline points="121,730 227,760 333,790 439,750 545,780 651,810" fill="none" stroke="#ffbe1a" stroke-width="7"/></svg>
-      <div class="tag green" style="left: 54px; top: 1156px; width: 460px; height: 60px">모양 그대로 = 균형 그대로</div>
+      <div class="chip" style="left: 76px; top: 410px; width: 92px; height: 44px">DCA 1</div>
+      <div class="trk" style="left: 94px; top: 480px; width: 56px; height: 620px"></div>
+      <div class="mtr" style="left: 94px; top: 760px; width: 56px; height: 340px"></div>
+      <div class="gtick" style="left: 80px; top: 756px; width: 84px; height: 0px"></div>
+      <div class="mlabel" style="left: 70px; top: 1104px; width: 104px; height: 44px">킥</div>
+      <div class="chip" style="left: 200px; top: 410px; width: 92px; height: 44px">DCA 1</div>
+      <div class="trk" style="left: 218px; top: 480px; width: 56px; height: 620px"></div>
+      <div class="mtr" style="left: 218px; top: 835px; width: 56px; height: 265px"></div>
+      <div class="gtick" style="left: 204px; top: 831px; width: 84px; height: 0px"></div>
+      <div class="mlabel" style="left: 194px; top: 1104px; width: 104px; height: 44px">스네어</div>
+      <div class="chip" style="left: 324px; top: 410px; width: 92px; height: 44px">DCA 1</div>
+      <div class="trk" style="left: 342px; top: 480px; width: 56px; height: 620px"></div>
+      <div class="mtr" style="left: 342px; top: 910px; width: 56px; height: 190px"></div>
+      <div class="gtick" style="left: 328px; top: 906px; width: 84px; height: 0px"></div>
+      <div class="mlabel" style="left: 318px; top: 1104px; width: 104px; height: 44px">탐</div>
+      <div class="chip" style="left: 448px; top: 410px; width: 92px; height: 44px">DCA 1</div>
+      <div class="trk" style="left: 466px; top: 480px; width: 56px; height: 620px"></div>
+      <div class="mtr" style="left: 466px; top: 810px; width: 56px; height: 290px"></div>
+      <div class="gtick" style="left: 452px; top: 806px; width: 84px; height: 0px"></div>
+      <div class="mlabel" style="left: 442px; top: 1104px; width: 104px; height: 44px">베이스</div>
+      <div class="chip" style="left: 572px; top: 410px; width: 92px; height: 44px">DCA 1</div>
+      <div class="trk" style="left: 590px; top: 480px; width: 56px; height: 620px"></div>
+      <div class="mtr" style="left: 590px; top: 885px; width: 56px; height: 215px"></div>
+      <div class="gtick" style="left: 576px; top: 881px; width: 84px; height: 0px"></div>
+      <div class="mlabel" style="left: 566px; top: 1104px; width: 104px; height: 44px">기타1</div>
+      <div class="chip" style="left: 696px; top: 410px; width: 92px; height: 44px">DCA 1</div>
+      <div class="trk" style="left: 714px; top: 480px; width: 56px; height: 620px"></div>
+      <div class="mtr" style="left: 714px; top: 960px; width: 56px; height: 140px"></div>
+      <div class="gtick" style="left: 700px; top: 956px; width: 84px; height: 0px"></div>
+      <div class="mlabel" style="left: 690px; top: 1104px; width: 104px; height: 44px">기타2</div>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><polyline points="122,560 246,635 370,710 494,610 618,685 742,760" fill="none" stroke="#8a8a8a" stroke-width="8" stroke-dasharray="14 10"/></svg>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><polyline points="122,760 246,835 370,910 494,810 618,885 742,960" fill="none" stroke="#ffbe1a" stroke-width="8"/></svg>
+      <div class="part dca" style="left: 836px; top: 410px; width: 110px; height: 700px"></div>
+      <div class="read" style="left: 842px; top: 418px; width: 98px; height: 44px;color: #fff">DCA 1</div>
+      <div class="groove" style="left: 885px; top: 490px; width: 12px; height: 500px"></div>
+      <div class="cap y" style="left: 861px; top: 746px; width: 60px; height: 28px"></div>
+      <div class="read" style="left: 842px; top: 1052px; width: 98px; height: 44px">−8 dB</div>
+      <div class="tag green" style="left: 54px; top: 1156px; width: 520px; height: 60px">모양 그대로 = 균형 그대로</div>
       <div class="sub"><span>채널 사이의 <mark>균형</mark>은</span><span>그대로예요</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>C 높낮이 모양</dd>
       <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
-      <dt>움직임</dt><dd><b>부품</b>: 처음 여섯 미터 꼭대기를 잇는 회색 점선(높낮이 모양)이 켜진다. 그 점선을 본뜬 노란 선이 80px 아래로 미끄러져 내려와 지금 여섯 꼭대기에 꼭 맞게 포개진다(0.8초). 포개지는 순간 노란 선이 한 번 빛난다. 딱지 「모양 그대로 = 균형 그대로」</dd>
+      <dt>움직임</dt><dd><b>넘어가기(0.0~0.5)</b>: B의 여섯 미터가 그 자리에서 위아래로 길어지고 굵어지며 판을 채운다(눈금 1 dB = 10px → 25px). 채널 손잡이·홈·마이크 칸·버스·스피커는 흐려져 빠지고, 「DCA 1」 딱지는 미터 위에, DCA 칸은 오른쪽에 좁게 그대로 남는다. <b>부품</b>: 처음 여섯 꼭대기를 잇는 회색 점선(높낮이 모양)이 켜진다. 그것을 본뜬 노란 선이 200px 아래로 미끄러져 내려와 지금 꼭대기에 꼭 맞게 포개진다(0.8초). 포개지는 순간 노란 선이 한 번 빛난다. 딱지 「모양 그대로 = 균형 그대로」</dd>
       <dt>소리</dt><dd>나레이션</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 「DCA: 페이더만 같이 움직인다」(채널 사이 균형은 그대로다)</dd>
     </dl>
@@ -1265,100 +1143,57 @@ img.mue { object-fit: contain; }
       <div class="t-label">DCA · 반주 한 번에 줄이기</div>
       <div class="t-q">반주만 <mark>한 번에</mark> 줄이려면요?</div>
       <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px;padding: 0"></div>
-      <div class="ico" style="left: 48px; top: 410px; width: 96px; height: 80px">킥</div>
-      <div class="part" style="left: 48px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 56px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 72px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 110px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 110px; top: 730px; width: 22px; height: 260px"></div>
-      <div class="gtick" style="left: 102px; top: 727px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 54px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 84px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 90px; top: 1040px; width: 13px; height: 62px"></div>
-      <div class="ico" style="left: 154px; top: 410px; width: 96px; height: 80px">스네어</div>
-      <div class="part" style="left: 154px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 162px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 178px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 216px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 216px; top: 760px; width: 22px; height: 230px"></div>
-      <div class="gtick" style="left: 208px; top: 757px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 160px; top: 666px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 190px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 197px; top: 1040px; width: 11px; height: 62px"></div>
-      <div class="ico" style="left: 260px; top: 410px; width: 96px; height: 80px">탐</div>
-      <div class="part" style="left: 260px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 268px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 284px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 322px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 322px; top: 790px; width: 22px; height: 200px"></div>
-      <div class="gtick" style="left: 314px; top: 787px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 266px; top: 696px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 296px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 303px; top: 1040px; width: 10px; height: 62px"></div>
-      <div class="ico" style="left: 366px; top: 410px; width: 96px; height: 80px">베이스</div>
-      <div class="part" style="left: 366px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 374px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 390px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 428px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 428px; top: 750px; width: 22px; height: 240px"></div>
-      <div class="gtick" style="left: 420px; top: 747px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 372px; top: 656px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 402px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 408px; top: 1040px; width: 12px; height: 62px"></div>
-      <div class="ico" style="left: 472px; top: 410px; width: 96px; height: 80px">기타1</div>
-      <div class="part" style="left: 472px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 480px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 496px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 534px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 534px; top: 780px; width: 22px; height: 210px"></div>
-      <div class="gtick" style="left: 526px; top: 777px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 478px; top: 686px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 508px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 515px; top: 1040px; width: 10px; height: 62px"></div>
-      <div class="ico" style="left: 578px; top: 410px; width: 96px; height: 80px">기타2</div>
-      <div class="part" style="left: 578px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 586px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 602px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 640px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 640px; top: 810px; width: 22px; height: 180px"></div>
-      <div class="gtick" style="left: 632px; top: 807px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 584px; top: 716px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 614px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 622px; top: 1040px; width: 8px; height: 62px"></div>
-      <div class="ico on" style="left: 700px; top: 410px; width: 96px; height: 80px">마이크</div>
-      <div class="part" style="left: 700px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 724px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 762px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 762px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 754px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 706px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 736px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 739px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="gv" style="left: 60px; top: 1100px; width: 810px; height: 28px"></div>
-      <div class="gv" style="left: 842px; top: 1100px; width: 28px; height: 52px"></div>
-      <div class="st" style="left: 66px; top: 1104px; width: 798px; height: 20px"></div>
-      <div class="part" style="left: 760px; top: 1150px; width: 190px; height: 128px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
-      <div class="part dca" style="left: 836px; top: 508px; width: 110px; height: 532px"></div>
-      <div class="read" style="left: 842px; top: 516px; width: 98px; height: 44px;color: #fff">DCA 1</div>
-      <div class="groove" style="left: 885px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="cap y" style="left: 861px; top: 716px; width: 60px; height: 28px"></div>
-      <div class="read" style="left: 842px; top: 996px; width: 98px; height: 40px">−8 dB</div>
-      <div class="ctl" style="left: 70px; top: 500px; width: 786px; height: 0px"></div>
-      <div class="ctl v" style="left: 888px; top: 500px; width: 0px; height: 10px"></div>
-      <div class="pulse" style="left: 88px; top: 489px; width: 22px; height: 22px"></div>
-      <div class="pulse" style="left: 194px; top: 489px; width: 22px; height: 22px"></div>
-      <div class="pulse" style="left: 300px; top: 489px; width: 22px; height: 22px"></div>
-      <div class="pulse" style="left: 406px; top: 489px; width: 22px; height: 22px"></div>
-      <div class="pulse" style="left: 512px; top: 489px; width: 22px; height: 22px"></div>
-      <div class="pulse" style="left: 618px; top: 489px; width: 22px; height: 22px"></div>
-      <div class="ringc" style="left: 775px; top: 1135px; width: 160px; height: 160px"></div>
+      <div class="chip" style="left: 76px; top: 410px; width: 92px; height: 44px">DCA 1</div>
+      <div class="trk" style="left: 94px; top: 480px; width: 56px; height: 620px"></div>
+      <div class="mtr" style="left: 94px; top: 760px; width: 56px; height: 340px"></div>
+      <div class="gtick" style="left: 80px; top: 756px; width: 84px; height: 0px"></div>
+      <div class="mlabel" style="left: 70px; top: 1104px; width: 104px; height: 44px">킥</div>
+      <div class="chip" style="left: 200px; top: 410px; width: 92px; height: 44px">DCA 1</div>
+      <div class="trk" style="left: 218px; top: 480px; width: 56px; height: 620px"></div>
+      <div class="mtr" style="left: 218px; top: 835px; width: 56px; height: 265px"></div>
+      <div class="gtick" style="left: 204px; top: 831px; width: 84px; height: 0px"></div>
+      <div class="mlabel" style="left: 194px; top: 1104px; width: 104px; height: 44px">스네어</div>
+      <div class="chip" style="left: 324px; top: 410px; width: 92px; height: 44px">DCA 1</div>
+      <div class="trk" style="left: 342px; top: 480px; width: 56px; height: 620px"></div>
+      <div class="mtr" style="left: 342px; top: 910px; width: 56px; height: 190px"></div>
+      <div class="gtick" style="left: 328px; top: 906px; width: 84px; height: 0px"></div>
+      <div class="mlabel" style="left: 318px; top: 1104px; width: 104px; height: 44px">탐</div>
+      <div class="chip" style="left: 448px; top: 410px; width: 92px; height: 44px">DCA 1</div>
+      <div class="trk" style="left: 466px; top: 480px; width: 56px; height: 620px"></div>
+      <div class="mtr" style="left: 466px; top: 810px; width: 56px; height: 290px"></div>
+      <div class="gtick" style="left: 452px; top: 806px; width: 84px; height: 0px"></div>
+      <div class="mlabel" style="left: 442px; top: 1104px; width: 104px; height: 44px">베이스</div>
+      <div class="chip" style="left: 572px; top: 410px; width: 92px; height: 44px">DCA 1</div>
+      <div class="trk" style="left: 590px; top: 480px; width: 56px; height: 620px"></div>
+      <div class="mtr" style="left: 590px; top: 885px; width: 56px; height: 215px"></div>
+      <div class="gtick" style="left: 576px; top: 881px; width: 84px; height: 0px"></div>
+      <div class="mlabel" style="left: 566px; top: 1104px; width: 104px; height: 44px">기타1</div>
+      <div class="chip" style="left: 696px; top: 410px; width: 92px; height: 44px">DCA 1</div>
+      <div class="trk" style="left: 714px; top: 480px; width: 56px; height: 620px"></div>
+      <div class="mtr" style="left: 714px; top: 960px; width: 56px; height: 140px"></div>
+      <div class="gtick" style="left: 700px; top: 956px; width: 84px; height: 0px"></div>
+      <div class="mlabel" style="left: 690px; top: 1104px; width: 104px; height: 44px">기타2</div>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><polyline points="122,760 246,835 370,910 494,810 618,885 742,960" fill="none" stroke="#ffbe1a" stroke-width="8"/></svg>
+      <div class="part dca" style="left: 836px; top: 410px; width: 110px; height: 700px"></div>
+      <div class="read" style="left: 842px; top: 418px; width: 98px; height: 44px;color: #fff">DCA 1</div>
+      <div class="groove" style="left: 885px; top: 490px; width: 12px; height: 500px"></div>
+      <div class="cap y" style="left: 861px; top: 746px; width: 60px; height: 28px"></div>
+      <div class="read" style="left: 842px; top: 1052px; width: 98px; height: 44px">−8 dB</div>
+      <div class="ctl" style="left: 70px; top: 466px; width: 790px; height: 0px"></div>
+      <div class="pulse" style="left: 110px; top: 455px; width: 22px; height: 22px"></div>
+      <div class="pulse" style="left: 234px; top: 455px; width: 22px; height: 22px"></div>
+      <div class="pulse" style="left: 358px; top: 455px; width: 22px; height: 22px"></div>
+      <div class="pulse" style="left: 482px; top: 455px; width: 22px; height: 22px"></div>
+      <div class="pulse" style="left: 606px; top: 455px; width: 22px; height: 22px"></div>
+      <div class="pulse" style="left: 730px; top: 455px; width: 22px; height: 22px"></div>
       <div class="tag" style="left: 54px; top: 1156px; width: 470px; height: 60px">들어 보세요: 0 → −8 dB</div>
       <div class="tag" style="left: 54px; top: 1224px; width: 470px; height: 60px">반주를 본떠 만든 화음</div>
       <div class="sub"><span>0 dB → <mark>−8 dB</mark></span><span>끄지 않고 잔잔하게</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>C 높낮이 모양</dd>
       <dt>나레이션</dt><dd>(시험음, 나레이션 없음)</dd>
-      <dt>움직임</dt><dd><b>부품</b>: DCA 손잡이가 0 dB로 돌아가 있다가 시험음과 함께 시작한다. 1.2초 동안 여섯 미터가 화음에 맞춰 뛰고 스피커 고리가 크게 퍼진다. 1.2초에 DCA 손잡이가 −8 dB로 툭 내려가고(아래 표시도 같이), 같은 프레임에 여섯 미터와 알갱이가 줄고 스피커 고리가 작아진다. 소리는 계속 난다(꺼지지 않는다). 딱지 「들어 보세요: 0 → −8 dB」, 「반주를 본떠 만든 화음」</dd>
+      <dt>움직임</dt><dd><b>부품</b>: DCA 손잡이와 여섯 미터가 0 dB 높이로 올라와 있다가 시험음과 함께 시작한다. 1.2초 동안 큰 미터 여섯이 화음에 맞춰 뛴다. 1.2초에 DCA 손잡이가 −8 dB로 툭 내려가고(표시도 같이), 같은 프레임에 노란 점이 조종선을 달리고 여섯 미터가 모양 그대로 200px 내려앉아 계속 뛴다(꺼지지 않는다). 딱지 「들어 보세요: 0 → −8 dB」, 「반주를 본떠 만든 화음」</dd>
       <dt>소리</dt><dd><b>시험음</b>(나레이션 끝 0.2초 뒤, 2.4초: 화음 1.2초 → 같은 화음 −8 dB 1.2초). 배경음악 끔. 효과음 없음</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 「DCA」(−8 dB). 화음은 레슨 밖의 소리 설계 값이다(화면·말에 내지 않는다)</dd>
     </dl>
@@ -1369,95 +1204,69 @@ img.mue { object-fit: contain; }
       <div class="t-label">DCA · 반주 한 번에 줄이기</div>
       <div class="t-q">반주만 <mark>한 번에</mark> 줄이려면요?</div>
       <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px;padding: 0"></div>
-      <div class="ico" style="left: 48px; top: 410px; width: 96px; height: 80px">킥</div>
-      <div class="part" style="left: 48px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 56px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 72px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 110px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 110px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 102px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 54px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 84px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 87px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="ico" style="left: 154px; top: 410px; width: 96px; height: 80px">스네어</div>
-      <div class="part" style="left: 154px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 162px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 178px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 216px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 216px; top: 680px; width: 22px; height: 310px"></div>
-      <div class="gtick" style="left: 208px; top: 677px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 160px; top: 666px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 190px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 194px; top: 1040px; width: 16px; height: 62px"></div>
-      <div class="ico" style="left: 260px; top: 410px; width: 96px; height: 80px">탐</div>
-      <div class="part" style="left: 260px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 268px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 284px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 322px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 322px; top: 710px; width: 22px; height: 280px"></div>
-      <div class="gtick" style="left: 314px; top: 707px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 266px; top: 696px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 296px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 301px; top: 1040px; width: 14px; height: 62px"></div>
-      <div class="ico" style="left: 366px; top: 410px; width: 96px; height: 80px">베이스</div>
-      <div class="part" style="left: 366px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 374px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 390px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 428px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 428px; top: 670px; width: 22px; height: 320px"></div>
-      <div class="gtick" style="left: 420px; top: 667px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 372px; top: 656px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 402px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 406px; top: 1040px; width: 17px; height: 62px"></div>
-      <div class="ico" style="left: 472px; top: 410px; width: 96px; height: 80px">기타1</div>
-      <div class="part" style="left: 472px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 480px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 496px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 534px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 534px; top: 700px; width: 22px; height: 290px"></div>
-      <div class="gtick" style="left: 526px; top: 697px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 478px; top: 686px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 508px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 513px; top: 1040px; width: 15px; height: 62px"></div>
-      <div class="ico" style="left: 578px; top: 410px; width: 96px; height: 80px">기타2</div>
-      <div class="part" style="left: 578px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 586px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 602px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 640px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 640px; top: 730px; width: 22px; height: 260px"></div>
-      <div class="gtick" style="left: 632px; top: 727px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 584px; top: 716px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 614px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 620px; top: 1040px; width: 13px; height: 62px"></div>
-      <div class="ico on" style="left: 700px; top: 410px; width: 96px; height: 80px">마이크</div>
-      <div class="part" style="left: 700px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 724px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 762px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 762px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 754px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 706px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 736px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 739px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="gv" style="left: 60px; top: 1100px; width: 810px; height: 28px"></div>
-      <div class="gv" style="left: 842px; top: 1100px; width: 28px; height: 52px"></div>
-      <div class="st" style="left: 66px; top: 1101px; width: 798px; height: 26px"></div>
-      <div class="part" style="left: 760px; top: 1150px; width: 190px; height: 128px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
-      <div class="part dca" style="left: 836px; top: 508px; width: 110px; height: 532px"></div>
-      <div class="read" style="left: 842px; top: 516px; width: 98px; height: 44px;color: #fff">DCA 1</div>
-      <div class="groove" style="left: 885px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="cap y" style="left: 861px; top: 636px; width: 60px; height: 28px"></div>
-      <div class="read" style="left: 842px; top: 996px; width: 98px; height: 40px">0 dB</div>
-      <div class="gv empty" style="left: 879px; top: 1040px; width: 24px; height: 56px"></div>
-      <div class="ctl" style="left: 70px; top: 500px; width: 786px; height: 0px"></div>
-      <div class="ctl v" style="left: 888px; top: 500px; width: 0px; height: 10px"></div>
-      <div class="ring7" style="left: 826px; top: 500px; width: 130px; height: 610px"></div>
-      <div class="tag" style="left: 54px; top: 1156px; width: 560px; height: 60px">DCA에는 소리가 안 지나가요</div>
+      <div class="ctl" style="left: 70px; top: 452px; width: 786px; height: 0px"></div>
+      <div class="ctl v" style="left: 888px; top: 452px; width: 0px; height: 18px"></div>
+      <div class="part" style="left: 48px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">킥</div>
+      <div class="chip" style="left: 56px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 60px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 60px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="gv" style="left: 80px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 83px; top: 606px; width: 26px; height: 368px"></div>
+      <div class="part" style="left: 154px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">스네어</div>
+      <div class="chip" style="left: 162px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 166px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 166px; top: 560px; width: 65px; height: 18px"></div>
+      <div class="gv" style="left: 186px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 191px; top: 606px; width: 23px; height: 368px"></div>
+      <div class="part" style="left: 260px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">탐</div>
+      <div class="chip" style="left: 268px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 272px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 272px; top: 560px; width: 58px; height: 18px"></div>
+      <div class="gv" style="left: 292px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 298px; top: 606px; width: 21px; height: 368px"></div>
+      <div class="part" style="left: 366px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">베이스</div>
+      <div class="chip" style="left: 374px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 378px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 378px; top: 560px; width: 67px; height: 18px"></div>
+      <div class="gv" style="left: 398px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 402px; top: 606px; width: 24px; height: 368px"></div>
+      <div class="part" style="left: 472px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">기타1</div>
+      <div class="chip" style="left: 480px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 484px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 484px; top: 560px; width: 60px; height: 18px"></div>
+      <div class="gv" style="left: 504px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 509px; top: 606px; width: 22px; height: 368px"></div>
+      <div class="part" style="left: 578px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">기타2</div>
+      <div class="chip" style="left: 586px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 590px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 590px; top: 560px; width: 53px; height: 18px"></div>
+      <div class="gv" style="left: 610px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 617px; top: 606px; width: 19px; height: 368px"></div>
+      <div class="part" style="left: 700px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">마이크</div>
+      <div class="trk" style="left: 712px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 712px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="gv" style="left: 732px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 735px; top: 606px; width: 26px; height: 368px"></div>
+      <div class="part dca" style="left: 836px; top: 470px; width: 110px; height: 130px;padding: 0"></div>
+      <div class="read" style="left: 842px; top: 478px; width: 98px; height: 40px;color: #fff">DCA 1</div>
+      <div class="cap y" style="left: 861px; top: 526px; width: 60px; height: 26px"></div>
+      <div class="read" style="left: 842px; top: 562px; width: 98px; height: 30px;font-size: 26px">0 dB</div>
+      <div class="gv empty" style="left: 875px; top: 600px; width: 32px; height: 200px"></div>
+      <div class="via" style="left: 867px; top: 810px; width: 48px; height: 48px">✕</div>
+      <div class="gv" style="left: 60px; top: 980px; width: 814px; height: 34px"></div>
+      <div class="st" style="left: 66px; top: 986px; width: 748px; height: 22px"></div>
+      <div class="gv" style="left: 786px; top: 1014px; width: 28px; height: 80px"></div>
+      <div class="st v" style="left: 790px; top: 1014px; width: 20px; height: 80px"></div>
+      <div class="part" style="left: 660px; top: 1094px; width: 280px; height: 180px;display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800">메인 스피커</div>
+      <div class="ring7" style="left: 826px; top: 460px; width: 130px; height: 420px"></div>
+      <div class="tag" style="left: 54px; top: 1156px; width: 340px; height: 60px">소리는 안 지나가요</div>
       <div class="sub"><span>DCA에는 <mark>소리</mark>가</span><span>지나가지 않아요</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>D 소리가 가는 길</dd>
       <dt>나레이션</dt><dd>디씨에이에는 소리가 지나가지 않아요. 소리는 채널마다 따로 메인 스피커로 가고, 디씨에이는 그 크기만 조절해요.</dd>
-      <dt>움직임</dt><dd>0.0 DCA가 0 dB로 돌아와 있다(시험음 뒤). <b>부품</b>: 노란 테두리가 DCA 칸으로 옮겨 앉는다. DCA 칸 아래에 빈 점선 홈이 그려지고 그 안은 비어 있다(알갱이가 하나도 없다). 바로 옆 악기·마이크 칸의 홈에는 알갱이가 흐르고 있어 둘이 나란히 견줘진다. 딱지 「DCA에는 소리가 안 지나가요」</dd>
-      <dt>소리</dt><dd>나레이션</dd>
+      <dt>움직임</dt><dd><b>넘어가기(0.0~0.8)</b>: C의 큰 미터가 줄어 채널 칸 속으로 돌아가고(0.3초), 이어서 채널 칸이 위로 접혀 작은 상자(이름·「DCA 1」 딱지·작은 미터)가 되며 아래 홈이 길게 늘어나 그림 D가 된다. 조종선과 DCA 칸은 같은 자리·같은 색으로 남는다. DCA는 0 dB로 돌아와 있다. <b>부품</b>: 노란 테두리가 DCA 상자에 앉는다. DCA 상자 아래에 빈 점선 홈이 그려지고 끝에 빨간 ✕. 옆 칸들의 긴 홈에는 굵은 알갱이가 흐르고 있어 나란히 견줘진다. 딱지 「소리는 안 지나가요」</dd>
+      <dt>소리</dt><dd>나레이션. 배경음악 다시 켬</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 「DCA: 페이더만 같이 움직인다」(DCA에는 소리가 지나가지 않는다)</dd>
     </dl>
   </section>
@@ -1467,94 +1276,68 @@ img.mue { object-fit: contain; }
       <div class="t-label">DCA · 반주 한 번에 줄이기</div>
       <div class="t-q">반주만 <mark>한 번에</mark> 줄이려면요?</div>
       <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px;padding: 0"></div>
-      <div class="ico" style="left: 48px; top: 410px; width: 96px; height: 80px">킥</div>
-      <div class="part" style="left: 48px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 56px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 72px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 110px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 110px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 102px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 54px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 84px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 87px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="ico" style="left: 154px; top: 410px; width: 96px; height: 80px">스네어</div>
-      <div class="part" style="left: 154px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 162px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 178px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 216px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 216px; top: 680px; width: 22px; height: 310px"></div>
-      <div class="gtick" style="left: 208px; top: 677px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 160px; top: 666px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 190px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 194px; top: 1040px; width: 16px; height: 62px"></div>
-      <div class="ico" style="left: 260px; top: 410px; width: 96px; height: 80px">탐</div>
-      <div class="part" style="left: 260px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 268px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 284px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 322px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 322px; top: 710px; width: 22px; height: 280px"></div>
-      <div class="gtick" style="left: 314px; top: 707px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 266px; top: 696px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 296px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 301px; top: 1040px; width: 14px; height: 62px"></div>
-      <div class="ico" style="left: 366px; top: 410px; width: 96px; height: 80px">베이스</div>
-      <div class="part" style="left: 366px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 374px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 390px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 428px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 428px; top: 670px; width: 22px; height: 320px"></div>
-      <div class="gtick" style="left: 420px; top: 667px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 372px; top: 656px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 402px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 406px; top: 1040px; width: 17px; height: 62px"></div>
-      <div class="ico" style="left: 472px; top: 410px; width: 96px; height: 80px">기타1</div>
-      <div class="part" style="left: 472px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 480px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 496px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 534px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 534px; top: 700px; width: 22px; height: 290px"></div>
-      <div class="gtick" style="left: 526px; top: 697px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 478px; top: 686px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 508px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 513px; top: 1040px; width: 15px; height: 62px"></div>
-      <div class="ico" style="left: 578px; top: 410px; width: 96px; height: 80px">기타2</div>
-      <div class="part" style="left: 578px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 586px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 602px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 640px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 640px; top: 730px; width: 22px; height: 260px"></div>
-      <div class="gtick" style="left: 632px; top: 727px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 584px; top: 716px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 614px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 620px; top: 1040px; width: 13px; height: 62px"></div>
-      <div class="ico on" style="left: 700px; top: 410px; width: 96px; height: 80px">마이크</div>
-      <div class="part" style="left: 700px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 724px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 762px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 762px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 754px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 706px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 736px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 739px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="gv" style="left: 60px; top: 1100px; width: 810px; height: 28px"></div>
-      <div class="gv" style="left: 842px; top: 1100px; width: 28px; height: 52px"></div>
-      <div class="st" style="left: 66px; top: 1101px; width: 798px; height: 26px"></div>
-      <div class="part" style="left: 760px; top: 1150px; width: 190px; height: 128px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
-      <div class="part dca" style="left: 836px; top: 508px; width: 110px; height: 532px"></div>
-      <div class="read" style="left: 842px; top: 516px; width: 98px; height: 44px;color: #fff">DCA 1</div>
-      <div class="groove" style="left: 885px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="cap y" style="left: 861px; top: 636px; width: 60px; height: 28px"></div>
-      <div class="read" style="left: 842px; top: 996px; width: 98px; height: 40px">0 dB</div>
-      <div class="gv empty" style="left: 879px; top: 1040px; width: 24px; height: 56px"></div>
-      <div class="ctl" style="left: 70px; top: 500px; width: 786px; height: 0px"></div>
-      <div class="ctl v" style="left: 888px; top: 500px; width: 0px; height: 10px"></div>
-      <div class="ring7" style="left: 50px; top: 1030px; width: 830px; height: 120px"></div>
-      <div class="tag" style="left: 54px; top: 1156px; width: 480px; height: 60px">소리는 채널마다 메인으로</div>
+      <div class="ctl" style="left: 70px; top: 452px; width: 786px; height: 0px"></div>
+      <div class="ctl v" style="left: 888px; top: 452px; width: 0px; height: 18px"></div>
+      <div class="part" style="left: 48px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">킥</div>
+      <div class="chip" style="left: 56px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 60px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 60px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="gv" style="left: 80px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 83px; top: 606px; width: 26px; height: 368px"></div>
+      <div class="part" style="left: 154px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">스네어</div>
+      <div class="chip" style="left: 162px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 166px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 166px; top: 560px; width: 65px; height: 18px"></div>
+      <div class="gv" style="left: 186px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 191px; top: 606px; width: 23px; height: 368px"></div>
+      <div class="part" style="left: 260px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">탐</div>
+      <div class="chip" style="left: 268px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 272px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 272px; top: 560px; width: 58px; height: 18px"></div>
+      <div class="gv" style="left: 292px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 298px; top: 606px; width: 21px; height: 368px"></div>
+      <div class="part" style="left: 366px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">베이스</div>
+      <div class="chip" style="left: 374px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 378px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 378px; top: 560px; width: 67px; height: 18px"></div>
+      <div class="gv" style="left: 398px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 402px; top: 606px; width: 24px; height: 368px"></div>
+      <div class="part" style="left: 472px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">기타1</div>
+      <div class="chip" style="left: 480px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 484px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 484px; top: 560px; width: 60px; height: 18px"></div>
+      <div class="gv" style="left: 504px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 509px; top: 606px; width: 22px; height: 368px"></div>
+      <div class="part" style="left: 578px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">기타2</div>
+      <div class="chip" style="left: 586px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 590px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 590px; top: 560px; width: 53px; height: 18px"></div>
+      <div class="gv" style="left: 610px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 617px; top: 606px; width: 19px; height: 368px"></div>
+      <div class="part" style="left: 700px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">마이크</div>
+      <div class="trk" style="left: 712px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 712px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="gv" style="left: 732px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 735px; top: 606px; width: 26px; height: 368px"></div>
+      <div class="part dca" style="left: 836px; top: 470px; width: 110px; height: 130px;padding: 0"></div>
+      <div class="read" style="left: 842px; top: 478px; width: 98px; height: 40px;color: #fff">DCA 1</div>
+      <div class="cap y" style="left: 861px; top: 526px; width: 60px; height: 26px"></div>
+      <div class="read" style="left: 842px; top: 562px; width: 98px; height: 30px;font-size: 26px">0 dB</div>
+      <div class="gv empty" style="left: 875px; top: 600px; width: 32px; height: 200px"></div>
+      <div class="via" style="left: 867px; top: 810px; width: 48px; height: 48px">✕</div>
+      <div class="gv" style="left: 60px; top: 980px; width: 814px; height: 34px"></div>
+      <div class="st" style="left: 66px; top: 986px; width: 748px; height: 22px"></div>
+      <div class="gv" style="left: 786px; top: 1014px; width: 28px; height: 80px"></div>
+      <div class="st v" style="left: 790px; top: 1014px; width: 20px; height: 80px"></div>
+      <div class="part" style="left: 660px; top: 1094px; width: 280px; height: 180px;display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800">메인 스피커</div>
+      <div class="ring7" style="left: 40px; top: 590px; width: 915px; height: 694px"></div>
+      <div class="tag" style="left: 54px; top: 1156px; width: 330px; height: 60px">채널마다 메인으로</div>
       <div class="sub"><span>소리는 <mark>채널마다</mark></span><span>메인 스피커로 가요</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>D 소리가 가는 길</dd>
       <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
-      <dt>움직임</dt><dd><b>신호</b>: 노란 테두리가 아래 홈 줄과 메인 버스로 미끄러져 내려온다. 악기 칸 홈의 알갱이가 왼쪽부터 차례로 밝게 빛나며 메인 버스를 따라 스피커까지 가는 길이 한 번씩 켜진다(칸마다 0.3초). DCA 칸 아래 빈 홈은 켜지지 않는다. 딱지 「소리는 채널마다 메인으로」</dd>
+      <dt>움직임</dt><dd><b>신호</b>: 노란 테두리가 긴 홈 일곱과 메인 버스, 메인 스피커로 넓어진다. 칸마다 알갱이가 왼쪽부터 차례로 밝게 빛나며 홈 → 메인 버스 → 메인 스피커 길이 한 번씩 켜지고(칸마다 0.3초) 스피커가 통 울린다. DCA 아래 빈 홈은 켜지지 않는다. 딱지 「채널마다 메인으로」</dd>
       <dt>소리</dt><dd>나레이션</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 비교 카드(소리는 각자 메인으로 간다)</dd>
     </dl>
@@ -1565,100 +1348,74 @@ img.mue { object-fit: contain; }
       <div class="t-label">DCA · 반주 한 번에 줄이기</div>
       <div class="t-q">반주만 <mark>한 번에</mark> 줄이려면요?</div>
       <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px;padding: 0"></div>
-      <div class="ico" style="left: 48px; top: 410px; width: 96px; height: 80px">킥</div>
-      <div class="part" style="left: 48px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 56px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 72px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 110px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 110px; top: 670px; width: 22px; height: 320px"></div>
-      <div class="gtick" style="left: 102px; top: 667px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 54px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 84px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 88px; top: 1040px; width: 17px; height: 62px"></div>
-      <div class="ico" style="left: 154px; top: 410px; width: 96px; height: 80px">스네어</div>
-      <div class="part" style="left: 154px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 162px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 178px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 216px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 216px; top: 700px; width: 22px; height: 290px"></div>
-      <div class="gtick" style="left: 208px; top: 697px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 160px; top: 666px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 190px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 195px; top: 1040px; width: 15px; height: 62px"></div>
-      <div class="ico" style="left: 260px; top: 410px; width: 96px; height: 80px">탐</div>
-      <div class="part" style="left: 260px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 268px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 284px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 322px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 322px; top: 730px; width: 22px; height: 260px"></div>
-      <div class="gtick" style="left: 314px; top: 727px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 266px; top: 696px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 296px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 302px; top: 1040px; width: 13px; height: 62px"></div>
-      <div class="ico" style="left: 366px; top: 410px; width: 96px; height: 80px">베이스</div>
-      <div class="part" style="left: 366px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 374px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 390px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 428px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 428px; top: 690px; width: 22px; height: 300px"></div>
-      <div class="gtick" style="left: 420px; top: 687px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 372px; top: 656px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 402px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 406px; top: 1040px; width: 16px; height: 62px"></div>
-      <div class="ico" style="left: 472px; top: 410px; width: 96px; height: 80px">기타1</div>
-      <div class="part" style="left: 472px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 480px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 496px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 534px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 534px; top: 720px; width: 22px; height: 270px"></div>
-      <div class="gtick" style="left: 526px; top: 717px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 478px; top: 686px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 508px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 513px; top: 1040px; width: 14px; height: 62px"></div>
-      <div class="ico" style="left: 578px; top: 410px; width: 96px; height: 80px">기타2</div>
-      <div class="part" style="left: 578px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 586px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 602px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 640px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 640px; top: 750px; width: 22px; height: 240px"></div>
-      <div class="gtick" style="left: 632px; top: 747px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 584px; top: 716px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 614px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 620px; top: 1040px; width: 12px; height: 62px"></div>
-      <div class="ico on" style="left: 700px; top: 410px; width: 96px; height: 80px">마이크</div>
-      <div class="part" style="left: 700px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 724px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 762px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 762px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 754px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 706px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 736px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 739px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="gv" style="left: 60px; top: 1100px; width: 810px; height: 28px"></div>
-      <div class="gv" style="left: 842px; top: 1100px; width: 28px; height: 52px"></div>
-      <div class="st" style="left: 66px; top: 1102px; width: 798px; height: 24px"></div>
-      <div class="part" style="left: 760px; top: 1150px; width: 190px; height: 128px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
-      <div class="part dca" style="left: 836px; top: 508px; width: 110px; height: 532px"></div>
-      <div class="read" style="left: 842px; top: 516px; width: 98px; height: 44px;color: #fff">DCA 1</div>
-      <div class="groove" style="left: 885px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="cap y" style="left: 861px; top: 656px; width: 60px; height: 28px"></div>
-      <div class="read" style="left: 842px; top: 996px; width: 98px; height: 40px">−2 dB</div>
-      <div class="gv empty" style="left: 879px; top: 1040px; width: 24px; height: 56px"></div>
-      <div class="ctl" style="left: 70px; top: 500px; width: 786px; height: 0px"></div>
-      <div class="ctl v" style="left: 888px; top: 500px; width: 0px; height: 10px"></div>
-      <div class="pulse" style="left: 88px; top: 489px; width: 22px; height: 22px"></div>
-      <div class="pulse" style="left: 194px; top: 489px; width: 22px; height: 22px"></div>
-      <div class="pulse" style="left: 300px; top: 489px; width: 22px; height: 22px"></div>
-      <div class="pulse" style="left: 406px; top: 489px; width: 22px; height: 22px"></div>
-      <div class="pulse" style="left: 512px; top: 489px; width: 22px; height: 22px"></div>
-      <div class="pulse" style="left: 618px; top: 489px; width: 22px; height: 22px"></div>
-      <div class="ring7" style="left: 50px; top: 470px; width: 900px; height: 50px"></div>
-      <div class="tag" style="left: 54px; top: 1156px; width: 380px; height: 60px">DCA는 크기만</div>
+      <div class="ctl" style="left: 70px; top: 452px; width: 786px; height: 0px"></div>
+      <div class="ctl v" style="left: 888px; top: 452px; width: 0px; height: 18px"></div>
+      <div class="part" style="left: 48px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">킥</div>
+      <div class="chip" style="left: 56px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 60px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 60px; top: 560px; width: 67px; height: 18px"></div>
+      <div class="gv" style="left: 80px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 84px; top: 606px; width: 24px; height: 368px"></div>
+      <div class="part" style="left: 154px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">스네어</div>
+      <div class="chip" style="left: 162px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 166px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 166px; top: 560px; width: 60px; height: 18px"></div>
+      <div class="gv" style="left: 186px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 191px; top: 606px; width: 22px; height: 368px"></div>
+      <div class="part" style="left: 260px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">탐</div>
+      <div class="chip" style="left: 268px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 272px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 272px; top: 560px; width: 53px; height: 18px"></div>
+      <div class="gv" style="left: 292px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 299px; top: 606px; width: 19px; height: 368px"></div>
+      <div class="part" style="left: 366px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">베이스</div>
+      <div class="chip" style="left: 374px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 378px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 378px; top: 560px; width: 62px; height: 18px"></div>
+      <div class="gv" style="left: 398px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 403px; top: 606px; width: 23px; height: 368px"></div>
+      <div class="part" style="left: 472px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">기타1</div>
+      <div class="chip" style="left: 480px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 484px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 484px; top: 560px; width: 55px; height: 18px"></div>
+      <div class="gv" style="left: 504px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 510px; top: 606px; width: 20px; height: 368px"></div>
+      <div class="part" style="left: 578px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">기타2</div>
+      <div class="chip" style="left: 586px; top: 512px; width: 80px; height: 36px;font-size: 26px">DCA 1</div>
+      <div class="trk" style="left: 590px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 590px; top: 560px; width: 48px; height: 18px"></div>
+      <div class="gv" style="left: 610px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 618px; top: 606px; width: 17px; height: 368px"></div>
+      <div class="part" style="left: 700px; top: 470px; width: 96px; height: 130px;text-align: center; font-weight: 800">마이크</div>
+      <div class="trk" style="left: 712px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="mtr" style="left: 712px; top: 560px; width: 72px; height: 18px"></div>
+      <div class="gv" style="left: 732px; top: 600px; width: 32px; height: 380px"></div>
+      <div class="st v" style="left: 735px; top: 606px; width: 26px; height: 368px"></div>
+      <div class="part dca" style="left: 836px; top: 470px; width: 110px; height: 130px;padding: 0"></div>
+      <div class="read" style="left: 842px; top: 478px; width: 98px; height: 40px;color: #fff">DCA 1</div>
+      <div class="cap y" style="left: 861px; top: 526px; width: 60px; height: 26px"></div>
+      <div class="read" style="left: 842px; top: 562px; width: 98px; height: 30px;font-size: 26px">−2 dB</div>
+      <div class="gv empty" style="left: 875px; top: 600px; width: 32px; height: 200px"></div>
+      <div class="via" style="left: 867px; top: 810px; width: 48px; height: 48px">✕</div>
+      <div class="gv" style="left: 60px; top: 980px; width: 814px; height: 34px"></div>
+      <div class="st" style="left: 66px; top: 986px; width: 748px; height: 22px"></div>
+      <div class="gv" style="left: 786px; top: 1014px; width: 28px; height: 80px"></div>
+      <div class="st v" style="left: 790px; top: 1014px; width: 20px; height: 80px"></div>
+      <div class="part" style="left: 660px; top: 1094px; width: 280px; height: 180px;display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800">메인 스피커</div>
+      <div class="pulse" style="left: 88px; top: 441px; width: 22px; height: 22px"></div>
+      <div class="pulse" style="left: 194px; top: 441px; width: 22px; height: 22px"></div>
+      <div class="pulse" style="left: 300px; top: 441px; width: 22px; height: 22px"></div>
+      <div class="pulse" style="left: 406px; top: 441px; width: 22px; height: 22px"></div>
+      <div class="pulse" style="left: 512px; top: 441px; width: 22px; height: 22px"></div>
+      <div class="pulse" style="left: 618px; top: 441px; width: 22px; height: 22px"></div>
+      <div class="ring7" style="left: 50px; top: 426px; width: 910px; height: 52px"></div>
+      <div class="tag" style="left: 54px; top: 1156px; width: 330px; height: 60px">DCA는 크기만</div>
       <div class="sub"><span>DCA는 그 <mark>크기</mark>만</span><span>조절해요</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>D 소리가 가는 길</dd>
       <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
-      <dt>움직임</dt><dd><b>부품</b>: 노란 테두리가 조종선으로 옮겨 간다. DCA 손잡이가 혼자 조금 내려갔다 올라오고(2 dB), 그때 조종선에는 노란 점만 흐르고 초록 알갱이는 흐르지 않는다. 노란 점이 닿은 칸의 미터만 같이 움직인다. 딱지 「DCA는 크기만」</dd>
+      <dt>움직임</dt><dd><b>부품</b>: 노란 테두리가 조종선으로 옮겨 간다. DCA 손잡이가 혼자 조금 내려갔다 올라오고(2 dB, 두 번), 그때 조종선에는 노란 점만 흐르고 초록 알갱이는 흐르지 않는다. 노란 점이 닿은 상자의 작은 미터와 그 아래 홈의 알갱이 굵기만 같이 바뀐다. 딱지 「DCA는 크기만」</dd>
       <dt>소리</dt><dd>나레이션</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 「그룹」 카드의 출처 주석(VCA(DCA)는 소리가 지나가지 않고 묶인 채널의 크기만 조절한다)</dd>
     </dl>
@@ -1752,8 +1509,9 @@ img.mue { object-fit: contain; }
       <div class="sub"><span>반주 채널을 미리</span><span><mark>DCA 하나</mark>에 묶어 두세요</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>B 콘솔</dd>
       <dt>나레이션</dt><dd>그러니 반주 채널을 미리 디씨에이 하나에 묶어 두세요. 말이 시작되면 그 디씨에이 페이더 하나만 내리면 돼요.</dd>
-      <dt>움직임</dt><dd>0.0 노래하는 때로 돌아간다: 마이크 칸 손잡이가 바닥으로 내려가 있고(앞 장면에서 내려간다) DCA는 0 dB. <b>부품</b>: 여섯 칸의 「DCA 1」 딱지가 왼쪽부터 차례로 반짝이며 조종선이 한 번 다시 그려지고, 그 줄 위에 큰 번호 1이 톡 찍힌다. 딱지 「미리 묶어 두기」</dd>
+      <dt>움직임</dt><dd><b>돌아오기(0.0~0.5)</b>: D의 상자들이 아래로 펼쳐져 다시 채널 칸이 되고 긴 홈은 짧아져 버스·스피커가 제자리로 온다(그림 B). 노래하는 때로 돌아가 마이크 손잡이는 바닥, DCA는 0 dB. <b>부품</b>: 여섯 칸의 「DCA 1」 딱지가 왼쪽부터 차례로 반짝이며 조종선이 한 번 다시 그려지고, 그 줄 위에 큰 번호 1이 톡 찍힌다. 딱지 「미리 묶어 두기」</dd>
       <dt>소리</dt><dd>나레이션</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 「DCA」, 「고르기」(기도 중 반주처럼 계속 들려야 하면 DCA)</dd>
     </dl>
@@ -1853,13 +1611,14 @@ img.mue { object-fit: contain; }
       <div class="num" style="left: 281px; top: 468px; width: 54px; height: 54px">1</div>
       <div class="num" style="left: 861px; top: 820px; width: 60px; height: 60px">2</div>
       <div class="hand" style="left: 896px; top: 698px; width: 64px; height: 64px">손</div>
-      <div class="tag" style="left: 54px; top: 1156px; width: 300px; height: 60px">말 시작</div>
+      <div class="tag" style="left: 54px; top: 1156px; width: 160px; height: 60px">말 시작</div>
       <div class="tag" style="left: 54px; top: 1224px; width: 420px; height: 60px">DCA 하나만 내리기</div>
       <div class="sub"><span>말이 시작되면</span><span><mark>DCA 페이더 하나</mark>만</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>B 콘솔</dd>
       <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
-      <dt>움직임</dt><dd><b>부품</b>: 마이크 그림에 초록 테두리가 켜지고 마이크 칸 손잡이가 0 dB로 올라간다(딱지 「말 시작」). 이어서 DCA 손잡이 옆에 큰 번호 2가 톡 찍히고 손이 DCA 손잡이를 −8 dB까지 내린다(0.8초). 노란 점이 조종선을 흐르고 여섯 미터와 알갱이가 같이 준다. 딱지 「DCA 하나만 내리기」</dd>
+      <dt>움직임</dt><dd><b>부품</b>: 마이크 이름표에 초록 테두리가 켜지고 마이크 손잡이가 0 dB로 올라간다(딱지 「말 시작」). 이어서 DCA 손잡이 아래에 큰 번호 2가 톡 찍히고 손이 DCA 손잡이를 −8 dB까지 내린다(0.8초). 노란 점이 조종선을 흐르고 여섯 미터와 알갱이가 같이 준다. 딱지 「DCA 하나만 내리기」</dd>
       <dt>소리</dt><dd>효과음 딸깍(3.2, DCA 손잡이)</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 「DCA: 페이더만 같이 움직인다」</dd>
     </dl>
@@ -1870,96 +1629,52 @@ img.mue { object-fit: contain; }
       <div class="t-label">DCA · 반주 한 번에 줄이기</div>
       <div class="t-q">반주만 <mark>한 번에</mark> 줄이려면요?</div>
       <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px;padding: 0"></div>
-      <div class="ico" style="left: 48px; top: 410px; width: 96px; height: 80px">킥</div>
-      <div class="part" style="left: 48px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 56px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 72px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 110px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 110px; top: 730px; width: 22px; height: 260px"></div>
-      <div class="gtick" style="left: 102px; top: 727px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 54px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 84px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 90px; top: 1040px; width: 13px; height: 62px"></div>
-      <div class="ico" style="left: 154px; top: 410px; width: 96px; height: 80px">스네어</div>
-      <div class="part" style="left: 154px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 162px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 178px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 216px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 216px; top: 760px; width: 22px; height: 230px"></div>
-      <div class="gtick" style="left: 208px; top: 757px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 160px; top: 666px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 190px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 197px; top: 1040px; width: 11px; height: 62px"></div>
-      <div class="ico" style="left: 260px; top: 410px; width: 96px; height: 80px">탐</div>
-      <div class="part" style="left: 260px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 268px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 284px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 322px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 322px; top: 790px; width: 22px; height: 200px"></div>
-      <div class="gtick" style="left: 314px; top: 787px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 266px; top: 696px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 296px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 303px; top: 1040px; width: 10px; height: 62px"></div>
-      <div class="ico" style="left: 366px; top: 410px; width: 96px; height: 80px">베이스</div>
-      <div class="part" style="left: 366px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 374px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 390px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 428px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 428px; top: 750px; width: 22px; height: 240px"></div>
-      <div class="gtick" style="left: 420px; top: 747px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 372px; top: 656px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 402px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 408px; top: 1040px; width: 12px; height: 62px"></div>
-      <div class="ico" style="left: 472px; top: 410px; width: 96px; height: 80px">기타1</div>
-      <div class="part" style="left: 472px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 480px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 496px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 534px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 534px; top: 780px; width: 22px; height: 210px"></div>
-      <div class="gtick" style="left: 526px; top: 777px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 478px; top: 686px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 508px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 515px; top: 1040px; width: 10px; height: 62px"></div>
-      <div class="ico" style="left: 578px; top: 410px; width: 96px; height: 80px">기타2</div>
-      <div class="part" style="left: 578px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="chip" style="left: 586px; top: 516px; width: 80px; height: 44px">DCA 1</div>
-      <div class="groove" style="left: 602px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 640px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 640px; top: 810px; width: 22px; height: 180px"></div>
-      <div class="gtick" style="left: 632px; top: 807px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 584px; top: 716px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 614px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 622px; top: 1040px; width: 8px; height: 62px"></div>
-      <div class="ico on" style="left: 700px; top: 410px; width: 96px; height: 80px">마이크</div>
-      <div class="part" style="left: 700px; top: 508px; width: 96px; height: 532px"></div>
-      <div class="groove" style="left: 724px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="trk" style="left: 762px; top: 590px; width: 22px; height: 400px"></div>
-      <div class="mtr" style="left: 762px; top: 650px; width: 22px; height: 340px"></div>
-      <div class="gtick" style="left: 754px; top: 647px; width: 38px; height: 0px"></div>
-      <div class="cap" style="left: 706px; top: 636px; width: 48px; height: 28px"></div>
-      <div class="gv" style="left: 736px; top: 1040px; width: 24px; height: 62px"></div>
-      <div class="st v" style="left: 739px; top: 1040px; width: 18px; height: 62px"></div>
-      <div class="gv" style="left: 60px; top: 1100px; width: 810px; height: 28px"></div>
-      <div class="gv" style="left: 842px; top: 1100px; width: 28px; height: 52px"></div>
-      <div class="st" style="left: 66px; top: 1103px; width: 798px; height: 22px"></div>
-      <div class="part" style="left: 760px; top: 1150px; width: 190px; height: 128px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
-      <div class="part dca" style="left: 836px; top: 508px; width: 110px; height: 532px"></div>
-      <div class="read" style="left: 842px; top: 516px; width: 98px; height: 44px;color: #fff">DCA 1</div>
-      <div class="groove" style="left: 885px; top: 590px; width: 12px; height: 400px"></div>
-      <div class="cap y" style="left: 861px; top: 716px; width: 60px; height: 28px"></div>
-      <div class="read" style="left: 842px; top: 996px; width: 98px; height: 40px">−8 dB</div>
-      <div class="ctl" style="left: 70px; top: 500px; width: 786px; height: 0px"></div>
-      <div class="ctl v" style="left: 888px; top: 500px; width: 0px; height: 10px"></div>
-      <div class="num" style="left: 281px; top: 468px; width: 54px; height: 54px">1</div>
-      <div class="num" style="left: 861px; top: 820px; width: 60px; height: 60px">2</div>
-      <div class="ring7" style="left: 690px; top: 1030px; width: 116px; height: 120px"></div>
-      <div class="tag green" style="left: 54px; top: 1156px; width: 470px; height: 60px">목소리는 그대로</div>
-      <div class="tag" style="left: 54px; top: 1224px; width: 470px; height: 60px">반주만 잔잔하게</div>
+      <div class="zone" style="left: 50px; top: 410px; width: 980px; height: 450px"></div>
+      <div class="zlabel" style="left: 74px; top: 420px; width: 120px; height: 40px">무대</div>
+      <div class="part" style="left: 60px; top: 470px; width: 120px; height: 170px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
+      <div class="part" style="left: 830px; top: 470px; width: 120px; height: 170px;display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800">메인<br>스피커</div>
+      <div class="ico on" style="left: 220px; top: 690px; width: 190px; height: 140px">드럼</div>
+      <div class="ico on" style="left: 430px; top: 690px; width: 120px; height: 140px">베이스</div>
+      <div class="ico on" style="left: 570px; top: 690px; width: 120px; height: 140px">기타</div>
+      <div class="ico on" style="left: 720px; top: 670px; width: 90px; height: 170px;font-size: 28px">마이크</div>
+      <div class="snd" style="left: 200px; top: 470px; width: 80px; height: 80px;font-size: 46px">♪</div>
+      <div class="snd" style="left: 250px; top: 560px; width: 80px; height: 80px;font-size: 46px">♪</div>
+      <div class="snd" style="left: 680px; top: 470px; width: 80px; height: 80px;font-size: 46px">♪</div>
+      <div class="snd" style="left: 740px; top: 560px; width: 80px; height: 80px;font-size: 46px">♪</div>
+      <div class="bubble" style="left: 370px; top: 470px; width: 300px; height: 100px">말</div>
+      <div class="bubble" style="left: 360px; top: 460px; width: 320px; height: 120px;font-size: 54px">말</div>
+      <div class="gv" style="left: 496px; top: 840px; width: 28px; height: 110px"></div>
+      <div class="st v" style="left: 500px; top: 846px; width: 20px; height: 98px"></div>
+      <div class="zone booth" style="left: 50px; top: 890px; width: 980px; height: 380px"></div>
+      <div class="zlabel" style="left: 74px; top: 900px; width: 160px; height: 40px">방송실</div>
+      <div class="part" style="left: 420px; top: 950px; width: 480px; height: 290px;padding: 0"></div>
+      <div class="groove" style="left: 456px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 446px; top: 1082px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 510px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 500px; top: 1094px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 564px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 554px; top: 1106px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 618px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 608px; top: 1090px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 672px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 662px; top: 1102px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 726px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 716px; top: 1114px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 780px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap" style="left: 770px; top: 1082px; width: 28px; height: 16px"></div>
+      <div class="groove" style="left: 834px; top: 980px; width: 8px; height: 220px"></div>
+      <div class="cap y" style="left: 824px; top: 1114px; width: 28px; height: 16px"></div>
+      <div class="gv" style="left: 900px; top: 1080px; width: 44px; height: 28px"></div>
+      <div class="gv" style="left: 916px; top: 640px; width: 28px; height: 468px"></div>
+      <div class="st v" style="left: 920px; top: 646px; width: 20px; height: 456px"></div>
+      <div class="tag green" style="left: 54px; top: 1156px; width: 340px; height: 60px">목소리는 그대로</div>
+      <div class="tag" style="left: 54px; top: 1224px; width: 340px; height: 60px">반주만 잔잔하게</div>
       <div class="sub"><span>목소리는 그대로</span><span>반주만 <mark>잔잔하게</mark></span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>A 무대와 방송실</dd>
       <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
-      <dt>움직임</dt><dd><b>신호</b>: 노란 테두리가 마이크 칸 아래 홈으로 간다. 마이크 칸 홈의 알갱이는 굵은 그대로 흐르고, 악기 여섯 칸의 알갱이는 가늘게 흐른다(꺼지지 않는다). 메인 버스 위에서 굵은 알갱이와 가는 알갱이가 같이 스피커로 들어간다. 6.0에 마이크 그림 둘레 초록 불이 한 번 차오른다. 딱지 「목소리는 그대로」(초록), 「반주만 잔잔하게」</dd>
+      <dt>움직임</dt><dd><b>넘어가기(0.0~0.6)</b>: 판 전체가 작아지며 방송실의 콘솔 자리로 들어가고(컷 4의 거꾸로), 무대가 위에서 내려온다(그림 A). 작은 콘솔에는 노란 DCA 손잡이가 하나 늘어 −8 dB 자리에 있고, 채널 손잡이는 제자리다. <b>부품</b>: 두 스피커 앞의 음표가 작아진 채 계속 떠오르고(꺼지지 않는다), 말풍선 「말」이 크게 앞으로 나온다. 컷 3의 점선 모습이 이제 진짜가 된다. 6.0에 마이크 스탠드의 초록 테두리가 한 번 차오른다. 딱지 「목소리는 그대로」(초록), 「반주만 잔잔하게」</dd>
       <dt>소리</dt><dd>효과음 딩(6.0, 초록 불)</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 「고르기」(계속 들려야 하면 DCA)</dd>
     </dl>
@@ -2052,15 +1767,16 @@ img.mue { object-fit: contain; }
       <div class="ctl v" style="left: 888px; top: 500px; width: 0px; height: 10px"></div>
       <div class="num" style="left: 281px; top: 468px; width: 54px; height: 54px">1</div>
       <div class="num" style="left: 861px; top: 820px; width: 60px; height: 60px">2</div>
-      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><polyline points="121,650 227,680 333,710 439,670 545,700 651,730" fill="none" stroke="#8a8a8a" stroke-width="7" stroke-dasharray="14 10"/></svg>
-      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><polyline points="121,730 227,760 333,790 439,750 545,780 651,810" fill="none" stroke="#ffbe1a" stroke-width="7"/></svg>
-      <div class="tag" style="left: 54px; top: 1156px; width: 420px; height: 60px">① 묶고 ② 하나만 내리기</div>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><polyline points="121,650 227,680 333,710 439,670 545,700 651,730" fill="none" stroke="#8a8a8a" stroke-width="8" stroke-dasharray="14 10"/></svg>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><polyline points="121,730 227,760 333,790 439,750 545,780 651,810" fill="none" stroke="#ffbe1a" stroke-width="8"/></svg>
+      <div class="tag" style="left: 54px; top: 1156px; width: 440px; height: 60px">① 묶고 ② 하나만 내리기</div>
       <div class="sub"><span>반주만 한 번에 줄일 땐</span><span><mark>DCA 하나</mark>를 내리세요</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>B 콘솔</dd>
       <dt>나레이션</dt><dd>반주만 한 번에 줄일 때는 디씨에이 하나를 내리세요. 반주끼리의 균형은 그대로 남아요.</dd>
-      <dt>움직임</dt><dd><b>부품</b>: 번호 1(묶기)과 2(DCA 하나 내리기)가 차례로 한 번씩 통 튄다. 그 사이 DCA 손잡이가 한 번 더 0 → −8 dB로 내려가며(장면 첫머리에 0으로 올라와 있다) 여섯 미터가 같이 준다. 회색 점선 모양과 노란 모양이 다시 켜진다. 딱지 「① 묶고 ② 하나만 내리기」</dd>
-      <dt>소리</dt><dd>나레이션(DCA 손잡이에 효과음을 넣지 않는다. 3.8의 딩과 겹치지 않게)</dd>
+      <dt>움직임</dt><dd><b>다가가기(0.0~0.5)</b>: 컷 4와 같이 방송실 콘솔로 다가가 그림 B가 된다(DCA는 −8 dB 그대로). <b>부품</b>: 번호 1(묶기)과 2(DCA 하나 내리기)가 차례로 한 번씩 통 튄다. C에서 본 회색 점선 모양과 노란 모양이 B의 미터 위에 작게 다시 켜진다. 딱지 「① 묶고 ② 하나만 내리기」</dd>
+      <dt>소리</dt><dd>나레이션(효과음 없음)</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 「DCA」, 「고르기」</dd>
     </dl>
   </section>
@@ -2152,13 +1868,14 @@ img.mue { object-fit: contain; }
       <div class="ctl v" style="left: 888px; top: 500px; width: 0px; height: 10px"></div>
       <div class="num" style="left: 281px; top: 468px; width: 54px; height: 54px">1</div>
       <div class="num" style="left: 861px; top: 820px; width: 60px; height: 60px">2</div>
-      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><polyline points="121,730 227,760 333,790 439,750 545,780 651,810" fill="none" stroke="#ffbe1a" stroke-width="7"/></svg>
-      <div class="tag green" style="left: 54px; top: 1156px; width: 340px; height: 60px">균형 그대로</div>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><polyline points="121,730 227,760 333,790 439,750 545,780 651,810" fill="none" stroke="#ffbe1a" stroke-width="8"/></svg>
+      <div class="tag green" style="left: 54px; top: 1156px; width: 300px; height: 60px">균형 그대로</div>
       <div class="sub"><span>반주끼리의 <mark>균형</mark>은</span><span>그대로 남아요</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>B 콘솔</dd>
       <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
-      <dt>움직임</dt><dd><b>부품</b>: 노란 모양 선이 왼쪽에서 오른쪽으로 한 번 빛이 훑고 지나간다(여섯 꼭대기를 차례로). 3.8에 제목 질문 끝에 노란 체크가 붙는다. 딱지 「균형 그대로」(초록)</dd>
+      <dt>움직임</dt><dd><b>부품</b>: 노란 모양 선을 따라 빛이 왼쪽에서 오른쪽으로 한 번 훑는다(여섯 꼭대기를 차례로). 3.8에 제목 질문 끝에 노란 체크가 붙는다. 딱지 「균형 그대로」(초록)</dd>
       <dt>소리</dt><dd>효과음 딩(3.8, 체크)</dd>
       <dt>근거</dt><dd><code>src/content/lessons/w6/01-groups-reverb.mdx</code> 「DCA: 페이더만 같이 움직인다」(균형은 그대로다)</dd>
     </dl>
@@ -2170,8 +1887,9 @@ img.mue { object-fit: contain; }
       <div class="sub"><span>궁금한 주제가 있으면</span><span><mark>댓글</mark>로 남겨 주세요</span></div>
     </div></div>
     <dl>
+      <dt>그림</dt><dd>끝 화면</dd>
       <dt>나레이션</dt><dd>궁금한 주제가 있으면 댓글로 남겨 주세요.</dd>
-      <dt>움직임</dt><dd>0.0 제목과 믹서 그림이 걷히고(판이 아래로 접혀 사라진다, 0.3초) 가운데에 계정 이름 「뮤트 좀 풀어주세요 / unmute_please_」가 떠오른다. 0.4 자막이 들어온다. 「뮤」는 넣지 않는다(끝 화면의 뮤는 선택, 기본은 계정 이름 중심). <b>사이트 주소는 넣지 않는다</b></dd>
+      <dt>움직임</dt><dd>0.0 제목과 콘솔 그림이 걷히고(판이 아래로 접혀 사라진다, 0.3초) 가운데에 계정 이름 「뮤트 좀 풀어주세요 / unmute_please_」가 떠오른다. 0.4 자막이 들어온다. 「뮤」는 넣지 않는다(끝 화면의 뮤는 선택, 기본은 계정 이름 중심). <b>사이트 주소는 넣지 않는다</b></dd>
       <dt>소리</dt><dd>효과음 톡(0.4, 자막 등장). 배경음악이 마지막 0.5초에 줄어든다</dd>
       <dt>근거</dt><dd>없음</dd>
     </dl>

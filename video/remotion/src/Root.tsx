@@ -18,6 +18,8 @@ import {Cover as Cover11} from './episodes/11-masking-turn-down/Cover';
 import {Episode as Episode11, SCRIPT as SCRIPT11} from './episodes/11-masking-turn-down/Episode';
 import {Cover as Cover12} from './episodes/12-dca-keep-balance/Cover';
 import {Episode as Episode12, SCRIPT as SCRIPT12} from './episodes/12-dca-keep-balance/Episode';
+import {Cover as Cover13} from './episodes/13-two-mics-comb-filter/Cover';
+import {Episode as Episode13, SCRIPT as SCRIPT13} from './episodes/13-two-mics-comb-filter/Episode';
 import {FPS, timeScenes} from './shared/timing';
 
 // 편마다 영상(<편 id>)과 커버(<편 id>-cover)를 한 줄씩 건다.
@@ -42,5 +44,7 @@ export const Root: React.FC = () => (
     <Still id="11-masking-turn-down-cover" component={Cover11} width={1080} height={1920} />
     <Composition id="12-dca-keep-balance" component={Episode12} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT12, scenes: []}} calculateMetadata={timeScenes} />
     <Still id="12-dca-keep-balance-cover" component={Cover12} width={1080} height={1920} />
+    <Composition id="13-two-mics-comb-filter" component={Episode13} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT13, scenes: []}} calculateMetadata={timeScenes} />
+    <Still id="13-two-mics-comb-filter-cover" component={Cover13} width={1080} height={1920} />
   </>
 );

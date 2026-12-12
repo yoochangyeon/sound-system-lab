@@ -112,6 +112,10 @@ Astro 문서: https://docs.astro.build
 - 영상의 사실·수치는 레슨 원고를 벗어나지 않는다. 사이트처럼 무료·비상업이므로 광고·협찬을 넣지 않는다.
 - 렌더 결과(`video/out/`)는 Git·배포에 넣지 않는다.
 
+## Git
+
+- 브랜치를 만들지 않는다. `main`에 바로 커밋하며 작업한다(2026-12-12). PR도 만들지 않는다.
+
 ## 배포
 
 - 공개 주소: https://sound.changyeon.dev (2026-12-11 Vercel `unmute-please.vercel.app`에서 옮겼다. 옛 주소는 넘겨 주지 않고 Vercel 프로젝트째 지웠다). 주소를 바꾸면 `astro.config.mjs`의 `SITE`와 `public/robots.txt`도 같이 고친다.

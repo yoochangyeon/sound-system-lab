@@ -7,11 +7,14 @@ import {Defs, Voices} from '../../shared/parts';
 import type {SceneSpec, TimedProps} from '../../shared/timing';
 import {inAny, lerpRect, pop, RED, type Rect, YEL, Zone} from './Draw';
 import './episode.css';
-import {PicA, PicB, PicC, PicD, ZONE_B, ZONE_C, ZONE_D} from './Pics';
+import {Church3D} from './Church3D';
+import {camB, PicA, PicB, PicC, PicD, ZONE_B, ZONE_C, ZONE_D} from './Pics';
 
 // 10 현장은 괜찮은데 온라인은 왜? 기획서·스토리보드: video/episodes/10-livestream-headphone-check/
 // 흰 판 안의 그림은 넷(A 전체, B 예배당, C 믹서와 송출 길, D 방송실 자리)이다. 그림 사이는 확대·축소로 오간다:
 // 노란 점선 테두리(A의 한 자리)가 0.6초에 판 크기로 커지고 그 안에 다음 그림이 보이며, 바깥의 A는 같이 커지며 옅어진다. 축소는 그 반대다.
+// 그림 B(예배당)는 three.js 3D(Church3D.tsx) 위에 2D(물결·막대)를 얹는다. 3D는 SVG 안에 못 넣으므로 판 자리의 HTML 층으로 두고,
+// 확대·축소 동안 SVG와 같은 변환(CSS transform)과 같은 창(clip-path)을 준다. 층 순서: 아래 SVG(A·흰 가림) → 3D → 위 SVG(B의 2D, 노란 테두리)
 // 모든 모습은 시각 t의 식이다(타임라인을 쓰지 않는다). 장면 안 시각은 나레이션의 쉼(silencedetect)과 글자 수로 잰 말의 자리에 맞췄다
 
 const A = 'episodes/10-livestream-headphone-check/assets/';
@@ -83,6 +86,10 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const tail = ZOOMS.find((z) => z.dir < 0 && t >= z.at + ZOOM && t < z.at + ZOOM + 0.35);
 
   let body: React.ReactNode;
+  // B(3D)가 보일 때: 3D 층과 그 위 SVG 층
+  let three: React.ReactNode = null;
+  let top: React.ReactNode = null;
+  const inset = (r: Rect, rad: number) => `inset(${r[1]}px ${1080 - r[0] - r[2]}px ${1920 - r[1] - r[3]}px ${r[0]}px round ${rad}px)`;
   if (zoom) {
     const p = ease(Math.min(1, (t - zoom.at) / ZOOM));
     const u = zoom.dir > 0 ? p : 1 - p;
@@ -95,6 +102,14 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     const kx = Math.max(R[2] / PANEL[2], R[3] / PANEL[3]);
     const aOp = 1 - smooth(0.1, 0.7, u);
     const xOp = smooth(0.1, 0.4, u);
+    const xf = `translate(${rc[0]} ${rc[1]}) scale(${kx}) translate(${-pc[0]} ${-pc[1]})`;
+    const is3 = zoom.x === 'B';
+    const portal = (
+      <clipPath id="e10-portal">
+        <rect x={R[0]} y={R[1]} width={R[2]} height={R[3]} rx={26} />
+      </clipPath>
+    );
+    const zone = <Zone r={R} op={u > 0.85 ? (1 - u) / 0.15 : 1} />;
     body = (
       <>
         {aOp > 0 ? (
@@ -102,20 +117,48 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
             {draw('A')}
           </g>
         ) : null}
-        <clipPath id="e10-portal">
-          <rect x={R[0]} y={R[1]} width={R[2]} height={R[3]} rx={26} />
-        </clipPath>
+        {portal}
         <g clipPath="url(#e10-portal)">
           <rect x={R[0]} y={R[1]} width={R[2]} height={R[3]} fill="#fff" opacity={smooth(0, 0.3, u)} />
-          <g opacity={xOp} transform={`translate(${rc[0]} ${rc[1]}) scale(${kx}) translate(${-pc[0]} ${-pc[1]})`}>{draw(zoom.x)}</g>
+          {is3 ? null : <g opacity={xOp} transform={xf}>{draw(zoom.x)}</g>}
         </g>
-        <Zone r={R} op={u > 0.85 ? (1 - u) / 0.15 : 1} />
+        {is3 ? null : zone}
       </>
     );
+    if (is3) {
+      three = (
+        <div className="three" style={{clipPath: inset(R, 26), opacity: xOp}}>
+          <div className="three-in" style={{transform: `translate(${rc[0]}px, ${rc[1]}px) scale(${kx}) translate(${-pc[0]}px, ${-pc[1]}px)`}}>
+            <Church3D cam={camB(t, S)} />
+          </div>
+        </div>
+      );
+      top = (
+        <>
+          <clipPath id="e10-portal3">
+            <rect x={R[0]} y={R[1]} width={R[2]} height={R[3]} rx={26} />
+          </clipPath>
+          <g clipPath="url(#e10-portal3)" opacity={xOp}>
+            <g transform={xf}>{draw('B')}</g>
+          </g>
+          {zone}
+        </>
+      );
+    }
   } else {
+    if (cur === 'B') {
+      three = (
+        <div className="three" style={{clipPath: inset(PANEL, 40)}}>
+          <div className="three-in">
+            <Church3D cam={camB(t, S)} />
+          </div>
+        </div>
+      );
+      top = draw('B');
+    }
     body = (
       <>
-        {draw(cur)}
+        {cur === 'B' ? null : draw(cur)}
         {lead ? <Zone r={lead.zone} op={tween(t, lead.at - 0.45, 0.2, 0, 1)} /> : null}
         {tail ? <Zone r={tail.zone} op={tween(t, tail.at + ZOOM, 0.35, 1, 0)} /> : null}
       </>
@@ -178,6 +221,15 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
             </clipPath>
             <g clipPath="url(#e10-panel)">{body}</g>
           </svg>
+          {three}
+          {top ? (
+            <svg className="pic" width={1080} height={1920} viewBox="0 0 1080 1920">
+              <clipPath id="e10-panel2">
+                <rect x={PANEL[0]} y={PANEL[1]} width={PANEL[2]} height={PANEL[3]} rx={40} />
+              </clipPath>
+              <g clipPath="url(#e10-panel2)">{top}</g>
+            </svg>
+          ) : null}
         </div>
       ) : null}
 

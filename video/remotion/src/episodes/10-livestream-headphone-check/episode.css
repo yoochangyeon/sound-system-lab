@@ -10,6 +10,9 @@
   .stage .panel { position: absolute; left: 30px; top: 390px; width: 1020px; height: 900px; background: #fff; border: 1px solid #e0e0e0; border-radius: 40px;
     box-shadow: 0 14px 30px rgba(3, 40, 24, 0.4); }
   .stage .pic { position: absolute; left: 0; top: 0; font-family: 'Pretendard Variable', sans-serif; }
+  .stage .three { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  .stage .three-in { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  .stage .three-in > div { position: absolute !important; left: 30px; top: 390px; }
   .stage .s1 { filter: drop-shadow(0 14px 30px rgba(3, 40, 24, 0.4)); }
   .stage .s2 { filter: drop-shadow(0 8px 16px rgba(21, 23, 26, 0.22)); }
   .stage .s3 { filter: drop-shadow(0 6px 10px rgba(21, 23, 26, 0.35)); }

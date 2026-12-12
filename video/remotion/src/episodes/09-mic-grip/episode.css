@@ -1,0 +1,37 @@
+/* 09 화면. 규칙은 모두 편 뿌리 .e09 안에 둔다(한 번들에 모든 편의 CSS가 같이 실려 이름이 부딪친다). 커버(.e09-cover)도 같은 그림(.stage)을 쓴다.
+   바탕은 초록 #0a7548 한 장. 바탕 위 글자는 흰색·연초록 #cfeadd·노랑 #ffbe1a, 그림은 흰 판 위(video/CLAUDE.md 「화면 규칙」).
+   그림자 세 단: 판 0 14px 30px, 부품(.s2) 0 8px 16px, 손으로 움직이는 것(.s3) 0 6px 10px(꼭 쥐는 동안 0 2px 4px).
+   흰 판은 x 30~1050, y 380~1290(기획서 「두 번째 고침」: 조작부·표시부를 판 안에 두려고 주 그림 영역보다 넓혔다) */
+.e09, .e09-cover {
+  & { background: #0a7548; color: #15171a; }
+  .abs { position: absolute; }
+  svg { display: block; overflow: visible; }
+
+  .stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  .stage .panel { position: absolute; left: 30px; top: 380px; width: 1020px; height: 910px; background: #fff; border: 1px solid #e0e0e0; border-radius: 40px;
+    box-shadow: 0 14px 30px rgba(3, 40, 24, 0.4); }
+  .stage .pic { position: absolute; left: 0; top: 0; font-family: 'Pretendard Variable', sans-serif; }
+  .stage .s2 { filter: drop-shadow(0 8px 16px rgba(21, 23, 26, 0.22)); }
+  .stage .s3 { filter: drop-shadow(0 6px 10px rgba(21, 23, 26, 0.35)); }
+  .stage .s3.down { filter: drop-shadow(0 2px 4px rgba(21, 23, 26, 0.35)); }
+
+  .mue { position: absolute; z-index: 12; transform-origin: 50% 95%; }
+  .mue svg { width: 100%; height: 100%; }
+}
+
+.e09 {
+  /* 제목 A안: 노랑 불빛 점(문제일 때 빨강) + 연초록 라벨 + 흰 질문(핵심 단어 노란 글자) */
+  #title { position: absolute; left: 0; top: 0; width: 1080px; height: 380px; z-index: 30; }
+  #title .lab { position: absolute; left: 120px; top: 244px; height: 32px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; color: #cfeadd; }
+  #tdot { width: 16px; height: 16px; border-radius: 50%; }
+  #title .q { position: absolute; left: 120px; top: 288px; font-size: 60px; font-weight: 800; color: #fff; letter-spacing: -0.03em; white-space: nowrap; }
+  #title .u { color: #ffbe1a; }
+
+  /* 자막: 흰 글자 두 줄, 핵심 단어만 노란 글자 */
+  .caption { position: absolute; left: 120px; width: 840px; top: 1310px; height: 140px; display: flex; flex-direction: column; justify-content: center;
+    text-align: center; color: #fff; font-size: 50px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; z-index: 40; }
+  .caption mark { background: none; color: #ffbe1a; font-weight: 800; }
+
+  .end { position: absolute; left: 240px; top: 1040px; width: 600px; text-align: center; color: #fff; font-size: 48px; font-weight: 800; line-height: 1.4; }
+  .end small { display: block; font-size: 36px; font-weight: 700; color: #cfeadd; }
+}

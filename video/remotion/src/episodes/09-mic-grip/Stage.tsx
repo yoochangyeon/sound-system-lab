@@ -1,5 +1,5 @@
 import React from 'react';
-import {Arm, Singer} from './Person';
+import {Singer3D} from './Singer3D';
 
 // 09 받는 범위 그림: 흰 판 한 장(x 30~1050, y 380~1290)의 단면도. 바닥 선(y 1064) 위는 무대, 아래는 방송실.
 // 좌표와 생김새는 스토리보드(video/episodes/09-mic-grip/storyboard.html)를 그린 값 그대로다.
@@ -88,6 +88,8 @@ export type StageState = {
   monDy: number;
   nums: [NumState, number][];
   showMue?: boolean;
+  /** 화면 확대: (cx, cy)를 가운데로 k배. 사람·마이크(3D)와 그림·딱지(SVG)가 같이 커지고 콘솔은 그대로다 */
+  zoom?: {cx: number; cy: number; k: number};
   /** 그림 위에 얹는 것(딱지·화살표 등). 마이크 뒤에 깔 것은 under */
   under?: React.ReactNode;
   children?: React.ReactNode;
@@ -194,7 +196,6 @@ export const Stage: React.FC<{s: StageState}> = ({s}) => {
 
   const monOn = !!s.monAt(t);
   const vib = monOn ? (monNow === 'k' ? 3 : 7) * Math.abs(Math.sin(2 * Math.PI * 4 * t)) : 0;
-  const ventCol = s.ventFlash > 0.3 ? YEL : s.ventRed ? RED : INK;
 
   const num = ([st, sc]: [NumState, number], i: number) => {
     if (st === 'none') return null;
@@ -234,36 +235,31 @@ export const Stage: React.FC<{s: StageState}> = ({s}) => {
     </>
   );
   const [kx, ky] = KNOB;
+  const z = s.zoom && s.zoom.k > 1.001 ? s.zoom : null;
+  // 확대할 때 그림·딱지 SVG에 거는 변환과 자르기(판의 그림 칸)
+  const zg = (c: React.ReactNode) =>
+    z ? (
+      <g clipPath="url(#e09-zoom)">
+        <g transform={`translate(${f1(z.cx)} ${f1(z.cy)}) scale(${z.k.toFixed(4)}) translate(${f1(-z.cx)} ${f1(-z.cy)})`}>{c}</g>
+      </g>
+    ) : (
+      c
+    );
 
   return (
     <div className="stage">
       <div className="panel" />
       <svg className="pic" viewBox="0 0 1080 1920" width={1080} height={1920}>
         <defs>
-          <linearGradient id="e09-body" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#5d636a" />
-            <stop offset="0.3" stopColor="#33373d" />
-            <stop offset="0.72" stopColor="#1c1f23" />
-            <stop offset="1" stopColor="#0e1012" />
-          </linearGradient>
-          <linearGradient id="e09-metal" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#f4f6f8" />
-            <stop offset="0.45" stopColor="#c6ccd2" />
-            <stop offset="1" stopColor="#7c848c" />
-          </linearGradient>
-          <radialGradient id="e09-grille" cx="0.36" cy="0.32" r="0.75">
-            <stop offset="0" stopColor="#ffffff" />
-            <stop offset="0.35" stopColor="#e2e6ea" />
-            <stop offset="0.8" stopColor="#a9b0b8" />
-            <stop offset="1" stopColor="#868e97" />
-          </radialGradient>
-          <pattern id="e09-mesh" width="0.07" height="0.07" patternContentUnits="objectBoundingBox">
-            <path d="M0 0 L0.07 0.07 M0.07 0 L0 0.07" stroke="#5f666e" strokeWidth="0.011" strokeOpacity="0.55" />
-          </pattern>
+          <clipPath id="e09-zoom">
+            <rect x={30} y={380} width={1020} height={720} rx={40} />
+          </clipPath>
           <clipPath id="e09-floor">
             <rect x={30} y={380} width={1020} height={FLOOR - 380} rx={40} />
           </clipPath>
         </defs>
+        {zg(
+          <>
         <path d={`M50 ${FLOOR} H1030`} stroke="#c9ced4" strokeWidth={4} />
         <path d={bezD(cab)} fill="none" stroke={CABLE} strokeWidth={9} strokeLinecap="round" />
         {grains}
@@ -284,9 +280,6 @@ export const Stage: React.FC<{s: StageState}> = ({s}) => {
           {monArcs}
         </g>
 
-        {/* 노래하는 사람(옆모습): Person.tsx */}
-        <Singer />
-
         {/* 모니터 스피커: 바닥에 놓인 쐐기 꼴. 소리를 낼 때 진동판이 떨린다 */}
         <g className="s2" transform={`translate(0 ${f1(s.monDy)})`}>
           <path d="M760 1050 H950 V900 H870Z" fill="#fff" stroke={s.monRed ? RED : INK} strokeWidth={s.monRed ? 5 : 3} strokeLinejoin="round" />
@@ -297,32 +290,26 @@ export const Stage: React.FC<{s: StageState}> = ({s}) => {
         </g>
 
         {s.under}
+          </>,
+        )}
+      </svg>
 
-        {/* 마이크: 그물 머리(위 왼쪽에서 빛) + 뒤쪽 구멍 고리 + 먹색 몸통 + 꼬리 단자. 로고·모델명은 그리지 않는다 */}
-        <g className="s2">
-          <g transform={`translate(${f1(head[0])} ${f1(head[1])}) rotate(${f1(pose.deg)})`}>
-            <path d="M86 -23 L232 -17 Q240 0 232 17 L86 23Z" fill="url(#e09-body)" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-            <path d="M96 -14 L226 -10" stroke="#ffffff" strokeOpacity={0.22} strokeWidth={4} strokeLinecap="round" />
-            <rect x={228} y={-19} width={16} height={38} rx={5} fill="url(#e09-metal)" stroke={INK} strokeWidth={2.5} />
-            <rect x={44} y={-27} width={46} height={54} rx={7} fill="url(#e09-metal)" stroke={s.ventRed ? RED : INK} strokeWidth={3} />
-            {[56, 67, 78].flatMap((x) => [-13, 0, 13].map((y) => <rect key={`${x}${y}`} x={x - 3.2 - s.ventFlash} y={y - 3.2 - s.ventFlash} width={6.4 + 2 * s.ventFlash} height={6.4 + 2 * s.ventFlash} rx={2} fill={ventCol} />))}
-            <path d="M14 -48 Q24 0 14 48" fill="none" stroke="#7d858e" strokeWidth={3} />
-          </g>
-          <g transform={`translate(${f1(head[0])} ${f1(head[1])})`}>
-            <circle r={50} fill="url(#e09-grille)" stroke={INK} strokeWidth={3} />
-            <circle r={46} fill="url(#e09-mesh)" />
-            <g transform={`rotate(${f1(pose.deg)})`}>
-              <path d="M16 -47 Q26 0 16 47" fill="none" stroke="#5f666e" strokeWidth={3.5} />
-            </g>
-            <ellipse cx={-17} cy={-20} rx={15} ry={9} fill="#fff" opacity={0.75} transform="rotate(-38 -17 -20)" />
-          </g>
-        </g>
-        {/* 팔과 손: Person.tsx. 어깨에서 팔꿈치·손목이 관절로 접히고 손가락이 마이크를 감아 쥔다 */}
-        <g className={s.squeeze > 0.5 ? 's3 down' : 's3'}>
-          <Arm head={head} deg={pose.deg} handS={s.handS} squeeze={s.squeeze} bad={RED} />
-        </g>
+      {/* 노래하는 사람과 마이크: three.js 3D(Singer3D.tsx). 같은 좌표라 범위·선·번호가 그대로 붙는다 */}
+      <Singer3D t={t} head={head} deg={pose.deg} handS={s.handS} squeeze={s.squeeze} ventRed={s.ventRed} ventFlash={s.ventFlash} red={RED} yel={YEL} zoom={z ?? undefined} />
 
-        {s.nums.map(num)}
+      <svg className="pic" viewBox="0 0 1080 1920" width={1080} height={1920}>
+        <defs>
+          <clipPath id="e09-zoom2">
+            <rect x={30} y={380} width={1020} height={720} rx={40} />
+          </clipPath>
+        </defs>
+        {z ? (
+          <g clipPath="url(#e09-zoom2)">
+            <g transform={`translate(${f1(z.cx)} ${f1(z.cy)}) scale(${z.k.toFixed(4)}) translate(${f1(-z.cx)} ${f1(-z.cy)})`}>{s.nums.map(num)}</g>
+          </g>
+        ) : (
+          s.nums.map(num)
+        )}
 
         {/* 방송실 콘솔: 들어온 소리(목소리·낮은 소리 막대)와 게인 손잡이 */}
         <g className="s2">
@@ -357,7 +344,13 @@ export const Stage: React.FC<{s: StageState}> = ({s}) => {
           </text>
         ) : null}
 
-        {s.children}
+        {z ? (
+          <g clipPath="url(#e09-zoom2)">
+            <g transform={`translate(${f1(z.cx)} ${f1(z.cy)}) scale(${z.k.toFixed(4)}) translate(${f1(-z.cx)} ${f1(-z.cy)})`}>{s.children}</g>
+          </g>
+        ) : (
+          s.children
+        )}
       </svg>
     </div>
   );

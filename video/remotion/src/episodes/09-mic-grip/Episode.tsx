@@ -345,6 +345,12 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     </>
   );
 
+  // 카메라 확대: 머리를 감쌀 때(s2) 손과 그물로, 「주먹 하나」(s4) 입과 마이크 사이로 다가갔다가 돌아온다
+  const zIn = (a: number, b: number) => Math.min(tween(t, a, 0.6, 0, 1, 'power2.inOut'), tween(t, b, 0.6, 1, 0, 'power2.inOut'));
+  const z1 = zIn(t2 + 3.9, t2 + 6.5);
+  const z2 = zIn(t4 + 0.3, t4 + 3.3);
+  const zoom = z1 > 0 ? {cx: 420, cy: 770, k: 1 + 0.45 * z1} : z2 > 0 ? {cx: 370, cy: 740, k: 1 + 0.4 * z2} : undefined;
+
   const ventFlash = bump(t, t2 + 4.0, 0.4) + bump(t, 2.9, 0.4);
   const squeeze = bump(t, t2 + 2.1, 0.15) + bump(t, t6 + 1.8, 0.15);
 
@@ -413,6 +419,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
               monDy,
               nums,
               under,
+              zoom,
               children: overlays,
             }}
           />

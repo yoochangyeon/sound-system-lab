@@ -1,0 +1,96 @@
+/* 12 화면. 규칙은 모두 편 뿌리 .e12 안에 둔다(한 번들에 모든 편의 CSS가 같이 실려 이름이 부딪친다). 커버(.e12-cover)도 같은 그림(Pics.tsx)을 쓴다.
+   바탕은 초록 #0a7548 한 장. 바탕 위 글자는 흰색·연초록 #cfeadd·노랑 #ffbe1a, 그림은 흰 판 위(video/CLAUDE.md 「화면 규칙」).
+   그림자 세 단: 판 0 14px 30px, 부품(.part·.ico·.spk) 흰 면 + 먹색 테두리 3px + 0 8px 16px, 손으로 움직이는 것·떠 있는 것 0 6px 10px(누르는 동안 0 2px 4px).
+   홈·알갱이·미터·조종선·모양 선에는 그림자를 주지 않는다.
+   영역: 위 데드존 0~220 / 제목 240~360 / 흰 판 x 30~1050, y 390~1290 / 자막 1310~1450 / 아래 데드존 1480~ */
+.e12, .e12-cover {
+  & { background: #0a7548; color: #15171a; }
+  .abs { position: absolute; }
+  svg { display: block; overflow: visible; }
+
+  .fold { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 540px 1290px; }
+  .panel { position: absolute; left: 30px; top: 390px; width: 1020px; height: 900px; background: #fff; border: 1px solid #e0e0e0; border-radius: 40px;
+    box-shadow: 0 14px 30px rgba(3, 40, 24, 0.4); }
+  .pclip { position: absolute; left: 30px; top: 390px; width: 1020px; height: 900px; border-radius: 40px; overflow: hidden; }
+  .pin { position: absolute; left: -30px; top: -390px; width: 1080px; height: 1920px; }
+  .layer { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  .zl { transform-origin: 0 0; }
+  .pin div, .layer > div { position: absolute; }
+  svg.layer { pointer-events: none; }
+
+  /* 부품(2단) */
+  .part { background: #fff; border: 3px solid #15171a; border-radius: 18px; box-shadow: 0 8px 16px rgba(21, 23, 26, 0.22); }
+  .part.dca { background: #fff7df; }
+  .part.strip { overflow: hidden; }
+  .ico { display: flex; align-items: center; justify-content: center; background: #fff; border: 3px solid #15171a; border-radius: 16px;
+    font-size: 28px; font-weight: 800; white-space: nowrap; box-shadow: 0 8px 16px rgba(21, 23, 26, 0.22); }
+  .dname { left: 0; right: 0; top: 2px; height: 34px; text-align: center; font-size: 28px; font-weight: 800; white-space: nowrap; }
+  .clab { left: 0; right: 0; bottom: 4px; text-align: center; font-size: 28px; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .spk { border-radius: 14px; box-shadow: 0 8px 16px rgba(21, 23, 26, 0.22); }
+  .spk svg { position: absolute; left: 0; top: 0; }
+  .spklab { left: 0; right: 0; top: 10px; text-align: center; color: #fff; font-size: 28px; font-weight: 800; line-height: 1.05; }
+  .spkcard { transform-origin: 50% 50%; }
+  .spklab2 { top: 50%; transform: translateY(-50%); font-weight: 800; line-height: 1.1; white-space: nowrap; }
+
+  /* 무대·방송실 칸 */
+  .zone { background: #eef0f2; border-radius: 26px; }
+  .zone.booth { background: #f4f5f7; border: 4px dashed #c9ced6; }
+  .zlabel { font-size: 30px; font-weight: 800; color: #555b64; }
+  .bubble { display: flex; align-items: center; justify-content: center; background: #fff; border: 4px solid #15171a; border-radius: 44px; font-weight: 800;
+    box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); transform-origin: 50% 60%; }
+  .bubble::after { content: ''; position: absolute; left: 50%; bottom: -22px; width: 26px; height: 26px; margin-left: -13px; background: #fff;
+    border-right: 4px solid #15171a; border-bottom: 4px solid #15171a; transform: rotate(45deg); }
+  .bubble.dash { background: none; border: 4px dashed #9aa0a8; box-shadow: none; }
+  .bubble.dash::after { display: none; }
+  .mgroove { background: #cfd3d8; border-radius: 4px; }
+  .mcap { background: #15171a; border-radius: 5px; border-top: 4px solid #555b64; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
+  .mcap.y { background: #ffbe1a; border-top-color: #c98f00; }
+
+  /* 채널 칸 */
+  .groove { background: #cfd3d8; border-radius: 6px; }
+  .trk { background: #e7e9ec; border-radius: 6px; }
+  .mtr { background: #14c476; border-radius: 6px; }
+  .mtr.red { background: #f0443c; }
+  .gtick { background: #ffbe1a; border-radius: 3px; }
+  .ghost { border: 4px dashed #555b64; border-radius: 6px; }
+  .okchk { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #ffbe1a; color: #15171a; font-size: 22px; font-weight: 900;
+    box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
+  /* 손잡이(3단): 먹색 몸통, 위쪽 띠 */
+  .cap { background: #15171a; border-radius: 8px; border-top: 6px solid #555b64; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
+  .cap.y { background: #ffbe1a; border-top-color: #c98f00; }
+  .chip { display: flex; align-items: center; justify-content: center; background: #ffbe1a; color: #15171a; border-radius: 10px; font-size: 28px; font-weight: 800;
+    white-space: nowrap; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); z-index: 4; }
+  .read { display: flex; align-items: center; justify-content: center; background: #15171a; color: #ffbe1a; border-radius: 10px; font-size: 30px; font-weight: 800; white-space: nowrap; }
+  .dcawrap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  .mlabel { display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; white-space: nowrap; }
+  .via { display: flex; align-items: center; justify-content: center; background: #f0443c; color: #fff; border-radius: 50%; font-size: 30px; font-weight: 900;
+    box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
+  .num { display: flex; align-items: center; justify-content: center; background: #15171a; color: #ffbe1a; border-radius: 50%; font-weight: 800;
+    box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); z-index: 6; }
+  .ring7 { position: absolute; border: 8px solid #ffbe1a; border-radius: 24px; }
+  .hand { position: absolute; z-index: 8; filter: drop-shadow(0 6px 10px rgba(21, 23, 26, 0.35)); }
+  .hand.down { filter: drop-shadow(0 2px 4px rgba(21, 23, 26, 0.35)); }
+}
+
+.e12 {
+  /* 제목 A안 */
+  #title { position: absolute; left: 0; top: 0; width: 1080px; height: 380px; z-index: 30; }
+  #title .lab { position: absolute; left: 120px; top: 244px; height: 32px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; color: #cfeadd; }
+  #tdot { width: 16px; height: 16px; border-radius: 50%; }
+  #title .q { position: absolute; left: 120px; top: 288px; font-size: 60px; font-weight: 800; color: #fff; letter-spacing: -0.03em; white-space: nowrap; display: flex; align-items: center; gap: 14px; }
+  #title .u { color: #ffbe1a; }
+  #title .ok { width: 54px; height: 54px; border-radius: 50%; background: #ffbe1a; color: #15171a; font-size: 38px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+
+  /* 딱지(판 안 아래 왼쪽 두 줄) */
+  .tag { position: absolute; height: 60px; padding: 0 24px; display: flex; align-items: center; background: #15171a; color: #fff; border-radius: 30px;
+    font-size: 30px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); z-index: 22; transform-origin: 0 50%; }
+  .tag.red { background: #f0443c; }
+  .tag.green { background: #14c476; color: #15171a; font-weight: 800; }
+
+  .caption { position: absolute; left: 120px; width: 840px; top: 1310px; height: 140px; display: flex; flex-direction: column; justify-content: center;
+    text-align: center; color: #fff; font-size: 50px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; z-index: 40; }
+  .caption mark { background: none; color: #ffbe1a; font-weight: 800; }
+
+  .acct { position: absolute; left: 120px; top: 800px; width: 840px; text-align: center; color: #fff; font-size: 64px; font-weight: 800; line-height: 1.3; }
+  .acct small { display: block; font-size: 44px; font-weight: 600; color: #cfeadd; }
+}

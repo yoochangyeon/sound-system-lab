@@ -1,0 +1,12 @@
+/* 12 커버. 수치는 video/CLAUDE.md 「화면 규칙」의 커버 항목. 모든 내용은 y 240~1680 안. 그림의 규칙은 episode.css에 있다 */
+.e12-cover {
+  .cv-key { left: 112px; top: 236px; font-size: 250px; font-weight: 900; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; color: #ffbe1a; }
+  .cv-sub { left: 120px; top: 500px; font-size: 68px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; color: #fff; }
+  /* 흰 판(x 30~1050, y 390~1290)을 0.8배로 줄여 x 132~948, y 610~1330에 둔다 */
+  .cv-board { left: 0; top: 0; width: 1080px; height: 1920px; transform: translate(108px, 298px) scale(0.8); transform-origin: 0 0; }
+  .cv-board > div { position: absolute; }
+  .tag { position: absolute; height: 60px; padding: 0 24px; display: flex; align-items: center; background: #14c476; color: #15171a; border-radius: 30px;
+    font-size: 30px; font-weight: 800; white-space: nowrap; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); z-index: 22; }
+  .cv-mue { left: 800px; top: 1430px; width: 230px; height: 217px; }
+  .cv-mue svg { width: 100%; height: 100%; }
+}

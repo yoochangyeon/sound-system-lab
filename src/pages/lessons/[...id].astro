@@ -7,6 +7,7 @@ import FigDefs from '../../components/fig/FigDefs.astro';
 import QuizRunner from '../../components/quiz/QuizRunner';
 import { ADVANCED, lessonCode, lessonHref, quizHref, sortedLessons, weekOf, type Lesson } from '../../lib/lessons';
 import { SITE_NAME } from '../../lib/release';
+import { lastModified } from '../../lib/modified';
 import { breadcrumbJsonLd, lessonJsonLd } from '../../lib/seo';
 import { checksFor, figsFor } from '../../quiz';
 import '../../components/lesson/lesson.css';
@@ -50,7 +51,7 @@ const crumb = week ? `${week.no}주 · ${week.name}` : ADVANCED.name;
 const site = Astro.site!;
 const url = new URL(lessonHref(lesson), site).href;
 const jsonLd = [
-  lessonJsonLd(site, { title: lesson.data.title, summary: lesson.data.summary, url, topics: lesson.data.topics }),
+  lessonJsonLd(site, { title: lesson.data.title, summary: lesson.data.summary, url, topics: lesson.data.topics, modified: lesson.filePath && lastModified(lesson.filePath) }),
   breadcrumbJsonLd([
     { name: SITE_NAME, url: new URL('/', site).href },
     { name: crumb, url: new URL(week ? `/#${week.key}` : '/#advanced', site).href },

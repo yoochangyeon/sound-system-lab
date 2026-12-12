@@ -4,6 +4,7 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import { lastModified, sourceOf } from './src/lib/modified.ts';
 
 const SITE = 'https://sound.changyeon.dev';
 
@@ -47,7 +48,19 @@ const redirectPages = new Set(Object.keys(redirects).map((from) => `${SITE}${fro
 // https://astro.build/config
 export default defineConfig({
   site: SITE,
-  integrations: [react(), mdx(), sitemap({ filter: (page) => !redirectPages.has(page) })],
+  integrations: [
+    react(),
+    mdx(),
+    sitemap({
+      filter: (page) => !redirectPages.has(page),
+      // 레슨·퀴즈는 원본이 마지막으로 커밋된 날을 lastmod로 단다. 검색엔진이 바뀐 페이지부터 다시 가져간다.
+      serialize(item) {
+        const src = sourceOf(new URL(item.url).pathname);
+        const lastmod = src && lastModified(src);
+        return lastmod ? { ...item, lastmod } : item;
+      },
+    }),
+  ],
   // 레슨 아래 고정 버튼과 겹쳐서 끈다.
   devToolbar: { enabled: false },
   redirects,

@@ -59,6 +59,13 @@ export interface LessonMeta {
   summary: string;
   url: string;
   topics: string[];
+  /** 원고가 마지막으로 바뀐 날(ISO). 모르면 뺀다 */
+  modified?: string;
+}
+
+/** 만든 곳. 사람 이름 대신 사이트 이름을 쓴다 */
+function publisher(site: URL): JsonLd {
+  return { '@type': 'Organization', name: SITE_NAME, url: `${origin(site)}/` };
 }
 
 export function lessonJsonLd(site: URL, lesson: LessonMeta): JsonLd {
@@ -73,7 +80,35 @@ export function lessonJsonLd(site: URL, lesson: LessonMeta): JsonLd {
     learningResourceType: '레슨',
     educationalLevel: '입문',
     ...(lesson.topics.length > 0 && { keywords: lesson.topics.join(', ') }),
+    ...(lesson.modified && { dateModified: lesson.modified }),
+    publisher: publisher(site),
     isPartOf: { '@id': courseId(site) },
+  };
+}
+
+export interface QuizMeta {
+  name: string;
+  description: string;
+  url: string;
+  /** 이 퀴즈가 다루는 레슨 주소 */
+  lessons: string[];
+  modified?: string;
+}
+
+export function quizJsonLd(site: URL, quiz: QuizMeta): JsonLd {
+  return {
+    '@type': 'Quiz',
+    '@id': `${quiz.url}#quiz`,
+    name: quiz.name,
+    description: quiz.description,
+    url: quiz.url,
+    inLanguage: 'ko-KR',
+    isAccessibleForFree: true,
+    educationalLevel: '입문',
+    ...(quiz.modified && { dateModified: quiz.modified }),
+    publisher: publisher(site),
+    isPartOf: { '@id': courseId(site) },
+    ...(quiz.lessons.length > 0 && { about: quiz.lessons.map((url) => ({ '@id': `${url}#lesson` })) }),
   };
 }
 

@@ -23,7 +23,7 @@ export const GET: APIRoute = async ({ site }) => {
   }
   lines.push(`- [종합 퀴즈](${abs(quizHref('final'))}): 6주 전체에서 30문제, 24문제 이상 통과`, '', `## ${ADVANCED.name}`, '', ADVANCED.blurb, '');
   for (const l of lessons.filter((x) => x.data.part === 'advanced')) lines.push(`- [${l.data.title}](${abs(lessonHref(l))}): ${l.data.summary}`);
-  lines.push('', '## Optional', '', `- [음원 출처](${abs('/credits/')}): 소리 예시 음원의 출처와 라이선스`, '');
+  lines.push('', '## Optional', '', `- [레슨 전문](${abs('/llms-full.txt')}): 모든 레슨 본문을 평문으로 담은 파일`, `- [음원 출처](${abs('/credits/')}): 소리 예시 음원의 출처와 라이선스`, '');
 
   return new Response(lines.join('\n'), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },

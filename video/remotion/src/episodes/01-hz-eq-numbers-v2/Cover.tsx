@@ -15,15 +15,8 @@ const CHIPS = [
 export const Cover: React.FC = () => (
   <div className="ep e01v2-cover">
     <Defs icons={ICONS} />
-    <div className="abs cv-lab">
-      <span className="cv-dot" />
-      EQ 숫자 읽기
-    </div>
-    <div className="abs cv-q">
-      EQ의 <span className="cv-u">100·1k·10k</span>
-      <br />
-      무슨 숫자?
-    </div>
+    <div className="abs cv-key">EQ 숫자</div>
+    <div className="abs cv-sub">100 · 1k · 10k, 무슨 숫자?</div>
     <div className="abs cv-board">
       {CHIPS.map((c) => (
         <React.Fragment key={c.label}>

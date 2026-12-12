@@ -11,15 +11,8 @@ const RED = '#f0443c';
 export const Cover: React.FC = () => (
   <div className="ep e06-cover">
     <Defs icons={ICONS} />
-    <div className="abs cv-lab">
-      <span className="cv-dot" />
-      하울링(피드백)
-    </div>
-    <div className="abs cv-q">
-      <span className="cv-u">삐-</span> 소리,
-      <br />
-      무엇부터 할까요?
-    </div>
+    <div className="abs cv-key">하울링</div>
+    <div className="abs cv-sub">삐- 소리, 무엇부터 할까요?</div>
     <div className="abs cv-board">
       <svg width={960} height={560} viewBox="0 0 960 560">
         {[150, 230, 310].map((r) => (

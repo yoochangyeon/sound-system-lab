@@ -1,12 +1,12 @@
 /* 06 커버. 수치는 video/CLAUDE.md 「화면 규칙」의 커버 항목. 모든 내용은 y 240~1680 안 */
 .e06-cover {
   & { background: #0a7548; color: #15171a; }
-  .cv-lab { left: 120px; top: 330px; display: flex; align-items: center; gap: 16px; font-size: 40px; font-weight: 700; color: #cfeadd; }
-  .cv-dot { width: 22px; height: 22px; border-radius: 50%; background: #ffbe1a; box-shadow: 0 0 0 7px rgba(255, 190, 26, 0.3); }
-  .cv-q { left: 120px; top: 400px; font-size: 118px; font-weight: 800; line-height: 1.18; letter-spacing: -0.04em; white-space: nowrap; color: #fff; }
-  .cv-u { color: #ffbe1a; }
-  .cv-board { left: 60px; top: 760px; width: 960px; height: 560px; border-radius: 52px; background: #fff; border: 1px solid #e0e0e0; overflow: hidden; }
+  /* 찾는 말(노랑 큰 글자) + 질문 한 줄. video/CLAUDE.md 「화면 규칙」의 커버 항목 */
+  .cv-key { left: 112px; top: 280px; font-size: 250px; font-weight: 900; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; color: #ffbe1a; }
+  .cv-sub { left: 120px; top: 570px; font-size: 72px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; color: #fff; }
+  .cv-board { left: 60px; top: 720px; width: 960px; height: 560px; border-radius: 52px; background: #fff; border: 1px solid #e0e0e0; overflow: hidden; }
   .cv-board svg { display: block; }
-  .cv-mue { left: 640px; top: 1350px; width: 300px; height: 283px; }
+  .cv-mue { left: 720px; top: 1330px; width: 230px; height: 217px; }
   .cv-mue svg { width: 100%; height: 100%; display: block; overflow: visible; }
 }
+

@@ -9,15 +9,8 @@ import {Fader, Knob} from './Episode';
 export const Cover: React.FC = () => (
   <div className="ep e04-cover">
     <Defs />
-    <div className="abs cv-lab">
-      <span className="cv-dot" />
-      소리 크기 맞추기
-    </div>
-    <div className="abs cv-q">
-      게인과 페이더,
-      <br />
-      <span className="cv-u">무엇부터</span>?
-    </div>
+    <div className="abs cv-key">게인·페이더</div>
+    <div className="abs cv-sub">무엇부터 맞출까요?</div>
     <div className="abs cv-board">
       <svg width={520} height={880}>
         <text x={260} y={78} textAnchor="middle" fontSize={40} fontWeight={700} fill="#4b4e53">게인</text>

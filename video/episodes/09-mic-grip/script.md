@@ -195,6 +195,8 @@
 
 ## 캡션
 
+게시: 2026-12-13 video-uploader가 Aside로 올렸다. https://www.instagram.com/reel/Dg3awkvBxYv/
+
 ```
 마이크, 어떻게 잡아야 할까요?
 

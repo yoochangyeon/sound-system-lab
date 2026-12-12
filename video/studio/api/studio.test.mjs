@@ -19,7 +19,7 @@ function fakeDb() {
       if (desc) r.reverse();
       return structuredClone(limit ? r.slice(0, limit) : r);
     },
-    bump: async (pk, sk, ttl) => { const i = m.get(k(pk, sk)) ?? { pk, sk, n: 0 }; i.n++; i.expires_at = ttl; m.set(k(pk, sk), i); },
+    bump: async (pk, sk, ttl) => { const i = m.get(k(pk, sk)) ?? { pk, sk, n: 0 }; i.n++; i.expires_at = ttl; m.set(k(pk, sk), i); return i.n; },
     change: async ({ pk, sk, expect: from, set, history }) => {
       const i = m.get(k(pk, sk));
       if (!i || i.data.status !== from) throw Object.assign(new Error('x'), { name: 'TransactionCanceledException' });
@@ -93,6 +93,15 @@ describe('로그인', () => {
   it('여러 곳에서 합쳐 20번 틀리면 모든 곳을 막는다', async () => {
     for (let i = 0; i < 20; i++) await res(ev('POST', 'login', { body: { password: 'w' }, headers: { 'cloudfront-viewer-address': `198.51.100.${i}:1` } }));
     expect((await res(ev('POST', 'login', { body: { password: 'correct horse battery' }, headers: { 'cloudfront-viewer-address': '192.0.2.1:1' } }))).statusCode).toBe(429);
+  });
+  it('한꺼번에 보내도 5번까지만 비밀번호를 확인한다', async () => {
+    const codes = (await Promise.all(Array.from({ length: 10 }, () => res(ev('POST', 'login', { body: { password: 'wrong' } }))))).map((r) => r.statusCode);
+    expect(codes.filter((c) => c === 401)).toHaveLength(5);
+    expect(codes.filter((c) => c === 429)).toHaveLength(5);
+  });
+  it('막힌 곳이 계속 두드려도 다른 곳의 로그인은 막히지 않는다', async () => {
+    for (let i = 0; i < 40; i++) await res(ev('POST', 'login', { body: { password: 'w' }, headers: { 'cloudfront-viewer-address': '198.51.100.9:1' } }));
+    expect((await res(ev('POST', 'login', { body: { password: 'correct horse battery' }, headers: { 'cloudfront-viewer-address': '192.0.2.1:1' } }))).statusCode).toBe(200);
   });
   it('비밀번호가 아직 없으면 503', async () => {
     hash = null;

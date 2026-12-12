@@ -28,7 +28,7 @@ const db = {
     if (desc) r.reverse();
     return structuredClone(limit ? r.slice(0, limit) : r);
   },
-  bump: async (pk, sk, ttl) => { const i = m.get(k(pk, sk)) ?? { pk, sk, n: 0 }; i.n++; i.expires_at = ttl; m.set(k(pk, sk), i); },
+  bump: async (pk, sk, ttl) => { const i = m.get(k(pk, sk)) ?? { pk, sk, n: 0 }; i.n++; i.expires_at = ttl; m.set(k(pk, sk), i); return i.n; },
   change: async ({ pk, sk, expect, set, history }) => {
     const i = m.get(k(pk, sk));
     if (!i || i.data.status !== expect) throw Object.assign(new Error('x'), { name: 'TransactionCanceledException' });

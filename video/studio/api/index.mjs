@@ -9,7 +9,7 @@
 //                    kind request = 웹에서 보낸 자유 명령(by web), kind reply = 에이전트의 답(by agent, re = 명령의 sk, state working|done). board.mjs say 가 쓴다
 //   studio#comment / <platform>#<댓글 id> 릴스·쇼츠에 달린 댓글(episode, platform, author, text, at, foundAt, seenAt). board.mjs comments 가 처음 보는 것만 넣는다
 //   studio#session / sha256(토큰)     로그인 쿠키, expires_at(TTL) 30일
-//   studio#rate    / login#<누구>#<10분 창> 틀린 비밀번호 횟수, expires_at
+//   studio#rate    / login#<누구>#<10분 창> 로그인 시도 횟수, expires_at
 //
 // 주소(모두 /studio-api/ 아래):
 //   POST login {password} · POST logout · GET session
@@ -25,7 +25,7 @@ import { createHash, randomBytes, scryptSync, timingSafeEqual, createHmac } from
 
 const ORIGIN = 'https://reels.changyeon.dev';
 const SESSION_DAYS = 30;
-const LOGIN_LIMIT = { ip: 5, all: 20 }; // 10분 창마다. 넘으면 그 창이 끝날 때까지 로그인을 받지 않는다
+const LOGIN_LIMIT = { ip: 5, all: 20 }; // 10분 창마다 로그인 시도 횟수(맞는 것도 센다). 넘으면 그 창이 끝날 때까지 로그인을 받지 않는다
 const PK = { episode: 'studio#episode', topic: 'studio#topic', history: 'studio#history', comment: 'studio#comment', session: 'studio#session', rate: 'studio#rate' };
 
 // 웹에서 할 수 있는 상태 이동. 나머지 이동(기획 중·편집 중·게시됨 등)은 에이전트가 board.mjs 로 한다(video/CLAUDE.md 「상황판」)
@@ -114,18 +114,14 @@ export function createHandler(deps) {
   async function login(event, body) {
     const win = Math.floor(now() / 600e3);
     const ttl = Math.floor(now() / 1000) + 1200;
-    const keys = { ip: `login#${viewer(event)}#${win}`, all: `login#all#${win}` };
-    for (const k of ['ip', 'all']) {
-      const r = await db.get(PK.rate, keys[k]);
-      if (r && r.n >= LOGIN_LIMIT[k]) fail(429, '비밀번호를 너무 많이 틀렸습니다. 10분 뒤에 다시 시도하세요.');
+    // 먼저 세고 나서 확인한다(올린 뒤의 값으로 판단). 확인한 뒤에 세면 한꺼번에 보낸 요청이 모두 한도 아래로 보여 통과한다
+    // 한 곳이 막힌 뒤 계속 두드려도 전체 횟수는 늘지 않게, 곳별 한도를 넘으면 전체는 세지 않는다
+    for (const [k, who] of [['ip', viewer(event)], ['all', 'all']]) {
+      if ((await db.bump(PK.rate, `login#${who}#${win}`, ttl)) > LOGIN_LIMIT[k]) fail(429, '로그인을 너무 많이 시도했습니다. 10분 뒤에 다시 시도하세요.');
     }
     const stored = await getPasswordHash();
     if (!stored) fail(503, '비밀번호가 아직 정해지지 않았습니다. node video/studio/set-password.mjs 로 정하세요.');
-    if (!verifyPassword(body.password || '', stored)) {
-      await db.bump(PK.rate, keys.ip, ttl);
-      await db.bump(PK.rate, keys.all, ttl);
-      fail(401, '비밀번호가 맞지 않습니다.');
-    }
+    if (!verifyPassword(body.password || '', stored)) fail(401, '비밀번호가 맞지 않습니다.');
     const token = randomBytes(32).toString('base64url');
     const maxAge = SESSION_DAYS * 86400;
     await db.put({ pk: PK.session, sk: sha(token), createdAt: new Date(now()).toISOString(), expires_at: Math.floor(now() / 1000) + maxAge });
@@ -239,14 +235,12 @@ async function realDeps() {
   const doc = DynamoDBDocumentClient.from(new DynamoDBClient({}));
   const ssm = new SSMClient({});
   const TableName = process.env.TABLE;
-  let cached = { at: 0, value: null };
   return {
     env: process.env,
+    // 캐시하지 않는다: 비밀번호를 바꾼 뒤에도 옛 비밀번호가 잠깐 통하면 안 된다. 로그인 시도는 10분에 20번이 한도라 읽는 횟수도 그만큼이다
     getPasswordHash: async () => {
-      if (Date.now() - cached.at < 60e3) return cached.value;
-      try { cached = { at: Date.now(), value: (await ssm.send(new GetParameterCommand({ Name: process.env.PASSWORD_PARAM }))).Parameter.Value }; }
-      catch (e) { if (e.name !== 'ParameterNotFound') throw e; cached = { at: Date.now(), value: null }; }
-      return cached.value;
+      try { return (await ssm.send(new GetParameterCommand({ Name: process.env.PASSWORD_PARAM }))).Parameter.Value; }
+      catch (e) { if (e.name !== 'ParameterNotFound') throw e; return null; }
     },
     db: {
       get: async (pk, sk) => (await doc.send(new GetCommand({ TableName, Key: { pk, sk } }))).Item || null,
@@ -262,7 +256,7 @@ async function realDeps() {
         } while (ExclusiveStartKey);
         return out;
       },
-      bump: (pk, sk, ttl) => doc.send(new UpdateCommand({ TableName, Key: { pk, sk }, UpdateExpression: 'ADD n :one SET expires_at = :t', ExpressionAttributeValues: { ':one': 1, ':t': ttl } })),
+      bump: async (pk, sk, ttl) => (await doc.send(new UpdateCommand({ TableName, Key: { pk, sk }, UpdateExpression: 'ADD n :one SET expires_at = :t', ExpressionAttributeValues: { ':one': 1, ':t': ttl }, ReturnValues: 'UPDATED_NEW' }))).Attributes.n, // 올린 뒤의 횟수
       change: ({ pk, sk, expect, set, history }) => {
         const names = { '#d': 'data', '#s': 'status' };
         const values = { ':from': expect, ':one': 1 };

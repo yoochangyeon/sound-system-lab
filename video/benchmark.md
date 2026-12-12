@@ -102,3 +102,44 @@
 - 가져올 것:
 - 가져오지 않을 것(까닭):
 ```
+
+## 노출(알고리즘) 조사
+
+2026-12-12 웹 검색으로 조사했다. 플랫폼 공식 글은 「공식」, 마케팅 블로그·기사를 거친 인용은 「2차」로 적는다. 2차는 원본을 확인하기 전까지 규칙으로 삼지 않는다.
+
+### 남의 글에 좋아요·댓글을 누르고 다니면 노출이 늘어나나
+
+- 알고리즘 노출은 늘지 않는다. 인스타그램 대표 아담 모세리가 「내가 무엇을 보는지는 내 콘텐츠가 누구에게 닿는지에 영향이 없다」고 말했다고 보도됐다(2차, TechJuice 2025-08 무렵. 원본 영상은 확인 못 함).
+- 사람 쪽 효과는 있다. 좋아요·댓글을 받은 상대가 알림을 보고 프로필에 들어올 수 있다. 같은 기사에서 모세리도 이 점은 인정했다(2차).
+- 서로 좋아요를 눌러 주는 모임(품앗이)은 반복되는 짜인 댓글이 걸러진다고 한다(2차, 확실하지 않다).
+- 우리 계정: 하루 10분 안쪽으로 교회 음향·방송실 계정에 도움이 되는 댓글만 단다. 노출이 아니라 사람에게 알리는 용도다.
+
+### 인스타그램 릴스
+
+- 핵심 신호 셋: 시청 시간, 도달 대비 좋아요, 도달 대비 공유(DM으로 보내기). 모세리가 공유를 「가장 중요한 신호 중 하나」라고 말했다(2차, Search Engine Journal이 모세리의 릴스를 인용).
+- 「공유가 좋아요의 3~5배」 같은 배수는 업체 자료에서 나온 숫자다. 쓰지 않는다.
+- 팔로워가 아닌 사람에게 추천되는 것은 원본뿐이다(공식). 남의 영상을 다시 올리거나 테두리·워터마크·자막만 붙인 것은 원본이 아니다. 2026-04-30부터 사진·캐러셀에도 적용된다.
+- 추천 대상인지는 앱의 설정 → 계정 상태에서 본다(공식).
+
+### 유튜브 쇼츠
+
+- 작은 시청자 무리에 먼저 보여 주고, 반응이 좋으면 넓힌다(2차. 유튜브 설명을 옮긴 기사들).
+- 볼 숫자: 유튜브 스튜디오의 「시청함 vs 넘김」 비율과 시청 지속 시간. 이 숫자가 순위 신호 그 자체라고 유튜브가 확인한 적은 없다.
+- 2025-03-31부터 재생이 시작되기만 해도 조회수 1회로 센다. 실제 반응은 「참여 조회수」로 본다.
+- 유튜브는 기준 수치를 공개하지 않는다. 「처음 300회」 같은 숫자는 출처가 없다.
+
+### 영상에 적용할 것
+
+- 첫 1~2초에 현장 질문을 던진다. 시청 시간과 넘김 비율이 여기서 갈린다.
+- 방송실 동료에게 보내고 싶은 영상으로 만든다. 끝에 「같이 봉사하는 분께 보내세요」 한 줄을 넣어 볼 만하다.
+
+### 출처
+
+- https://www.searchenginejournal.com/instagram-algorithm-shift-why-sends-matter-more-than-ever/521389/
+- https://creators.instagram.com/blog/instagram-recommendations-eligibility-tips-creators
+- https://creators.instagram.com/original-content-guidelines/
+- https://petapixel.com/2026/04/30/new-instagram-policies-target-reposted-content/
+- https://www.techjuice.pk/instagrams-ceo-confirms-this-boosts-the-reach-on-your-reels/
+- https://techcrunch.com/2023/08/25/youtube-demystifies-the-shorts-algorithm-views-and-answers-other-creator-questions/
+- https://buffer.com/resources/youtube-shorts-algorithm/
+- https://vidiq.com/blog/post/youtube-shorts-algorithm/

@@ -1,41 +1,69 @@
 #!/usr/bin/env python3
-"""10편 스토리보드 생성기. 틀의 <head>(첫 <style>)를 그대로 쓰고 컷만 만든다."""
-import math, re, sys, pathlib
+"""10편 스토리보드 생성기(고침 3, 2026-12-13 대규모 개편).
+
+틀의 첫 <style>은 그대로 두고 둘째 <style>에 이 편의 부품만 더한다.
+3D 그림 셋(위에서 본 예배당, 앉은 자리, 방송실) 가운데 앞의 둘은 지금 영상(고침 2 렌더)에서 판 자리를 잘라
+JPEG로 넣는다. 방송실 시야는 새 카메라라 도식으로 그린다.
+
+  python3 tools/make_sb10.py [스틸 폴더]
+
+스틸 폴더에는 over.jpg, seat.jpg, refl.jpg, stage.jpg가 있어야 한다(만드는 명령은 아래 STILLS 주석).
+"""
+import base64, math, pathlib, sys
 
 ROOT = pathlib.Path('/Users/yoochangyeon/repository/sound-system-lab')
 TPL = (ROOT / '.claude/skills/video-storyboard/storyboard-template.html').read_text()
-OUT = ROOT / 'video/episodes/10-livestream-headphone-check/storyboard.html'  # 고침 1(2026-12-12): 그림 넷(A 전체, B 예배당, C 믹서와 송출 길, D 방송실)
+OUT = ROOT / 'video/episodes/10-livestream-headphone-check/storyboard.html'
+# STILLS: 판 자리(1440×2560 렌더의 x 40~1400, y 520~1720)를 510×450으로 줄인 JPEG.
+#   ffmpeg -ss 12.9 -i video/out/10-livestream-headphone-check.mp4 -frames:v 1 -vf "crop=1360:1200:40:520,scale=510:450" -q:v 4 over.jpg
+#   seat.jpg 14.1초, refl.jpg 19.6초. stage.jpg는 14.1초의 crop=900:500:250:700,scale=300:-1
+STILLS = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '/private/tmp/claude-501/s/677743777979/scratchpad/e10v3')
 
-G, INK, GREY, RED, YEL = '#14c476', '#15171a', '#8a8f97', '#f0443c', '#ffbe1a'
+G, INK, GREY, RED, YEL, WOOD = '#14c476', '#15171a', '#8a8f97', '#f0443c', '#ffbe1a', '#d9c9a8'
 
-EXTRA_CSS = """<style>
-/* 10편 부품 그림. 틀의 <style>은 그대로 두고 이 편에서 쓰는 부품만 더했다.
-   그림자는 video/CLAUDE.md 「화면 규칙」의 세 단(판, 부품, 손으로 움직이는 것) 그대로다. */
-.canvas .panel, .canvas .tile { box-shadow: 0 14px 30px rgba(3, 40, 24, 0.4); }
-.canvas .tile { border-radius: 30px; padding: 0; }
-.canvas .part { display: flex; align-items: center; justify-content: center; text-align: center; background: #fff; border: 3px solid #15171a; border-radius: 24px; color: #15171a; font-size: 30px; font-weight: 800; line-height: 1.15; box-shadow: 0 8px 16px rgba(21, 23, 26, 0.22); }
-.canvas .wall { border: 8px solid #c3c8cf; border-radius: 28px; }
-.canvas .gut { background: #dde1e6; border-radius: 12px; }
-.canvas .flowh { border-radius: 10px; background: repeating-linear-gradient(90deg, #14c476 0 26px, transparent 26px 44px); }
-.canvas .flowv { border-radius: 10px; background: repeating-linear-gradient(180deg, #14c476 0 26px, transparent 26px 44px); }
-.canvas .meter { background: #f1f2f4; border: 2px solid #d5d8dd; border-radius: 10px; }
-.canvas .seg { border-radius: 4px; }
-.canvas .lbl { color: #15171a; font-size: 28px; font-weight: 700; line-height: 1.2; text-align: center; }
-.canvas .lbl.w { color: #fff; }
-.canvas .arc { border-right: 11px solid; border-radius: 50%; }
-.canvas .arc.d { border-right-style: dashed; }
-.canvas .slot { background: #555b64; border-radius: 7px; }
-.canvas .cap { background: #f1f2f4; border-radius: 8px; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
-.canvas .tag { display: flex; align-items: center; justify-content: center; background: #15171a; color: #fff; border-radius: 24px; font-size: 30px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
-.canvas .tag.red { background: #f0443c; }
-.canvas .tag.grn { background: #0a7548; }
-.canvas .ptr { border: 7px solid #ffbe1a; border-radius: 22px; }
-.canvas .hand { display: flex; align-items: center; justify-content: center; background: #ffe2c2; border: 3px solid #15171a; border-radius: 50%; color: #15171a; font-size: 26px; font-weight: 700; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
-.canvas .hand.press { box-shadow: 0 2px 4px rgba(21, 23, 26, 0.35); }
-.canvas .qm { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #ffbe1a; color: #15171a; font-size: 56px; font-weight: 900; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
-.canvas .ghost { border: 4px dashed #8a8f97; border-radius: 16px; }
-.canvas .cmp { border-top: 4px dashed #15171a; }
-.canvas .zone { border: 6px dashed #ffbe1a; border-radius: 26px; }
+
+def b64(name):
+    return base64.b64encode((STILLS / name).read_bytes()).decode()
+
+
+EXTRA_CSS = f"""<style>
+/* 10편 부품. 그림자는 video/CLAUDE.md 「화면 규칙」 세 단 그대로다. */
+.canvas .panel, .canvas .tile, .canvas .shot {{ box-shadow: 0 14px 30px rgba(3, 40, 24, 0.4); }}
+.canvas .shot {{ border-radius: 30px; background-size: 100% 100%; overflow: hidden; }}
+.canvas .s-over {{ background-image: url(data:image/jpeg;base64,{b64('over.jpg')}); }}
+.canvas .s-seat {{ background-image: url(data:image/jpeg;base64,{b64('seat.jpg')}); }}
+.canvas .s-refl {{ background-image: url(data:image/jpeg;base64,{b64('refl.jpg')}); }}
+.canvas .s-stage {{ background-image: url(data:image/jpeg;base64,{b64('stage.jpg')}); background-size: cover; }}
+.canvas .booth {{ border-radius: 30px; background: #f3f0ea; }}
+.canvas .tile {{ border-radius: 30px; padding: 0; }}
+.canvas .part {{ display: flex; align-items: center; justify-content: center; text-align: center; background: #fff; border: 3px solid #15171a; border-radius: 24px; color: #15171a; font-size: 28px; font-weight: 800; line-height: 1.15; box-shadow: 0 8px 16px rgba(21, 23, 26, 0.22); }}
+.canvas .card {{ background: #fff; border: 3px solid #15171a; border-radius: 22px; box-shadow: 0 8px 16px rgba(21, 23, 26, 0.22); }}
+.canvas .meter {{ background: #f1f2f4; border: 2px solid #d5d8dd; border-radius: 10px; }}
+.canvas .seg {{ border-radius: 4px; }}
+.canvas .seg.st {{ background: repeating-linear-gradient(135deg, #14c476 0 8px, #9be8c4 8px 14px) !important; }}
+.canvas .lbl {{ color: #15171a; font-size: 28px; font-weight: 700; line-height: 1.2; text-align: center; }}
+.canvas .lbl.w {{ color: #fff; }}
+.canvas .lbl.g {{ color: #555b64; }}
+.canvas .arc {{ border-right: 11px solid; border-radius: 50%; }}
+.canvas .arc.d {{ border-right-style: dashed; }}
+.canvas .slot {{ background: #555b64; border-radius: 7px; }}
+.canvas .cap {{ background: #f1f2f4; border-radius: 8px; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }}
+.canvas .tag {{ display: flex; align-items: center; justify-content: center; background: #15171a; color: #fff; border-radius: 24px; font-size: 30px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }}
+.canvas .tag.red {{ background: #f0443c; }}
+.canvas .tag.grn {{ background: #0a7548; }}
+.canvas .tag b {{ color: #ffbe1a; margin-right: 10px; }}
+.canvas .ptr {{ border: 7px solid #ffbe1a; border-radius: 22px; }}
+.canvas .ring {{ border: 6px dashed #ffbe1a; border-radius: 50%; }}
+.canvas .zone {{ border: 6px dashed #ffbe1a; border-radius: 26px; }}
+.canvas .hand {{ display: flex; align-items: center; justify-content: center; background: #ffe2c2; border: 3px solid #15171a; border-radius: 50%; color: #15171a; font-size: 26px; font-weight: 700; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }}
+.canvas .qm {{ display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #ffbe1a; color: #15171a; font-size: 56px; font-weight: 900; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }}
+.canvas .ghost {{ border: 4px dashed #8a8f97; border-radius: 16px; }}
+.canvas .cmp {{ border-top: 4px dashed #15171a; }}
+.canvas .gline {{ background: #14c476; border-radius: 6px; }}
+.canvas .bead {{ background: #fff; border: 5px solid #0a7548; border-radius: 50%; }}
+.canvas .blob {{ border-radius: 14px; }}
+.canvas .three {{ position: absolute; color: #555b64; font-size: 26px; font-weight: 700; background: rgba(255, 255, 255, 0.85); border-radius: 12px; padding: 4px 12px; }}
+.canvas .endt {{ position: absolute; left: 120px; width: 840px; text-align: center; color: #fff; font-weight: 900; }}
 </style>"""
 
 
@@ -43,480 +71,412 @@ def box(cls, x, y, w, h, inner='', style=''):
     return f'<div class="{cls}" style="left: {x}px; top: {y}px; width: {w}px; height: {h}px; {style}">{inner}</div>'
 
 
-def groove(x, y, w, h, flow=0):
-    """홈과 흐르는 알갱이. flow = 알갱이 굵기(0이면 비었다)."""
-    s = box('gut', x, y, w, h)
-    if flow:
-        if w > h:
-            s += box('flowh', x + 4, y + (h - flow) / 2, w - 8, flow)
-        else:
-            s += box('flowv', x + (w - flow) / 2, y + 4, flow, h - 8)
-    return s
+def tag(x, y, w, text, kind=''):
+    return box(f'tag {kind}'.strip(), x, y, w, 52, text)
 
 
-def arcs(x0, y0, x1, y1, color, n=3, size=84, stop=1.0, cls='arc'):
+def note3d(x, y, text):
+    return f'<div class="three" style="left: {x}px; top: {y}px">{text}</div>'
+
+
+def arcs(x0, y0, x1, y1, color, n=3, size=84, cls='arc'):
+    """소리가 나온 곳에서 퍼지는 물결 자리(편집자는 Draw.tsx의 waves로 그린다)."""
     ang = math.degrees(math.atan2(y1 - y0, x1 - x0))
     out = ''
     for i in range(n):
-        f = (0.25 + 0.6 * i / max(1, n - 1)) * stop
+        f = 0.25 + 0.6 * i / max(1, n - 1)
         cx, cy = x0 + (x1 - x0) * f, y0 + (y1 - y0) * f
-        out += box(cls, cx - size * 0.35, cy - size / 2, size * 0.7, size, '',
-                   f'border-color: {color}; transform: rotate({ang:.0f}deg)')
+        out += box(cls, cx - size * 0.35, cy - size / 2, size * 0.7, size, '', f'border-color: {color}; transform: rotate({ang:.0f}deg)')
     return out
 
 
-def meter(x, y, w, h, segs, rim=None):
-    """세로 크기 막대. segs = [(높이, 색)] 아래부터 쌓는다."""
+def meter(x, y, w, h, segs, rim=None, cmp=None):
+    """세로 크기 막대. segs = [(높이, 색 또는 'st'(줄무늬 = 믹서로 만든 울림))] 아래부터. cmp = 견주는 점선 높이."""
     s = box('meter', x, y, w, h, '', f'border-color: {rim}; border-width: 5px' if rim else '')
     yy = y + h - 6
     for hh, c in segs:
-        if hh <= 0:
-            continue
         yy -= hh
-        s += box('seg', x + 7, yy, w - 14, hh, '', f'background: {c}')
+        s += box('seg st', x + 7, yy, w - 14, hh) if c == 'st' else box('seg', x + 7, yy, w - 14, hh, '', f'background: {c}')
+    if cmp:
+        s += box('cmp', x - 18, y + h - 6 - cmp, w + 36, 4)
     return s
 
 
-def scene(st):
-    """흰 판 위 그림 하나. st = 이 컷의 상태."""
-    o = []
-    o.append('<div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>')
-    # 현장(방) 벽
-    o.append(box('wall', 50, 410, 690, 860))
-    o.append(box('lbl', 448, 426, 120, 36, '현장', 'color: #555b64; text-align: left'))
-    # 무대
-    o.append(box('', 60, 600, 330, 12, '', 'background: #c3c8cf; border-radius: 6px'))
-    o.append(box('part', 70, 450, 160, 150, '드럼'))
-    o.append(box('part', 250, 470, 120, 130, '기타<br>앰프'))
-    o.append(box('part', 590, 430, 130, 190, '메인<br>스피커'))
-    # 홈: 무대 → 믹서, 믹서 → 메인 스피커, 믹서 → 송출(벽 밖 휴대폰)
-    f = st.get('flow', {})
-    o.append(groove(138, 612, 24, 448, f.get('drum', 0)))
-    o.append(groove(298, 612, 24, 448, f.get('amp', 0)))
-    o.append(groove(400, 520, 24, 540, f.get('spk', 0)))
-    o.append(groove(400, 508, 190, 24, f.get('spk', 0)))
-    o.append(groove(430, 1200, 442, 24, f.get('out', 0)))
-    o.append(groove(848, 1120, 24, 104, f.get('out2', f.get('out', 0))))
+ROOM3 = [(30, G), (110, INK), (34, GREY)]  # 현장의 귀: 스피커 + 생소리 + 반사 = 174
+
+
+def ear_card(x, y, segs, title='귀에 오는 소리', rim=None, cmp=None, h=262):
+    return box('card', x, y, 180, h) + box('lbl', x, y + 10, 180, 34, title, 'font-size: 26px') + meter(x + 60, y + 52, 60, h - 66, segs, rim, cmp)
+
+
+def phone_card(x, y, segs, rim=None, cmp=None, title='온라인', h=262, screen=False):
+    o = box('card', x, y, 180, h) + box('lbl', x, y + 10, 180, 34, title, 'font-size: 26px')
+    o += box('', x + 34, y + 50, 112, h - 64, '', 'background: #15171a; border-radius: 22px')
+    if screen:
+        o += box('s-stage', x + 44, y + 62, 92, 64, '', 'border-radius: 8px')
+    o += meter(x + 60, y + (134 if screen else 62), 60, h - (150 if screen else 80), segs, rim, cmp)
+    return o
+
+
+# ---------------- 그림 ----------------
+
+def p_over(st):
+    """3D 위에서 본 예배당(지금 영상의 OVER 카메라). 노란 점선 고리 = 현장에서 듣는 사람."""
+    o = [box('shot s-over', 30, 390, 1020, 900)]
+    if st.get('label'):
+        o.append(tag(660, 676, 250, '현장에서 듣는 사람'))
+    if st.get('phone'):
+        o.append(box('card', 690, 812, 250, 456))
+        o.append(box('lbl', 690, 826, 250, 72, '온라인으로<br>보는 사람', 'font-size: 28px'))
+        o.append(box('', 745, 910, 140, 340, '', 'background: #15171a; border-radius: 26px'))
+        o.append(box('s-stage', 757, 926, 116, 80, '', 'border-radius: 10px'))
+        o.append(meter(785, 1020, 60, 210, st['phone'], st.get('rim')))
+    for e in st.get('extra', []):
+        o.append(e)
+    return ''.join(o)
+
+
+def p_seat(st):
+    """3D 앉은 자리 시야(지금 영상의 SEAT 카메라). 사진의 아래 왼쪽 두 칸은 지금 영상의 것이라 이 판에서는 칸 하나로 덮는다."""
+    o = [box('shot s-refl' if st.get('refl') else 'shot s-seat', 30, 390, 1020, 900)]
+    o.append(box('', 46, 990, 400, 290, '', 'background: #e4dccb; border-radius: 22px'))
+    o.append(ear_card(52, 1004, st.get('ear', [])))
+    for e in st.get('extra', []):
+        o.append(e)
+    return ''.join(o)
+
+
+def p_booth(st):
+    """3D 방송실 시야(새 카메라: 봉사자 어깨 뒤에서 믹서와 그 너머 예배당). 도식으로만 자리를 잡는다."""
+    o = [box('booth', 30, 390, 1020, 900)]
+    o.append(box('', 300, 430, 480, 150, '', f'background: #e7e1d4; border: 3px solid {INK}; border-radius: 10px'))
+    o.append(box('lbl g', 300, 486, 480, 36, '무대(멀리) · 메인 스피커 둘'))
+    for i, yy in enumerate((610, 660, 712, 766)):
+        o.append(box('', 80 + i * 6, yy, 920 - i * 12, 26, '', f'background: {WOOD}; border: 2px solid {INK}; border-radius: 6px'))
+    o.append(box('lbl g', 380, 800, 320, 34, '장의자 · 앉은 사람들'))
+    o.append(box('', 60, 850, 960, 46, '', f'background: {WOOD}; border: 3px solid {INK}; border-radius: 8px'))
+    o.append(box('', 90, 896, 900, 150, '', f'background: #cdbb95; border: 3px solid {INK}; border-radius: 10px'))
+    o.append(box('tile', 330, 906, 420, 128, '', 'background: #15171a'))
+    o.append(box('lbl w', 330, 1002, 420, 30, '방송실 믹서', 'font-size: 26px'))
+    for i in range(10):
+        o.append(box('', 362 + i * 36, 934, 18, 40, '', 'background: #4b5058; border-radius: 4px'))
+    o.append(box('part', 170, 840, 100, 150, '', 'background: #15171a; border-color: #15171a'))
+    o.append(box('part', 810, 840, 100, 150, '', 'background: #15171a; border-color: #15171a'))
+    o.append(box('lbl g', 110, 804, 220, 34, '방송실 스피커', 'font-size: 26px'))
+    # 봉사자(어깨 뒤): 머리와 어깨
+    o.append(box('', 400, 1180, 280, 108, '', 'background: #e4e8ec; border: 3px solid #15171a; border-radius: 120px 120px 0 0'))
+    o.append(box('', 470, 1062, 140, 150, '', 'background: #2b2420; border: 3px solid #15171a; border-radius: 50%'))
     if st.get('hp'):
-        o.append(groove(648, 1070, 24, 130, f.get('hp', 0)))
-    if st.get('out_hi'):
-        o.append(box('ptr', 740, 1186, 150, 52, '', 'border-radius: 14px; border-width: 5px'))
-    # 믹서
-    o.append(box('tile', 70, 1060, 360, 190, '', 'background: #15171a'))
-    o.append(box('lbl w', 70, 1206, 360, 36, '방송실 믹서'))
-    if st.get('faders'):
-        for gx, name, pos in ((120, '드럼', st['faders'][0]), (280, '기타', st['faders'][1])):
-            o.append(box('slot', gx, 1090, 12, 104))
-            o.append(box('cap', gx - 24, 1090 + 80 - pos * 80, 60, 24))
-            o.append(box('lbl w', gx + 44, 1124, 70, 36, name, 'text-align: left'))
-    # 듣는 사람
-    o.append(box('part', 470, 700, 100, 100, '', 'border-radius: 50%'))
-    o.append(box('part', 560, 735, 22, 34, '', 'border-radius: 11px; box-shadow: none'))
-    o.append(box('lbl', 430, 810, 180, 36, '앉은 사람'))
-    o.append(meter(612, 640, 50, 200, st.get('room', [])))
-    # 휴대폰(벽 밖, 온라인)
-    o.append(box('lbl', 766, 590, 190, 72, '온라인으로<br>보는 사람'))
-    o.append(box('part', 780, 760, 160, 360, '', 'border-radius: 30px; align-items: flex-start; padding-top: 12px; font-size: 28px'))
-    o.append(box('lbl', 796, 786, 128, 34, '온라인'))
-    o.append(meter(838, 840, 44, 220, st.get('phone', []), st.get('phone_rim')))
-    # 방송실 자리(헤드폰 / 방송실 스피커)
-    if st.get('booth') == 'speaker':
-        o.append(box('part', 604, 950, 116, 120, '방송실<br>스피커', 'font-size: 28px'))
-    if st.get('hp'):
-        o.append(box('part', 604, 950, 116, 120, '헤드폰', 'font-size: 28px; border-radius: 60px 60px 24px 24px'))
-        o.append(meter(552, 940, 40, 140, st.get('hpbar', [])))
-    if st.get('send'):
-        d, g2 = st['send']
-        o.append(box('tile', 450, 1110, 180, 160, '', 'background: #15171a'))
-        o.append(box('lbl w', 450, 1116, 180, 34, '송출 믹스'))
-        for yy, name, pos in ((1170, '드럼', d), (1224, '기타', g2)):
-            o.append(box('lbl w', 458, yy - 8, 60, 34, name, 'text-align: left'))
-            o.append(box('slot', 522, yy + 4, 92, 10))
-            o.append(box('cap', 516 + pos * 76, yy - 8, 26, 34))
-    for a in st.get('arcs', []):
-        o.append(a)
+        o.append(box('', 452, 1056, 176, 120, '', 'border: 14px solid #3a3f46; border-bottom: none; border-radius: 90px 90px 0 0'))
+        o.append(box('', 440, 1120, 36, 70, '', 'background: #3a3f46; border-radius: 14px'))
+        o.append(box('', 604, 1120, 36, 70, '', 'background: #3a3f46; border-radius: 14px'))
+    o.append(note3d(50, 404, '3D · 방송실 시야(새 카메라)'))
+    if st.get('ear') is not None:
+        o.append(ear_card(50, 1022, st['ear'], h=258))
+    if st.get('phone') is not None:
+        o.append(phone_card(770, 1022, st['phone'], st.get('rim'), st.get('cmp'), title=st.get('ptitle', '온라인'), h=258))
     for e in st.get('extra', []):
         o.append(e)
-    if st.get('ptr'):
-        x, y, w, h = st['ptr']
-        o.append(box('ptr', x, y, w, h))
     return ''.join(o)
 
 
-def zone(x, y, w, h):
-    """다음 컷에서 커질 자리(노란 점선). 전체 그림의 어느 부분인지 이어 준다."""
-    return box('zone', x, y, w, h)
+FX = (160, 320, 480)
 
 
-def line(x0, y0, x1, y1, color=GREY, w=6, dash=True):
-    """두 점을 잇는 선(반사가 꺾이는 길)."""
-    ln = math.hypot(x1 - x0, y1 - y0)
-    ang = math.degrees(math.atan2(y1 - y0, x1 - x0))
-    st = 'dashed' if dash else 'solid'
-    return box('', x0, y0 - w / 2, ln, w, '', f'border-top: {w}px {st} {color}; transform-origin: 0 50%; transform: rotate({ang:.1f}deg)')
-
-
-def bounce(x, y):
-    return box('', x - 16, y - 16, 32, 32, '', 'background: #ffbe1a; border-radius: 50%; border: 4px solid #15171a')
-
-
-def picB(st):
-    """그림 B: 예배당 공간만 크게(단면). 귀에 오는 세 갈래."""
-    o = ['<div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>']
-    o.append(box('wall', 50, 420, 970, 760))
-    o.append(box('lbl', 580, 444, 120, 36, '천장', 'color: #555b64'))
-    o.append(box('lbl', 900, 1040, 60, 36, '벽', 'color: #555b64'))
-    o.append(box('', 58, 1080, 300, 92, '', 'background: #e4e7eb; border-radius: 8px'))
-    o.append(box('lbl', 70, 1124, 120, 36, '무대', 'color: #555b64; text-align: left'))
-    o.append(box('part', 80, 920, 160, 160, '드럼', 'font-size: 40px'))
-    o.append(box('part', 254, 950, 96, 130, '기타<br>앰프'))
-    o.append(box('', 468, 428, 6, 44, '', 'background: #8a8f97'))
-    o.append(box('part', 400, 470, 140, 220, '메인<br>스피커', 'font-size: 34px'))
-    o.append(box('part', 660, 800, 120, 120, '', 'border-radius: 50%'))
-    o.append(box('part', 646, 842, 28, 42, '', 'border-radius: 14px; box-shadow: none'))
-    o.append(box('part', 650, 930, 140, 150, '', 'border-radius: 40px 40px 16px 16px'))
-    o.append(box('lbl', 630, 1094, 180, 36, '앉은 사람'))
-    o.append(box('lbl', 770, 448, 186, 36, '귀에 오는 소리'))
-    o.append(meter(840, 492, 64, 240, st.get('ear', [])))
-    for a in st.get('arcs', []):
-        o.append(a)
+def p_mixer(st):
+    """2D: 방송실 믹서의 채널 페이더만 크게(3D 믹서 자리에서 커진 창). 오른쪽은 현장·송출 크기 막대."""
+    o = [box('panel', 30, 390, 1020, 900, '', 'padding: 0')]
+    o.append(box('tile', 60, 430, 580, 830, '', 'background: #15171a'))
+    o.append(box('lbl w', 60, 1200, 580, 40, '방송실 믹서 · 메인', 'font-size: 30px'))
+    for gx, name, pos in zip(FX, ('드럼', '기타', '보컬'), st.get('faders', (0.6, 0.6, 0.6))):
+        o.append(box('lbl w', gx - 50, 460, 120, 40, name, 'font-size: 30px'))
+        o.append(box('slot', gx, 530, 14, 600))
+        if st.get('ghost') and name != '보컬':
+            o.append(box('ghost', gx - 38, 530 + 560 - 0.6 * 560, 90, 44))
+        o.append(box('cap', gx - 38, 530 + 560 - pos * 560, 90, 44))
+    o.append(box('lbl', 670, 470, 140, 34, '현장', 'font-size: 28px'))
+    o.append(box('lbl', 840, 470, 120, 34, '송출', 'font-size: 28px'))
+    k3 = lambda segs: [(h * 3, c) for h, c in segs]  # 2D 그림의 막대는 3D 칸 막대의 3배 높이
+    o.append(meter(700, 520, 80, 640, k3(st.get('room', ROOM3[:2]))))
+    o.append(meter(860, 520, 80, 640, k3(st.get('out', [(30, G)])), st.get('rim')))
+    if st.get('cmp'):
+        o.append(box('cmp', 684, 520 + 640 - 6 - st['cmp'] * 3, 272, 4))
     for e in st.get('extra', []):
         o.append(e)
-    if st.get('ptr'):
-        o.append(box('ptr', *st['ptr']))
     return ''.join(o)
 
 
-B_SPK = arcs(540, 640, 650, 850, G, n=3, size=80)
-B_RAW = arcs(240, 990, 640, 880, INK, n=4, size=90) + arcs(350, 1010, 640, 900, INK, n=2, size=70)
-B_REFL = (line(540, 500, 700, 434) + line(700, 434, 735, 800) + line(540, 640, 1012, 980) + line(1012, 980, 785, 880)
-          + arcs(700, 440, 735, 790, GREY, n=2, size=70, cls='arc d') + arcs(1000, 975, 790, 885, GREY, n=2, size=70, cls='arc d')
-          + bounce(700, 434) + bounce(1012, 980))
-
-
-def picC(st):
-    """그림 C: 믹서와 송출 길만 크게. 줄 셋이 믹서에서 섞여 메인과 송출로 갈라지고, 벽 밖으로는 믹서에서 나온 소리만 간다."""
-    o = ['<div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>']
-    f = st.get('flow', {})
-    o.append(box('lbl', 640, 420, 110, 36, '현장', 'color: #555b64'))
-    o.append(box('lbl', 790, 420, 150, 36, '온라인', 'color: #555b64'))
-    o.append(box('', 760, 410, 12, 600, '', 'background: #c3c8cf; border-radius: 6px'))
-    o.append(box('', 760, 1094, 12, 176, '', 'background: #c3c8cf; border-radius: 6px'))
-    o.append(box('lbl', 60, 416, 300, 36, '무대에서 오는 줄', 'color: #555b64; text-align: left'))
-    o.append(box('tile', 60, 520, 460, 660, '', 'background: #15171a'))
-    xs = (140, 290, 440)
-    for gx, k in zip(xs, ('drum', 'amp', 'vox')):
-        o.append(groove(gx, 462, 24, 590, f.get(k, 0)))
-    o.append(groove(140, 1040, 380, 24, f.get('bus', f.get('out', 0))))
-    o.append(box('lbl w', 60, 1110, 460, 40, '방송실 믹서', 'font-size: 32px'))
-    for gx, name in zip(xs, ('드럼', '기타', '보컬')):
-        o.append(box('lbl', gx + 30, 474, 76, 40, name, 'font-size: 30px; text-align: left'))
-    if st.get('strips'):
-        for gx, name, pos in zip(xs, ('드럼', '기타', '보컬'), st['strips']):
-            if st.get('ghost') and name != '보컬':
-                o.append(box('ghost', gx - 30, 980 - 0.6 * 380, 84, 40))
-            o.append(box('cap', gx - 30, 980 - pos * 380, 84, 40))
-    o.append(groove(520, 1040, 280, 24, f.get('out', 0)))
-    o.append(groove(604, 860, 24, 190, f.get('spk', 0)))
-    o.append(box('part', 556, 680, 124, 180, '메인<br>스피커'))
-    o.append(box('lbl', 640, 1000, 110, 34, '송출'))
-    o.append(box('part', 800, 820, 156, 360, '', 'border-radius: 30px'))
-    o.append(box('lbl', 814, 846, 128, 34, '온라인'))
-    o.append(meter(854, 900, 48, 250, st.get('phone', []), st.get('phone_rim')))
-    if st.get('out_hi'):
-        o.append(box('ptr', 516, 1026, 290, 52, '', 'border-radius: 14px; border-width: 5px'))
-    for a in st.get('arcs', []):
-        o.append(a)
+def p_send(st):
+    """2D: 송출 믹스 칸(믹서 안의 송출용 출력을 이름으로만). 손잡이 셋, 헤드폰 막대, 메인 미터."""
+    o = [box('panel', 30, 390, 1020, 900, '', 'padding: 0')]
+    o.append(box('tile', 60, 450, 600, 800, '', 'background: #15171a'))
+    o.append(box('lbl w', 60, 490, 600, 40, '송출 믹스', 'font-size: 34px'))
+    for i, (name, pos) in enumerate(zip(('드럼', '기타', '리버브'), st.get('send', (0.3, 0.3, 0.2)))):
+        y = 640 + i * 200
+        o.append(box('lbl w', 80, y - 6, 130, 40, name, 'font-size: 30px; text-align: left'))
+        o.append(box('slot', 220, y + 10, 400, 14))
+        o.append(box('cap', 220 + pos * 360 - 4, y - 6, 52, 46))
+    o.append(box('lbl', 680, 450, 140, 34, '헤드폰', 'font-size: 28px'))
+    o.append(box('lbl', 840, 450, 120, 34, '메인', 'font-size: 28px'))
+    o.append(meter(710, 500, 80, 700, [(h * 3, c) for h, c in st.get('hp', [(30, G)])], st.get('rim'), 174 * 3))
+    o.append(meter(860, 500, 80, 700, [(420, G)]))
+    o.append(box('lbl g', 640, 1214, 300, 34, '점선 = 현장 높이', 'font-size: 26px'))
     for e in st.get('extra', []):
         o.append(e)
-    if st.get('ptr'):
-        o.append(box('ptr', *st['ptr']))
     return ''.join(o)
 
 
-C_RAW = arcs(560, 480, 752, 590, INK, n=3, size=78) + box('', 736, 520, 18, 100, '', 'border-right: 8px solid #f0443c')
-
-
-def picD(st):
-    """그림 D: 방송실 자리만 크게. 헤드폰은 송출 줄에서 갈라져 나온 소리를 듣는다."""
-    o = ['<div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>']
-    f = st.get('flow', {})
-    o.append(box('', 50, 1170, 980, 12, '', 'background: #c3c8cf; border-radius: 6px'))
-    o.append(box('lbl', 60, 1196, 220, 36, '방송실 책상', 'color: #555b64; text-align: left'))
-    o.append(box('tile', 60, 820, 360, 340, '', 'background: #15171a'))
-    o.append(box('lbl w', 60, 1108, 360, 40, '방송실 믹서', 'font-size: 32px'))
-    o.append(box('lbl w', 330, 940, 90, 34, '송출', 'font-size: 28px'))
-    if st.get('main'):
-        o.append(box('lbl w', 90, 846, 90, 34, '메인', 'font-size: 28px'))
-        o.append(meter(100, 886, 52, 200, st['main']))
-    o.append(groove(420, 978, 620, 24, f.get('out', 0)))
-    if st.get('flow2'):
-        o.append(box('flowh', 724, 978 + (24 - st['flow2']) / 2, 312, st['flow2']))
-    o.append(tag(800, 1040, 160, '온라인으로', 'grn'))
-    if st.get('booth') == 'speaker':
-        o.append(box('part', 520, 500, 150, 190, '방송실<br>스피커'))
-    if st.get('hp'):
-        o.append(groove(778, 660, 24, 330, f.get('hp', 0)))
-        o.append(box('part', 720, 500, 140, 160, '헤드폰', 'border-radius: 70px 70px 24px 24px'))
-        o.append(box('lbl', 820, 440, 140, 36, '현장 높이'))
-        o.append(meter(880, 480, 56, 250, st.get('hpbar', []), st.get('hp_rim')))
-        o.append(box('cmp', 830, 534, 110, 4))
-    if st.get('send'):
-        d, g2 = st['send']
-        o.append(box('tile', 450, 890, 270, 230, '', 'background: #15171a'))
-        o.append(box('lbl w', 450, 900, 270, 36, '송출 믹스', 'font-size: 32px'))
-        for yy, name, pos in ((972, '드럼', d), (1050, '기타', g2)):
-            o.append(box('lbl w', 462, yy - 4, 70, 36, name, 'font-size: 30px; text-align: left'))
-            o.append(box('slot', 540, yy + 10, 160, 12))
-            o.append(box('cap', 534 + pos * 136, yy - 6, 32, 44))
-    for a in st.get('arcs', []):
-        o.append(a)
+def p_tail(st):
+    """2D: 소리 꼬리(시간 줄 둘). 한 번 친 소리 뒤에 반사가 차례로 늦게 와서 꼬리가 된다. 송출 줄은 꼬리가 없다."""
+    d = 70  # 줄 둘을 판 가운데 쪽으로 내린다
+    o = [box('panel', 30, 390, 1020, 900, '', 'padding: 0')]
+    o.append(box('lbl', 60, 420 + d, 200, 36, '현장의 귀', 'text-align: left'))
+    o.append(box('', 60, 470 + d, 900, 180, '', 'background: #f1f2f4; border-radius: 16px'))
+    o.append(box('blob', 100, 490 + d, 110, 140, '', f'background: {INK}'))
+    for i, h in enumerate((112, 84, 60, 40, 24)):
+        o.append(box('blob', 240 + i * 110, 490 + d + (140 - h) / 2, 80, h, '', f'background: {GREY}'))
+    o.append(box('lbl g', 300, 650 + d, 420, 32, '벽·천장에서 늦게 돌아온 소리(꼬리)', 'font-size: 26px'))
+    o.append(box('lbl', 60, 690 + d, 200, 36, '송출', 'text-align: left'))
+    o.append(box('', 60, 740 + d, 900, 180, '', 'background: #f1f2f4; border-radius: 16px'))
+    o.append(box('blob', 100, 760 + d, 110, 140, '', f'background: {G}'))
+    if st.get('empty'):
+        o.append(box('ghost', 236, 756 + d, 520, 148, '', 'border-color: #f0443c'))
+    if st.get('tail'):
+        for i, h in enumerate(st['tail']):
+            o.append(box('blob', 240 + i * 110, 760 + d + (140 - h) / 2, 80, h, '', 'background: repeating-linear-gradient(135deg, #14c476 0 8px, #9be8c4 8px 14px)'))
+    o.append(box('lbl g', 60, 922 + d, 900, 32, '시간 →', 'font-size: 26px; text-align: right'))
+    if st.get('send') is not None:
+        o.append(box('tile', 776, 760 + d, 172, 140, '', 'background: #15171a'))
+        o.append(box('lbl w', 776, 772 + d, 172, 60, '송출로<br>보내는 양', 'font-size: 24px'))
+        o.append(box('slot', 796, 852 + d, 132, 12))
+        o.append(box('cap', 796 + st['send'] * 100, 840 + d, 34, 36))
+    if st.get('rev'):
+        o.append(box('card', 70, 1090, 400, 170))
+        o.append(box('lbl', 70, 1100, 400, 36, '리버브 = 울림', 'font-size: 30px'))
+        o.append(box('blob', 100, 1150, 60, 90, '', f'background: {INK}'))
+        o.append(box('', 168, 1170, 270, 50, '', 'background: linear-gradient(90deg, #8a8f97, rgba(138,143,151,0)); border-radius: 0 30px 30px 0'))
+    if st.get('dly'):
+        o.append(box('card', 510, 1090, 400, 170))
+        o.append(box('lbl', 510, 1100, 400, 36, '딜레이 = 메아리', 'font-size: 30px'))
+        for i, (op, h) in enumerate(((1, 90), (0.55, 70), (0.3, 54))):
+            o.append(box('blob', 540 + i * 120, 1150 + (90 - h) / 2, 60, h, '', f'background: {INK}; opacity: {op}'))
+    if st.get('group'):
+        o.append(box('zone', 56, 1078, 868, 196))
+        o.append(tag(300, 1032, 380, '<b>공간계</b>공간을 만드는 이펙트'))
     for e in st.get('extra', []):
         o.append(e)
-    if st.get('ptr'):
-        o.append(box('ptr', *st['ptr']))
     return ''.join(o)
 
 
-D_ROOM = arcs(70, 520, 520, 580, INK, n=4, size=86) + arcs(70, 700, 520, 650, GREY, n=3, size=72, cls='arc d')
-PICS = {'B': picB, 'C': picC, 'D': picD}
+def p_end(st):
+    o = ['<div class="endt" style="top: 860px; font-size: 64px">뮤트 좀 풀어주세요</div>',
+         '<div class="endt" style="top: 950px; font-size: 40px; color: #cfeadd; font-weight: 700">unmute_please_</div>']
+    if st.get('bubble'):
+        o.append(tag(440, 1040, 200, '댓글'))
+    return ''.join(o)
 
 
-RAW = arcs(230, 530, 470, 750, INK) + arcs(370, 560, 470, 720, INK, n=2, size=64)
-SPK = arcs(610, 600, 560, 720, G, n=2, size=64)
-REFL = arcs(700, 560, 735, 690, GREY, n=2, size=64, cls='arc d') + arcs(735, 700, 600, 760, GREY, n=2, size=64, cls='arc d')
-RAW_WALL = arcs(380, 570, 735, 900, INK, n=4, size=80)
-BOOTH = arcs(372, 640, 600, 990, INK, n=3, size=72) + arcs(735, 760, 650, 950, GREY, n=2, size=64, cls='arc d')
+PICS = {'over': p_over, 'seat': p_seat, 'booth': p_booth, 'mixer': p_mixer, 'send': p_send, 'tail': p_tail, 'end': p_end}
 
-ROOM = [(25, G), (110, INK), (25, GREY)]
-PHONE_SMALL = [(25, G)]
-FLOW = {'drum': 14, 'amp': 14, 'spk': 12, 'out': 12}
+# ---------------- 장면 ----------------
+TITLE = '왜 온라인은 <mark>작고 밋밋</mark>할까요?'
+LABEL = '송출 소리 · 헤드폰으로 확인'
+L1 = 'w6/02 「현장 소리와 송출은 다르다」'
+L2 = 'w6/02 「그래서 믹스가 두 벌이다」'
+LR = 'w6/01 「울림은 벽에 튄 소리다」, advanced/03 「리버브는 방 울림이다」 「딜레이는 메아리다」'
+USR = '레슨 근거 없음, 사용자 지시(2026-12-13)'
 
-
-def tag(x, y, w, text, kind=''):
-    return box('tag ' + kind, x, y, w, 56, text)
-
-
-def hand(x, y, press=False):
-    return box('hand press' if press else 'hand', x, y, 64, 64, '손')
-
-
-TITLE = '<div class="t-label{p}">송출 소리 · 헤드폰으로 확인</div><div class="t-q">현장은 괜찮은데 <mark>온라인</mark>은 왜?{c}</div>'
-
-# 컷: (장면, 시작, 끝, 상태, 자막 두 줄, 나레이션, 움직임, 소리, 근거)
-L = 'src/content/lessons/w6/02-rehearsal.mdx'
-N = {
- 's1': '현장에서는 드럼과 기타가 잘 들리는데, 온라인으로 본 사람은 악기 소리가 작다고 해요.',
- 's2': '같은 믹서에서 나간 소리인데, 왜 온라인에서만 작게 들릴까요?',
- 's3': '현장에 앉은 사람의 귀에는 메인 스피커 소리에, 무대에서 바로 오는 생소리와 벽에 부딪혀 돌아온 소리가 더해져요.',
- 's4': '온라인으로 보는 사람에게는 믹서에서 나온 소리만 가요. 이렇게 온라인 방송이나 녹화로 내보내는 소리를 송출이라고 해요.',
- 's5': '무대에서 이미 큰 드럼과 기타는 메인에 적게 넣어요. 그래서 생소리가 없는 송출에서는 드럼과 기타가 작게 들려요.',
- 's6': '송출 소리는 방송실 스피커가 아니라, 헤드폰을 쓰고 따로 들어 보세요.',
- 's7': '헤드폰으로 들었을 때 드럼과 기타가 작으면, 송출 쪽에만 그만큼 채워요. 메인 스피커 소리는 그대로예요.',
- 's8': '온라인 소리가 작다는 말을 들으면, 헤드폰으로 송출을 듣고 드럼과 기타가 작지 않은지 확인하세요.',
- 's9': '궁금한 주제가 있으면 댓글로 남겨 주세요.',
+NAR = {
+    's1': '현장에서는 꽉 차게 들리는데, 온라인으로 보면 왜 소리가 더 작고 밋밋하게 들릴까요?',
+    's2': '현장의 귀에는 메인 스피커 소리에, 무대에서 바로 오는 생소리와 벽에 부딪혀 돌아온 소리가 더해져요.',
+    's3': '온라인에는 믹서에서 나온 소리만 가요. 이렇게 온라인 방송이나 녹화로 내보내는 소리를 송출이라고 해요.',
+    's4': '무대에서 이미 큰 드럼과 기타는 메인에 적게 넣어서, 생소리가 없는 송출에서는 작게 들려요.',
+    's5': '벽에 부딪혀 돌아오는 울림도 송출에는 없어서, 같은 노래가 밋밋하게 들려요.',
+    's6': '리버브는 울림을, 딜레이는 메아리를 더하는 이펙트예요. 이런 공간계 이펙트를 쓴다면, 송출 쪽은 더 높여야 할 수 있어요.',
+    's7': '그래서 송출은 방송실 스피커가 아니라, 헤드폰으로 따로 들어 보세요.',
+    's8': '작거나 밋밋하면 송출 쪽에만 모자란 만큼 채워요. 메인 스피커 소리는 그대로예요.',
+    's9': '작고 밋밋하다면, 헤드폰으로 송출을 듣고 송출 쪽에만 채우세요.',
+    's10': '궁금한 주제가 있으면 댓글로 남겨 주세요.',
 }
-CMP = box('cmp', 662, 680, 176, 4)  # 현장 막대 꼭대기 높이를 휴대폰 막대 쪽으로 잇는 점선(현장 160 = y 680)
-
-cuts = [
- ('s1', 0.0, 2.4, dict(flow=FLOW, room=ROOM, phone=PHONE_SMALL, arcs=[RAW, SPK], ptr=(450, 684, 230, 180)),
-  ('현장은 <mark>잘 들리는데</mark>', '온라인은 악기가 작대요'), N['s1'],
-  '0.0 그림 전체가 이미 있다(썸네일). <b>드럼이 한 번 울리면 먹색 물결(생소리)이 드럼에서 앉은 사람에게 퍼지고, 초록 물결이 메인 스피커에서 나온다.</b> 노란 테두리가 앉은 사람에 앉고 옆 크기 막대가 세 겹(초록·먹색·회색)으로 높이 찬다',
-  '효과음 톡(0.0, 질문 등장). 배경음악 시작', L + ' 「현장 소리와 송출은 다르다」'),
- ('s1', 2.4, 4.8, dict(flow=FLOW, room=ROOM, phone=PHONE_SMALL, phone_rim=RED, problem=True, ptr=(766, 746, 188, 388),
-   extra=[tag(500, 1080, 340, '악기가 작아요', 'red')]),
-  ('현장은 잘 들리는데', '온라인은 <mark>악기가 작대요</mark>'), '앞 컷에서 이어짐',
-  '<b>초록 알갱이 묶음이 믹서에서 송출 홈을 따라 벽 밖으로 흘러 휴대폰에 닿는다.</b> 휴대폰 화면의 크기 막대는 초록 한 칸만 낮게 찬다. 노란 테두리가 휴대폰으로 미끄러져 가고, 막대 테두리가 빨강, 딱지 「악기가 작아요」(빨강)가 톡 튀어나온다. 라벨 점이 빨강',
-  '나레이션', L),
- ('s1', 4.8, 7.1, dict(flow=FLOW, room=ROOM, phone=PHONE_SMALL, phone_rim=RED, problem=True, arcs=[RAW],
-   extra=[CMP]),
-  ('현장은 잘 들리는데', '온라인은 <mark>악기가 작대요</mark>'), '앞 컷에서 이어짐',
-  '<b>드럼이 다시 울리면 앉은 사람의 막대는 높이 튀는데 휴대폰 막대는 조금만 움직인다.</b> 현장 막대 꼭대기에서 휴대폰 쪽으로 점선이 그어져 두 높이의 차이가 보인다',
-  '나레이션', L),
- ('s2', 0.0, 2.6, dict(flow={'drum': 14, 'amp': 14, 'spk': 20, 'out': 20}, room=ROOM, phone=PHONE_SMALL, phone_rim=RED, problem=True,
-   ptr=(60, 1050, 380, 210), extra=[tag(100, 980, 300, '같은 믹서')]),
-  ('<mark>같은 믹서</mark>에서 나갔는데', '왜 온라인에서만 작을까요?'), N['s2'],
-  '노란 테두리가 믹서로 옮겨 앉는다. <b>믹서에서 알갱이 묶음이 두 갈래(위로 메인 스피커, 오른쪽으로 송출)로 같은 순간에 굵게 흘러 나간다.</b> 딱지 「같은 믹서」',
-  '나레이션', L),
- ('s2', 2.6, 5.3, dict(flow=FLOW, room=ROOM, phone=PHONE_SMALL, phone_rim=RED, problem=True,
-   extra=[CMP, box('qm', 690, 560, 84, 84, '?'), zone(56, 416, 680, 470)]),
-  ('같은 믹서에서 나갔는데', '왜 <mark>온라인</mark>에서만 작을까요?'), '앞 컷에서 이어짐',
-  '<b>두 막대 사이 점선 위에 노란 물음표가 튀어 오르고, 휴대폰 막대가 점선에 닿으려다 못 닿고 내려앉는다.</b> 4.6초에 현장의 무대·스피커·앉은 사람 자리에 노란 점선 테두리가 그려진다(다음 컷에서 이 자리가 커진다)',
-  '효과음 톡(2.6, 물음표)', L),
- ('s3', 0.0, 3.0, dict(pic='B', ear=[(30, G)], arcs=[B_SPK], ptr=(388, 458, 164, 244),
-   extra=[tag(520, 760, 140, '스피커', 'grn')]),
-  ('현장의 귀에는', '<mark>메인 스피커</mark> 소리에'), N['s3'],
-  '<b>그림 A의 노란 점선 자리(현장의 위쪽)가 그 자리에서 커져 판을 채운다(0.6초).</b> 같은 드럼·기타 앰프·메인 스피커·앉은 사람이 크게 보이고 천장·벽·무대 바닥이 새로 드러난다. 「귀에 오는 소리」 막대는 비어 있다. 노란 테두리가 메인 스피커에 앉고 <b>초록 물결이 스피커에서 앉은 사람의 귀로 가며 막대에 초록 한 칸이 찬다.</b> 딱지 「스피커」(초록)',
-  '효과음 휙(0.0, 확대)', L + ' 「현장 소리와 송출은 다르다」(스피커 소리)'),
- ('s3', 3.0, 6.0, dict(pic='B', ear=[(30, G), (132, INK)], arcs=[B_RAW], ptr=(66, 906, 298, 188),
-   extra=[tag(380, 830, 160, '생소리')]),
-  ('무대에서 바로 오는', '<mark>생소리</mark>와'), '앞 컷에서 이어짐',
-  '노란 테두리가 무대로 미끄러진다. <b>드럼이 눌렸다 튀며 먹색 물결이 스피커를 거치지 않고 공기로 곧장 귀에 가고, 막대에 먹색 칸이 크게 쌓인다.</b> 딱지 「생소리」',
-  '나레이션', L + ' 「현장 소리와 송출은 다르다」(무대 생소리)'),
- ('s3', 6.0, 9.0, dict(pic='B', ear=[(30, G), (132, INK), (30, GREY)], arcs=[B_REFL],
-   extra=[tag(820, 1010, 120, '반사')]),
-  ('벽에 부딪혀 돌아온', '<mark>반사</mark>가 더해져요'), '앞 컷에서 이어짐',
-  '<b>회색 점선이 스피커에서 천장으로 가 노란 점에서 꺾여 앉은 사람에게 내려오고, 이어서 오른쪽 벽에서도 꺾여 돌아온다.</b> 꺾이는 점이 하나씩 톡 켜지고 그 길을 회색 물결이 따라간다. 막대 맨 위에 회색 칸이 얹혀 세 겹이 된다. 딱지 「반사」',
-  '나레이션', L + ' 「현장 소리와 송출은 다르다」(벽 반사)'),
- ('s4', 0.0, 3.2, dict(flow=FLOW, room=ROOM, phone=PHONE_SMALL, arcs=[RAW_WALL], ptr=(766, 746, 188, 388),
-   extra=[zone(56, 1040, 900, 226)]),
-  ('온라인으로 보는 사람에게는', '<mark>믹서에서 나온 소리</mark>만'), N['s4'],
-  '<b>그림 B가 제자리로 줄어들며 그림 A로 돌아온다(0.6초).</b> 현장 막대는 B에서 쌓은 세 겹 그대로다. 노란 테두리가 휴대폰에. <b>먹색 물결이 무대에서 오른쪽으로 퍼지다 벽에 닿아 멈춘다.</b> 2.6초에 믹서에서 휴대폰까지의 송출 길에 노란 점선 테두리가 그려진다',
-  '나레이션', L + ' 「현장 소리와 송출은 다르다」(시청자에게는 믹서에서 나온 소리만)'),
- ('s4', 3.2, 6.4, dict(pic='C', flow={'drum': 14, 'amp': 14, 'vox': 14, 'bus': 22, 'spk': 14, 'out': 22}, phone=[(30, G)], phone_rim=RED, arcs=[C_RAW],
-   extra=[tag(590, 606, 140, '생소리'), tag(560, 1100, 190, '믹서 소리만', 'grn')]),
-  ('온라인으로 보는 사람에게는', '<mark>믹서에서 나온 소리</mark>만'), '앞 컷에서 이어짐',
-  '<b>그림 A의 노란 점선 자리(믹서와 송출 길)가 커져 판을 채운다.</b> 무대에서 오는 줄 셋이 믹서로 들어가고, <b>믹서에서 나간 초록 알갱이가 송출 길로 벽을 지나 휴대폰에 들어가 막대에 초록 한 칸이 찬다.</b> 먹색 물결(생소리)은 벽 앞의 빨간 금에서 멈춘다. 딱지 「생소리」「믹서 소리만」',
-  '나레이션', L),
- ('s4', 6.4, 9.7, dict(pic='C', flow={'drum': 14, 'amp': 14, 'vox': 14, 'bus': 22, 'spk': 14, 'out': 22}, phone=[(30, G)], out_hi=True,
-   extra=[tag(530, 1100, 380, '송출: 온라인 방송·녹화')]),
-  ('이렇게 내보내는 소리를', '<mark>송출</mark>이라고 해요'), '앞 컷에서 이어짐',
-  '<b>믹서에서 휴대폰까지의 송출 길에 노란 테두리가 켜지고, 그 아래 용어 딱지 「송출: 온라인 방송·녹화」가 톡 튀어나온다.</b> 알갱이는 계속 흐른다',
-  '효과음 톡(6.4, 용어 딱지)', L + ' 용어 「송출」(온라인 예배·녹화로 내보내는 소리)'),
- ('s5', 0.0, 3.0, dict(pic='C', flow={'drum': 22, 'amp': 22, 'vox': 14, 'bus': 22, 'spk': 14, 'out': 22}, phone=[(30, G)], strips=(0.6, 0.6, 0.8),
-   ptr=(96, 526, 260, 540), extra=[tag(480, 1100, 250, '이미 큰 소리')]),
-  ('무대에서 이미 큰', '<mark>드럼</mark>과 <mark>기타</mark>는'), N['s5'],
-  '<b>믹서 칸 안에 드럼·기타·보컬 페이더가 홈에서 솟아오른다.</b> 노란 테두리가 드럼·기타 줄에 앉고, 그 두 줄의 알갱이가 굵게 들어온다. 딱지 「이미 큰 소리」',
-  '나레이션', L + ' 「그래서 믹스가 두 벌이다」'),
- ('s5', 3.0, 6.0, dict(pic='C', flow={'drum': 22, 'amp': 22, 'vox': 14, 'bus': 8, 'spk': 8, 'out': 8}, phone=[(30, G)], strips=(0.25, 0.25, 0.8), ghost=True,
-   ptr=(96, 700, 260, 360), extra=[tag(480, 1100, 250, '메인에 적게')]),
-  ('메인에', '<mark>적게</mark> 넣어요'), '앞 컷에서 이어짐',
-  '<b>드럼·기타 손잡이가 점선 자리에서 아래로 미끄러져 내려간다(보컬은 그대로).</b> 믹서에서 나가는 메인·송출 알갱이가 그만큼 가늘어진다. 휴대폰 막대는 초록 한 칸 그대로다. 딱지 「메인에 적게」',
-  '효과음 딸깍(3.2, 손잡이)', L + ' 「그래서 믹스가 두 벌이다」(무대에서 이미 큰 드럼·기타는 메인에 적게 넣는다)'),
- ('s5', 6.0, 9.0, dict(flow={'drum': 14, 'amp': 14, 'spk': 8, 'out': 8}, room=ROOM, phone=PHONE_SMALL, phone_rim=RED, problem=True,
-   extra=[CMP, tag(110, 960, 300, '작게 들려요', 'red'), zone(536, 920, 210, 300)]),
-  ('생소리가 없는 송출에서는', '<mark>작게</mark> 들려요'), '앞 컷에서 이어짐',
-  '<b>그림 C가 제자리로 줄어들며 그림 A로 돌아온다.</b> 결과가 한눈에 보인다: <b>현장 막대는 작은 초록 칸 위를 먹색 생소리가 채워 높고, 휴대폰 막대는 작은 초록 칸뿐이라 점선 아래에서 빨갛게 깜빡인다.</b> 딱지 「작게 들려요」(빨강). 8.4초에 방송실 자리에 노란 점선 테두리',
-  '나레이션', L + ' 「그래서 믹스가 두 벌이다」(송출에는 생소리가 없다)'),
- ('s6', 0.0, 2.9, dict(pic='D', flow={'out': 12}, booth='speaker', arcs=[D_ROOM], ptr=(506, 486, 178, 218),
-   extra=[tag(110, 730, 300, '현장 소리도 같이')]),
-  ('송출 소리는', '<mark>방송실 스피커</mark>가 아니라'), N['s6'],
-  '<b>그림 A의 노란 점선 자리(방송실)가 커져 판을 채운다.</b> 방송실 믹서의 모서리와 송출 길이 크게 보인다. <b>방송실 스피커가 책상 위로 솟는데, 왼쪽(현장 쪽)에서 생소리(먹색)와 반사(회색 점선) 물결이 그 자리까지 밀려 온다.</b> 노란 테두리가 방송실 스피커에. 딱지 「현장 소리도 같이」',
-  '효과음 휙(0.0, 확대)', L + ' 「그래서 믹스가 두 벌이다」(송출은 방송실 스피커가 아니라 헤드폰으로 확인한다)'),
- ('s6', 2.9, 5.9, dict(pic='D', flow={'out': 12, 'hp': 12}, hp=True, hpbar=[(30, G)], ptr=(706, 486, 244, 520)),
-  ('<mark>헤드폰</mark>을 쓰고', '따로 들어 보세요'), '앞 컷에서 이어짐',
-  '<b>방송실 스피커가 책상 속으로 접혀 들어가고 헤드폰이 위에서 내려앉는다. 헤드폰 줄이 송출 길에 꽂히면(딸깍) 줄을 따라 초록 알갱이가 올라와 헤드폰 옆 막대에 초록 한 칸이 찬다.</b> 막대 위쪽에 「현장 높이」 점선(그림 A의 현장 막대 꼭대기와 같은 높이)이 있다',
-  '효과음 딸깍(3.0, 헤드폰 줄 꽂힘)', L + ' 「그래서 믹스가 두 벌이다」(헤드폰으로 확인)'),
- ('s7', 0.0, 2.8, dict(pic='D', flow={'out': 12, 'hp': 12}, hp=True, hpbar=[(30, G)], hp_rim=RED, problem=True,
-   ptr=(870, 470, 76, 270), extra=[tag(520, 760, 290, '드럼·기타 작다', 'red')]),
-  ('헤드폰으로 들었을 때', '드럼·기타가 <mark>작으면</mark>'), N['s7'],
-  '<b>노란 테두리가 헤드폰 막대에 앉고, 막대가 「현장 높이」 점선에 한참 못 미친 채 빨갛게 깜빡인다.</b> 헤드폰이 한 번 까딱인다. 딱지 「드럼·기타 작다」(빨강)',
-  '나레이션', L),
- ('s7', 2.8, 5.6, dict(pic='D', flow={'out': 12, 'hp': 18}, flow2=18, hp=True, hpbar=[(30, G), (80, G)], send=(0.9, 0.0),
-   ptr=(440, 880, 290, 250), extra=[hand(700, 950, True)]),
-  ('<mark>송출</mark> 쪽에만', '그만큼 채워요'), '앞 컷에서 이어짐',
-  '<b>송출 길 위에 「송출 믹스」 칸이 솟아오르고, 손가락이 드럼 손잡이를 오른쪽 끝까지 민다(딸깍).</b> 칸을 지난 알갱이가 굵어지고 헤드폰 막대가 차오른다',
-  '효과음 딸깍(3.0, 송출 드럼 손잡이)', L + ' 「그래서 믹스가 두 벌이다」(송출에는 생소리가 없으니 그만큼 채운다), 용어 「매트릭스」'),
- ('s7', 5.6, 8.5, dict(pic='D', flow={'out': 12, 'hp': 24}, flow2=24, hp=True, hpbar=[(30, G), (164, G)], hp_rim=G, send=(0.9, 0.9), main=[(30, G)],
-   ptr=(84, 836, 180, 260), extra=[hand(700, 1028, True), tag(170, 760, 290, '메인은 그대로', 'grn')]),
-  ('메인 스피커 소리는', '<mark>그대로</mark>예요'), '앞 컷에서 이어짐',
-  '<b>손가락이 기타 손잡이도 민다. 헤드폰 막대가 「현장 높이」 점선까지 차오르고 테두리가 초록으로 바뀐다(딩).</b> 믹서 모서리에 「메인」 출력 막대가 솟아올라 처음 높이 그대로 서 있고 노란 테두리가 그것을 짚는다. 딱지 「메인은 그대로」(초록)',
-  '효과음 딩(6.6, 헤드폰 막대가 점선에 닿을 때)', L + ' 「그래서 믹스가 두 벌이다」, 용어 「매트릭스」(송출로 따로 내보내는 출력이라 메인과 따로 바뀐다)'),
- ('s8', 0.0, 2.7, dict(flow={'drum': 14, 'amp': 14, 'spk': 12, 'out': 12, 'hp': 12}, room=ROOM, phone=PHONE_SMALL, phone_rim=RED, problem=True, hp=True, hpbar=PHONE_SMALL,
-   ptr=(766, 746, 188, 388), extra=[tag(80, 960, 300, '악기가 작아요', 'red')]),
-  ('온라인 소리가', '<mark>작다</mark>는 말을 들으면'), N['s8'],
-  '처음 상태로 되짚는다. <b>송출 믹스 칸이 접혀 들어가고 휴대폰 막대가 처음처럼 낮아지며 테두리가 빨갛게 깜빡인다.</b> 노란 테두리가 휴대폰으로 돌아가고 딱지 「악기가 작아요」(빨강)가 다시 톡 튀어나온다',
-  '나레이션', L),
- ('s8', 2.7, 5.4, dict(flow={'drum': 14, 'amp': 14, 'spk': 12, 'out': 12, 'hp': 12}, room=ROOM, phone=PHONE_SMALL, hp=True, hpbar=PHONE_SMALL, ptr=(538, 926, 196, 290)),
-  ('<mark>헤드폰</mark>으로', '송출을 듣고'), '앞 컷에서 이어짐',
-  '<b>노란 테두리가 헤드폰으로 미끄러지고, 갈림 홈의 알갱이가 헤드폰으로 흘러 들어가며 헤드폰이 한 번 까딱인다.</b>',
-  '나레이션', L + ' 「그래서 믹스가 두 벌이다」(헤드폰으로 확인)'),
- ('s8', 5.4, 8.0, dict(flow={'drum': 14, 'amp': 14, 'spk': 12, 'out': 12, 'out2': 24, 'hp': 24}, room=ROOM, phone=[(25, G), (135, G)], hp=True, hpbar=[(25, G), (85, G)], check=True, send=(0.85, 0.85),
-   extra=[CMP, box('ptr', 600, 668, 296, 410, '', 'border-radius: 26px')]),
-  ('드럼·기타가', '<mark>작지 않은지</mark> 확인하세요'), '앞 컷에서 이어짐',
-  '<b>송출 믹스 칸이 다시 솟아 두 손잡이가 오른쪽으로 밀리고, 헤드폰 막대와 휴대폰 막대가 현장 막대 높이까지 찬다. 노란 테두리가 현장 막대와 휴대폰 막대를 한꺼번에 두른다.</b> 제목 질문 끝에 체크가 켜진다(딩)',
-  '효과음 딩(6.0, 체크)', L),
-]
-
-END = [
- ('s9', 0.0, 2.0, 'end1', ('궁금한 주제가 있으면', '<mark>댓글</mark>로 남겨 주세요'), N['s9'],
-  '제목과 그림이 걷히고 <b>가운데에 계정 이름 「뮤트 좀 풀어주세요」와 「unmute_please_」가 아래에서 올라온다.</b> 자막이 댓글을 청하는 한 줄로 바뀐다',
-  '배경음악 계속', '없음(맺음말)'),
- ('s9', 2.0, 4.3, 'end2', ('궁금한 주제가 있으면', '<mark>댓글</mark>로 남겨 주세요'), '앞 컷에서 이어짐',
-  '<b>계정 이름 아래 먹색 말풍선 「댓글」이 톡 튀어나와 두 번 까딱인다.</b> 배경음악이 마지막 0.5초에 줄어든다',
-  '배경음악 끝맺음', '없음(맺음말)'),
+PLAN = [
+    ('1 문제', 's1', '3D 위에서 본 예배당: 현장에서 듣는 사람과, 같은 순간 휴대폰으로 보는 사람. 질문만 던진다'),
+    ('2 현장의 귀', 's2', '카메라가 앉은 자리로 내려와 스피커 소리 → 생소리 → 반사가 차례로 귀에 온다'),
+    ('3 온라인의 귀', 's3', '카메라가 방송실로 옮겨 가 믹서에서 나온 선 하나만 휴대폰으로 간다. 용어 「송출」'),
+    ('4 작은 까닭', 's4', '믹서 페이더만 크게: 드럼·기타를 메인에 적게 넣어 송출 막대가 작다'),
+    ('5 밋밋한 까닭', 's5', '앉은 자리로 돌아가 반사를 짚고, 귀에서 「소리 꼬리」 그림으로: 송출에는 꼬리가 없다'),
+    ('6 공간계 이펙트', 's6', '리버브(울림)·딜레이(메아리)를 풀고, 송출 쪽에 더 보내면 송출 줄에도 꼬리가 생긴다'),
+    ('7 할 일: 듣기', 's7', '3D 방송실: 방송실 스피커에는 현장 소리가 섞인다. 헤드폰을 쓰고 송출을 따로 듣는다'),
+    ('8 할 일: 채우기', 's8', '송출 믹스 칸: 드럼·기타, 리버브 손잡이를 올려 헤드폰 막대만 찬다. 메인은 그대로'),
+    ('9 정리', 's9', '3D 위에서 본 예배당으로 돌아와 휴대폰 막대가 현장만큼 찬다'),
+    ('10 끝 화면', 's10', '계정 이름과 댓글 한 줄'),
 ]
 
 
-def frame(inner):
-    return f'<div class="frame"><div class="canvas">{inner}</div></div>'
+def dur(s):
+    return len(NAR[s].replace(' ', '')) / 5.7 + 0.6 + (0.5 if s == 's10' else 0)
 
 
-def sub(a, b):
-    return f'<div class="sub"><span>{a}</span><span>{b}</span></div>'
+START, acc = {}, 0.0
+for _, s, _ in PLAN:
+    START[s] = acc
+    acc += dur(s)
+TOTAL = acc
+
+PH = [(30, G)]
+CUTS = [
+    # (장면, 시작, 끝, 그림, 상태, 자막(두 줄), 움직임, 소리, 근거, 라벨 문제?)
+    ('s1', 0.0, 2.3, 'over', dict(label=True), ('현장은 <mark>꽉 차게</mark> 들리는데', '온라인은 왜 작고 밋밋할까요?'),
+     '0.0 위에서 본 3D 예배당이 이미 서 있다(카메라 멈춤). 들으러 앉은 사람 자리에 노란 점선 고리가 한 번 커졌다 돌아온다. 딱지 「현장에서 듣는 사람」이 톡 나온다',
+     '효과음 톡(0.0, 질문). 배경음악 시작', L1, False),
+    ('s1', 2.3, 4.6, 'over', dict(phone=PH), ('현장은 꽉 차게 들리는데', '온라인은 왜 작고 밋밋할까요?'),
+     '2.3 오른쪽 아래에서 「온라인으로 보는 사람」 칸이 미끄러져 들어온다. 휴대폰 화면에 같은 무대(앉은 자리 시야를 작게)와 크기 막대(초록 한 겹). 움직이는 것은 이 칸 하나',
+     '없음', L1, False),
+    ('s1', 4.6, 6.9, 'over', dict(phone=PH, rim=RED, extra=[tag(690, 750, 250, '작고 밋밋해요', 'red')]), ('현장은 꽉 차게 들리는데', '온라인은 왜 <mark>작고 밋밋</mark>할까요?'),
+     '4.6 휴대폰 막대 테두리가 빨갛게 바뀌고 빨간 딱지 「작고 밋밋해요」가 튀어나온다. 제목 위 점이 빨강이 된다. 끝 0.4초에 고리 자리(앉은 사람)가 다시 노랗게 짚힌다',
+     '없음', '사용자 지시(훅 질문 「왜 소리가 더 작고, 밋밋하게 들릴까요?」)', True),
+    ('s2', 0.0, 1.6, 'seat', dict(ear=[]), ('현장의 귀에는', '<mark>메인 스피커</mark> 소리에'),
+     '0.0~1.0 카메라가 위에서 고리 자리로 내려와 앉은 사람 어깨 뒤 눈높이에 선다(지금 영상의 OVER → SEAT 그대로). 휴대폰 칸은 내려오기 전에 접혀 빠진다. 1.0 「귀에 오는 소리」 칸과 무대 이름(메인 스피커, 드럼, 기타 앰프)이 나온다',
+     '효과음 휙(0.0, 카메라가 내려온다)', L1, False),
+    ('s2', 1.6, 3.8, 'seat', dict(ear=[(30, G)], extra=[arcs(890, 700, 670, 1080, G)]), ('현장의 귀에는', '<mark>메인 스피커</mark> 소리에'),
+     '1.6 오른쪽 메인 스피커에서 귀로 초록 물결 한 줄(소리 길 하나에 표시 하나). 닿으면 귀 막대에 초록 한 겹이 찬다. 왼쪽 스피커는 서 있기만 한다',
+     '없음', L1, False),
+    ('s2', 3.8, 5.9, 'seat', dict(ear=[(30, G), (110, INK)], extra=[arcs(340, 920, 610, 1100, INK)]), ('무대에서 바로 오는', '<mark>생소리</mark>와'),
+     '3.8 앞 물결은 멈춰 사라지고, 드럼에서 귀로 먹색 물결 한 줄. 귀 막대에 먹색 큰 겹이 쌓인다',
+     '없음', L1, False),
+    ('s2', 5.9, 8.1, 'seat', dict(refl=True, ear=ROOM3), ('벽에 부딪혀 돌아온', '<mark>반사</mark>가 더해져요'),
+     '5.9 스피커 → 천장의 노란 점 → 귀가 회색 점선으로 그려지고, 이어 스피커 → 왼쪽 벽의 노란 점 → 귀(차례로 한 갈래씩). 귀 막대에 회색 겹이 쌓여 세 겹이 된다',
+     '없음', L1, False),
+    ('s3', 0.0, 1.6, 'booth', dict(ear=ROOM3), ('온라인에는', '<mark>믹서에서 나온 소리</mark>만'),
+     '0.0~1.2 카메라가 앉은 자리에서 뒤로 돌아 장의자 위를 지나 뒤 왼쪽 방송실로 간다. 봉사자 어깨 뒤에서 믹서를 내려다보고, 그 너머로 장의자와 무대가 멀리 보인다. 귀 막대 칸은 아래 왼쪽에 그대로 남는다',
+     '없음(카메라 이동만)', L1, False),
+    ('s3', 1.6, 4.0, 'booth', dict(ear=ROOM3, phone=PH, extra=[box('gline', 750, 966, 110, 12), box('gline', 848, 966, 12, 60), box('bead', 790, 958, 28, 28)]), ('온라인에는', '<mark>믹서에서 나온 소리</mark>만'),
+     '1.6 「온라인」 휴대폰 칸이 오른쪽 아래에 나온다. 믹서에서 휴대폰으로 초록 선 하나가 그어지고 구슬 하나가 한 번 지나간다. 휴대폰 막대에 초록 한 겹만 찬다',
+     '없음', L1, False),
+    ('s3', 4.0, 6.2, 'booth', dict(ear=ROOM3, phone=PH, cmp=174, rim=RED, extra=[box('gline', 750, 966, 110, 12), box('gline', 848, 966, 12, 60), box('cmp', 232, 1100, 538, 4)]), ('온라인에는', '믹서에서 나온 소리<mark>만</mark>'),
+     '4.0 귀 막대 꼭대기 높이에서 휴대폰 막대 쪽으로 먹색 점선이 그어진다. 휴대폰 막대는 점선에 한참 못 미쳐 테두리가 빨갛다. 구슬은 멈췄다',
+     '없음', L1, False),
+    ('s3', 6.2, 8.5, 'booth', dict(ear=ROOM3, phone=PH, rim=RED, extra=[box('gline', 750, 966, 110, 12), box('gline', 848, 966, 12, 60), tag(250, 576, 580, '<b>송출</b>온라인 방송·녹화로 내보내는 소리'), box('zone', 324, 900, 432, 140)]),
+     ('이렇게 내보내는 소리를', '<mark>송출</mark>이라고 해요'),
+     '6.2 용어 딱지 「송출: 온라인 방송·녹화로 내보내는 소리」가 톡 나온다. 끝 0.45초에 믹서를 노란 점선 테두리가 두른다(다음 컷에서 커질 자리)',
+     '효과음 톡(6.2, 용어 딱지)', L1 + ', 용어 「송출」', False),
+    ('s4', 0.0, 2.4, 'mixer', dict(faders=(0.6, 0.6, 0.6), cmp=None, out=PH, extra=[box('ptr', 104, 520, 300, 640)]), ('무대에서 이미 큰', '<mark>드럼</mark>과 <mark>기타</mark>는'),
+     '0.0~0.6 3D 믹서 자리가 판 크기로 커져 2D 채널 페이더(드럼·기타·보컬)가 된다(창 확대). 오른쪽에 「현장」 막대(초록 + 먹색 생소리)와 「송출」 막대(초록 한 겹). 1.0 노란 테두리가 드럼·기타 줄을 짚는다',
+     '없음', L2, False),
+    ('s4', 2.4, 4.9, 'mixer', dict(faders=(0.22, 0.22, 0.6), ghost=True, room=[(14, G), (130, INK)], out=[(14, G)], extra=[box('ptr', 104, 520, 300, 640)]), ('메인에', '<mark>적게</mark> 넣어요'),
+     '2.4 드럼·기타 손잡이가 같이 아래로 미끄러져 내려앉는다(딸깍). 비운 자리에 점선 손잡이가 남는다. 현장 막대는 먹색 생소리가 받쳐 높이가 그대로이고 송출 막대의 초록은 더 얇아진다',
+     '효과음 딸깍(2.4)', L2, False),
+    ('s4', 4.9, 7.4, 'mixer', dict(faders=(0.22, 0.22, 0.6), room=[(14, G), (130, INK)], out=[(14, G)], rim=RED, cmp=144), ('생소리가 없는 송출에서는', '<mark>작게</mark> 들려요'),
+     '4.9 현장 막대 꼭대기에서 점선이 송출 막대로 그어지고 송출 막대 테두리가 빨갛게 한 번 깜빡인다. 제목 점 빨강',
+     '없음', L2, True),
+    ('s5', 0.0, 2.2, 'seat', dict(refl=True, ear=ROOM3, extra=[box('ring', 560, 1040, 170, 170)]), ('벽에 부딪혀 돌아오는', '<mark>울림</mark>도'),
+     '0.0~0.6 2D 페이더 창이 3D 믹서 자리로 줄어든다. 0.6~1.6 카메라가 방송실에서 앉은 자리로 되돌아간다. 1.6 반사 점선 둘(천장, 벽)이 다시 그려지고 귀를 노란 점선 고리가 두른다',
+     '효과음 휙(0.0, 주제가 바뀐다)', L1 + ', ' + 'w6/01 「울림은 벽에 튄 소리다」', False),
+    ('s5', 2.2, 4.3, 'tail', dict(), ('송출에는', '울림이 <mark>없어요</mark>'),
+     '2.2~2.8 귀 고리 자리가 판 크기로 커져 「소리 꼬리」 그림이 된다. 2.8 현장 줄: 한 번 친 소리(먹색) 뒤에 회색 덩어리가 차례로 작아지며 늦게 온다(꼬리). 3.6 송출 줄: 초록 덩어리 하나만',
+     '없음', L1 + ', ' + 'w6/01 「울림은 벽에 튄 소리다」(여러 번 튄 소리가 뭉쳐 남는 것이 잔향)', False),
+    ('s5', 4.3, 6.4, 'tail', dict(empty=True), ('같은 노래도', '<mark>밋밋</mark>하게 들려요'),
+     '4.3 송출 줄의 비어 있는 꼬리 자리에 빨간 점선 테두리가 생긴다. 움직이는 것은 이 테두리 하나',
+     '없음', '「밋밋」은 사용자 지시(울림이 없어 생기는 느낌). 「송출에 반사가 없다」는 ' + L1, True),
+    ('s6', 0.0, 2.4, 'tail', dict(empty=True, rev=True), ('<mark>리버브</mark>는', '울림을 더하는 이펙트'),
+     '0.0 아래에 「리버브 = 울림」 카드가 톡 나온다: 덩어리 하나 뒤로 이어지며 잦아드는 꼬리가 그려진다',
+     '없음', 'w6/01 용어 「리버브」(소리 뒤에 남는 울림을 만들어 더하는 이펙트)', False),
+    ('s6', 2.4, 4.6, 'tail', dict(empty=True, rev=True, dly=True), ('<mark>딜레이</mark>는', '메아리를 더하는 이펙트'),
+     '2.4 옆에 「딜레이 = 메아리」 카드: 덩어리 하나 뒤에 같은 덩어리가 사이를 두고 두 번 옅어지며 되풀이된다',
+     '없음', 'advanced/03 용어 「딜레이」(소리를 조금 늦춰 한 번 더 들려준다, 메아리)', False),
+    ('s6', 4.6, 7.0, 'tail', dict(empty=True, rev=True, dly=True, group=True), ('공간을 만들어 주는', '<mark>공간계</mark> 이펙트'),
+     '4.6 두 카드를 노란 점선 테두리가 한데 묶고 딱지 「공간계: 공간을 만드는 이펙트」가 나온다',
+     '없음', '「공간계」라는 묶음 말은 레슨에 없다(사용자 지시의 말, 뜻은 화면 딱지로 푼다)', False),
+    ('s6', 7.0, 9.7, 'tail', dict(tail=[100, 72, 50, 32, 20], send=0.75, rev=True, dly=True), ('쓰고 있다면 송출 쪽은', '<mark>더 높여야</mark> 할 수 있어요'),
+     '7.0 송출 줄 오른쪽 아래에 「송출로 보내는 양」 손잡이가 솟고 오른쪽으로 밀린다(딸깍). 그만큼 송출 줄의 빈 꼬리 자리에 초록 줄무늬 덩어리(믹서로 만든 울림)가 차례로 들어차고 빨간 점선이 사라진다',
+     '효과음 딸깍(7.0)', USR, False),
+    ('s7', 0.0, 2.0, 'booth', dict(extra=[arcs(330, 640, 230, 860, GREY, cls='arc d'), arcs(750, 640, 850, 860, GREY, cls='arc d'), box('ptr', 150, 826, 780, 180), tag(330, 590, 420, '현장 소리도 같이 들려요')]),
+     ('송출은', '<mark>방송실 스피커</mark>가 아니라'),
+     '0.0~0.6 소리 꼬리 그림이 귀 자리로 줄어든다. 0.6~1.6 카메라가 앉은 자리에서 방송실로 간다. 1.6 노란 테두리가 방송실 스피커 둘을 짚고, 앞쪽(무대·장의자 쪽)에서 회색 점선 물결이 넘어와 그 자리를 덮는다. 딱지 「현장 소리도 같이 들려요」',
+     '효과음 휙(0.0, 할 일로 넘어간다)', L2 + '(송출은 방송실 스피커가 아니라 헤드폰으로 확인한다)', False),
+    ('s7', 2.0, 3.9, 'booth', dict(hp=True), ('<mark>헤드폰</mark>으로', '따로 들어 보세요'),
+     '2.0 3D 봉사자 머리 위로 헤드폰이 내려와 씌워진다(새 3D 부품, 0.5초). 움직이는 것은 헤드폰 하나',
+     '없음', L2, False),
+    ('s7', 3.9, 5.9, 'booth', dict(hp=True, phone=PH, ptitle='헤드폰', rim=RED, cmp=174, extra=[box('gline', 700, 1034, 12, 120), box('gline', 636, 1142, 76, 12)]), ('<mark>헤드폰</mark>으로', '따로 들어 보세요'),
+     '3.9 믹서에서 헤드폰으로 짧은 초록 선이 이어진다(딸깍). 오른쪽 아래 칸이 「헤드폰」으로 이름이 바뀌고 막대는 온라인과 같은 초록 한 겹, 「현장 높이」 점선에 못 미쳐 빨갛다',
+     '효과음 딸깍(3.9, 헤드폰 줄)', L2, False),
+    ('s8', 0.0, 1.8, 'send', dict(rim=RED), ('작거나 밋밋하면', '<mark>송출 쪽에만</mark> 채워요'),
+     '0.0~0.6 3D 믹서 자리가 커져 2D 「송출 믹스」 칸이 된다. 손잡이 셋(드럼, 기타, 리버브), 오른쪽에 헤드폰 막대(빨강)와 메인 미터',
+     '없음', L2 + ', 용어 「매트릭스」(송출로 따로 내보내는 출력. 화면은 「송출 믹스」라는 이름만)', False),
+    ('s8', 1.8, 3.6, 'send', dict(send=(0.8, 0.8, 0.2), hp=[(140, G)], extra=[box('hand', 492, 720, 76, 76, '손', 'box-shadow: 0 2px 4px rgba(21,23,26,.35)')]), ('작거나 밋밋하면', '<mark>송출 쪽에만</mark> 채워요'),
+     '1.8 손이 드럼·기타 손잡이를 같이 오른쪽으로 민다(딸깍). 헤드폰 막대의 초록이 점선 가까이 차오른다',
+     '효과음 딸깍(1.8)', L2, False),
+    ('s8', 3.6, 5.0, 'send', dict(send=(0.8, 0.8, 0.7), hp=[(140, G), (34, 'st')]), ('작거나 밋밋하면', '<mark>송출 쪽에만</mark> 채워요'),
+     '3.6 리버브 손잡이가 오른쪽으로 밀린다. 헤드폰 막대 위에 줄무늬 초록 겹(믹서로 만든 울림)이 얹혀 점선에 닿는다. 막대 테두리가 초록으로 한 번 깜빡인다',
+     '없음', USR, False),
+    ('s8', 5.0, 6.7, 'send', dict(send=(0.8, 0.8, 0.7), hp=[(140, G), (34, 'st')], extra=[box('ptr', 846, 490, 108, 720)]), ('메인 스피커 소리는', '<mark>그대로</mark>예요'),
+     '5.0 노란 테두리가 메인 미터로 미끄러져 간다. 메인 미터는 처음 높이 그대로(움직이지 않음을 짚는다)',
+     '없음', L2 + '(매트릭스는 송출로 따로 내보내는 출력)', False),
+    ('s9', 0.0, 2.7, 'over', dict(phone=ROOM3[:1] + [(110, G), (34, 'st')]), ('작고 밋밋하다면', '<mark>헤드폰</mark>으로 송출을 듣고'),
+     '0.0~0.6 송출 믹스 창이 3D 믹서 자리로 줄어든다. 0.6~1.8 카메라가 방송실에서 위로 올라 처음의 위에서 본 예배당으로 돌아온다. 1.8 「온라인으로 보는 사람」 칸이 다시 들어오고, 휴대폰 막대가 꽉 차 있다(초록 + 줄무늬 울림)',
+     '없음', L2, False),
+    ('s9', 2.7, 5.5, 'over', dict(phone=ROOM3[:1] + [(110, G), (34, 'st')], rim=G, extra=[box('', 834, 290, 56, 56, '✓', 'background: #14c476; border-radius: 50%; border: 4px solid #fff; color: #fff; font-size: 36px; font-weight: 900; display: flex; align-items: center; justify-content: center')]), ('모자란 만큼', '<mark>송출 쪽에만</mark> 채우세요'),
+     '2.7 휴대폰 막대 테두리가 초록으로 한 번 깜빡이고 제목 끝에 체크가 붙는다(딩). 제목 점은 노랑으로 돌아온다',
+     '효과음 딩(2.7)', L2, False),
+    ('s10', 0.0, 2.0, 'end', dict(), ('궁금한 주제가 있으면', '<mark>댓글</mark>로 남겨 주세요'),
+     '0.0 판과 제목이 걷히고 가운데에 「뮤트 좀 풀어주세요」와 「unmute_please_」가 올라온다. 사이트 주소는 넣지 않는다. 뮤는 넣지 않는다(기본값)',
+     '배경음악 계속', '없음(맺음말, 2026-12-12 사용자 결정)', False),
+    ('s10', 2.0, TOTAL - START['s10'], 'end', dict(bubble=True), ('궁금한 주제가 있으면', '<mark>댓글</mark>로 남겨 주세요'),
+     '2.0 그 아래에 먹색 말풍선 「댓글」이 튀어나와 두 번 까딱인다. 마지막 0.5초에 배경음악이 줄어든다',
+     '배경음악 끝', '없음', False),
+]
 
 
-def cut_html(i, sc, t0, t1, canvas, nar, mov, snd, src):
+def cut_html(i, c):
+    s, a, b, pic, st, sub, move, snd, src, problem = c
+    assert b <= dur(s) + 0.05, (i, s, b, dur(s))
+    canvas = []
+    if pic != 'end':
+        canvas.append(f'<div class="t-label{" problem" if problem else ""}">{LABEL}</div>')
+        canvas.append(f'<div class="t-q">{TITLE}</div>')
+    canvas.append(PICS[pic](st))
+    canvas.append(f'<div class="sub"><span>{sub[0]}</span><span>{sub[1]}</span></div>')
+    first = all(not (x[0] == s and x[1] < a) for x in CUTS)
+    narr = NAR[s] if first else '앞 컷에서 이어짐'
     return f'''  <section class="cut">
-    <header><b>컷 {i}</b><span>{sc} · {t0:.1f}~{t1:.1f}초</span></header>
-    {frame(canvas)}
+    <header><b>컷 {i}</b><span>{s} · {a:.1f}~{b:.1f}초 · 그림 {PNAME[pic]}</span></header>
+    <div class="frame"><div class="canvas">
+      {chr(10).join('      ' + x for x in canvas).strip()}
+    </div></div>
     <dl>
-      <dt>나레이션</dt><dd>{nar}</dd>
-      <dt>움직임</dt><dd>{mov}</dd>
+      <dt>나레이션</dt><dd>{narr}</dd>
+      <dt>움직임</dt><dd>{move}</dd>
       <dt>소리</dt><dd>{snd}</dd>
       <dt>근거</dt><dd>{src}</dd>
     </dl>
-  </section>
-'''
+  </section>'''
 
 
-html_cuts = []
-n = 0
-for sc, t0, t1, st, (a, b), nar, mov, snd, src in cuts:
-    n += 1
-    title = TITLE.format(p=' problem' if st.get('problem') else '', c=' <span style="color: #14c476; background: #fff; border-radius: 50%; padding: 0 10px">✓</span>' if st.get('check') else '')
-    src_html = re.sub(r'(src/[\w/.-]+)', r'<code>\1</code>', src)
-    pic = PICS.get(st.get('pic'), scene)
-    html_cuts.append(cut_html(n, sc, t0, t1, title + pic(st) + sub(a, b), nar, mov, snd, src_html))
-for sc, t0, t1, kind, (a, b), nar, mov, snd, src in END:
-    n += 1
-    inner = (box('lbl w', 120, 820, 840, 90, '뮤트 좀 풀어주세요', 'font-size: 76px; font-weight: 900')
-             + box('lbl w', 120, 930, 840, 60, 'unmute_please_', 'font-size: 48px; color: #cfeadd'))
-    if kind == 'end2':
-        inner += box('tag', 400, 1040, 280, 80, '댓글', 'font-size: 40px; border-radius: 40px')
-    html_cuts.append(cut_html(n, sc, t0, t1, inner + sub(a, b), nar, mov, snd, src))
+PNAME = {'over': '3D 위', 'seat': '3D 자리', 'booth': '3D 방송실', 'mixer': '2D 페이더', 'send': '2D 송출 믹스', 'tail': '2D 소리 꼬리', 'end': '끝 화면'}
 
+rows = ''.join(f'<tr><td>{m}</td><td>{s}</td><td>{START[s]:.1f}~{START[s] + dur(s):.1f}초</td><td>{d}</td></tr>' for m, s, d in PLAN)
 HEADER = f'''<header class="doc">
-  <h1>10 현장은 괜찮은데 온라인은 왜? (송출 소리 · 헤드폰으로 확인)</h1>
-  <p>스토리보드 · 예상 길이 약 67초 · 컷 {n}개 · 기획서 <code>script.md</code> · 작성 2026-12-12 · 고침 1 2026-12-12(설명마다 그 부분만 크게 그린 그림으로 넘어갔다 돌아온다)</p>
+  <h1>10 왜 온라인은 작고 밋밋할까요? (송출 소리 · 헤드폰으로 확인)</h1>
+  <p>스토리보드 · 예상 길이 약 {TOTAL:.0f}초(나레이션 실측 속도로는 약 67초) · 컷 {len(CUTS)}개 · 기획서 <code>script.md</code> · 고침 3(대규모 개편) 2026-12-13</p>
   <table class="plan">
     <thead><tr><th>막</th><th>장면</th><th>시간</th><th>이 막이 하는 일</th></tr></thead>
-    <tbody>
-      <tr><td>1 질문</td><td>s1~s2</td><td>0~12.4초</td><td>현장은 잘 들리는데 온라인은 악기가 작다는 말에서 출발해, 같은 믹서에서 나간 소리가 왜 다른지 묻는다</td></tr>
-      <tr><td>2 까닭: 현장</td><td>s3</td><td>12.4~21.4초</td><td>현장의 귀에는 스피커 + 생소리 + 반사, 세 갈래가 쌓인다</td></tr>
-      <tr><td>3 까닭: 송출</td><td>s4</td><td>21.4~31.1초</td><td>온라인에는 믹서에서 나온 한 갈래만 간다. 용어 「송출」</td></tr>
-      <tr><td>4 까닭: 드럼·기타</td><td>s5</td><td>31.1~40.1초</td><td>무대에서 이미 큰 드럼·기타는 메인에 적게 넣으니 송출에서는 작다</td></tr>
-      <tr><td>5 할 일</td><td>s6~s7</td><td>40.1~54.5초</td><td>헤드폰으로 송출을 따로 듣고, 작으면 송출 쪽에만 채운다(조작부가 움직인다)</td></tr>
-      <tr><td>6 정리</td><td>s8</td><td>54.5~62.5초</td><td>온라인 소리가 작다는 말을 들으면 헤드폰으로 듣고 확인한다</td></tr>
-      <tr><td>7 끝 화면</td><td>s9</td><td>62.5~66.8초</td><td>계정 이름과 「궁금한 주제가 있으면 댓글로 남겨 주세요」</td></tr>
-    </tbody>
+    <tbody>{rows}</tbody>
   </table>
-  <p>그림은 넷이다. 노란 점선 테두리는 다음 컷에서 그 자리가 커진다는 표시이고, 커진 그림은 같은 부품(같은 색·같은 이름)을 크게 다시 그린 것이다. 설명이 끝나면 제자리로 줄어들어 A로 돌아온다.</p>
-  <table class="plan">
-    <thead><tr><th>그림</th><th>무엇을 보이나</th><th>쓰는 컷</th></tr></thead>
-    <tbody>
-      <tr><td>A 전체</td><td>현장(벽 안: 무대, 메인 스피커, 앉은 사람, 방송실 믹서)과 벽 밖 온라인 휴대폰. 현장 막대와 휴대폰 막대의 차이(결과)</td><td>1~5, 9, 14, 20~22</td></tr>
-      <tr><td>B 예배당</td><td>현장 공간만 크게 자른 그림(천장·벽·무대). 스피커 소리, 생소리, 천장과 벽에서 꺾이는 반사가 귀에 쌓인다</td><td>6~8</td></tr>
-      <tr><td>C 믹서와 송출 길</td><td>줄 셋이 믹서에서 섞여 메인과 송출로 갈라진다. 생소리는 벽에서 멈추고 송출 길만 벽 밖으로 간다. 드럼·기타 페이더가 낮다</td><td>10~13</td></tr>
-      <tr><td>D 방송실 자리</td><td>방송실 스피커에는 현장 소리가 섞인다. 헤드폰은 송출 길에서 갈라진 소리를 듣고, 송출 믹스 손잡이를 밀면 헤드폰 막대만 찬다</td><td>15~19</td></tr>
-    </tbody>
-  </table>
-  <p>읽는 법: 회색 홈 안의 초록 알갱이 = 믹서를 지나는 신호(굵기 = 보내는 양). 먹색 물결 = 무대 생소리, 회색 점선 물결 = 반사(노란 점에서 꺾인다), 초록 물결 = 스피커 소리. 크기 막대 = 그 자리에서 들리는 드럼·기타의 크기, 색 겹은 어디서 온 소리인지다.</p>
+  <p>그림은 3D 예배당 하나(카메라 셋: 위, 앉은 자리, 방송실)와 2D 셋(페이더, 소리 꼬리, 송출 믹스)이다. 3D끼리는 카메라가 미끄러져 옮겨 가고(자르지 않는다), 2D는 3D의 그 자리(믹서, 귀)가 창이 되어 커졌다 줄어든다. 「3D 위」 「3D 자리」 컷의 바탕 사진은 지금 영상(고침 2 렌더)에서 판 자리를 잘라 넣은 것이다. 사진 아래 왼쪽의 칸은 새 칸으로 덮었다. 「3D 방송실」은 새 카메라라 도식으로 그렸다.</p>
   <ul class="key">
     <li><i style="background: repeating-linear-gradient(135deg, #0a5a38 0 3px, #0a7548 3px 6px)"></i>빗금: 데드존. 비운다</li>
     <li><i style="background: #0a7548; border-right: 2px dashed #fff"></i>점선 오른쪽: 버튼 기둥. 글자를 두지 않는다</li>
-    <li><i style="background: #fff; border: 1px solid #cecece; box-shadow: 0 4px 8px rgba(3,40,24,.4)"></i>흰 판(그림자 1단). 판 안 먹색 칸(믹서, 송출 믹스)도 같은 그림자</li>
-    <li><i style="background: #fff; border: 2px solid #15171a; box-shadow: 0 3px 5px rgba(21,23,26,.22)"></i>먹색 테두리 상자: 물건 그림(그림자 2단)</li>
-    <li><i style="background: #f1f2f4; box-shadow: 0 2px 4px rgba(21,23,26,.35)"></i>밝은 손잡이·딱지·손(그림자 3단). 누르면 짧아진다</li>
-    <li><i style="background: repeating-linear-gradient(90deg, #14c476 0 5px, #dde1e6 5px 8px)"></i>초록 알갱이: 흐르는 신호. 굵기 = 보내는 양</li>
-    <li><i style="border: 3px solid #ffbe1a; border-radius: 4px"></i>노란 테두리: 포인터(지금 말하는 곳 하나)</li>
-    <li><i style="border-top: 2px dashed #15171a"></i>먹색 점선: 현장 막대 높이(D에서는 「현장 높이」)</li>
-    <li><i style="border: 2px dashed #ffbe1a; border-radius: 4px"></i>노란 점선: 다음 컷에서 커질 자리</li>
+    <li><i style="background: #14c476"></i>초록: 믹서에서 나온 소리(스피커·송출)</li>
+    <li><i style="background: #15171a"></i>먹색: 무대 생소리</li>
+    <li><i style="background: #8a8f97"></i>회색: 벽·천장 반사(울림)</li>
+    <li><i style="background: repeating-linear-gradient(135deg, #14c476 0 4px, #9be8c4 4px 7px)"></i>초록 줄무늬: 믹서의 리버브로 만든 울림</li>
+    <li><i style="border: 2px dashed #ffbe1a; border-radius: 4px"></i>노란 점선: 다음 컷에서 커질 자리·지금 볼 곳</li>
+    <li><i style="background: #ffbe1a"></i>노란 글자: 핵심 단어</li>
   </ul>
 </header>
 '''
 
 head = TPL.split('</style>', 1)[0] + '</style>\n' + EXTRA_CSS + '\n</head>\n<body>\n\n'
 head = head.replace('<title>스토리보드 · NN 주제</title>', '<title>스토리보드 · 10 송출 소리 헤드폰 확인</title>')
-OUT.write_text(head + HEADER + '\n<main>\n' + ''.join(html_cuts) + '</main>\n\n</body>\n</html>\n')
-print('cuts', n, OUT)
+body = HEADER + '\n<main>\n' + '\n'.join(cut_html(i, c) for i, c in enumerate(CUTS, 1)) + '\n</main>\n\n</body>\n</html>\n'
+OUT.write_text(head + body)
+print('cuts', len(CUTS), 'total %.1f' % TOTAL, OUT)

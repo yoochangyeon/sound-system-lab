@@ -6,7 +6,7 @@
 // - 맞힌 단계의 단서가 단서 수첩에 쌓인다
 // - 다 풀면 결과(틀린 횟수가 실제와 같은지), 사고 흐름(단계 수만큼), 교훈, '처음부터 다시 풀기'
 //
-//   node tools/qa/quizzes.mjs --base http://127.0.0.1:4329 --out qa-reports/<run> [--viewport mobile] [--only 02-processing]
+//   node tools/qa/quizzes.mjs --base http://127.0.0.1:4329 --out qa-reports/<run> [--viewport mobile] [--only advanced]
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { launch, openPage } from './lib.mjs';

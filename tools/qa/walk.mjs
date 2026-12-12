@@ -3,7 +3,7 @@
 // 카드마다 화면(png)과 보이는 글(txt)을 남기고, 레슨마다 전체 글을 index.md 하나로 모은다.
 // 교수법 리뷰어와 수강생 리뷰어가 렌더링된 강의자료를 읽을 때 쓴다.
 //
-//   node tools/qa/walk.mjs --base http://127.0.0.1:4329 --out <폴더> [--only 01-basics] [--viewport mobile] [--no-shots]
+//   node tools/qa/walk.mjs --base http://127.0.0.1:4329 --out <폴더> [--only w1] [--viewport mobile] [--no-shots]
 //
 // 결과: <out>/walk/<레슨>/01.png, 01.txt, …, index.md
 import { mkdir, writeFile } from 'node:fs/promises';

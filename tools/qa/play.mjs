@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // 조작 재생기: 정해 둔 조작을 차례로 하고, 중간중간 화면·글·소리를 남긴다.
 // 브라우저 상태는 실행마다 새로 시작하므로, 이어서 해 보려면 앞 조작에 새 조작을 붙여 다시 돌린다.
-// 수강생 리뷰어가 퀴즈를 직접 풀거나 위젯·미션을 만져 볼 때, QA가 재현 절차를 남길 때 쓴다.
+// 수강생 리뷰어가 퀴즈를 직접 풀거나 위젯을 만져 볼 때, QA가 재현 절차를 남길 때 쓴다.
 //
 //   node tools/qa/play.mjs --out <폴더> [--base http://127.0.0.1:4329] [--viewport mobile] --steps steps.json
-//   node tools/qa/play.mjs --out <폴더> --steps '[{"goto":"/lab/?mission=howl"},{"shot":"start"}]'
+//   node tools/qa/play.mjs --out <폴더> --steps '[{"goto":"/quiz/w1/"},{"shot":"start"}]'
 //
 // 조작 종류(한 줄에 하나):
 //   {"goto": "/lessons/…/#3"}             주소 열기(앞에 base가 붙는다)

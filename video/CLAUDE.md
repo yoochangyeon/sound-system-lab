@@ -6,7 +6,7 @@
 
 | 경로 | 내용 |
 |---|---|
-| `episodes.json` | 상황판의 편: 편마다 지금 상태(기획 대기부터 게시까지, 아래 「상황판」) |
+| `episodes.json` | 상황판의 편: 편마다 지금 상태(기획 중부터 게시까지, 아래 「상황판」) |
 | `benchmark.md` | 다른 계정 영상에서 배울 것을 요소별로 정리한 곳(주제·구성·화면 디자인·애니메이션·말투·소리·캡션). `video-scout`가 쌓고 기획자·편집자가 읽는다 |
 | `topics.json` | 상황판의 주제 후보: `video-scout`가 인스타그램·유튜브를 조사해 쌓는 주제와 레퍼런스 |
 | `board/`, `index.html` | 상황판 화면(`npm run board` → `http://localhost:4330`). 위 두 파일을 읽어 보여 주기만 한다. `index.html`은 `board/`로 넘기는 한 줄이다 |
@@ -50,13 +50,12 @@
 | `video/episodes.json` | 편(번호 있음)과 지금 상태 |
 | `video/board/index.html` | 로컬 상황판 화면(작업본을 읽기만 한다). 저장소 루트에서 `npm run board` → `http://localhost:4330`. 5초마다 파일을 다시 읽는다 |
 | `video/studio/` | 웹 상황판: 화면 `web/`(홈 화면에 추가해 쓰는 웹앱. 매니페스트·서비스 워커 `sw.js`·아이콘 `icons/`), API `api/index.mjs`(Lambda `studio-api`), 비밀번호 도구 `set-password.mjs`, 배포 `deploy.sh`, 로컬 시험 서버 `dev.mjs`(`http://localhost:4331`, 메모리 DB라 실서버를 건드리지 않는다), 화면 검사 `web.test.mjs` |
-| `video/tools/board.mjs` | 작업본 ↔ 웹 DB 동기화: `pull`(웹에서 바뀐 것 받기), `push`(작업본과 편 파일 올리기), `status`(DB 상태와 웹 메모), `comments`(읽어 온 댓글 중 처음 보는 것만 올리기), `watch`(웹에서 새로 남긴 것이 생길 때까지 기다림), `say`(웹 「대화」에 답 남기기) |
+| `video/tools/board.mjs` | 작업본 ↔ 웹 DB 동기화: `pull`(웹에서 바뀐 것 받기), `push`(작업본과 편 파일 올리기), `status`(DB 상태와 웹 메모), `comments`(읽어 온 댓글 중 처음 보는 것만 올리기), `watch`(웹에서 새로 남긴 것이 생길 때까지 기다림), `say`(웹 「대화」에 답 남기기), `remove`(작업본에서 뺀 항목을 DB에서도 지우기) |
 
-편의 상태(`episodes.json`의 `status`)는 여덟 가지다. 화면은 주제 → 기획 → 편집 → 업로드 → 게시됨 다섯 줄로 보여 주고, 사용자 차례인 편을 맨 위에 올린다.
+편의 상태(`episodes.json`의 `status`)는 일곱 가지다(2026-12-12 사용자 결정: 주제 후보와 겹치던 「기획 대기」 `planned`를 없앴다. 만들기로 한 주제는 바로 `planning`인 편이 된다). 화면은 주제 → 기획 → 편집 → 업로드 → 게시됨 다섯 줄로 보여 주고, 사용자 차례인 편을 맨 위에 올린다.
 
 | status | 화면 표시 | 뜻 | 이 상태로 바꾸는 쪽 |
 |---|---|---|---|
-| `planned` | 기획 대기 | 다음에 만들려고 줄 세운 편. 번호만 붙었다 | `video-planner` 또는 메인 세션 |
 | `planning` | 기획 중 | 기획서와 스토리보드를 쓰거나 고치는 중 | `video-planner` |
 | `drafted` | 기획 승인 대기 | 기획서와 스토리보드가 다 됐다. **사용자 차례** | `video-planner` |
 | `scripted` | 편집 대기 | 사용자가 기획을 승인했다 | 메인 세션(사용자 승인 뒤) |
@@ -76,7 +75,7 @@
 | `title`, `explains` | 첫 화면 질문과, 이 편이 설명하는 것 한두 문장. 자세한 것은 `script.md` |
 | `action` | 다 본 사람이 주일에 할 일 하나(`planning.md` 「한 편의 목표」). 없으면 `null` |
 | `lessons` | 근거 레슨 원고 경로(지금 있는 파일) |
-| `folder` | 편 폴더. `planned`일 때만 `null` |
+| `folder` | 편 폴더(`video/episodes/<id>`). 늘 있다 |
 | `postedAt`, `instagramUrl` | 게시일과 릴스 주소. 게시 전에는 `null` |
 | `youtubeUrl` | 유튜브 쇼츠 주소(`https://www.youtube.com/shorts/<id>`). 유튜브에 올리기 전에는 `null`. `posted`인 편에만 적는다 |
 | `replaces` | 다시 만든 편이면 앞 편의 `id` |
@@ -92,8 +91,8 @@
 - 상태가 바뀌는 작업이 끝나면 같은 작업 안에서 고치고 `updatedAt`을 오늘로 적는다. 자기 단계의 상태만 바꾼다
 - 고쳐 달라는 요청이 오면 되돌린다: `drafted` → `planning`, `rendered`·`ready` → `editing`
 - 겹치는 주제를 만들지 않는다. 새 주제·새 편은 `action`(주일에 할 일)이 이미 있는 것과 같은지 먼저 본다
-- 다음 편은 `planned`인 편에서 고르고, 없으면 `topics.json`의 `candidate`를 편으로 올린다(주제는 `picked`가 되고 `episode`에 편 id를 적는다)
-- 어느 편을 만들지는 사용자가 고른다. 주제 없이 기획자를 부르면 번호가 가장 앞선 `planned` 편으로 기획하고, 마지막 답에 스스로 골랐다고 적는다
+- 다음 편은 `topics.json`의 `candidate`에서 골라 편으로 올린다(주제는 `picked`가 되고 `episode`에 편 id를 적는다). 편은 기획을 시작할 때 만든다. 줄만 세워 두는 빈 편을 만들지 않는다
+- 어느 편을 만들지는 사용자가 고른다. 주제 없이 기획자를 부르면 근거 레슨이 있는 `candidate` 가운데 하나를 골라 기획하고, 마지막 답에 스스로 골랐다고 적는다
 - `npm run test:unit`이 두 파일의 형식을 검사한다(`video/episodes.test.ts`: id 형식, 상태 이름, 레슨·폴더·기획 파일이 실제로 있는지, 상태별 필수 칸, 릴스 주소가 겹치지 않는지, 레퍼런스 주소, 화면의 상태 목록이 검사와 같은지). 화면에 빨간 알림이 뜨면 JSON이 깨졌거나 상태 이름이나 값의 꼴이 틀린 것이다
 - 상태를 더하거나 이름을 바꾸면 여섯 곳을 같이 고친다: 이 표, `video/board/index.html`의 `STATUS`·`STAGES`, `video/studio/web/app.js`의 `STATUS`·`STAGES`, `video/studio/api/index.mjs`의 `MOVES`, `video/episodes.test.ts`, 스킬 `video-board`. 칸을 더하면 `video/tools/board.mjs`의 `ORDER`도 고친다
 - 웹 상황판 화면(`video/studio/web/`)을 고칠 때는 `docs/reels-board-plan.md` 「웹앱」의 디자인 규칙과 사용성 규칙을 따른다(2026-12-12 사용자 요청으로 앱처럼 다시 만들었다. 버튼을 더하면 누른 뒤 반응(보내는 중·결과 알림·되돌리기나 확인)을 같이 만든다). 인라인 스크립트·스타일을 쓰지 않고(CSP), 새 파일은 `deploy.sh`의 복사 목록과 `sw.js`의 `SHELL`에 같이 적는다. 고친 뒤 `node video/studio/dev.mjs`로 휴대폰 폭에서 눌러 보고 `npx vitest run --project unit video/studio`를 돌린 다음 `bash video/studio/deploy.sh web`으로 올린다

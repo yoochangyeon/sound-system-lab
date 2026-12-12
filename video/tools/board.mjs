@@ -7,6 +7,7 @@
 //   node video/tools/board.mjs push     JSON → DB, 편의 기획서·스토리보드·영상·커버·캡션 → S3. 끝나면 pull 한다
 //   node video/tools/board.mjs status   DB 의 편·주제 상태와 최근 이력(웹에서 남긴 메모 포함)
 //   node video/tools/board.mjs comments <파일|->   읽어 온 댓글 목록(JSON 배열)에서 처음 보는 것만 DB 에 올린다. 웹의 「새 댓글」 칸에 뜬다
+//   node video/tools/board.mjs remove <episode|topic> <id>   작업본에서 이미 뺀 항목을 DB 에서도 지운다(rev 가 그대로일 때만)
 //   node video/tools/board.mjs watch [초]   웹에서 사용자가 새로 남긴 것(승인·고쳐 달라·메모·자유 명령)이 생길 때까지 기다렸다가 출력하고 끝난다.
 //       기본 60초마다 DB 를 본다(토큰을 쓰지 않는다). 어디까지 봤는지는 .board-sync.json 의 watchSince 에 남아, 다시 켜도 놓친 것을 받는다
 //   node video/tools/board.mjs say "<답>" [--re <명령 sk>] [--done]   웹 「대화」에 에이전트의 답을 남긴다(--done 이면 그 명령을 끝남으로 표시)
@@ -289,6 +290,21 @@ function comments(file) {
   console.log(`새 댓글 ${fresh}개 (읽은 것 ${items.length}개, 내 계정 글은 뺐다)`);
 }
 
+// ---- remove: 작업본에서 이미 뺀 항목을 DB 에서도 지운다(push 는 지우지 않고, 그대로 두면 pull 이 되살린다) ----
+function remove(kind, id) {
+  if (!KINDS[kind] || !id) throw new Error('사용: remove <episode|topic> <id>');
+  if (readDoc(kind)[KINDS[kind].key].some((x) => x.id === id)) throw new Error(`${id}: 작업본에 아직 있다. 작업본에서 먼저 뺀다`);
+  const d = dbItems(kind).get(id);
+  if (!d) { console.log(`${id}: DB에 없다`); return; }
+  aws(['dynamodb', 'delete-item', '--table-name', TABLE, '--key', JSON.stringify({ pk: { S: KINDS[kind].pk }, sk: { S: id } }),
+    '--condition-expression', 'rev = :r', '--expression-attribute-values', JSON.stringify({ ':r': { N: String(d.rev) } })]);
+  putHistory(kind, id, d.data.status, null, '작업본에서 뺀 항목을 지웠다');
+  const snap = loadSnap();
+  delete snap[kind][id];
+  saveSnap(snap);
+  console.log(`× ${id}: DB에서 지웠다(status ${d.data.status})`);
+}
+
 const cmd = process.argv[2];
 if (import.meta.url === `file://${process.argv[1]}`) {
   if (cmd === 'pull') process.exitCode = pull() ? 1 : 0;
@@ -297,5 +313,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   else if (cmd === 'comments') comments(process.argv[3]);
   else if (cmd === 'watch') watch(Number(process.argv[3]) || 60);
   else if (cmd === 'say') say(process.argv.slice(3));
-  else { console.log('사용: node video/tools/board.mjs pull | push | status | comments <파일|-> | watch [초] | say "<답>" [--re <sk>] [--done]'); process.exitCode = 2; }
+  else if (cmd === 'remove') remove(process.argv[3], process.argv[4]);
+  else { console.log('사용: node video/tools/board.mjs pull | push | status | comments <파일|-> | watch [초] | say "<답>" [--re <sk>] [--done] | remove <episode|topic> <id>'); process.exitCode = 2; }
 }

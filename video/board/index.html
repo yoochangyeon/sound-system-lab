@@ -172,7 +172,6 @@ const STATUS = {
   candidate: { label: '주제 후보', light: 'off', desc: '조사해 쌓아 둔 주제. 아직 편이 아니다', by: 'video-scout' },
   picked: { label: '편으로 올림', light: 'done', desc: '편으로 올린 주제. 그 편의 자세히 보기에 나온다', by: 'video-planner 또는 메인 세션' },
   dropped: { label: '만들지 않음', light: 'off', desc: '만들지 않기로 한 주제. 메모에 까닭이 있다', by: '메인 세션(사용자가 정한 뒤)' },
-  planned: { label: '기획 대기', light: 'off', desc: '다음에 만들려고 줄 세운 편. 번호만 붙었다', by: 'video-planner 또는 메인 세션' },
   planning: { label: '기획 중', light: 'green', desc: '기획서와 스토리보드를 쓰거나 고치는 중', by: 'video-planner' },
   drafted: { label: '기획 승인 대기', light: 'yellow', mine: true, desc: '기획서와 스토리보드가 다 됐다. 사용자가 보고 승인한다', by: 'video-planner' },
   scripted: { label: '편집 대기', light: 'off', desc: '사용자가 기획을 승인했다', by: '메인 세션(사용자 승인 뒤)' },
@@ -184,7 +183,7 @@ const STATUS = {
 // 단계 다섯. statuses는 그 줄 안에서 위에 놓는 순서다(내 차례 → 진행 중 → 기다림)
 const STAGES = [
   { name: '주제', who: 'video-scout', kind: 'topic', statuses: ['candidate'], newest: 'addedAt', empty: 'video-scout가 조사하면 여기에 쌓입니다.' },
-  { name: '기획', who: 'video-planner', kind: 'episode', statuses: ['drafted', 'planning', 'planned'], empty: '기획할 편이 없습니다.' },
+  { name: '기획', who: 'video-planner', kind: 'episode', statuses: ['drafted', 'planning'], empty: '기획할 편이 없습니다.' },
   { name: '편집', who: 'video-editor', kind: 'episode', statuses: ['rendered', 'editing', 'scripted'], empty: '편집할 편이 없습니다.' },
   { name: '업로드', who: 'video-uploader', kind: 'episode', statuses: ['ready'], empty: '올릴 편이 없습니다.' },
   { name: '게시됨', who: '', kind: 'episode', statuses: ['posted'], newest: 'postedAt', empty: '아직 올린 편이 없습니다.' },
@@ -288,7 +287,7 @@ function render() {
   $('tally').replaceChildren(...[
     ['yellow', '내 차례', count('drafted', 'rendered', 'ready')],
     ['green', '진행 중', count('planning', 'editing')],
-    ['off', '기다림', count('planned', 'scripted')],
+    ['off', '기다림', count('scripted')],
     ['off', '주제 후보', count('candidate')],
     ['done', '게시', count('posted')],
   ].map(([light, label, n]) => h('li', {}, h('span', { class: `light ${light}` }), label, h('b', {}, String(n)))));

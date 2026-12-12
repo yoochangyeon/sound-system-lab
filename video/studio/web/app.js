@@ -7,7 +7,6 @@ const STATUS = {
   candidate: { label: '주제 후보', light: '' },
   picked: { label: '영상으로 올림', light: 'done' },
   dropped: { label: '만들지 않음', light: '' },
-  planned: { label: '기획 대기', light: '' },
   planning: { label: '기획 중', light: 'green' },
   drafted: { label: '기획 승인 대기', light: 'yellow', mine: true },
   scripted: { label: '편집 대기', light: '' },
@@ -17,7 +16,7 @@ const STATUS = {
   posted: { label: '게시됨', light: 'done' },
 };
 const STAGES = [
-  { name: '기획', statuses: ['drafted', 'planning', 'planned'] },
+  { name: '기획', statuses: ['drafted', 'planning'] },
   { name: '편집', statuses: ['rendered', 'editing', 'scripted'] },
   { name: '업로드', statuses: ['ready'] },
   { name: '게시됨', statuses: ['posted'] },

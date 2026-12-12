@@ -1,4 +1,197 @@
 {
   "about": "릴스 주제 후보: video-scout가 인스타그램·유튜브를 조사해 쌓는다. 편으로 올리면 picked, 만들지 않기로 하면 dropped. 규칙은 video/CLAUDE.md 「상황판」, 형식 검사는 video/episodes.test.ts, 화면은 npm run board",
-  "topics": []
+  "topics": [
+    {
+      "id": "phantom-power",
+      "status": "dropped",
+      "addedAt": "2026-12-12",
+      "title": "콘덴서 마이크 소리가 안 나요",
+      "why": "기획 대기에 줄 세워 뒀던 편이다",
+      "action": null,
+      "lessons": ["src/content/lessons/w2/02-microphones.mdx"],
+      "references": [],
+      "episode": null,
+      "notes": "2026-12-12 사용자가 폐지했다(기획 대기 편 02-phantom-power). 다시 후보로 올리지 않는다"
+    },
+    {
+      "id": "wireless-mic-check",
+      "status": "dropped",
+      "addedAt": "2026-12-12",
+      "title": "무선 마이크가 안 나올 때 볼 세 가지",
+      "why": "기획 대기에 줄 세워 뒀던 편이다",
+      "action": null,
+      "lessons": ["src/content/lessons/w2/03-wireless-instruments.mdx"],
+      "references": [],
+      "episode": null,
+      "notes": "2026-12-12 사용자가 폐지했다(기획 대기 편 03-wireless-mic-check). 다시 후보로 올리지 않는다"
+    },
+    {
+      "id": "amp-power-order",
+      "status": "candidate",
+      "addedAt": "2026-12-12",
+      "title": "켜고 끌 때 스피커에서 '퍽' 소리가 나요",
+      "why": "주일 아침 장비를 켜고 예배 뒤 끄는 사람이 매번 겪는다. 유튜브 「이간사」 영상의 댓글 15개 가운데 3개가 켤 때 나는 퍽 소리를 묻고, 「cuonet」 영상 댓글에는 스피커를 켠 채 앞 장비를 꺼서 수리했다는 경험담이 있다(2026-12-12)",
+      "action": "켤 때는 앰프(앰프 내장 스피커)를 맨 나중에 켜고, 끌 때는 맨 먼저 끈다",
+      "lessons": ["src/content/lessons/w1/03-speakers-amps.mdx"],
+      "references": [
+        { "url": "https://www.youtube.com/watch?v=VeO_1NPvtqE", "platform": "youtube", "account": "이간사", "note": "교회 방송실에서 받은 질문으로 시작해 켜는 순서와 끄는 순서를 끝에 한 번 더 정리하는 구성(5분 18초, 조회 16,892)", "checkedAt": "2026-12-12" },
+        { "url": "https://www.youtube.com/watch?v=LYsZx_rbssY", "platform": "youtube", "account": "cuonet", "note": "소리가 만들어져 스피커로 가는 순서를 먼저 말하고 그 순서가 곧 켜는 순서라고 잇는 2분 42초 구성(조회 13,506). 장비는 홈 레코딩용이다", "checkedAt": "2026-12-12" },
+        { "url": "https://www.instagram.com/reel/DgmvbGhOmRJ/", "platform": "instagram", "account": "kimsungbin1119", "note": "끌 때 스피커에서 나는 큰 소리를 켜고 끄는 순서로 줄이는 69초 릴스(조회 2,547, 좋아요 24). 캡션·길이·수치만 봤고 화면은 확인 못 함", "checkedAt": "2026-12-12" }
+      ],
+      "episode": null,
+      "notes": "레슨은 순서와 '퍽' 소리까지만 말한다. 레퍼런스의 순차 전원기 이야기와 「스피커가 고장 난다」는 말은 레슨에 없으므로 쓰지 않는다. kimsungbin1119는 `docs/research/reference-instagram-accounts.md` 「뺀 것」에 있는 계정이다(음향 팁이 일부). 주제가 같아 레퍼런스로만 적었다"
+    },
+    {
+      "id": "no-sound-input-meter",
+      "status": "candidate",
+      "addedAt": "2026-12-12",
+      "title": "마이크 소리가 안 나와요, 어디부터 봐요?",
+      "why": "순서 직전에 소리가 안 나면 봉사자는 아무 손잡이나 만지게 된다. 유튜브 Attaway Audio의 문제 찾기 영상(조회 23,745) 댓글 15개 가운데 1개가 「봉사자는 어느 페이더인지만 알고 싶어 하다가 문제가 생기면 당황한다, 팀에 돌리겠다」는 반응이다(2026-12-12)",
+      "action": "소리가 안 나면 그 채널의 입력 미터부터 본다. 움직이면 믹서 뒤쪽(MUTE·페이더·앰프), 안 움직이면 믹서 앞쪽(마이크·선)을 본다",
+      "lessons": ["src/content/lessons/w1/02-booth-tour.mdx", "src/content/lessons/w6/03-scenes-check.mdx"],
+      "references": [
+        { "url": "https://www.youtube.com/watch?v=TJrldiZ7YsM", "platform": "youtube", "account": "Attaway Audio", "note": "신호가 지나는 길 가운데(콘솔 입력)에서 먼저 확인해 앞뒤 절반을 가르는 순서. 12분 58초를 사람 말로만 설명한다", "checkedAt": "2026-12-12" }
+      ],
+      "episode": null,
+      "notes": "폐지한 wireless-mic-check(배터리·채널·안테나)와 할 일이 다르다: 이 주제는 입력 미터 하나로 앞뒤를 가르는 것까지만 다룬다. 무선 마이크 세 가지 확인으로 넘어가지 않게 기획한다. 한국어 레퍼런스는 찾지 못했다(검색 2회, 컴퓨터·노래방 영상만 나왔다)"
+    },
+    {
+      "id": "mic-cupping",
+      "status": "candidate",
+      "addedAt": "2026-12-12",
+      "title": "마이크 머리를 감싸 쥐면 왜 삐- 소리가 나요?",
+      "why": "찬양 인도자나 사회자가 마이크 머리를 감싸 쥘 때마다 하울링이 난다. 유튜브 「프리비젼스 김도헌」의 마이크 잡는 법 영상이 조회 375,940이고 Audio University 영상 댓글 15개 가운데 2개가 감싸 쥐는 가수 때문에 하울링을 겪었다는 이야기다(2026-12-12)",
+      "action": "리허설 때 마이크를 쓰는 사람에게 머리(그릴)는 감싸지 말고 몸통을 잡고, 입에서 주먹 하나 거리로 쓰라고 부탁한다",
+      "lessons": ["src/content/lessons/w2/02-microphones.mdx"],
+      "references": [
+        { "url": "https://www.youtube.com/watch?v=H2y2sqohk1s", "platform": "youtube", "account": "Audio University", "note": "거리 → 하울링 전까지의 여유 → 머리 뒤쪽 구멍이 막히면 받는 방향이 바뀐다는 순서로 좁혀 간다(5분 1초, 조회 7,123)", "checkedAt": "2026-12-12" },
+        { "url": "https://www.youtube.com/watch?v=LQAzFUk8t9E", "platform": "youtube", "account": "프리비젼스 김도헌", "note": "음향 담당이 아닌 사람(마이크를 드는 사람)에게 부탁하는 형식. 댓글에 「가까이 댈수록 좋은 줄 알았다」는 반응이 있다(15분)", "checkedAt": "2026-12-12" },
+        { "url": "https://www.instagram.com/reel/DgMu-qPy7mW/", "platform": "instagram", "account": "flo.d_proaudio", "note": "감싸 쥐면 마이크가 앞뒤를 가리지 못한다는 까닭 하나를 43초에 푸는 릴스(좋아요 49, 조회수 안 보임). 캡션·길이만 봤고 화면은 확인 못 함", "checkedAt": "2026-12-12" }
+      ],
+      "episode": null,
+      "notes": "06편(하울링 순서)과 할 일이 다르다: 06은 났을 때 콘솔에서 줄이는 순서, 이 주제는 나기 전에 잡는 법을 부탁하는 것이다. 마이크가 소리를 받는 범위가 감싸면 사방으로 바뀌는 그림이 핵심이다. 프리비젼스 영상은 `docs/research/reference-youtube-channels.md`에 이미 있는 채널이다"
+    },
+    {
+      "id": "di-box-hum",
+      "status": "candidate",
+      "addedAt": "2026-12-12",
+      "title": "건반을 믹서에 연결했더니 '웅-' 소리가 나요",
+      "why": "건반·기타 연주자가 55 선을 들고 올 때마다 겪는다. Audio University의 DI 박스 설명이 조회 1,391,327이고, 유튜브 「소리곰」 영상 댓글 9개 가운데 2개가 「55 선으로 바로 꽂는데 DI가 꼭 필요한가」를 묻는다. 인스타그램 flo.d_proaudio의 같은 주제 릴스는 조회 11.6만이다(2026-12-12)",
+      "action": "기타·건반은 DI 박스를 거쳐 XLR 선으로 보내고, '웅' 소리가 나면 DI 박스의 땅 끊기(ground lift) 스위치를 눌러 본다",
+      "lessons": ["src/content/lessons/w2/03-wireless-instruments.mdx", "src/content/lessons/w2/01-cables.mdx"],
+      "references": [
+        { "url": "https://www.youtube.com/watch?v=_xybjiuD9K0", "platform": "youtube", "account": "Audio University", "note": "인사 없이 첫 문장에서 정의를 말하고 바로 쓰임으로 들어가는 7분 구성. 댓글이 「곧장 본론」을 칭찬한다", "checkedAt": "2026-12-12" },
+        { "url": "https://www.youtube.com/watch?v=h_Yj1si44Ns", "platform": "youtube", "account": "소리곰", "note": "「건반에 XLR 단자가 있으면 안 써도 되나」라는 반문으로 시작해 까닭을 셋으로 세는 3분 40초 구성(조회 5,802)", "checkedAt": "2026-12-12" },
+        { "url": "https://www.instagram.com/reel/DguNROUyxiW/", "platform": "instagram", "account": "flo.d_proaudio", "note": "「건반을 콘솔에 바로 꽂으면 안 되나」로 시작해 DI 박스와 땅 끊기까지 51초에 다루는 릴스(조회 11.6만, 좋아요 1,756). 캡션·길이·수치만 봤고 화면은 확인 못 함", "checkedAt": "2026-12-12" }
+      ],
+      "episode": null,
+      "notes": "레슨에 있는 것은 DI 박스가 하는 일(55 선 소리를 마이크 크기의 밸런스 신호로)과 「'웅' 하는 험이 나면 땅 끊기를 눌러 본다」 한 줄뿐이다. 험이 왜 나는지(접지 고리), 패드 스위치, 팬텀 전원으로부터 보호, 패시브·액티브 차이는 레슨에 없으므로 쓰려면 레슨을 먼저 고친다. flo.d 릴스는 `docs/research/flod-instagram-theory-posts.md`에 이미 있는 게시글이다"
+    },
+    {
+      "id": "fader-layer",
+      "status": "candidate",
+      "addedAt": "2026-12-12",
+      "title": "디지털 믹서에서 찾는 채널이 안 보여요",
+      "why": "아날로그 믹서를 쓰다 디지털 믹서 앞에 처음 앉은 봉사자가 겪는다: 페이더는 16개인데 채널은 32개다. 레퍼런스에서 이 질문을 직접 다룬 영상은 찾지 못했고(기종별 사용법 영상뿐), 레슨 w3/03의 첫 질문이라 넣었다",
+      "action": "찾는 채널이 안 보이면 페이더 위 이름을 읽고, 다르면 레이어 버튼을 눌러 다른 묶음으로 넘긴다",
+      "lessons": ["src/content/lessons/w3/03-digital-mixer.mdx"],
+      "references": [
+        { "url": "https://www.youtube.com/watch?v=EZr6M6jE3Iw", "platform": "youtube", "account": "Sweetwater", "note": "아날로그와 디지털 믹서를 나란히 놓고 견주는 9분 13초 설명(조회 298,057). 3분 24초쯤에 같은 페이더로 다음 16채널을 넘겨 쓰는 대목이 있다", "checkedAt": "2026-12-12" }
+      ],
+      "episode": null,
+      "notes": "레이어만 다룬 레퍼런스는 유튜브에서도 인스타그램에서도 찾지 못했다. 유튜브 검색 5회에서 나온 것은 제조사·기종별 사용법 영상이라 뺐다(실제 기기 표기 규칙). 레슨의 「한 번에 16줄, 버튼을 누르면 17~32번」은 X32 계열을 본 수치이므로 영상에서는 기종 이름과 화면 없이 「페이더 한 벌, 채널 두 묶음」 그림으로만 그린다"
+    },
+    {
+      "id": "monitor-pre-fader",
+      "status": "picked",
+      "addedAt": "2026-12-12",
+      "title": "페이더를 내렸더니 모니터 소리도 같이 줄었대요",
+      "why": "회중석 소리를 다듬을 때마다 무대에서 「왜 자꾸 소리가 바뀌냐」는 말이 나온다. 유튜브 「소리곰」 영상(조회 17,498) 댓글 10개 가운데 3개가 프리로 바꾸는 법이나 모니터 음량이 자꾸 변하는 까닭을 묻고, Audio University의 같은 주제 영상이 조회 79,359다(2026-12-12)",
+      "action": "모니터로 보내는 AUX가 프리 페이더인지 확인하고, 포스트로 되어 있으면 프리로 바꾼다",
+      "lessons": ["src/content/lessons/w4/01-aux-bus.mdx", "src/content/lessons/w4/02-monitors.mdx"],
+      "references": [
+        { "url": "https://www.youtube.com/watch?v=vCBKzqwzib0", "platform": "youtube", "account": "소리곰", "note": "말뜻(앞·뒤) → 포스트일 때 벌어지는 일(줄이면 더 달라 하고, 올리면 하울링) → 프리로 두라는 결론까지 2분 21초", "checkedAt": "2026-12-12" },
+        { "url": "https://www.youtube.com/watch?v=7W5VsAQbCo0", "platform": "youtube", "account": "Audio University", "note": "버튼 이름 넷을 던지는 질문으로 열고 리버브 예 → 모니터 예 → 솔로(PFL·AFL)로 넓혀 가는 6분 21초 구성", "checkedAt": "2026-12-12" },
+        { "url": "https://www.instagram.com/reel/Dgo8zY0ylXy/", "platform": "instagram", "account": "flo.d_proaudio", "note": "모니터로 가는 길은 페이더 앞, 리버브로 가는 길은 페이더 뒤인 까닭을 49초에 견주는 릴스(좋아요 109, 조회수 안 보임). 캡션·길이만 봤고 화면은 확인 못 함", "checkedAt": "2026-12-12" }
+      ],
+      "episode": "07-monitor-pre-fader",
+      "notes": "05편(가리는 소리 줄이기)·06편(하울링 순서)과 할 일이 다르다. 페이더 앞에서 떼는 길과 뒤에서 떼는 길을 한 그림에 놓고 페이더를 움직였을 때 어느 쪽이 따라 변하는지 보여 주는 것이 핵심이다. 레퍼런스의 프리 EQ·포스트 EQ 구분과 프리로 바꾸는 메뉴 자리는 레슨에 없고 기종마다 달라 쓰지 않는다"
+    },
+    {
+      "id": "muffled-voice-eq",
+      "status": "candidate",
+      "addedAt": "2026-12-12",
+      "title": "목소리가 답답하고 먹먹해요",
+      "why": "말하는 사람의 목소리가 크기는 충분한데 또렷하지 않을 때 봉사자는 페이더만 올린다. 유튜브 「프리비젼스 김도헌」의 목소리 EQ 영상이 조회 264,565이고 댓글 15개 가운데 2개가 대역별 특징을 받아 적어 정리한 글이다. Audio University의 「먹먹한 대역 알아듣기」가 조회 204,295다(2026-12-12)",
+      "action": "목소리가 답답하면 페이더를 올리기 전에 EQ에서 200~500 Hz를 조금 깎아 본다",
+      "lessons": ["src/content/lessons/w5/01-eq.mdx", "src/content/lessons/w5/02-eq-controls.mdx"],
+      "references": [
+        { "url": "https://www.youtube.com/watch?v=Fma_JA5u0Qg", "platform": "youtube", "account": "프리비젼스 김도헌", "note": "대역을 낮은 쪽부터 차례로 짚으며 「거슬리는 곳만 깎고 되도록 손대지 않는다」로 맺는 22분 강의. 시청자가 대역 표를 스스로 만들어 댓글로 남긴다", "checkedAt": "2026-12-12" },
+        { "url": "https://www.youtube.com/watch?v=yBZMw3ergLY", "platform": "youtube", "account": "Audio University", "note": "대역 하나를 「이웃집에서 넘어오는 쿵쿵 소리」 같은 일상 소리에 빗대어 기억시키는 3분 22초 구성", "checkedAt": "2026-12-12" },
+        { "url": "https://www.instagram.com/reel/Dfbz4ojBoOK/", "platform": "instagram", "account": "stagemaster_official", "note": "「먹먹하면 볼륨부터 올리고 있지 않나」로 여는 81초 릴스(조회 5,871, 좋아요 93). EQ 중저역을 직접 다루는지와 화면은 확인 못 함", "checkedAt": "2026-12-12" }
+      ],
+      "episode": null,
+      "notes": "01-v2(웅웅 → HPF로 100 Hz 아래)와 겹치지 않게 「답답·먹먹 = 200~500 Hz」 하나만 다룬다. 레슨이 기준이다: 답답·먹먹은 200~500 Hz, 쏜다는 2~4 kHz. 레퍼런스가 짚는 대역 숫자는 레슨과 다를 수 있다, 확인 필요(프리비젼스 영상의 대역 구분은 자막으로 다 확인하지 못했다). 얼마나 깎는지(dB)는 레슨에 없다. 프리비젼스 영상은 이미 조사한 채널이다"
+    },
+    {
+      "id": "compressor-gr-meter",
+      "status": "candidate",
+      "addedAt": "2026-12-12",
+      "title": "노래 소리가 작았다 컸다 들쭉날쭉해요",
+      "why": "후렴에서 갑자기 커지는 보컬을 페이더로 쫓아다니는 봉사자가 겪는다. Audio University의 컴프레서 설명이 조회 482,448이고 댓글 15개 가운데 3개가 「스레숄드와 레이시오를 이제 알겠다」는 반응이다. 「소리곰」의 왕초보용 설명은 조회 16,997이다(2026-12-12)",
+      "action": "컴프레서를 켜고, 큰 소리에서 GR 미터가 4~5 dB쯤 움직이게 스레숄드를 맞춘다",
+      "lessons": ["src/content/lessons/w5/03-compressor.mdx"],
+      "references": [
+        { "url": "https://www.youtube.com/watch?v=lgCYjek5_JY", "platform": "youtube", "account": "Audio University", "note": "다이내믹 레인지의 뜻부터 말하고 입력·출력 그래프 한 장 위에서 스레숄드와 레이시오를 차례로 움직인다(6분 52초)", "checkedAt": "2026-12-12" },
+        { "url": "https://www.youtube.com/watch?v=AHIW8-ZU7rU", "platform": "youtube", "account": "소리곰", "note": "「후렴에서 커질 때」라는 상황을 먼저 들고 「모르겠으면 일단 그대로 두라」고 안심시키는 말투(4분 20초)", "checkedAt": "2026-12-12" },
+        { "url": "https://www.instagram.com/reel/DgmDei3yn5F/", "platform": "instagram", "account": "flo.d_proaudio", "note": "「크게 지르면 귀가 아프고 작게 부르면 안 들린다」는 증상에서 출발하는 46초 릴스(좋아요 1,240, 조회수 안 보임). GR을 직접 말하는지와 화면은 확인 못 함", "checkedAt": "2026-12-12" }
+      ],
+      "episode": null,
+      "notes": "레슨 수치: 큰 소리에서 GR 4~5 dB가 출발점, 8 dB를 넘으면 눌린 티가 나기 쉽다, 누른 만큼 메이크업으로 다시 키운다. 소리곰 영상의 레이시오·어택 값은 레슨 본문에 없으므로(출처 주석에만 3:1, 3 ms) 쓰려면 기획 때 확인한다. 어택·릴리스는 한 편에 넣지 않는 편이 낫다: 유튜브 Offshore Audio와 Audio University의 컴프레서 영상 댓글에 어택의 뜻을 바로잡는 글이 셋 있었다(2026-12-12). 전·후 파형과 GR 미터가 같이 움직이는 그림이 핵심이다"
+    },
+    {
+      "id": "dca-keep-balance",
+      "status": "candidate",
+      "addedAt": "2026-12-12",
+      "title": "말하는 동안 반주만 한 번에 줄이려면요?",
+      "why": "노래가 끝나고 말이 시작될 때 악기 페이더 여럿을 한꺼번에 내려야 하는데 손은 둘뿐이다. 유튜브 Attaway Audio의 DCA·그룹 차이 영상이 조회 37,496이고 댓글 15개 가운데 1개가 「팀에 설명하려던 바로 그것」이라는 반응이다. 「이간사」의 DCA 설명(조회 12,347)에는 연습 때 음향을 맡은 중학생의 질문이 있다(2026-12-12)",
+      "action": "반주 악기를 DCA 하나에 묶어 두고, 말이 시작되면 그 DCA 페이더 하나만 내린다",
+      "lessons": ["src/content/lessons/w6/01-groups-reverb.mdx"],
+      "references": [
+        { "url": "https://www.youtube.com/watch?v=1bSMgZh4jwY", "platform": "youtube", "account": "Attaway Audio", "note": "DCA를 텔레비전 리모컨에 빗대고(소리는 지나가지 않는다) 숫자 예로 균형이 그대로라는 것을 보인 뒤 그룹과 견준다(8분 55초)", "checkedAt": "2026-12-12" },
+        { "url": "https://www.youtube.com/watch?v=mFDVp_JA2tw", "platform": "youtube", "account": "이간사", "note": "「한 번에 올리기는 쉬워도 같이 내리기는 어렵다」는 불편에서 출발하는 4분 21초 구성. 화면은 특정 콘솔 조작이라 가져오지 않는다", "checkedAt": "2026-12-12" },
+        { "url": "https://www.instagram.com/reel/DgpKjQ1SDER/", "platform": "instagram", "account": "flo.d_proaudio", "note": "「드럼 페이더 여덟 개를 다 내려야 하나」로 열어 버스와 DCA를 견주는 39초 릴스(좋아요 471, 조회수 안 보임). 캡션·길이만 봤고 화면은 확인 못 함", "checkedAt": "2026-12-12" }
+      ],
+      "episode": null,
+      "notes": "제목은 교회 말(기도 중 반주)을 피해 썼다. 레슨의 상황은 기도 중 반주다. 레슨 수치: DCA를 −8 dB로 내리면 묶인 채널이 모두 8 dB씩 내려가고 채널 사이 균형은 그대로다. DCA에 채널을 묶는 조작은 기종마다 달라 다루지 않는다. 그룹·뮤트 그룹과의 비교는 한 편에 넣지 않고 따로 나눈다"
+    },
+    {
+      "id": "livestream-headphone-check",
+      "status": "candidate",
+      "addedAt": "2026-12-12",
+      "title": "현장은 괜찮은데 온라인 소리가 이상하대요",
+      "why": "온라인으로 본 사람이 「악기가 안 들린다, 울린다」고 알려 올 때 방송실에서는 멀쩡하게 들린다. 유튜브 「교회음향청년」의 같은 주제 두 편이 올린 지 한 달 안팎에 조회 9,039와 9,090이고, 댓글에 「현장 소리는 잘 들리는데 유튜브 소리가 울리고 잡음이 난다」는 글이 있다. `video/benchmark.md`가 꼽은 두 플랫폼 공통 인기 주제다(2026-12-12)",
+      "action": "송출 소리는 방송실 스피커가 아니라 헤드폰으로 따로 들어 보고, 무대에서 이미 큰 드럼·기타가 송출에서 작지 않은지 확인한다",
+      "lessons": ["src/content/lessons/w6/02-rehearsal.mdx"],
+      "references": [
+        { "url": "https://www.youtube.com/watch?v=nBZF5PV_F9U", "platform": "youtube", "account": "교회음향청년", "note": "교회를 찾아가 문제를 듣고 푸는 22분 현장 이야기. 「현장은 생소리가 크다」는 까닭을 말로만 설명한다", "checkedAt": "2026-12-12" },
+        { "url": "https://www.youtube.com/watch?v=D35SP6bca0E", "platform": "youtube", "account": "Audio University Clips", "note": "「현장에서는 좋았는데 송출은 나쁘다」는 불만에서 출발해 현장 믹스와 송출 믹스가 다른 까닭을 3분 35초 대담으로 푼다(조회 521, 2026-12-01 게시). 댓글 2개 중 1개가 「결국 할 일을 안 알려 준다」는 불만이다", "checkedAt": "2026-12-12" },
+        { "url": "https://www.instagram.com/reel/DgkOr9FSbPe/", "platform": "instagram", "account": "flo.d_proaudio", "note": "「공연장에서는 좋았는데 영상으로 보면 왜 밋밋한가」를 49초에 푸는 릴스(좋아요 219, 조회수 안 보임). 캡션·길이만 봤고 화면은 확인 못 함", "checkedAt": "2026-12-12" }
+      ],
+      "episode": null,
+      "notes": "레슨에 있는 것: 회중석에는 스피커 소리에 무대 생소리와 벽 반사가 더해지고 시청자에게는 믹서에서 나온 소리만 간다, 무대에서 이미 큰 악기는 메인에 적게 넣으니 송출에는 그만큼 채운다, 헤드폰으로 확인한다, 매트릭스의 뜻. 레퍼런스의 OBS 설정·리미터·음량(LUFS)·회중 마이크는 레슨에 없으므로 쓰지 않는다. 송출용 믹스를 따로 만드는 조작은 기종마다 달라 「헤드폰으로 듣고 확인」까지만 할 일로 잡았다. 귀가 듣는 소리 셋(스피커 + 생소리 + 반사) 대 송출 한 줄을 나란히 그리는 그림이 핵심이다"
+    },
+    {
+      "id": "masking-turn-down",
+      "status": "candidate",
+      "addedAt": "2026-12-12",
+      "title": "\"제 소리 좀 더 주세요\"",
+      "why": "모니터에서 \"더 주세요\"를 받을 때마다 겪는다. 내 소리가 안 들리는 까닭은 내 소리가 작아서가 아니라 다른 소리가 그 소리를 가리고 있어서일 때가 많다(마스킹 효과). 그 소리를 더 올리기보다 가리는 소리를 줄이는 쪽이 낫다는 것을 보여 준다",
+      "action": "\"더 주세요\"를 받으면 그 소리를 올리기 전에, 그 모니터에서 그 소리를 가리는 다른 소리부터 줄여 본다",
+      "lessons": ["src/content/lessons/w4/02-monitors.mdx", "src/content/lessons/w6/02-rehearsal.mdx", "src/content/lessons/w5/02-eq-controls.mdx"],
+      "references": [],
+      "episode": null,
+      "notes": "2026-12-12 사용자가 방향을 바꿨다: AUX 센드로 더 주는 법이 아니라, 마스킹 효과로 '올리기보다 가리는 소리를 줄이기'를 알려 주는 편(옛 id 05-monitor-send). 마스킹이라는 말과 설명은 아직 레슨 원고에 없다. 레슨에 있는 근거는 '악기는 목소리가 묻히지 않을 만큼'(w6/02), '깎기가 먼저다'(w5/02), 올리면 하울링이 나기 쉽다(w5/01)뿐이라, 기획 전에 레슨에 마스킹을 먼저 넣을지 정해야 한다. 2026-12-12 「기획 대기」 상태를 없애면서 편(05-masking-turn-down)에서 주제 후보로 되돌렸다"
+    }
+  ]
 }

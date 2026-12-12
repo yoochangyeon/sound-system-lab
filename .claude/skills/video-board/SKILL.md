@@ -18,7 +18,6 @@ description: 릴스 상황판(video/episodes.json 편 목록, video/topics.json 
 
 | status | 화면 표시 | 뜻 | 이 상태로 바꾸는 쪽 |
 |---|---|---|---|
-| `planned` | 기획 대기 | 다음에 만들려고 줄 세운 편. 번호만 붙었다 | `video-planner` 또는 메인 세션 |
 | `planning` | 기획 중 | 기획서와 스토리보드를 쓰거나 고치는 중 | `video-planner`(시작할 때) |
 | `drafted` | 기획 승인 대기 | 기획서와 스토리보드가 다 됐다. **사용자 차례** | `video-planner`(끝낼 때) |
 | `scripted` | 편집 대기 | 사용자가 기획을 승인했다 | 메인 세션(사용자 승인 뒤) |
@@ -88,13 +87,13 @@ description: 릴스 상황판(video/episodes.json 편 목록, video/topics.json 
 ```json
 {
   "id": "07-<kebab-case 주제>",
-  "status": "planned",
+  "status": "planning",
   "updatedAt": "YYYY-MM-DD",
   "title": "<첫 화면 질문>",
   "explains": "<이 편이 설명하는 것 한두 문장>",
   "action": "<다 본 사람이 주일에 할 일 하나>",
   "lessons": ["src/content/lessons/<주>/<레슨>.mdx"],
-  "folder": null,
+  "folder": "video/episodes/07-<kebab-case 주제>",
   "postedAt": null,
   "instagramUrl": null,
   "youtubeUrl": null,
@@ -123,13 +122,13 @@ description: 릴스 상황판(video/episodes.json 편 목록, video/topics.json 
 ```
 
 - `platform`은 `instagram`·`youtube`·`web` 중 하나다
-- `folder`는 `planned`일 때만 `null`이다. `planning`부터는 `video/episodes/<id>`이고 그 폴더가 실제로 있어야 한다
+- `folder`는 늘 `video/episodes/<id>`이고 그 폴더가 실제로 있어야 한다. 편은 기획을 시작할 때 만든다(줄만 세워 두는 「기획 대기」는 없다. 만들 것은 주제 후보로 둔다)
 - `lessons`는 지금 있는 레슨 파일이어야 한다. 주제 후보는 근거 레슨이 아직 없으면 `[]`로 두고 `notes`에 적는다. 편은 레슨이 하나 이상 있어야 한다
 
 ## 주제 후보를 편으로 올리기
 
 1. 번호를 정한다: `episodes.json`에서 가장 큰 번호 + 1(두 자리). 게시한 편을 다시 만드는 것이면 같은 번호에 `-v2`를 붙이고 `replaces`에 앞 편의 id를 적는다
-2. `episodes.json`에 위 틀로 더한다. `title`·`action`·`lessons`는 주제 후보에서 옮기고 `explains`를 쓴다. 바로 기획을 시작하면 `planning`과 `folder`로, 줄만 세워 두면 `planned`로 둔다
+2. `episodes.json`에 위 틀로 더한다. `title`·`action`·`lessons`는 주제 후보에서 옮기고 `explains`를 쓴다. 편 폴더를 만들고 `planning`과 `folder`로 둔다
 3. `topics.json`의 그 주제를 `"status": "picked"`, `"episode": "<편 id>"`로 고친다
 4. 형식 검사를 돌린다
 

@@ -17,7 +17,7 @@
 
 무엇을 올렸고, 무엇을 만드는 중이고, 다음에 무엇을 만들지는 상황판에 적는다(2026-12-12 사용자 결정). 주제 후보는 `video/topics.json`, 편은 `video/episodes.json`이다. 칸과 상태는 `video/CLAUDE.md` 「상황판」, 화면은 `npm run board`.
 
-- 다음 편은 `status`가 `planned`인 편에서 고른다. 없으면 `topics.json`의 `candidate` 중 근거 레슨이 있는 주제를 편으로 올린다
+- 다음 편은 `topics.json`의 `candidate` 중 근거 레슨이 있는 주제를 편으로 올린다(「기획 대기」 상태는 2026-12-12에 없앴다)
 - 새 주제를 떠올리면 `topics.json`에 `candidate`로 더한다. 조사는 `video-scout`가 한다(스킬 `video-topic-research`)
 - 이미 있는 편·주제와 `action`(주일에 할 일)이 겹치면 기획하지 않는다
 - 기획을 시작하면 `planning`, 기획서와 스토리보드가 다 되면 `drafted`로 고친다. `scripted`(기획 승인)는 사용자가 승인한 뒤 메인 세션이 고친다

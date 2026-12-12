@@ -136,6 +136,21 @@
       "youtubeUrl": null,
       "replaces": null,
       "notes": "주제 후보 dca-keep-balance에서 올렸다(2026-12-12 사용자가 웹 상황판에서 「이 주제를 다음 영상으로 올려 기획해 줘」). DCA에 채널을 묶는 조작은 기종마다 달라 다루지 않는다. 그룹·뮤트 그룹 비교는 넣지 않는다"
+    },
+    {
+      "id": "13-two-mics-comb-filter",
+      "status": "drafted",
+      "updatedAt": "2026-12-13",
+      "title": "양쪽 마이크, 왜 얇아질까요?",
+      "explains": "연설대 양쪽 마이크를 둘 다 켜면 입에서 두 마이크까지 거리가 달라 먼 마이크에 같은 목소리가 조금 늦게 닿고, 섞으면 마루끼리 만나는 음높이는 커지고 마루와 골이 만나는 음높이는 지워져 빗살처럼 깎인다(콤 필터). 말하는 사람이 움직이면 빗살이 움직여 소리가 휙휙 바뀐다. 하나 → 둘 → 하나 본뜬 소리와 빗살 곡선으로 보여 준다",
+      "action": "한 사람의 목소리를 마이크 둘이 받고 있으면(연설대 양쪽, 연설대 + 핀 마이크) 하나만 올리고 다른 하나는 페이더를 내려 둔다",
+      "lessons": ["src/content/lessons/advanced/07-channel-config.mdx", "src/content/lessons/w1/01-sound.mdx", "src/content/lessons/w6/02-rehearsal.mdx", "src/content/lessons/w4/03-feedback.mdx"],
+      "folder": "video/episodes/13-two-mics-comb-filter",
+      "postedAt": null,
+      "instagramUrl": null,
+      "youtubeUrl": null,
+      "replaces": null,
+      "notes": "2026-12-13 사용자가 웹 상황판에서 준 주제(「콤필터링에 대해서 설명해보자 설교자 마이크를 좌우 양쪽으로 받는 경우가 교회에서 많거든」). 배치는 연설대 좌우 구즈넥 둘로 가정했다(기획서 「정할 것」). 3:1 규칙은 레슨에 없어 넣지 않았다. 08편(극성)과 달리 거리에서 오는 늦음을 다룬다"
     }
   ]
 }

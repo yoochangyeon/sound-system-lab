@@ -192,6 +192,18 @@
       "references": [],
       "episode": "11-masking-turn-down",
       "notes": "2026-12-12 사용자가 방향을 바꿨다: AUX 센드로 더 주는 법이 아니라, 마스킹 효과로 '올리기보다 가리는 소리를 줄이기'를 알려 주는 편(옛 id 05-monitor-send). 마스킹이라는 말과 설명은 아직 레슨 원고에 없다. 레슨에 있는 근거는 '악기는 목소리가 묻히지 않을 만큼'(w6/02), '깎기가 먼저다'(w5/02), 올리면 하울링이 나기 쉽다(w5/01)뿐이라, 기획 전에 레슨에 마스킹을 먼저 넣을지 정해야 한다. 2026-12-12 「기획 대기」 상태를 없애면서 편(05-masking-turn-down)에서 주제 후보로 되돌렸다"
+    },
+    {
+      "id": "two-mics-comb-filter",
+      "status": "picked",
+      "addedAt": "2026-12-13",
+      "title": "연설대 양쪽 마이크를 둘 다 켜면 목소리가 얇아져요",
+      "why": "말하는 사람 앞 연설대 좌우에 마이크를 하나씩 두고(또는 연설대 마이크와 핀 마이크를) 같이 여는 교회가 많다고 사용자가 알려 왔다(2026-12-13 웹 상황판). 같은 목소리가 두 마이크에 조금 다른 때 닿아 섞이면 몇몇 음높이가 빗살처럼 깎이고(콤 필터), 말하는 사람이 움직이면 소리가 휙휙 바뀐다",
+      "action": "한 사람의 목소리를 마이크 둘이 받고 있으면 하나만 올리고 다른 하나는 페이더를 내려 둔다",
+      "lessons": ["src/content/lessons/advanced/07-channel-config.mdx", "src/content/lessons/w1/01-sound.mdx", "src/content/lessons/w6/02-rehearsal.mdx", "src/content/lessons/w4/03-feedback.mdx"],
+      "references": [],
+      "episode": "13-two-mics-comb-filter",
+      "notes": "사용자가 직접 준 주제라 조사·레퍼런스 없이 바로 편으로 올렸다. 3:1 규칙은 레슨에 없어 쓰지 않는다. 08편(극성 반전)은 뒤집힘, 이 주제는 거리에서 오는 늦음이다"
     }
   ]
 }

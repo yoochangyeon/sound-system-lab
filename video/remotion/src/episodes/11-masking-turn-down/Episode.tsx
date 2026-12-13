@@ -7,7 +7,7 @@ import {Defs, Voices} from '../../shared/parts';
 import type {SceneSpec, TimedProps} from '../../shared/timing';
 import {INK, RED, YELLOW} from './Art';
 import './episode.css';
-import {A_EAR, A_PLOT, type AS, B_PLOT, type BS, D_HX, D_ROWS, type DS, EQ_G, EQ_K, eqKnob, MAP0, type MapS, type P, PicA, PicB, PicD, type Rect} from './Pics';
+import {A_EAR, A_PLOT, type AS, B_PLOT, type BS, D_HX, D_ROWS, type DS, EQ_G, EQ_K, eqKnob, fx, MAP0, type MapS, type P, PicA, PicB, PicD, type Rect} from './Pics';
 import {C3D} from './coords';
 
 // 11 보컬이 “제 소리 더 주세요” 할 때(제목 고침 2026-12-14, 앞 제목 「“더 주세요”, 올리면 될까요?」. 고침 2: 주파수 대역 마스킹) 기획서·스토리보드: video/episodes/11-masking-turn-down/
@@ -35,19 +35,42 @@ export const SCRIPT: SceneSpec[] = [
   {id: 's8', voice: A + 'voice/s8.mp3'},
   {id: 's9', voice: A + 'voice/s9.mp3', length: 3.3},
 ];
-// 효과음: [파일, 장면 번호(0부터), 장면 시작부터 초]
+// 효과음: [파일, 장면 번호(0부터), 장면 시작부터 초]. 이름에 /가 없으면 공용(shared/audio/sfx/<이름>.mp3), 있으면 이 편 assets의 파일.
+// 고침 6(2026-12-14 벤치마킹 시험 적용, 사용자: prodybackstage에서 가져온 것을 이 편에 바로 적용): 그림이 바뀌는 곳마다 휙,
+// 초록(바른 것)이 켜지는 프레임에 딩, 문제를 보이는 순간 1초 안쪽 문제 소리(mask·buzz, tools/make-sfx.sh로 만든 소리). 10개 → 20개
+const MASK = 'episodes/11-masking-turn-down/assets/sfx/mask.wav';
+const BUZZ = 'episodes/11-masking-turn-down/assets/sfx/buzz.wav';
 const SFX: [string, number, number][] = [
   ['pop', 0, 0.95],
   ['whoosh', 1, 2.0],
+  [MASK, 1, 3.9], // 악기 언덕이 부풀어 목소리가 묻힌다
+  [MASK, 3, 3.0], // 띠 테두리가 빨개진다(악기가 목소리를 덮음)
   ['pop', 3, 7.2],
+  ['whoosh', 3, 8.85], // B → C(언덕이 칸으로 잘림)
+  ['ding', 3, 13.0], // 낮은 칸 불이 초록(목소리 들려요)
+  ['whoosh', 4, 0.0], // C → B
+  [BUZZ, 4, 1.4], // 틀린 법: 목소리를 올리면 크기 막대가 빨강까지
+  ['ding', 4, 3.1], // 바른 법 초록 딱지
+  ['whoosh', 5, 0.0], // B → A
   ['whoosh', 5, 1.2],
   ['click', 5, 4.4],
   ['click', 5, 5.2],
   ['ding', 5, 5.9],
   ['click', 6, 3.4],
   ['click', 6, 4.1],
+  ['ding', 6, 4.6], // 크기로 양보해 목소리 둔덕이 드러난다
+  ['whoosh', 7, 0.0], // D → A
   ['ding', 7, 4.6],
 ];
+
+/** 카메라(고침 6): 판 안 그림 전체를 점 (x, y)를 축으로 k배 밀고 당긴다. [시각, 걸리는 초, k, x, y]. x·y를 빼면 앞 축 그대로.
+ *  그림이 바뀌는 순간(창 확대·B ↔ C)과 보컬이 말하는 동안(입 프레임은 1배 그림)에는 k = 1로 둔다 */
+type CamStep = [at: number, dur: number, k: number, x?: number, y?: number];
+type Cam = {k: number; x: number; y: number};
+const camAt = (t: number, steps: CamStep[]): Cam =>
+  steps.reduce<Cam>((c, [at, dur, k, x = c.x, y = c.y]) => (t < at ? c : {k: tween(t, at, dur, c.k, k, 'power2.inOut'), x: tween(t, at, dur, c.x, x, 'power2.inOut'), y: tween(t, at, dur, c.y, y, 'power2.inOut')}), {k: 1, x: 540, y: 840});
+/** 화면 좌표의 카메라를 원점이 (ox, oy)인 층의 transform으로 */
+const camXf = (c: Cam, ox = 0, oy = 0) => `translate(${((c.x - ox) * (1 - c.k)).toFixed(2)}px, ${((c.y - oy) * (1 - c.k)).toFixed(2)}px) scale(${c.k.toFixed(4)})`;
 
 type Step = [at: number, dur: number, to: number, ease?: string];
 const kf = (t: number, v0: number, steps: Step[]) => steps.reduce((v, [at, dur, to, ease = 'power2.inOut']) => (t < at ? v : tween(t, at, dur, v, to, ease)), v0);
@@ -123,6 +146,7 @@ function zoomXf(zm: Zoom, z: number) {
 
 type TagItem = [text: React.ReactNode, kind: '' | 'red' | 'green' | 'off', at: number, w: number];
 const tagW = (n: number) => Math.round(n * 29 + 48);
+const pillW = (n: number) => Math.round(n * 31 + 52); // 빨강·초록·회색 딱지는 30px 글자
 
 export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const {fps} = useVideoConfig();
@@ -139,6 +163,39 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   );
   if (!ready) return <div className="ep aa e11" ref={scope} />;
   const [S0, S1, S2, S3, S4, S5, S6, S7, S8] = S;
+
+  // ---------------------------------------------------------------- 카메라(고침 6): 한 그림 안에서 2~3초마다 지금 말하는 자리로 밀고 돌아온다
+  const bandX = (fx(B_PLOT, 2000) + fx(B_PLOT, 4000)) / 2; // B·C의 2~4 kHz 띠 가운데(D 지도도 거의 같은 x)
+  const mouth0 = C3D.S1[0].pts.mouth;
+  // 판 맨 위 그림 이름(y 434~470)은 밀었을 때 다 들어오거나 다 나가게 축의 y를 골랐다(반쯤 잘린 글자가 서 있지 않게)
+  const cam = camAt(t, [
+    [0, 2.6, 1.06, mouth0[0], mouth0[1]], // 0초부터 보컬 쪽으로 천천히(첫 프레임은 1배 그대로)
+    [S0 + 2.7, 1.0, 1], // 3D 카메라가 방송실로 물러나는 동안 같이 돌아온다
+    [S0 + 3.9, 0.7, 1.18, FADER_V[0], FADER_V[1]], // 목소리 페이더
+    [S1, 0.7, 1.15, WEDGE_AT[0] + 40, WEDGE_AT[1] - 40], // 발밑 모니터로 옮겨 감
+    [S1 + 0.8, 0.5, 1], // 귀 칸 테두리 전에 전체
+    [S1 + 3.7, 0.6, 1.18, bandX, 930], // B: 「악기에 묻혀요」
+    [S2, 0.5, 1],
+    [S2 + 2.4, 0.8, 1.2, bandX, 900], // 2~4 kHz 띠가 내려온다
+    [S3 + 0.4, 0.8, 1.1, 640, 820], // 기타·건반 언덕이 솟는 것이 보이게 조금 물러남
+    [S3 + 3.8, 0.6, 1], // 마스킹 정의는 전체로
+    [S3 + 11.5, 0.5, 1.22, bandX, 860], // C: 띠 칸 위 불 「안 들려요」
+    [S3 + 12.6, 0.5, 1], // 낮은 칸 불 「들려요」
+    [S4 + 0.6, 0.6, 1.18, 850, 930], // 목소리를 올린다 + 크기 막대(막대가 버튼 기둥 왼쪽에 남게 축을 오른쪽에)
+    [S4 + 3.1, 0.6, 1.22, 780, 860], // 비켜 줄 자리
+    [S4 + 5.2, 0.6, 1], // B → A 전에 1배
+    [S5 + 3.6, 0.6, 1.2, 250, 990], // D: 기타 채널 EQ
+    [S5 + 4.95, 0.4, 1.2, 720, 990], // 손가락을 따라 건반 채널 EQ로
+    [S5 + 5.3, 0.5, 1], // 지도에서 목소리 둔덕이 드러나는 것은 전체로
+    [S5 + 6.4, 0.6, 1.2, 700, 820], // 드러난 목소리 둔덕
+    [S6 + 0.1, 0.5, 1],
+    [S6 + 2.6, 0.6, 1.1, 580, 1160], // AUX 샌드 줄
+    [S6 + 4.2, 0.5, 1],
+    [S6 + 5.3, 0.6, 1.2, 700, 820], // 크기로 양보해도 또렷한 목소리 둔덕
+    [S7 - 0.7, 0.6, 1], // D → A 전에 1배
+    [S7 + 2.3, 0.7, 1.15, A_BAND[0] + A_BAND[2] / 2, A_BAND[1] + A_BAND[3] / 2], // A: 기타·건반(말풍선이 걷힌 뒤)
+    [S7 + 4.9, 0.6, 1],
+  ]);
 
   // ---------------------------------------------------------------- 확대 정도(0 = A, 1 = 다음 그림)
   const zB = kf(t, 0, [[S1 + 2.0, 0.6, 1], [S5, 0.5, 0]]);
@@ -162,7 +219,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       const m = 0.15 + 0.6 * Math.abs(Math.sin(2 * Math.PI * 3.1 * tv));
       return ['B', MOUTHS.reduce((bi, v, i) => (Math.abs(v - m) < Math.abs(MOUTHS[bi] - m) ? i : bi), 0)];
     }
-    return ['S1', S1_N - 1];
+    // 방송실 쉼을 카메라로 밀 때는 2배로 그린 Z 장(같은 그림)을 써서 흐려지지 않는다
+    return cam.k > 1.001 ? ['Z', 0] : ['S1', S1_N - 1];
   }
   const [seg3, f3] = pick3d();
   const c3 = C3D[seg3][f3];
@@ -287,6 +345,10 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S2 + 4.9, []],
     [S3 + 7.2, [[term('마스킹', ': 같은 대역의 큰 소리가 작은 소리를 덮는 것'), 'red', S3 + 7.2, tagW(29)]]],
     [S3 + 8.85, []],
+    // 고침 6: 같은 지도 위에서 틀린 법(빨강) → 바른 법(초록). 틀린 법은 바른 법이 나오면 회색으로 물러난다
+    [S4 + 0.5, [['✕ 목소리부터 올리기', 'red', S4 + 0.5, pillW(11)]]],
+    [S4 + 3.1, [['✕ 목소리부터 올리기', 'off', 0, pillW(11)], ['✓ 악기가 양보', 'green', S4 + 3.1, pillW(8)]]],
+    [S5, []],
     [S5 + 2.2, [[term('EQ', ': 높이별로 크기를 바꾸는 손잡이'), '', S5 + 2.2, tagW(19)]]],
     [S5 + 6.0, [['채널 EQ는 메인 스피커에도 같이 걸려요', '', S5 + 6.0, tagW(20)]]],
     [S6, [['이번엔 EQ는 평평하게 두고', '', S6, tagW(15)]]],
@@ -353,6 +415,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
         {/* 흰 판(그대로 있다)과 그 안에서 오가는 그림 */}
         <div className="panel abs" style={{left: 30, top: 390, width: 1020, height: 900}} />
         <div className="view">
+          <div className="cam" style={{transform: camXf(cam, 30, 390)}}>
           {/* A: 3D 무대(Blender PNG)와 그 위의 2D를 한 층에 두고 같이 키운다. 키우는 동안은 2배 크기로 그린 Z 장을 써서 흐려지지 않는다 */}
           {aOp > 0 ? (
             <div className="pic" style={{transform: xf ? xf.p1 : undefined, opacity: aOp}}>
@@ -370,15 +433,19 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
               <PicD s={dS} />
             </div>
           ) : null}
+          </div>
         </div>
 
         {tagEls}
-        {qm > 0 ? (
-          <div className="qm" style={{left: QM[0], top: QM[1], transform: `scale(${qm})`}}>
-            ?
-          </div>
-        ) : null}
-        {finger && fingerOn > 0 ? <Finger x={finger[0]} y={finger[1]} on={fingerOn} /> : null}
+        {/* 물음표와 손가락은 판 밖으로 나가도 되므로 판으로 자르지 않고 같은 카메라만 건다 */}
+        <div className="cam top" style={{transform: camXf(cam)}}>
+          {qm > 0 ? (
+            <div className="qm" style={{left: QM[0], top: QM[1], transform: `scale(${qm})`}}>
+              ?
+            </div>
+          ) : null}
+          {finger && fingerOn > 0 ? <Finger x={finger[0]} y={finger[1]} on={fingerOn} /> : null}
+        </div>
       </div>
 
       {/* 끝 화면: 계정 이름(사이트 주소 없음). 댓글을 청하는 말은 자막 자리 */}
@@ -397,7 +464,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
 
       <Voices scenes={scenes} />
       {SFX.map(([nm, sc, at], i) => (
-        <Audio key={i} src={staticFile(`shared/audio/sfx/${nm}.mp3`)} from={scenes[sc].from + Math.round(at * fps)} />
+        <Audio key={i} src={staticFile(nm.includes('/') ? nm : `shared/audio/sfx/${nm}.mp3`)} from={scenes[sc].from + Math.round(at * fps)} />
       ))}
     </div>
   );

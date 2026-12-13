@@ -19,6 +19,9 @@
 
 .e11 {
   .rig { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  /* 카메라 층(고침 6): 판 안(.view 안)과 판 밖(손가락·물음표)에 같은 밀고 당기기를 건다 */
+  .cam { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  .cam.top { z-index: 8; pointer-events: none; }
   /* 제목 A안: 노랑 불빛 점(문제일 때 빨강) + 연초록 라벨 + 흰 질문(핵심 단어 노란 글자) */
   #title { position: absolute; left: 0; top: 0; width: 1080px; height: 380px; z-index: 30; }
   #title .lab { position: absolute; left: 120px; top: 244px; height: 32px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; color: #cfeadd; }

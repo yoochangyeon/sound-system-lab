@@ -10,7 +10,7 @@ import './episode.css';
 import {A_EAR, A_PLOT, type AS, B_PLOT, type BS, D_HX, D_ROWS, type DS, EQ_G, EQ_K, eqKnob, MAP0, type MapS, type P, PicA, PicB, PicD, type Rect} from './Pics';
 import {C3D} from './coords';
 
-// 11 “더 주세요”, 올리면 될까요?(고침 2: 주파수 대역 마스킹) 기획서·스토리보드: video/episodes/11-masking-turn-down/
+// 11 보컬이 “제 소리 더 주세요” 할 때(제목 고침 2026-12-14, 앞 제목 「“더 주세요”, 올리면 될까요?」. 고침 2: 주파수 대역 마스킹) 기획서·스토리보드: video/episodes/11-masking-turn-down/
 // 흰 판은 끝 화면 전까지 그대로 있고, 판 안의 그림이 넷(A 무대, B 주파수 지도, C 귀 속 칸, D 지도 + 믹서) 사이를 오간다(Pics.tsx).
 // A는 3D 무대다(고침 4 three.js → 고침 5 Blender Cycles로 그린 PNG, video/episodes/11-masking-turn-down/tools/README.md): 무대 앞 가까이에서
 // 보컬이 「더 주세요」를 청하고, 카메라가 방송실 믹서 뒤로 물러난다. 그 뒤로 A는 늘 방송실 카메라이고, 귀 칸(작은 지도)·말풍선·고리 같은 2D를
@@ -338,11 +338,11 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
         <div id="title">
           <div className="lab">
             <span id="tdot" style={{background: problem ? RED : YELLOW}} />
-            모니터 믹스 · 제 소리 좀 더 주세요
+            모니터 믹스 · 올리기 전에
           </div>
           <div className="q">
             <span>
-              “더 주세요”, <span className="u">올리면</span> 될까요?
+              보컬이 “<span className="u">제 소리</span> 더 주세요” 할 때
             </span>
             <span className="ok" style={{transform: `scale(${pop(t, S7 + 4.6)})`}}>
               ✓

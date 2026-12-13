@@ -8,7 +8,7 @@ import type {SceneSpec, TimedProps} from '../../shared/timing';
 import {Console, type ConsoleS, DX, L0, RED, Stage, type StageS, XSN, XSW, YEL, ydb} from './Pics';
 import './episode.css';
 
-// 12 반주만 한 번에 줄이려면요? 기획서·스토리보드: video/episodes/12-dca-keep-balance/
+// 12 반주만 한 번에 줄이는 법(제목 고침 2026-12-14, 앞 제목 「반주만 한 번에 줄이려면요?」). 기획서·스토리보드: video/episodes/12-dca-keep-balance/
 // 그림 넷(A 무대와 방송실, B 콘솔, C 높낮이 모양, D 소리가 가는 길)을 다가가기·접기·펼치기로 오간다(기획서 「고침 1」).
 //  - A ↔ B: 작은 콘솔이 그 자리에서 커져 판을 채운다. 두 층이 같은 기준점(작은 콘솔의 첫 페이더 0 dB 자리 = B 킥 손잡이 0 dB 자리)을 두고
 //    같은 배율로 커지므로 작은 손잡이 일곱이 채널 칸 일곱으로 겹쳐 이어진다
@@ -325,7 +325,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
         </div>
         <div className="q">
           <span>
-            반주만 <span className="u">한 번에</span> 줄이려면요?
+            반주만 <span className="u">한 번에</span> 줄이는 법
           </span>
           <span className="ok" style={{transform: `scale(${pop(t, S7 + 5.6)})`}}>
             ✓

@@ -25,7 +25,7 @@ export const Cover: React.FC = () => (
   <div className="ep e11-cover">
     <Defs />
     <div className="abs cv-key">마스킹</div>
-    <div className="abs cv-sub">“더 주세요”, 올리면 될까요?</div>
+    <div className="abs cv-sub">보컬이 “제 소리 더 주세요” 할 때</div>
     <div className="abs cv-board">
       <div className="panel abs" style={{left: 30, top: 390, width: 1020, height: 900}} />
       <PicB s={S} id="cv" />

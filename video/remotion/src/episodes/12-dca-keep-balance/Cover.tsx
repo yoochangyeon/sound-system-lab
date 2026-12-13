@@ -14,7 +14,7 @@ export const Cover: React.FC = () => {
     <div className="ep e12-cover">
       <Defs />
       <div className="abs cv-key">DCA</div>
-      <div className="abs cv-sub">반주만 한 번에 줄이려면요?</div>
+      <div className="abs cv-sub">반주만 한 번에 줄이는 법</div>
       <div className="abs cv-board">
         <div className="panel" />
         <div className="pclip">

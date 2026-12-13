@@ -17,6 +17,8 @@
 //   POST requests {text}               Claude 에게 보내는 자유 명령(감시 중인 세션이 board.mjs watch 로 받는다)
 //   POST comments/seen {key}           댓글을 확인함으로 적는다(「새 댓글」 칸에서 사라진다)
 //   POST episodes/<id>/<동작> {from, note}   approve(기획·영상 승인) · revise(고쳐 달라, note 필수) · allow-post(게시 승인) · note(메모)
+//        schedule {at: ISO 시각}(예약 게시: postAt 을 적고 게시 승인도 같이 적는다. 5분 뒤 ~ 60일 안) · unschedule(예약 취소: postAt·postApprovedAt 을 비운다)
+//        예약 시각이 되면 board.mjs watch 가 postFiredAt 을 적고(한 세션만) 메인 세션에 알린다
 //   POST topics/<id>/<동작> {from, note}     drop(만들지 않음, note 필수) · restore(후보로) · note
 //   GET file?key=<studio/reels/ 아래 경로>    5분짜리 서명 주소
 //
@@ -34,6 +36,8 @@ export const MOVES = {
     approve: { drafted: 'scripted', rendered: 'ready' },
     revise: { drafted: 'planning', rendered: 'editing', ready: 'editing' },
     'allow-post': { ready: 'ready' }, // 상태는 그대로, postApprovedAt 만 적는다
+    schedule: { ready: 'ready' }, // 상태는 그대로, postAt(예약 시각)과 postApprovedAt 을 적는다
+    unschedule: { ready: 'ready' },
     note: null,
   },
   topic: {
@@ -42,6 +46,7 @@ export const MOVES = {
     note: null,
   },
 };
+const SCHEDULE = { min: 5 * 60e3, max: 60 * 86400e3 }; // 예약 게시를 받을 수 있는 시각: 지금부터 5분 뒤 ~ 60일
 const NEEDS_NOTE = new Set(['revise', 'drop', 'note']);
 export const FILE_KEY = /^(episodes\/\d{2}-[a-z0-9-]+\/(script\.md|storyboard\.html)|out\/\d{2}-[a-z0-9-]+\.(mp4|cover\.png|cover\.grid\.png|caption\.txt))$/;
 
@@ -159,7 +164,7 @@ export function createHandler(deps) {
 
   async function act(kind, id, action, body) {
     if (!(action in MOVES[kind])) fail(404, '없는 동작입니다.');
-    const note = typeof body.note === 'string' ? body.note.trim().slice(0, 2000) : '';
+    let note = typeof body.note === 'string' ? body.note.trim().slice(0, 2000) : '';
     if (NEEDS_NOTE.has(action) && !note) fail(400, '메모를 적어 주세요.');
     const item = await db.get(PK[kind], id);
     if (!item) fail(404, kind === 'episode' ? '없는 편입니다.' : '없는 주제입니다.');
@@ -175,6 +180,19 @@ export function createHandler(deps) {
     const set = {};
     if (to !== from) { set.status = to; if (kind === 'episode') set.updatedAt = seoulDate(t); }
     if (action === 'allow-post') set.postApprovedAt = seoulDate(t);
+    if (action === 'schedule') {
+      const at = typeof body.at === 'string' ? Date.parse(body.at) : NaN;
+      if (!Number.isFinite(at)) fail(400, '예약 시각을 정해 주세요.');
+      if (at < t + SCHEDULE.min) fail(400, '예약은 지금부터 5분 뒤부터 할 수 있습니다.');
+      if (at > t + SCHEDULE.max) fail(400, '예약은 60일 안으로 정해 주세요.');
+      Object.assign(set, { postAt: new Date(at).toISOString(), postApprovedAt: seoulDate(t), postFiredAt: null });
+      note = set.postAt;
+    }
+    if (action === 'unschedule') {
+      if (!item.data.postAt) fail(409, '예약이 없습니다.');
+      if (item.data.postFiredAt === item.data.postAt) fail(409, '예약 시각이 지나 이미 올리는 중입니다.');
+      Object.assign(set, { postAt: null, postApprovedAt: null, postFiredAt: null });
+    }
     const history = { pk: PK.history, sk: `${new Date(t).toISOString()}#${randomBytes(3).toString('hex')}`, at: new Date(t).toISOString(), kind, id, action, from, to, note: note || null, by: 'web' };
     await db.change({ pk: PK[kind], sk: id, expect: from, set, history });
     return json(200, { ok: true, id, from, to });

@@ -23,7 +23,7 @@ const STAGES = [
 ];
 const VIEWS = { todo: '할 일', eps: '영상', topics: '주제', talk: '대화' };
 const SLOT = { todo: 0, eps: 1, topics: 3, talk: 4 }; // 탭 바 다섯 칸. 가운데(2)는 「시키기」 버튼
-const ACTION_LABEL = { approve: '승인', revise: '고쳐 달라', 'allow-post': '게시 승인', note: '메모', drop: '만들지 않음', restore: '후보로 되살림', agent: '고침' };
+const ACTION_LABEL = { approve: '승인', revise: '고쳐 달라', 'allow-post': '게시 승인', schedule: '게시 예약', unschedule: '예약 취소', note: '메모', drop: '만들지 않음', restore: '후보로 되살림', agent: '고침' };
 const FILE_LABEL = { 'script.md': '기획서', 'storyboard.html': '스토리보드', mp4: '영상', 'cover.png': '커버', 'cover.grid.png': '격자', 'caption.txt': '캡션' };
 const PLATFORM = { instagram: ['인스타그램', 'instagramUrl', '인스타'], youtube: ['유튜브', 'youtubeUrl', '유튜브'] };
 const NOTE_TITLE = { revise: '무엇을 고칠까요?', drop: '왜 안 만드나요?', note: '메모 남기기' };
@@ -185,6 +185,24 @@ function noteSheet(title, key, onSend, hint) {
   } }, ta, send);
   sync();
   openSheet(title, form);
+}
+
+// 게시 예약 시각을 고르는 시트. 시각은 이 기기의 시간대로 고르고 서버에는 UTC 로 보낸다
+const when = (iso) => new Date(iso).toLocaleString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' });
+const localValue = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 16); // datetime-local 의 값 꼴
+function scheduleSheet(name, onSend) {
+  const first = new Date(); first.setHours(19, 0, 0, 0); // 기본값: 다가오는 저녁 7시
+  if (first - Date.now() < 3600e3) first.setDate(first.getDate() + 1);
+  const input = h('input', { class: 'field', type: 'datetime-local', 'aria-label': '게시할 시각', required: true, min: localValue(new Date(Date.now() + 10 * 60e3)), value: localValue(first) });
+  const send = h('button', { type: 'submit', class: 'bb press' }, '예약');
+  const form = h('form', { class: 'note', onsubmit: async (e) => {
+    e.preventDefault();
+    const at = new Date(input.value);
+    if (Number.isNaN(at.getTime()) || send.disabled) return;
+    send.disabled = true; send.textContent = '보내는 중…';
+    if (await onSend(at.toISOString())) back(); else { send.disabled = false; send.textContent = '예약'; }
+  } }, input, send);
+  openSheet('언제 올릴까요?', h('p', { class: 'sheet-sub' }, `${name} 정한 시각에 인스타그램·유튜브에 올라갑니다. 게시 승인도 같이 됩니다. 올린 영상은 바꿀 수 없습니다.`), form);
 }
 
 // ---- 들어오기: 시작 화면 → 상황판을 받으면 앱, 로그인이 없으면 로그인, 끊겼으면 다시 시도 화면 ----
@@ -439,8 +457,9 @@ function taskCard(e) {
         h('span', { class: 'sub' }, `${e.id.slice(0, 2)}편 · ${e.updatedAt || ''}`))),
     look.length ? h('div', { class: 'chips' }, look) : null,
     e.status === 'ready' && e.postApprovedAt
-      ? h('p', { class: 'ok' }, h('span', { class: 'dot green', 'aria-hidden': 'true' }), `게시 승인함 · ${e.postApprovedAt}`)
-      : h('div', { class: 'btns' }, decisionButtons('episode', e, 'md')));
+      ? h('p', { class: 'ok' }, h('span', { class: 'dot green', 'aria-hidden': 'true' }), e.postAt ? `게시 예약 · ${when(e.postAt)}` : `게시 승인함 · ${e.postApprovedAt}`)
+      : null,
+    decisions('episode', e).length && !(e.status === 'ready' && e.postApprovedAt && !e.postAt) ? h('div', { class: 'btns' }, decisionButtons('episode', e, 'md')) : null);
 }
 function commentCard(c, ep) {
   const [where, urlKey] = PLATFORM[c.platform] || [c.platform, ''];
@@ -541,7 +560,8 @@ function decisions(kind, item) {
   if (kind === 'episode') {
     if (item.status === 'drafted') return [['revise', '고쳐 줘', 'gray'], ['approve', '기획 승인', 'x2']];
     if (item.status === 'rendered') return [['revise', '고쳐 줘', 'gray'], ['approve', '영상 승인', 'x2']];
-    if (item.status === 'ready') return [['revise', '다시 편집', 'gray'], ...(item.postApprovedAt ? [] : [['allow-post', '게시 승인', 'x2']])];
+    if (item.status === 'ready' && item.postAt) return item.postFiredAt === item.postAt ? [] : [['unschedule', '예약 취소', 'gray']];
+    if (item.status === 'ready') return [['revise', '다시 편집', 'gray'], ...(item.postApprovedAt ? [] : [['schedule', '예약', 'gray'], ['allow-post', '게시 승인', 'x2']])];
   } else {
     if (item.status === 'candidate') return [['drop', '안 만들기', 'gray danger'], ['make', '이 주제로 만들기', 'x2']];
     if (item.status === 'dropped') return [['restore', '후보로 되살리기', 'x2']];
@@ -558,6 +578,8 @@ function decide(kind, item, action) {
     ? confirmSheet('기획을 승인할까요?', `${name} 편집 대기로 넘어갑니다.`, '기획 승인', go)
     : confirmSheet('영상을 승인할까요?', `${name} 업로드 대기로 넘어갑니다. 게시는 따로 승인합니다.`, '영상 승인', go);
   if (action === 'allow-post') return confirmSheet('게시를 승인할까요?', `${name} 인스타그램·유튜브에 올라갑니다. 올린 영상은 바꿀 수 없습니다.`, '게시 승인', go);
+  if (action === 'schedule') return scheduleSheet(name, (at) => act(kind, item, action, undefined, { at }));
+  if (action === 'unschedule') return confirmSheet('예약을 취소할까요?', `${name} ${when(item.postAt)} 예약과 게시 승인을 지웁니다.`, '예약 취소', go, '닫기');
   if (action === 'make') {
     const text = `주제 ${name}(${item.id})를 다음 영상으로 올려 기획해 줘`;
     return confirmSheet('이 주제로 만들까요?', `Claude에게 이렇게 보냅니다: ${text}`, '보내기', async () => {
@@ -570,13 +592,13 @@ function decide(kind, item, action) {
   if (NOTE_TITLE[action]) return noteSheet(NOTE_TITLE[action], `${action}:${item.id}`, go, NOTE_HINT[action]);
   return go();
 }
-const DONE = { 'allow-post': '게시를 승인했습니다.', revise: '고쳐 달라고 보냈습니다.', note: '메모를 남겼습니다.', drop: '후보에서 뺐습니다.', restore: '후보로 되살렸습니다.' };
-async function act(kind, item, action, note) {
+const DONE = { 'allow-post': '게시를 승인했습니다.', schedule: '게시를 예약했습니다.', unschedule: '예약을 취소했습니다.', revise: '고쳐 달라고 보냈습니다.', note: '메모를 남겼습니다.', drop: '후보에서 뺐습니다.', restore: '후보로 되살렸습니다.' };
+async function act(kind, item, action, note, more = {}) {
   if (busy.has(item.id)) return false;
   busy.set(item.id, action); render();
   let ok = true;
   try {
-    const r = await api(`${kind === 'episode' ? 'episodes' : 'topics'}/${item.id}/${action}`, { from: item.status, note });
+    const r = await api(`${kind === 'episode' ? 'episodes' : 'topics'}/${item.id}/${action}`, { from: item.status, note, ...more });
     const msg = action === 'approve' ? (r.from === 'drafted' ? '기획을 승인했습니다.' : '영상을 승인했습니다.') : DONE[action] || '보냈습니다.';
     // 주제를 뺀 것은 바로 되돌릴 수 있다
     if (action === 'drop') toast(msg, '되돌리기', () => act(kind, { ...item, status: r.to }, 'restore'));
@@ -656,7 +678,7 @@ function renderDetail() {
     const chips = files.filter((f) => f !== mp4).map((f) => fileChip(f, FILE_LABEL[Object.keys(FILE_LABEL).find((k) => f.endsWith(k))] || f));
     if (player || chips.length) body.push(h('div', { class: 'media' }, player, chips.length ? h('div', { class: 'chips' }, chips) : null));
     const info = [...pair('설명', item.explains), ...pair('주일에 할 일', item.action), ...pair('근거 레슨', lessons(item)),
-      ...pair('게시 승인', item.postApprovedAt), ...pair('게시일', item.postedAt),
+      ...pair('게시 승인', item.postApprovedAt), ...pair('게시 예약', item.postAt && when(item.postAt)), ...pair('게시일', item.postedAt),
       ...pair('인스타그램', item.instagramUrl, true), ...pair('유튜브', item.youtubeUrl, true), ...pair('메모', item.notes)];
     if (info.length) body.push(...section(null, h('dl', { class: 'info' }, info)));
   } else {

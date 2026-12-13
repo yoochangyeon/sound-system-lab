@@ -139,6 +139,28 @@ describe('상태 바꾸기', () => {
     expect(r.data.to).toBe('ready');
     expect(db.m.get('studio#episode|08-y').data).toMatchObject({ status: 'ready', postApprovedAt: '2026-12-12' });
   });
+  it('예약 게시: ready 인 편에 postAt 과 게시 승인을 적고, 취소하면 둘 다 비운다. 지난 시각·너무 먼 시각·ready 가 아닌 편은 거절', async () => {
+    const c = await loginCookie();
+    const post = (id, action, body = {}) => res(ev('POST', `episodes/${id}/${action}`, { cookie: c, body }));
+    const soon = (ms) => new Date(clock + ms).toISOString();
+    expect((await post('08-y', 'schedule', { at: soon(3600e3) })).statusCode).toBe(409); // 아직 rendered
+    await post('08-y', 'approve');
+    expect((await post('08-y', 'schedule', {})).statusCode).toBe(400);
+    expect((await post('08-y', 'schedule', { at: '2020-01-01T00:00:00Z' })).statusCode).toBe(400);
+    expect((await post('08-y', 'schedule', { at: soon(90 * 86400e3) })).statusCode).toBe(400);
+    expect((await post('08-y', 'unschedule')).statusCode).toBe(409); // 예약이 없다
+    const at = soon(3600e3);
+    expect((await post('08-y', 'schedule', { at })).statusCode).toBe(200);
+    const d = () => db.m.get('studio#episode|08-y').data;
+    expect(d()).toMatchObject({ status: 'ready', postAt: at, postFiredAt: null });
+    expect(d().postApprovedAt).toBeTruthy();
+    expect((await res(ev('GET', 'board', { cookie: c }))).data.history.find((x) => x.action === 'schedule')).toMatchObject({ id: '08-y', note: at, by: 'web' }); // 시계가 멈춰 있어 이력 순서는 보지 않는다
+    expect((await post('08-y', 'unschedule')).statusCode).toBe(200);
+    expect(d()).toMatchObject({ postAt: null, postApprovedAt: null });
+    await post('08-y', 'schedule', { at });
+    d().postFiredAt = at; // 감시가 예약 시각에 적는 표시
+    expect((await post('08-y', 'unschedule')).statusCode).toBe(409);
+  });
   it('고쳐 달라는 메모가 있어야 하고, drafted → planning 으로 되돌린다', async () => {
     const c = await loginCookie();
     expect((await res(ev('POST', 'episodes/07-x/revise', { cookie: c, body: {} }))).statusCode).toBe(400);

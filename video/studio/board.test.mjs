@@ -35,4 +35,11 @@ describe('watch', () => {
     const { freshFromWeb } = await import('../tools/board.mjs');
     expect(freshFromWeb([{ sk: 'c', by: 'web', claimedAt: '2026-12-12T00:00:00Z' }, { sk: 'd', by: 'web' }], 'b').map((x) => x.sk)).toEqual(['d']);
   });
+  it('예약 게시: ready 이고 시각이 지났고 아직 알리지 않은 편만 고른다', async () => {
+    const { dueSchedules } = await import('../tools/board.mjs');
+    const at = '2026-12-13T01:00:00.000Z';
+    const items = [{ sk: 'a', data: { status: 'ready', postAt: at, postFiredAt: null } }, { sk: 'later', data: { status: 'ready', postAt: '2026-12-13T09:00:00.000Z' } },
+      { sk: 'fired', data: { status: 'ready', postAt: at, postFiredAt: at } }, { sk: 'posted', data: { status: 'posted', postAt: at } }, { sk: 'none', data: { status: 'ready' } }];
+    expect(dueSchedules(items, '2026-12-13T04:00:00.000Z').map((x) => x.sk)).toEqual(['a']);
+  });
 });

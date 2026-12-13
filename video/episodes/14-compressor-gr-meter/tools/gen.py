@@ -59,6 +59,7 @@ EXTRA = """<style>
 .canvas .acct small { font-size: 44px; font-weight: 600; color: #cfeadd; }
 .canvas .arrow { border-left: 6px solid #15171a; }
 .canvas .dim { opacity: 0.35; }
+.canvas .bead { background: #ffbe1a; border: 3px solid #15171a; border-radius: 50%; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
 .canvas svg { overflow: visible; }
 </style>
 """
@@ -85,9 +86,9 @@ def gr(v, thr, r=RATIO):
     return v - comp(v, thr, r)
 
 # ── 공용 ──────────────────────────────────────────────────────
-T_LABEL = '컴프레서 · GR 미터'
+T_LABEL = '믹서 채널 · GR 미터'
 def title(problem=False, check=False):
-    q = '노래가 <mark>작았다 컸다</mark> 하면요?' + (' <mark>✓</mark>' if check else '')
+    q = '<mark>컴프레서</mark>가 뭔가요?' + (' <mark>✓</mark>' if check else '')
     return [f'<div class="t-label{" problem" if problem else ""}">{T_LABEL}</div>', f'<div class="t-q">{q}</div>']
 
 def sub(a, b):
@@ -111,38 +112,95 @@ def arrow2(x, y0, y1, color='#15171a'):
             f'<line x1="{x}" y1="{y0 + 14}" x2="{x}" y2="{y1 - 14}" stroke="{color}" stroke-width="6"/>'
             f'<path d="M{x - 14} {y0 + 18} L{x} {y0} L{x + 14} {y0 + 18}Z M{x - 14} {y1 - 18} L{x} {y1} L{x + 14} {y1 - 18}Z" fill="{color}"/></svg>')
 
-# ── 그림 A: 노래 크기와 페이더 ─────────────────────────────────
-AX0, AP, AW, ABASE, AK = 262, 48, 36, 1200, 24   # 막대 시작 x, 간격, 폭, 바닥 y, 1 dB px
-def ay(db):
-    return ABASE - AK * db
+# ── 파형 (고침 2: 막대 대신 시간에 따라 흐르는 목소리 파형) ───────────────
+# 높이는 데시벨 눈금 그대로 그린다(봉우리 반높이 = dB × k). 실제 파형의 진폭(선형)과 다르다: 그림은 어림이다.
+# 그래야 4:1이 「문턱 위로 넘친 높이가 4분의 1이 된다」로 눈에 보인다. 편집자는 13편 Pics.tsx(줄 위 파형)·08편 v2 Waves.tsx(hitPath)를 참고해 옮긴다.
+import math
+_cid = [0]
+GREEN, RED, GRAY, YEL = '#14c476', '#f0443c', '#9aa0a8', '#ffbe1a'
 
-def picA(f=0, *, levels=None, play=None, chips=False, gap=None, gap_ghost=None, comp_on=False, finger=False, dim=False):
+def syl(u):
+    """한 대목(첫 절 한 줄, 후렴 한 줄) 안의 크기 모양: 가운데 봉우리가 그 대목의 크기(1), 끝은 숨 쉬는 자리(0.5)"""
+    return 0.5 + 0.5 * max(0.0, math.sin(math.pi * u)) ** 0.7
+
+def wave(levels, x0, x1, mid, k, *, colors=None, thr=None, press=(), yellow=(), add=0, dim=False, upto=None, P=14, ghost=True):
+    """levels: 대목마다 봉우리 크기(dB). press: thr 위를 4:1로 누른 대목(원래 봉우리는 회색 점선). yellow: thr 밖 부분만 노랗게"""
+    n = len(levels); sw = (x1 - x0) / n
+    _cid[0] += 1; cid = f'cl{_cid[0]}'
+    op = ' opacity="0.35"' if dim else ''
+    o = [f'<svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"{op}>']
+    if thr is not None:
+        a, b = mid - thr * k, mid + thr * k
+        o.append(f'<clipPath id="{cid}"><rect x="0" y="0" width="1080" height="{a:.0f}"/><rect x="0" y="{b:.0f}" width="1080" height="{1920 - b:.0f}"/></clipPath>')
+    for i in range(n):
+        xa = x0 + i * sw
+        if upto is not None and xa >= upto:
+            break
+        line, up, lo, gu, gl = [], [], [], [], []
+        x = xa
+        while x <= xa + sw + 0.01:
+            d0 = levels[i] * syl((x - xa) / sw)
+            d = comp(d0, thr) if (i in press and thr is not None) else d0
+            h = max(0.0, d + add) * k
+            line.append(f'{x:.0f},{mid - h * math.sin(2 * math.pi * (x - x0) / P):.0f}')
+            up.append(f'{x:.0f},{mid - h:.0f}'); lo.append(f'{x:.0f},{mid + h:.0f}')
+            if ghost and i in press and thr is not None and d0 > thr:
+                g = (d0 + add) * k
+                gu.append(f'{x:.0f},{mid - g:.0f}'); gl.append(f'{x:.0f},{mid + g:.0f}')
+            x += 2.5
+        col = (colors[i] if colors else GREEN)
+        o.append(f'<polygon points="{" ".join(up + lo[::-1])}" fill="{col}" fill-opacity="0.2"/>')
+        o.append(f'<polyline points="{" ".join(line)}" fill="none" stroke="{col}" stroke-width="3" stroke-linejoin="round"/>')
+        if i in yellow and thr is not None:
+            o.append(f'<g clip-path="url(#{cid})"><polygon points="{" ".join(up + lo[::-1])}" fill="{YEL}" fill-opacity="0.45"/>'
+                     f'<polyline points="{" ".join(line)}" fill="none" stroke="#e0a000" stroke-width="4"/></g>')
+        for g in (gu, gl):
+            if len(g) > 1:
+                o.append(f'<polyline points="{" ".join(g)}" fill="none" stroke="#8a8a8a" stroke-width="4" stroke-dasharray="10 8"/>')
+    o.append('</svg>')
+    return ''.join(o)
+
+def outline(levels, x0, x1, mid, k, add=0):
+    """파형의 윤곽만 회색 점선으로(누르기 전 파형과 견줄 때)"""
+    n = len(levels); sw = (x1 - x0) / n
+    up = [f'{x0 + j:.0f},{mid - (levels[min(n - 1, int(j // sw))] * syl((j % sw) / sw) + add) * k:.0f}' for j in range(0, int(x1 - x0), 3)]
+    lo = [f'{x0 + j:.0f},{mid + (levels[min(n - 1, int(j // sw))] * syl((j % sw) / sw) + add) * k:.0f}' for j in range(0, int(x1 - x0), 3)]
+    return ('<svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920">'
+            + ''.join(f'<polyline points="{" ".join(q)}" fill="none" stroke="#6b7280" stroke-width="4" stroke-dasharray="10 8"/>' for q in (up, lo)) + '</svg>')
+
+def thr_pair(x, w, mid, h, cls='thr'):
+    """문턱(스레숄드): 파형 위아래의 가로선 한 쌍"""
+    return [E(cls, x, mid - h, w, 0), E(cls, x, mid + h, w, 0)]
+
+# ── 그림 A: 노래 크기(파형)와 페이더 ───────────────────────────
+AX0, ASW, AMID, AK = 262, 47, 830, 13   # 파형 시작 x, 대목 하나의 폭, 가운데 선 y, 1 dB px
+def ay(db):
+    return AMID - AK * db
+
+def picA(f=0, *, levels=None, play=None, gap=None, comp_on=False, finger=False, dim=False, plain=False, xmax=None, preview=False):
     levels = levels or SONG
     d = ' dim' if dim else ''
     out = [PANEL]
-    # 마이크 스탠드와 음표
     out.append(E('obj' + d, 70, 560, 150, 690, '마이크<br>스탠드', 'font-size: 30px; align-items: flex-start; padding-top: 30px'))
     big = play is not None and play >= 5 and not comp_on
     out.append(E('note' + d, 90, 430, 110, 110, '♪', f'border: none; color: #15171a; font-size: {120 if big else 70}px; font-weight: 800'))
-    # 노래 크기 칸
     out.append(E('zone' + d, 240, 410, 560, 860))
-    out.append(E('zname' + d, 262, 422, 300, 40, '노래 크기'))
+    out.append(E('zname' + d, 262, 422, 300, 40, '노래 크기(파형)'))
     lo, hi = BAND
-    out.append(E('band' + d, 244, ay(hi), 552, ay(lo) - ay(hi)))
-    out.append(E('bname' + d, 262, ay(hi) - 40, 190, 36, '알맞은 크기'))
-    for i, v in enumerate(levels):
-        top = v + f
-        k = 'g' if lo <= top <= hi else ('r' if top > hi else 'k')
-        x = AX0 + i * AP
-        out.append(E('bar ' + k + d, x, ay(top), AW, ABASE - ay(top)))
-    out.append(E('axis' + d, 250, ABASE, 540, 0))
+    if not plain:  # 알맞은 크기: 가운데 선 위아래로 한 쌍(파형 끝이 이 띠 안에 오면 알맞다)
+        out.append(E('band' + d, 244, ay(hi), 552, ay(lo) - ay(hi)))
+        out.append(E('band' + d, 244, 2 * AMID - ay(lo), 552, ay(lo) - ay(hi)))
+        out.append(E('bname' + d, 262, ay(hi) - 40, 190, 36, '알맞은 크기'))
+    out.append(E('axis' + d, 250, AMID, 540, 0, '', 'border-top: 2px solid #c3c9d0'))
+    cols = None if plain else [GREEN if lo <= v + f <= hi else (RED if v + f > hi else GRAY) for v in levels]
+    out.append(wave(levels, AX0, AX0 + 11 * ASW, AMID, AK, colors=cols, add=f, dim=dim, upto=xmax,
+                    thr=T0 if preview else None, press=CI if preview else ()))
     out.append(E('zname' + d, 300, 1212, 160, 40, '첫 절'))
     out.append(E('zname' + d, 590, 1212, 160, 40, '후렴'))
     if play is not None:
-        out.append(E('play', AX0 + play * AP + AW / 2 - 3, 470, 6, 730))
+        out.append(E('play', AX0 + (play + 0.5) * ASW - 3, 470, 6, 730))
     if gap:
         out += gap
-    # 페이더 조각(채널 맨 아래)
     out.append(E('part ink' + d, 820, 700, 130, 560, '', 'padding: 0'))
     out.append(E('lbl w' + d, 836, 712, 110, 40, '페이더', 'font-size: 28px'))
     out.append(E('groove' + d, 878, 790, 14, 420))
@@ -155,15 +213,13 @@ def picA(f=0, *, levels=None, play=None, chips=False, gap=None, gap_ghost=None, 
     return out
 
 # ── 그림 B: 채널 한 줄 ────────────────────────────────────────
-def picB(f=F_DOWN, *, hl=None, gain_ok=False, ring_comp=False):
-    out = picA(f, dim=True, play=None)
-    # A의 페이더 조각이 위로 자라 채널 한 줄이 된다(x 700~950)
-    out = [x for x in out if 'part ink' not in x and 'groove' not in x and 'cap' not in x and '페이더' not in x
-           and not ('bar ' in x and int(re.search(r'left: (\d+)', x).group(1)) > 650)]
+def picB(f=F_DOWN, *, hl=None, gain_ok=False, ring_comp=False, flow=False, preview=False, plain=False):
+    # preview: 왼쪽 파형이 진해지고 후렴 봉우리만 눌린 모습(s1, 한 줄 답의 미리 보기). 채널에 가려지는 x 650 오른쪽은 그리지 않는다
+    out = picA(f, dim=not preview, plain=plain or preview, xmax=650, preview=preview)
+    out = [x for x in out if 'part ink' not in x and 'groove' not in x and 'cap' not in x and '페이더' not in x]
     out.append(E('part ink', 700, 410, 250, 860, '', 'padding: 0'))
     out.append(E('lbl w', 724, 424, 200, 40, '보컬 채널', 'font-size: 30px'))
-    rows = [('게인', 480), ('EQ', 610), ('컴프', 740)]
-    for name, y in rows:
+    for name, y in [('게인', 480), ('EQ', 610), ('컴프', 740)]:
         cls = 'part' + (' hl' if hl == name else '')
         out.append(E(cls, 724, y, 202, 110, name, 'display: flex; align-items: center; justify-content: center; font-size: 40px'))
     if gain_ok:
@@ -173,43 +229,35 @@ def picB(f=F_DOWN, *, hl=None, gain_ok=False, ring_comp=False):
     out.append(E('cap', 792, 1090 - f * 24 - 18, 66, 36))
     if ring_comp:
         out.append(E('ring7 dash', 712, 728, 226, 134))
+    if flow:  # 신호가 게인 → EQ → 컴프 → 페이더로 내려가는 길(선 하나, 구슬 하나)
+        out.append(E('', 708, 470, 0, 420, '', 'border-left: 6px solid #ffbe1a'))
+        out.append(E('bead', 694, 846, 34, 34))
     return out
 
-# ── 그림 C: 컴프레서 안(크기 막대, 문턱, 손, GR 미터) ───────────────
-CBASE, CK = 1200, 26
+# ── 그림 C: 컴프레서 안(파형, 문턱 한 쌍, 손, GR 미터) ──────────────
+CMID, CK = 830, 12
 def cy(db):
-    return CBASE - CK * db
+    return CMID - CK * db
 
 def picC(*, narrow=False, thr=None, press=(), play=None, hand_at=None, gr_val=None, show_gr=False, door_on=False, door_tag=True, show_thr=True,
-         yellow=(), ghosts=(), r=RATIO, extra=()):
-    """press: 누른 막대 번호(문턱 thr로 4:1). yellow: 넘은 부분만 노랗게 칠한 막대(아직 안 누름). ghosts: 원래 꼭대기 점선"""
-    x0, p, w = (110, 56, 40) if narrow else (120, 66, 48)
+         yellow=(), r=RATIO, extra=()):
+    """press: 문턱 thr 위를 4:1로 누른 대목. yellow: 문턱 밖 부분만 노랗게(아직 안 누름)"""
+    x0, sw = (110, 56) if narrow else (120, 66)
+    x1 = x0 + 11 * sw
     out = [PANEL]
-    out.append(E('zname', 60, 404, 400, 40, '컴프레서 안: 노래 크기'))
-    out.append(E('axis', 90, CBASE, (x0 + 11 * p) - 80, 0))
-    for i, v in enumerate(SONG):
-        x = x0 + i * p
-        if i in press and thr is not None and v > thr:
-            nv = comp(v, thr, r)
-            out.append(E('bar', x, cy(nv), w, CBASE - cy(nv)))
-            out.append(E('ghost', x, cy(v), w, cy(nv) - cy(v)))
-        elif i in yellow and thr is not None and v > thr:
-            out.append(E('bar', x, cy(thr), w, CBASE - cy(thr)))
-            out.append(E('bar y', x, cy(v), w, cy(thr) - cy(v)))
-        else:
-            out.append(E('bar', x, cy(v), w, CBASE - cy(v)))
-        if i in ghosts:
-            out.append(E('ghost', x, cy(v), w, 20))
+    out.append(E('zname', 60, 404, 460, 40, '컴프레서 안: 노래 파형'))
+    out.append(E('axis', 90, CMID, x1 - 70, 0, '', 'border-top: 2px solid #c3c9d0'))
+    out.append(wave(SONG, x0, x1, CMID, CK, thr=thr, press=press, yellow=yellow))
     out.append(E('zname', x0 + 70, 1212, 160, 40, '첫 절'))
-    out.append(E('zname', x0 + 5 * p + 120, 1212, 160, 40, '후렴'))
+    out.append(E('zname', x0 + 5 * sw + 120, 1212, 160, 40, '후렴'))
     if thr is not None and show_thr:
-        out.append(E('thr', 90, cy(thr), (x0 + 11 * p) - 80, 0))
+        out += thr_pair(90, x1 - 70, CMID, thr * CK)
     if door_on and thr is not None:
         out.append(door(130, cy(thr)))
         if door_tag:
             out.append(tag('스레숄드 = 문턱', 220, cy(thr) - 120, 'red'))
     if play is not None:
-        out.append(E('play', x0 + play * p + w / 2 - 3, 470, 6, 730))
+        out.append(E('play', x0 + (play + 0.5) * sw - 3, 450, 6, 760))
     if hand_at is not None:
         hx, hy = hand_at
         out.append(E('hand', hx - 90, hy - 150, 180, 150, '누르는 손<br>(손바닥)'))
@@ -232,50 +280,72 @@ def grmeter(val, x=850, y0=470, y1=1010, zones=False, red=False):
         out.append(E('grbar' + (' r' if red else ''), x + 6, y0 + 3, 44, val * k))
     return out
 
-# ── 그림 D: 레이시오 확대(넷 → 하나) ─────────────────────────────
+# ── 그림 D: 레이시오 확대(가장 큰 봉우리 하나, 넘친 4 dB → 1 dB) ─────────
+DTY, DK, DCX, DHW = 960, 90, 520, 200   # 문턱 y, 1 dB px, 봉우리 가운데 x, 봉우리 반폭
+
+def peak_svg(over_db, ghost_db=None):
+    """가장 큰 봉우리의 윗부분만 크게: 물결 꼭대기들이 봉우리 모양(문턱 위로 over_db 넘침)으로 늘어선다"""
+    C = 1560
+    def top(x, od):
+        b = max(0.0, 1 - ((x - DCX) / DHW) ** 2)
+        return DTY - DK * (od * b - 3 * (1 - b))   # 봉우리 밖은 문턱 아래 3 dB
+    o = ['<svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920">',
+         '<clipPath id="dclip"><rect x="30" y="390" width="1020" height="900" rx="26"/></clipPath><g clip-path="url(#dclip)">']
+    line, env = [], []
+    x = 230
+    while x <= 820:
+        t = top(x, over_db); A = C - t
+        line.append(f'{x:.0f},{C - A * math.sin(2 * math.pi * (x - 230) / 46):.0f}')
+        env.append(f'{x:.0f},{t:.0f}')
+        x += 2
+    o.append(f'<polygon points="230,1300 {" ".join(env)} 820,1300" fill="{GREEN}" fill-opacity="0.2"/>')
+    o.append(f'<polyline points="{" ".join(line)}" fill="none" stroke="{GREEN}" stroke-width="5"/>')
+    if ghost_db is not None:
+        g = [f'{x:.0f},{top(x, ghost_db):.0f}' for x in range(230, 821, 4) if top(x, ghost_db) < DTY]
+        o.append(f'<polyline points="{" ".join(g)}" fill="none" stroke="#8a8a8a" stroke-width="5" stroke-dasharray="12 9"/>')
+    o.append('</g></svg>')
+    return ''.join(o)
+
 def picD(state):
-    out = [PANEL, E('zname', 60, 404, 500, 40, '가장 큰 소리 하나를 크게')]
-    ty = 960
-    out.append(E('bar', 380, ty, 240, 1270 - ty, '', 'border-radius: 0'))
-    out.append(E('thr', 60, ty, 900, 0))
-    out.append(door(110, ty, 150, 96))
+    out = [PANEL, E('zname', 60, 404, 560, 40, '가장 큰 봉우리 하나를 크게')]
+    out.append(peak_svg(4 if state == 'over' else 1, None if state == 'over' else 4))
+    out.append(E('thr', 60, DTY, 900, 0))
+    out.append(door(90, DTY, 150, 96))
+    # 데시벨 자: 문턱 위 1 dB 칸 넷(칸을 세는 풀이는 파형 옆의 자로 남긴다)
+    for k in range(4):
+        filled = (state == 'over') or k == 0
+        out.append(E('blk' + ('' if filled else ' gh'), 210, DTY - (k + 1) * DK, 90, DK, f'{k + 1}' if filled else '', 'font-size: 30px'))
+    out.append(E('lbl', 196, DTY + 14, 140, 40, '1 dB 칸', 'font-size: 28px'))
     if state == 'over':
-        for k in range(4):
-            out.append(E('blk', 380, ty - (k + 1) * 90, 240, 90, f'{k + 1} dB'))
-        out.append(tag('넘친 4 dB', 650, 700, 'yel'))
+        out.append(tag('넘친 4 dB', 640, 600, 'yel'))
     else:
-        out.append(E('blk', 380, ty - 90, 240, 90, '1 dB'))
-        for k in range(1, 4):
-            out.append(E('blk gh', 380, ty - (k + 1) * 90, 240, 90, ''))
-        out.append(E('hand', 410, ty - 90 - 150, 180, 150, '누르는 손'))
+        out.append(E('hand', DCX - 90, DTY - DK - 160, 180, 150, '누르는 손'))
         out.append(tag('1 dB만 넘쳐요', 640, 820, 'green', 300))
-    out.append(E('ratio', 650, 470, 290, 140, '4 : 1'))
+    out.append(E('ratio', 650, 420, 290, 130, '4 : 1'))
     return out
 
-# ── 그림 E: 컴프 조작부 ───────────────────────────────────────
-EX0, EP, EW, EBASE, EK = 110, 54, 38, 880, 15
+# ── 그림 E: 컴프 조작부(위: 파형과 GR 미터) ─────────────────────────
+EX0, ESW, EMID, EK = 110, 54, 670, 8
 def ey(db):
-    return EBASE - EK * db
+    return EMID - EK * db
 
 def picE(*, on=False, ratio=1, thr=T_TOP, makeup=0, play=None, gr_val=0, gr_red=False, num=None, nums_all=False,
          peak_line=False, finger=None, extra=()):
     out = [PANEL]
-    out.append(E('zname', 60, 404, 400, 40, '노래 크기'))
-    out.append(E('axis', 90, EBASE, 610, 0))
-    for i, v in enumerate(SONG):
-        x = EX0 + i * EP
-        nv = (comp(v, thr, ratio) if on else v) + (makeup if on else 0)
-        out.append(E('bar', x, ey(nv), EW, EBASE - ey(nv)))
-        if on and v > thr and not makeup:
-            out.append(E('ghost', x, ey(v), EW, max(0, ey(nv) - ey(v))))
+    out.append(E('zname', 60, 404, 400, 40, '노래 파형'))
+    x1 = EX0 + 11 * ESW
+    out.append(E('axis', 90, EMID, x1 - 70, 0, '', 'border-top: 2px solid #c3c9d0'))
+    out.append(wave(SONG, EX0, x1, EMID, EK, thr=thr if on else None, press=CI if (on and not makeup) else (), add=0))
+    if on and makeup:  # 메이크업: 눌린 파형이 통째로 커진다(위의 그림을 덮어 그린다)
+        out[-1] = wave(SONG, EX0, x1, EMID, EK, thr=thr, press=CI, add=makeup, ghost=False)
     if peak_line:
-        out.append(E('ghost', 90, ey(25), 610, 0, '', 'border-top: 5px dashed #15171a; border-radius: 0'))
+        out += [E('ghost', 90, ey(25), x1 - 70, 0, '', 'border-top: 5px dashed #15171a; border-radius: 0'),
+                E('ghost', 90, 2 * EMID - ey(25), x1 - 70, 0, '', 'border-top: 5px dashed #15171a; border-radius: 0')]
         out.append(tag('껐을 때 가장 큰 소리', 300, ey(25) - 66, '', 330))
-    out.append(E('thr' + (' dim' if makeup else ''), 90, ey(thr), 610, 0))
+    out += thr_pair(90, x1 - 70, EMID, thr * EK, 'thr' + (' dim' if makeup else ''))
     if play is not None:
-        out.append(E('play', EX0 + play * EP + EW / 2 - 3, 450, 6, 430))
+        out.append(E('play', EX0 + (play + 0.5) * ESW - 3, 440, 6, 460))
     out += grmeter(gr_val, x=860, y0=470, y1=880, zones=True, red=gr_red)
-    # 먹색 조작부(판 안 아래)
     out.append(E('part ink', 54, 910, 920, 360, '', 'padding: 0'))
     out.append(E('lbl w', 80, 928, 140, 50, '컴프'))
     out.append(E('sw' + (' on' if on else ''), 220, 926, 108, 54))
@@ -292,9 +362,8 @@ def picE(*, on=False, ratio=1, thr=T_TOP, makeup=0, play=None, gr_val=0, gr_red=
         out.append(E('cap' + (' y' if num == idx else ''), hx - 22, y + 8, 44, 50))
         if rd:
             out.append(E('read', 800, y + 6, 140, 54, rd))
-        show = nums_all or num == idx
-        if show:
-            out.append(E('num' + ('' if (num == idx or nums_all) else ' dim'), 70, y + 6, 58, 58, str(idx)))
+        if nums_all or num == idx:
+            out.append(E('num', 70, y + 6, 58, 58, str(idx)))
     if finger:
         fx, fy = finger
         out.append(E('finger', fx - 45, fy + 30, 90, 60, '손'))
@@ -318,153 +387,163 @@ def cut(no, scene, pic, rng, total, els, narr, move, sound, src):
 VI = range(5)
 CI = range(5, 11)
 
-# s1 0~10.25 — A
+# s1 0~8.49 — B(컴프레서는 어디 있고 무엇을 하나)
+cut(1, 's1', B, '0.0~2.6', 0.0, title() + picB(0, hl='컴프', plain=True) + [tag('컴프 = 컴프레서', 380, 770, 'yel', 314)] + [sub('==컴프레서==는', '무슨 일을 하는 장치일까요?')],
+    '컴프레서는 무슨 일을 하는 장치일까요? 이큐처럼 믹서 채널마다 들어 있고, 큰 소리만 자동으로 눌러 줘요.',
+    '0.0 질문 「컴프레서가 뭔가요?」와 그림 B가 이미 있다(썸네일): 오른쪽 먹색 「보컬 채널」 한 줄(위에서부터 게인 · EQ · 컴프 칸, 맨 아래 페이더, 손잡이 가운데), 왼쪽에 옅은 노래 크기 칸(목소리 파형이 x 650까지 보인다. 띠는 아직 없고 파형은 한 색). <b>움직이는 것 하나</b>: 0.3 「컴프」 칸에 노란 테두리가 둘러지고 칸이 살짝 커졌다 돌아온다(0.3초). 1.0 딱지 「컴프 = 컴프레서」(노랑, 콘솔에는 줄여서 「컴프」라고 적힌다)',
+    '효과음 톡(0.0, 질문). 배경음악 시작', W5 + ' 「오늘의 자리」(EQ처럼 믹서 채널마다 들어 있는 처리 장치), <code>src/components/lesson/signal-map.ts</code>(채널 칸 차례)')
+cut(2, 's1', B, '2.6~5.2', 2.6, title() + picB(0, hl='EQ', flow=True, plain=True) + [tag('EQ처럼 채널마다', 380, 640, 'yel', 314)] + [sub('==EQ==처럼', '믹서 ==채널마다== 들어 있어요')],
+    '앞 컷에서 이어짐',
+    '<b>움직이는 것 하나</b>: 노란 구슬 하나가 게인 칸 왼쪽에서 출발해 게인 → EQ → 컴프 → 페이더로 채널을 따라 내려간다(2.0초, 지나온 길은 노란 선으로 남는다). 구슬이 EQ 칸을 지날 때 그 칸에 노란 테두리, 딱지 「EQ처럼 채널마다」. 컴프 칸 테두리는 남는다',
+    '나레이션', W5 + ' 「오늘의 자리」')
+cut(3, 's1', B, '5.2~8.49', 5.2, title() + picB(0, hl='컴프', preview=True) + [tag('큰 소리만 눌러요', 380, 470, 'yel', 314)] + [sub('==큰 소리만==', '자동으로 눌러 줘요')],
+    '앞 컷에서 이어짐',
+    '<b>원인과 결과 둘</b>: 컴프 칸이 한 번 깜빡이면(0.0) 왼쪽 노래 크기 칸이 진해지고(0.3초), 후렴 파형의 큰 봉우리만 위아래로 꾹 눌려 작아진다(0.5초, 원래 윤곽은 회색 점선으로 남는다). 작은 첫 절 파형은 그대로. 파형은 모두 초록(띠 「알맞은 크기」는 s2에서 처음 나온다). 딱지 「큰 소리만 눌러요」. 노란 선은 걷힌다(설명이 끝난 길)',
+    '나레이션', W5 + ' Key(정해 둔 크기를 넘는 소리만 자동으로 눌러 준다)')
+
+# s2 8.49~19.44 — B → A(예: 노래 한 곡)
 gapA = [arrow2(250, ay(25), ay(12))]
-cut(1, 's1', A, '0.0~2.5', 0.0, title(True) + picA(0, play=2) + [sub('첫 절은 ==작게==', '후렴은 ==힘껏==')],
-    '첫 절은 작게, 후렴은 힘껏 부르면 노래 소리가 작았다 컸다 해요.',
-    '0.0 질문과 그림 A가 이미 있다(썸네일): 왼쪽 마이크 스탠드와 음표, 가운데 「노래 크기」 칸(막대 열하나, 첫 절 다섯은 띠 아래라 회색, 후렴 여섯 중 넷은 띠 위라 빨강), 초록 점선 띠 「알맞은 크기」, 오른쪽 먹색 페이더 조각(손잡이 가운데). <b>움직이는 것 하나</b>: 노란 재생 선이 왼쪽에서 오른쪽으로 막대를 훑는다(2.5초에 다섯째까지). 선이 지나는 막대만 조금 밝아진다',
-    '효과음 톡(0.0, 질문). 배경음악 시작', W5 + ' 첫 카드(첫 절은 속삭이듯, 후렴은 힘껏)')
-cut(2, 's1', A, '2.5~5.0', 2.5, title(True) + picA(0, play=8, gap=gapA) + [tag('작았다 컸다', 300, 470, 'red')] + [sub('노래 소리가', '==작았다 컸다== 해요')],
+cut(4, 's2', A, '0.0~2.7', 8.49, title(True) + picA(0, play=2) + [sub('예를 들어 첫 절은 ==작게==', '후렴은 ==힘껏== 부르면')],
+    '예를 들어 첫 절은 작게, 후렴은 힘껏 부르면 노래 소리가 작았다 컸다 해요.',
+    '<b>넘어가기(0.0~0.6)</b>: 채널 한 줄이 아래로 접혀 다시 페이더 조각이 되고(그림 A), 옅던 노래 크기 칸이 진해진다. 눌렸던 봉우리는 원래 크기로 돌아온다(컴프는 아직 꺼진 셈이다). 그림 A: 왼쪽 마이크 스탠드와 음표, 가운데 「노래 크기(파형)」 칸(시간이 왼쪽에서 오른쪽으로 흐르는 목소리 파형. 가운데 선 위아래로 대칭이고, 대목 열하나마다 봉우리 하나. 첫 절 다섯 대목은 끝이 띠에 못 미쳐 회색, 후렴 여섯 중 넷은 띠 밖으로 나가 빨강), 가운데 선 위아래의 초록 점선 띠 한 쌍 「알맞은 크기」, 오른쪽 먹색 페이더 조각(손잡이 가운데). <b>움직이는 것 하나</b>: 노란 재생 선이 왼쪽에서 오른쪽으로 파형을 훑는다(2.7초에 다섯째 대목까지). 선이 지나는 곳만 조금 밝아진다. 파형 자체는 흐르지 않고 서 있다',
+    '나레이션(효과음 없음)', W5 + ' 첫 카드(첫 절은 속삭이듯, 후렴은 힘껏)')
+cut(5, 's2', A, '2.7~5.4', 11.19, title(True) + picA(0, play=8, gap=gapA) + [tag('작았다 컸다', 300, 470, 'red')] + [sub('노래 소리가', '==작았다 컸다== 해요')],
     '앞 컷에서 이어짐',
-    '재생 선이 후렴으로 들어가면 마이크 위 음표가 크게 부푼다(0.3초, 재생 선은 계속 간다). 4.0에 칸 왼쪽에 두 머리 화살표가 첫 절 꼭대기 → 후렴 꼭대기로 그려진다(차이). 딱지 「작았다 컸다」(빨강). 재생 선은 끝에서 멈추고 사라진다',
+    '재생 선이 후렴으로 들어가면 마이크 위 음표가 크게 부푼다(0.3초, 재생 선은 계속 간다). 1.5에 칸 왼쪽에 두 머리 화살표가 첫 절 꼭대기 → 후렴 꼭대기로 그려진다(차이). 딱지 「작았다 컸다」(빨강). 재생 선은 끝에서 멈추고 사라진다',
     '나레이션', W5 + ' 첫 카드, 「작은 소리와 큰 소리의 거리」')
-cut(3, 's1', A, '5.0~7.5', 5.0, title(True) + picA(F_UP, finger=True) + [tag('귀를 때려요', 520, 470, 'red')] + [sub('첫 절에 맞추면', '후렴이 ==귀를 때려요==')],
+cut(6, 's2', A, '5.4~8.1', 13.89, title(True) + picA(F_UP, finger=True) + [tag('귀를 때려요', 520, 470, 'red')] + [sub('첫 절에 맞추면', '후렴이 ==귀를 때려요==')],
     '첫 절에 맞추면 후렴이 귀를 때리고, 후렴에 맞추면 첫 절이 묻혀요.',
-    '<b>원인과 결과 둘</b>: 손이 페이더 손잡이를 잡고(그림자 짧아짐) 위로 민다(0.5초). 그만큼 막대 열하나가 <b>통째로</b> 올라간다(1 dB = 24px, +3 dB). 첫 절 다섯이 띠 안으로 들어와 초록이 되고, 후렴 여섯은 모두 띠 위라 빨강. 딱지 「귀를 때려요」(빨강)',
-    '효과음 딸깍(5.0, 손잡이를 잡는다)', W5 + ' 첫 카드(첫 절에 맞추면 후렴이 귀를 때린다)')
-cut(4, 's1', A, '7.5~10.25', 7.5, title(True) + picA(F_DOWN, finger=True) + [tag('묻혀요', 300, 1100, '', 140)] + [sub('후렴에 맞추면', '첫 절이 ==묻혀요==')],
+    '<b>원인과 결과 둘</b>: 손이 페이더 손잡이를 잡고(그림자 짧아짐) 위로 민다(0.5초). 그만큼 파형 전체가 <b>통째로</b> 위아래로 커진다(봉우리 반높이 1 dB = 13px, +3 dB). 첫 절 다섯 대목의 끝이 띠 안으로 들어와 초록이 되고, 후렴 여섯은 모두 띠 밖이라 빨강. 딱지 「귀를 때려요」(빨강)',
+    '효과음 딸깍(0.0, 손잡이를 잡는다)', W5 + ' 첫 카드(첫 절에 맞추면 후렴이 귀를 때린다)')
+cut(7, 's2', A, '8.1~10.95', 16.59, title(True) + picA(F_DOWN, finger=True) + [tag('묻혀요', 300, 1100, '', 140)] + [sub('후렴에 맞추면', '첫 절이 ==묻혀요==')],
     '앞 컷에서 이어짐',
-    '손이 페이더를 아래로 당긴다(0.6초, +3 → −3 dB). 막대가 통째로 내려가 후렴 여섯은 띠 안(초록), 첫 절 다섯은 띠 아래(회색). 딱지 「묻혀요」(먹색). 9.4 손이 빠진다. 페이더는 −3에 남는다(s9까지 그대로)',
+    '손이 페이더를 아래로 당긴다(0.6초, +3 → −3 dB). 파형이 통째로 작아져 후렴 여섯은 띠 안(초록), 첫 절 다섯은 띠에 못 미친다(회색). 딱지 「묻혀요」(먹색). 1.9 손이 빠진다. 페이더는 −3에 남는다(s10까지 그대로)',
     '나레이션', W5 + ' 첫 카드(후렴에 맞추면 첫 절이 묻힌다)')
 
-# s2 10.25~19.45 — A → B → C
-cut(5, 's2', B, '0.0~2.6', 10.25, title() + picB(hl='컴프') + [tag('EQ처럼 채널마다', 470, 880, 'yel')] + [sub('이럴 때 쓰는 게', '==컴프레서==예요')],
-    '이럴 때 쓰는 게 컴프레서예요. 정해 둔 크기를 넘는 큰 소리만 자동으로 눌러 주는, 페이더를 대신 잡아 주는 손이에요.',
-    '<b>넘어가기(0.0~0.6)</b>: 페이더 조각이 그 자리에서 위로 자라 「보컬 채널」 한 줄이 된다(위에서부터 게인 · EQ · 컴프 칸, 맨 아래 같은 페이더, 손잡이 −3 그대로). 노래 크기 칸은 옅어진다. 1.0 「컴프」 칸에 노란 테두리, 딱지 「EQ처럼 채널마다」. 1.8 노란 점선 테두리가 컴프 칸 둘레에 앉는다(다음에 그리로 들어간다). 제목 라벨 점이 노랑으로',
-    '나레이션(효과음 없음. 휙은 다음 컷의 창에 한 번만)', W5 + ' 「오늘의 자리」(EQ처럼 믹서 채널마다 들어 있다)')
-cut(6, 's2', C, '2.6~5.4', 12.85, title() + picC(hand_at=(660, 560)) + [sub('정해 둔 크기를 넘는', '==큰 소리만== 자동으로 눌러요')],
+# s3 19.44~25.3 — A → B → C(손)
+cut(8, 's3', B, '0.0~1.8', 19.44, title() + picB(hl='컴프', ring_comp=True) + [sub('이럴 때 ==컴프레서==가', '페이더를 대신 잡아 주는 ==손==처럼')],
+    '이럴 때 컴프레서가 페이더를 대신 잡아 주는 손처럼 큰 소리만 눌러 줘요.',
+    '<b>넘어가기(0.0~0.6)</b>: 페이더 조각이 그 자리에서 위로 자라 다시 「보컬 채널」 한 줄이 된다(손잡이 −3 그대로, s1 첫 컷의 모습). 노래 크기 칸은 옅어진다. 0.8 컴프 칸에 노란 테두리, 1.2 노란 점선 테두리가 컴프 칸 둘레에 앉는다(다음에 그리로 들어간다). 제목 라벨 점이 노랑으로',
+    '나레이션', W5 + ' Key(페이더를 대신 잡아 주는 손이다)')
+cut(9, 's3', C, '1.8~3.9', 21.24, title() + picC(thr=T0, show_thr=False, press=(5, 6, 7), play=7, hand_at=(120 + 7 * 66 + 24, cy(comp(23, T0)) - 4)) + [sub('후렴의 ==큰 소리만==', '눌러 줘요')],
     '앞 컷에서 이어짐',
-    '<b>넘어가기(0.0~0.6, 창)</b>: 컴프 칸이 판 크기로 커지는 흰 창이 되고, 그 안에 같은 노래 크기 막대(페이더를 거치기 전이라 페이더 값이 빠진 높이, 모두 초록)가 크게 나온다. 띠는 없다. 1.0 손바닥을 아래로 편 손이 위에서 내려와 후렴 막대 위에 멈춘다(손목·소매는 판 위 가장자리에서 잘린다)',
-    '효과음 휙(2.6, 창)', W5 + ' 첫 카드(정해 둔 크기를 넘는 소리만 자동으로 눌러 준다)')
-cut(7, 's2', C, '5.4~7.4', 14.85, title() + picC(thr=T0, show_thr=False, press=(5, 6, 7), play=7, hand_at=(120 + 7 * 66 + 24, cy(comp(23, T0)) - 4)) + [sub('정해 둔 크기를 넘는', '==큰 소리만== 자동으로 눌러요')],
+    '<b>넘어가기(0.0~0.6, 창)</b>: 컴프 칸이 판 크기로 커지는 흰 창이 되고, 그 안에 같은 노래 파형(페이더를 거치기 전이라 페이더 값이 빠진 크기, 모두 초록)이 크게 나온다. 띠는 없다. 0.6 손바닥을 아래로 편 손이 위에서 내려온다. <b>움직이는 것 둘(원인과 결과)</b>: 0.9부터 노란 재생 선이 첫 절을 지나 후렴으로 가고, 손이 재생 선을 따라가며 선이 닿은 후렴 봉우리를 꾹 눌러 작게 한다. 위를 누르면 아래 반쪽도 같이 줄어든다(파형은 위아래 대칭, 원래 윤곽은 회색 점선). 첫 절 파형은 그대로. 문턱 선은 아직 그리지 않는다(손바닥 밑면 높이가 곧 다음 장면의 문턱이다)',
+    '효과음 휙(0.0, 창)', W5 + ' 첫 카드(정해 둔 크기를 넘는 소리만 자동으로 눌러 준다)')
+cut(10, 's3', C, '3.9~5.86', 23.34, title() + picC(thr=T0, show_thr=False, press=CI, hand_at=(120 + 10 * 66 + 24, cy(comp(22, T0)) - 4)) + [tag('페이더를 대신 잡는 손', 180, 470, 'green', 380)] + [sub('후렴의 ==큰 소리만==', '눌러 줘요')],
     '앞 컷에서 이어짐',
-    '<b>움직이는 것 둘(원인과 결과)</b>: 노란 재생 선이 첫 절을 지나 후렴으로 간다. 손이 재생 선을 따라 옆으로 가며, 선이 닿은 후렴 막대의 윗부분을 꾹 눌러 낮춘다(원래 꼭대기는 회색 점선으로 남는다). 첫 절 막대는 손이 지나가도 그대로. (문턱 선은 아직 그리지 않는다. 손바닥 밑면 높이가 곧 다음 컷의 문턱이다)',
-    '나레이션', W5 + ' 첫 카드')
-cut(8, 's2', C, '7.4~9.2', 16.85, title() + picC(thr=T0, show_thr=False, press=CI, hand_at=(120 + 10 * 66 + 24, cy(comp(22, T0)) - 4)) + [tag('페이더를 대신 잡는 손', 180, 470, 'green', 380)] + [sub('페이더를 대신 잡아 주는', '==손==이에요')],
-    '앞 컷에서 이어짐',
-    '재생 선이 끝에 닿아 사라지고 손은 마지막 막대 위에 멈춘다. 후렴 여섯이 모두 눌려 꼭대기가 고르다. 딱지 「페이더를 대신 잡는 손」(초록)',
+    '재생 선이 끝에 닿아 사라지고 손은 마지막 봉우리 위에 멈춘다. 후렴 여섯이 모두 눌려 봉우리 끝이 고르다. 딱지 「페이더를 대신 잡는 손」(초록)',
     '나레이션', W5 + ' 첫 카드(페이더를 대신 잡아 주는 손이다)')
 
-# s3 19.45~27.24 — C
-cut(9, 's3', C, '0.0~2.7', 19.45, title() + picC(thr=T0, door_on=True, hand_at=(660, cy(25) - 10)) + [sub('==스레숄드==는', '==문턱==이라는 뜻이에요')],
+# s4 25.30~33.09 — C
+cut(11, 's4', C, '0.0~2.7', 25.30, title() + picC(thr=T0, door_on=True, hand_at=(660, cy(25) - 10)) + [sub('==스레숄드==는', '==문턱==이라는 뜻이에요')],
     '스레숄드는 문턱이라는 뜻이에요. 이 문턱을 넘는 소리부터 누르고, 그 아래 소리는 그대로 둬요.',
-    '눌렸던 막대가 처음 높이로 돌아오고 손은 막대 위로 들려 기다린다(0.3초). 21 dB 높이에 빨간 점선이 왼쪽 → 오른쪽으로 그어진다(0.6초, 컷 8에서 눌린 막대 꼭대기가 고르던 높이 바로 아래). 점선 왼쪽 끝에 문 그림(문틀과 문턱)이 서는데, 문턱이 점선과 같은 높이다. 딱지 「스레숄드 = 문턱」(빨강)',
+    '눌렸던 봉우리가 처음 크기로 돌아오고 손은 파형 위로 들려 기다린다(0.3초). 가운데 선에서 21 dB 높이에 빨간 점선이 <b>위아래 한 쌍</b>으로 왼쪽 → 오른쪽으로 그어진다(0.6초, 컷 10에서 눌린 봉우리 끝이 고르던 높이 바로 아래). 위 점선 왼쪽 끝에 문 그림(문틀과 문턱)이 서는데, 문턱이 점선과 같은 높이다. 딱지 「스레숄드 = 문턱」(빨강)',
     '나레이션', W5 + ' 「선이 꺾이는 곳부터 누른다」(스레숄드를 넘는 소리부터 누른다). 「문턱」은 영어 낱말 뜻(레슨 밖, 확인 필요)')
-cut(10, 's3', C, '2.7~5.2', 22.15, title() + picC(thr=T0, yellow=CI, door_on=True, hand_at=(660, cy(25) - 10)) + [tag('넘은 만큼', 820 - 214, 600 - 58, 'yel')] + [sub('이 문턱을 ==넘는 소리==부터', '눌러요')],
+cut(12, 's4', C, '2.7~5.2', 28.00, title() + picC(thr=T0, yellow=CI, door_on=True, hand_at=(660, cy(25) - 10)) + [tag('넘은 만큼', 820 - 214, 600 - 58, 'yel')] + [sub('이 문턱을 ==넘는 소리==부터', '눌러요')],
     '앞 컷에서 이어짐',
-    '후렴 막대 여섯의 <b>점선 위로 넘은 부분만</b> 노랗게 칠해진다(왼쪽부터 0.15초 간격). 딱지 「넘은 만큼」(노랑). 손은 멈춰 있다',
+    '후렴 여섯 대목에서 <b>점선 한 쌍 밖으로 넘은 부분만</b>(위 봉우리 끝과 아래 골 끝) 노랗게 칠해진다(왼쪽부터 0.15초 간격). 딱지 「넘은 만큼」(노랑). 손은 멈춰 있다',
     '나레이션', W5 + ' 「선이 꺾이는 곳부터 누른다」')
-cut(11, 's3', C, '5.2~7.8', 24.65, title() + picC(thr=T0, press=CI, door_on=True, hand_at=(660, cy(comp(25, T0)) - 4)) + [tag('그 아래는 그대로', 130, 760, 'green', 320)] + [sub('문턱 아래 소리는', '==그대로== 둬요')],
+cut(13, 's4', C, '5.2~7.8', 30.50, title() + picC(thr=T0, press=CI, door_on=True, hand_at=(660, cy(comp(25, T0)) - 4)) + [tag('그 아래는 그대로', 130, 760, 'green', 320)] + [sub('문턱 아래 소리는', '==그대로== 둬요')],
     '앞 컷에서 이어짐',
-    '손이 내려와 노란 부분만 누른다(0.5초, 막대마다 문턱 위 넘친 만큼의 1/4만 남는다. 4:1은 다음 장면에서 풀이한다). 첫 절 다섯 위에 딱지 「그 아래는 그대로」(초록). 첫 절 막대는 움직이지 않는다',
+    '손이 내려와 노란 부분만 누른다(0.5초, 대목마다 문턱 밖으로 넘친 만큼의 1/4만 남고 아래 반쪽도 같이 줄어든다. 4:1은 다음 장면에서 풀이한다). 첫 절 다섯 위에 딱지 「그 아래는 그대로」(초록). 첫 절 파형은 움직이지 않는다',
     '나레이션', W5 + ' 「선이 꺾이는 곳부터 누른다」(그 아래 소리는 손대지 않는다)')
 
-# s4 27.24~35.73 — C → D → C
-cut(12, 's4', D, '0.0~2.9', 27.24, title() + picD('over') + [tag('레이시오 = 누르는 세기', 60, 1180, 'green', 400)] + [sub('==레이시오==는', '얼마나 세게 누를지 정하는 ==비율==')],
+# s5 33.09~41.58 — C → D → C
+cut(14, 's5', D, '0.0~2.9', 33.09, title() + picD('over') + [tag('레이시오 = 누르는 세기', 60, 1180, 'green', 400)] + [sub('==레이시오==는', '얼마나 세게 누를지 정하는 ==비율==')],
     '레이시오는 얼마나 세게 누를지 정하는 비율이에요. 사 대 일이면 사 데시벨 넘친 소리가 일 데시벨만 넘쳐요.',
-    '<b>넘어가기(0.0~0.6, 창)</b>: s3 끝의 눌림이 풀린 뒤(막대가 원래 높이), 가장 큰 막대(후렴 넷째, 25 dB)의 꼭대기 둘레가 노란 점선 테두리로 둘리고 그 자리가 판 크기로 커진다. 문턱 점선과 문 그림이 같이 커진다. 문턱 위로 넘친 부분이 1 dB 칸 넷(노랑, 「1 dB」~「4 dB」)으로 쌓인다(0.15초 간격). 1.4 먹색 판 「4 : 1」이 톡. 딱지 「레이시오 = 누르는 세기」',
+    '<b>넘어가기(0.0~0.6, 창)</b>: s4 끝의 눌림이 풀린 뒤(봉우리가 원래 크기), 가장 큰 봉우리(후렴 넷째, 25 dB)의 위 끝 둘레가 노란 점선 테두리로 둘리고 그 자리가 판 크기로 커진다. 크게 보면 물결 꼭대기들이 봉우리 모양으로 늘어서 있다. 위 문턱 점선과 문 그림이 같이 커진다. 봉우리 왼쪽의 데시벨 자에 문턱 위 1 dB 칸 넷이 아래부터 노랗게 켜지며(0.15초 간격, 「1」~「4」) 봉우리 끝이 넷째 칸 높이라는 것을 보인다. 1.4 먹색 판 「4 : 1」이 톡. 딱지 「레이시오 = 누르는 세기」',
     '효과음 휙(0.0, 창)', W5 + ' 「얼마나 세게 누를까」(레이시오: 넘친 만큼을 얼마나 줄일지)')
-cut(13, 's4', D, '2.9~5.6', 30.14, title() + picD('over') + [sub('==4:1==이면', '4 dB 넘친 소리가')],
+cut(15, 's5', D, '2.9~5.6', 35.99, title() + picD('over') + [sub('==4:1==이면', '4 dB 넘친 소리가')],
     '앞 컷에서 이어짐',
-    '「문턱을 넘친 4 dB」 딱지(노랑)가 칸 넷 옆에 붙는다. 노란 테두리가 칸 넷을 한 번에 둘렀다가 걷힌다. 손은 아직 없다(나레이션 「사 데시벨 넘친 소리가」와 맞춘다)',
+    '딱지 「넘친 4 dB」(노랑)가 봉우리 오른쪽에 붙는다. 노란 테두리가 데시벨 자의 칸 넷과 문턱 위 봉우리 끝을 한 번에 둘렀다가 걷힌다. 손은 아직 없다(나레이션 「사 데시벨 넘친 소리가」와 맞춘다)',
     '나레이션', W5 + ' 「얼마나 세게 누를까」(4:1이면 4 dB 넘친 소리가 1 dB만 넘친다)')
-cut(14, 's4', D, '5.6~8.5', 32.84, title() + picD('press') + [sub('==1 dB==만', '넘치게 눌러요')],
+cut(16, 's5', D, '5.6~8.5', 38.69, title() + picD('press') + [sub('==1 dB==만', '넘치게 눌러요')],
     '앞 컷에서 이어짐',
-    '<b>원인과 결과 둘</b>: 손이 위에서 내려와 칸 넷을 누른다(0.6초). 위 세 칸이 납작하게 접혀 회색 점선 칸으로 남고, 맨 아래 한 칸만 노랗게 남는다. 딱지 「1 dB만 넘쳐요」(초록). 8.0~8.5 창이 줄어 그림 C로 돌아가고, 후렴 여섯이 모두 4:1로 눌린 모습이 된다(다음 컷의 첫 모습)',
+    '<b>원인과 결과 둘</b>: 손이 위에서 내려와 봉우리를 누른다(0.6초). 물결 꼭대기들이 같이 낮아져 봉우리 끝이 문턱 위 한 칸 높이에 멈추고, 원래 봉우리 윤곽은 회색 점선으로 남는다. 같은 0.6초에 데시벨 자의 위 세 칸이 회색 점선 칸으로 꺼지고 맨 아래 한 칸만 노랗게 남는다(봉우리와 자가 한 값). 딱지 「1 dB만 넘쳐요」(초록). 8.0~8.5 창이 줄어 그림 C로 돌아가고, 후렴 여섯이 모두 4:1로 눌린 모습이 된다(다음 컷의 첫 모습)',
     '나레이션', W5 + ' 「얼마나 세게 누를까」')
 
-# s5 35.73~42.29 — C(GR 미터)
+# s6 41.58~48.14 — C(GR 미터)
 grs = {i: gr(v, T0) for i, v in enumerate(SONG)}
-cut(15, 's5', C, '0.0~2.2', 35.73, title() + picC(narrow=True, thr=T0, show_gr=True, gr_val=0, door_on=True, door_tag=False) + [tag('GR = Gain Reduction · 줄인 양', 100, 470, '', 520)] + [sub('==GR==, 게인 리덕션 미터는', '지금 누르는 양을 보여 줘요')],
+cut(17, 's6', C, '0.0~2.2', 41.58, title() + picC(narrow=True, thr=T0, show_gr=True, gr_val=0, door_on=True, door_tag=False) + [tag('GR = Gain Reduction · 줄인 양', 100, 1140, '', 520)] + [sub('==GR==, 게인 리덕션 미터는', '지금 누르는 양을 보여 줘요')],
     '지알, 게인 리덕션 미터는 컴프레서가 지금 몇 데시벨을 누르고 있는지 보여 줘요.',
-    '막대 열하나가 왼쪽으로 좁혀 모이고(0.4초, 간격 66 → 56px) 비는 오른쪽에서 <b>GR 미터</b>가 솟는다(위가 0, 아래로 갈수록 많이 누름, 눈금 0 · 4 · 8). 막대는 다시 원래 높이(아직 안 누른 모습). 용어 딱지 「GR = Gain Reduction · 줄인 양」',
+    '파형이 왼쪽으로 좁혀 모이고(0.4초, 대목 폭 66 → 56px) 비는 오른쪽에서 <b>GR 미터</b>가 솟는다(위가 0, 아래로 갈수록 많이 누름, 눈금 0 · 4 · 8). 파형은 다시 원래 크기(아직 안 누른 모습). 용어 딱지 「GR = Gain Reduction · 줄인 양」',
     '나레이션(효과음 없음)', W5 + ' 「지금 얼마나 누르나: GR」(GR: 컴프레서가 지금 줄이고 있는 양)')
-cut(16, 's5', C, '2.2~4.4', 37.93, title() + picC(narrow=True, thr=T0, play=3, show_gr=True, gr_val=0, door_on=True, door_tag=False) + [tag('0: 안 눌러요', 300, 760, 'green', 240)] + [sub('지금 ==몇 dB==를', '누르고 있는지')],
+cut(18, 's6', C, '2.2~4.4', 43.78, title() + picC(narrow=True, thr=T0, play=3, show_gr=True, gr_val=0, door_on=True, door_tag=False) + [tag('0: 안 눌러요', 300, 760, 'green', 240)] + [sub('지금 ==몇 dB==를', '누르고 있는지')],
     '앞 컷에서 이어짐',
     '<b>움직이는 것 둘</b>: 재생 선이 첫 절을 지난다. 첫 절은 문턱 아래라 GR 미터가 0에 머문다. 딱지 「0: 안 눌러요」(초록)',
     '나레이션', W5 + ' 「지금 얼마나 누르나: GR」, ' + ADV + ' 「이제 모두 함께」(노래가 커질 때마다 GR이 움직인다)')
-cut(17, 's5', C, '4.4~6.56', 40.13, title() + picC(narrow=True, thr=T0, press=(5, 6, 7, 8), play=8, show_gr=True, gr_val=grs[8], door_on=True, door_tag=False) + [tag('눌린 3 dB', 600, 470, 'yel')] + [sub('눌린 만큼이', '==GR== 눈금이 돼요')],
+cut(19, 's6', C, '4.4~6.56', 45.98, title() + picC(narrow=True, thr=T0, press=(5, 6, 7, 8), play=8, show_gr=True, gr_val=grs[8], door_on=True, door_tag=False) + [tag('눌린 3 dB', 600, 470, 'yel')] + [sub('눌린 만큼이', '==GR== 눈금이 돼요')],
     '앞 컷에서 이어짐',
-    '재생 선이 후렴으로 들어가면 막대마다 문턱 위가 눌리고, <b>눌려 빠진 노란 조각이 GR 미터로 날아가 그만큼 미터가 아래로 내려온다</b>(0.75 → 2.25 → 1.5 → 3 dB, 막대마다 0.4초). 가장 큰 막대에서 3 dB(딱지 「눌린 3 dB」). 재생 선은 가장 큰 막대에서 멈추고, 미터도 3에 멈춘다',
+    '재생 선이 후렴으로 들어가면 대목마다 문턱 밖 봉우리가 눌리고, <b>눌려 줄어든 높이만큼의 노란 조각이 GR 미터로 날아가 그만큼 미터가 아래로 내려온다</b>(0.75 → 2.25 → 1.5 → 3 dB, 대목마다 0.4초). 파형의 줄어든 높이와 미터 눈금은 한 값이다. 가장 큰 봉우리에서 3 dB(딱지 「눌린 3 dB」). 재생 선은 가장 큰 봉우리에서 멈추고, 미터도 3에 멈춘다',
     '나레이션', W5 + ' 「지금 얼마나 누르나: GR」. 3 dB는 4:1 계산(4 dB 넘침 − 1 dB 남음)')
 
-# s6 42.29~50.43 — C → B → E
-cut(18, 's6', B, '0.0~2.4', 42.29, title() + picB(hl='게인', gain_ok=True) + [sub('주일에는 ==게인==을', '먼저 맞추고')],
+# s7 48.14~56.28 — C → B → E
+cut(20, 's7', B, '0.0~2.4', 48.14, title() + picB(hl='게인', gain_ok=True) + [sub('주일에는 ==게인==을', '먼저 맞추고')],
     '주일에는 게인을 먼저 맞추고, 보컬 채널의 컴프를 켜서 레이시오를 이 대 일에서 사 대 일 사이에 두세요.',
-    '<b>넘어가기(0.0~0.6)</b>: 창이 줄어 채널 한 줄(B)로 돌아온다(컷 6의 거꾸로). 1.0 「게인」 칸에 노란 테두리와 딱지 「✓ 먼저」(04편에서 다룬 순서. 게인 칸 안은 그리지 않는다). 1.8 노란 점선 테두리가 컴프 칸으로 옮겨 간다',
+    '<b>넘어가기(0.0~0.6)</b>: 창이 줄어 채널 한 줄(B)로 돌아온다(컷 9의 거꾸로). 1.0 「게인」 칸에 노란 테두리와 딱지 「✓ 먼저」(04편에서 다룬 순서. 게인 칸 안은 그리지 않는다). 1.8 노란 점선 테두리가 컴프 칸으로 옮겨 간다',
     '나레이션(효과음 없음)', W5 + ' 「현장에서는」(컴프레서보다 게인을 먼저 맞춘다)')
-cut(19, 's6', Ep, '2.4~5.0', 44.69, title() + picE(on=True, num=1) + [sub('보컬 채널의 ==컴프==를', '켜고')],
+cut(21, 's7', Ep, '2.4~5.0', 50.54, title() + picE(on=True, num=1) + [sub('보컬 채널의 ==컴프==를', '켜고')],
     '앞 컷에서 이어짐',
-    '<b>넘어가기(0.0~0.6, 창)</b>: 컴프 칸이 판 크기로 커져 그림 E가 된다: 위는 노래 크기 막대(C와 같은 막대를 작게)와 오른쪽 GR 미터(4~5 칸 초록, 8~10 칸 빨강이 이제 보인다), 아래는 먹색 조작부(컴프 스위치, 레이시오 · 스레숄드 · 메이크업 가로 슬라이더). 문턱 점선은 맨 위(28 dB, 넘는 소리 없음). 1.2 스위치가 켜짐으로 미끄러지고 초록이 된다. 번호 1이 레이시오 줄 왼쪽에 톡',
+    '<b>넘어가기(0.0~0.6, 창)</b>: 컴프 칸이 판 크기로 커져 그림 E가 된다: 위는 노래 파형(C와 같은 파형을 작게)과 오른쪽 GR 미터(4~5 칸 초록, 8~10 칸 빨강이 이제 보인다), 아래는 먹색 조작부(컴프 스위치, 레이시오 · 스레숄드 · 메이크업 가로 슬라이더). 문턱 점선 한 쌍은 맨 바깥(28 dB, 넘는 소리 없음). 1.2 스위치가 켜짐으로 미끄러지고 초록이 된다. 번호 1이 레이시오 줄 왼쪽에 톡',
     '효과음 딸깍(3.6, 켜기. 창 넘어가기에는 효과음을 넣지 않는다)', W5 + ' 「보고 듣기」(처리 켜짐 스위치), 「현장에서는」')
-cut(20, 's6', Ep, '5.0~8.14', 47.29, title() + picE(on=True, ratio=4, num=1, finger=(ratio_pos(4), 1000)) + [tag('아직 안 눌러요', 300, 470, '', 280)] + [sub('==레이시오==는', '==2:1~4:1== 사이에 두세요')],
+cut(22, 's7', Ep, '5.0~8.14', 53.14, title() + picE(on=True, ratio=4, num=1, finger=(ratio_pos(4), 1000)) + [tag('아직 안 눌러요', 300, 470, '', 280)] + [sub('==레이시오==는', '==2:1~4:1== 사이에 두세요')],
     '앞 컷에서 이어짐',
-    '<b>움직이는 것 하나</b>: 손이 레이시오 손잡이를 1:1에서 오른쪽으로 민다(0.8초). 홈 위의 초록 칸 「2:1~4:1」 안, 4:1에서 멈추고 숫자 칸이 「4:1」. 문턱이 맨 위라 막대는 그대로이고 GR은 0. 딱지 「아직 안 눌러요」(2.0)',
+    '<b>움직이는 것 하나</b>: 손이 레이시오 손잡이를 1:1에서 오른쪽으로 민다(0.8초). 홈 위의 초록 칸 「2:1~4:1」 안, 4:1에서 멈추고 숫자 칸이 「4:1」. 문턱이 맨 바깥이라 파형은 그대로이고 GR은 0. 딱지 「아직 안 눌러요」(2.0)',
     '나레이션', W5 + ' 「얼마나 세게 누를까」(라이브 보컬은 2:1~4:1에서 시작한다), ' + ADV + ' 「이제 모두 함께」(스레숄드를 0 쪽으로 올리면 GR이 거의 안 움직인다)')
 
-# s7 50.43~60.68 — E
-cut(21, 's7', Ep, '0.0~2.5', 50.43, title() + picE(on=True, ratio=4, num=2, play=BIG) + [sub('그다음 ==후렴==처럼', '큰 소리에서')],
+# s8 56.28~66.53 — E
+cut(23, 's8', Ep, '0.0~2.5', 56.28, title() + picE(on=True, ratio=4, num=2, play=BIG) + [sub('그다음 ==후렴==처럼', '큰 소리에서')],
     '그다음 후렴처럼 큰 소리에서 지알이 사에서 오 데시벨쯤 움직이게 스레숄드를 내리세요. 팔 데시벨을 넘으면 눌린 티가 나기 쉬워요.',
-    '번호 1이 회색으로 물러나고 번호 2가 스레숄드 줄 왼쪽에 크게 톡. 노란 재생 선이 후렴으로 들어가 가장 큰 막대 위에 선다(그 소리가 이어지는 동안). GR은 0',
+    '번호 1이 회색으로 물러나고 번호 2가 스레숄드 줄 왼쪽에 크게 톡. 노란 재생 선이 후렴으로 들어가 가장 큰 봉우리 위에 선다(그 소리가 이어지는 동안). GR은 0',
     '나레이션', W5 + ' 「현장에서는」(큰 소리에서 GR이 몇 dB만 움직이게 스레숄드를 잡는다)')
-cut(22, 's7', Ep, '2.5~4.9', 52.93, title() + picE(on=True, ratio=4, thr=21, num=2, play=BIG, gr_val=gr(25, 21), finger=(thr_pos(21), 1086)) + [sub('==GR==이 4~5 dB쯤 움직이게', '==스레숄드==를 내리세요')],
+cut(24, 's8', Ep, '2.5~4.9', 58.78, title() + picE(on=True, ratio=4, thr=21, num=2, play=BIG, gr_val=gr(25, 21), finger=(thr_pos(21), 1086)) + [sub('==GR==이 4~5 dB쯤 움직이게', '==스레숄드==를 내리세요')],
     '앞 컷에서 이어짐',
-    '<b>원인과 결과 둘</b>: 손이 스레숄드 손잡이를 왼쪽으로 천천히 민다. 손잡이와 막대 칸의 빨간 문턱 점선이 같은 값으로 움직여 점선이 내려오고, 가장 큰 막대의 문턱 위가 눌리며 GR 미터가 0 → 3으로 내려온다',
+    '<b>원인과 결과 둘</b>: 손이 스레숄드 손잡이를 왼쪽으로 천천히 민다. 손잡이와 파형 칸의 빨간 문턱 점선 한 쌍이 같은 값으로 움직여 점선이 가운데 선 쪽으로 좁혀 오고, 가장 큰 봉우리의 문턱 밖이 눌리며 GR 미터가 0 → 3으로 내려온다',
     '나레이션', W5 + ' 「현장에서는」')
-cut(23, 's7', Ep, '4.9~6.9', 55.33, title() + picE(on=True, ratio=4, thr=T1, num=2, play=BIG, gr_val=gr(25, T1), finger=(thr_pos(T1), 1086)) + [tag('4~5 dB 출발점', 300, 470, 'green', 280)] + [sub('==GR==이 4~5 dB쯤 움직이게', '==스레숄드==를 내리세요')],
+cut(25, 's8', Ep, '4.9~6.9', 61.18, title() + picE(on=True, ratio=4, thr=T1, num=2, play=BIG, gr_val=gr(25, T1), finger=(thr_pos(T1), 1086)) + [tag('4~5 dB 출발점', 300, 470, 'green', 280)] + [sub('==GR==이 4~5 dB쯤 움직이게', '==스레숄드==를 내리세요')],
     '앞 컷에서 이어짐',
     'GR이 4.5에 닿아 미터의 초록 칸(4~5) 안에 든다. 손이 멈춘다. 딱지 「4~5 dB 출발점」(초록)',
     '효과음 딩(5.2, 초록 칸)', W5 + ' 「지금 얼마나 누르나: GR」(큰 소리에서 4~5 dB가 출발점). GR 4.5 = 6 dB 넘침 × 3/4(4:1 계산)')
-cut(24, 's7', Ep, '6.9~8.7', 57.33, title(True) + picE(on=True, ratio=4, thr=T_OVER, num=2, play=BIG, gr_val=gr(25, T_OVER), gr_red=True, finger=(thr_pos(T_OVER), 1086)) + [tag('눌린 티', 300, 470, 'red', 170)] + [sub('==8 dB==를 넘으면', '눌린 티가 나기 쉬워요')],
+cut(26, 's8', Ep, '6.9~8.7', 63.18, title(True) + picE(on=True, ratio=4, thr=T_OVER, num=2, play=BIG, gr_val=gr(25, T_OVER), gr_red=True, finger=(thr_pos(T_OVER), 1086)) + [tag('눌린 티', 300, 470, 'red', 170)] + [sub('==8 dB==를 넘으면', '눌린 티가 나기 쉬워요')],
     '앞 컷에서 이어짐',
-    '손이 더 밀면(0.5초) 문턱이 많이 내려가 가장 큰 막대가 납작해지고 GR이 8을 넘어 빨간 칸에 들어간다. 미터 막대가 빨강, 딱지 「눌린 티」(빨강), 제목 라벨 점 빨강',
+    '손이 더 밀면(0.5초) 문턱 한 쌍이 많이 좁혀져 후렴 파형이 납작해지고 GR이 8을 넘어 빨간 칸에 들어간다. 미터가 빨강, 딱지 「눌린 티」(빨강), 제목 라벨 점 빨강',
     '나레이션', W5 + ' 「지금 얼마나 누르나: GR」(8 dB를 넘으면 눌린 티가 나기 쉽다)')
-cut(25, 's7', Ep, '8.7~10.25', 59.13, title() + picE(on=True, ratio=4, thr=T1, num=2, play=BIG, gr_val=gr(25, T1), finger=(thr_pos(T1), 1086)) + [sub('==8 dB==를 넘으면', '눌린 티가 나기 쉬워요')],
+cut(27, 's8', Ep, '8.7~10.25', 64.98, title() + picE(on=True, ratio=4, thr=T1, num=2, play=BIG, gr_val=gr(25, T1), finger=(thr_pos(T1), 1086)) + [sub('==8 dB==를 넘으면', '눌린 티가 나기 쉬워요')],
     '앞 컷에서 이어짐',
     '손이 손잡이를 4.5 자리로 되돌린다(0.5초). GR이 초록 칸으로 돌아오고 미터가 노랑, 라벨 점 노랑. 손이 빠진다. 재생 선이 사라진다',
     '나레이션', W5 + ' 「현장에서는」')
 
-# s8 60.68~67.42 — E
-cut(26, 's8', Ep, '0.0~2.4', 60.68, title() + picE(on=True, ratio=4, thr=T1, num=3, peak_line=True, gr_val=gr(25, T1)) + [tag('누른 만큼 작아져요', 96, 620, 'yel', 340)] + [sub('누른 만큼', '전체가 ==작아지니까==')],
+# s9 66.53~73.27 — E
+cut(28, 's9', Ep, '0.0~2.4', 66.53, title() + picE(on=True, ratio=4, thr=T1, num=3, peak_line=True, gr_val=gr(25, T1)) + [tag('누른 만큼 작아져요', 96, 620, 'yel', 340)] + [sub('누른 만큼', '전체가 ==작아지니까==')],
     '누른 만큼 전체가 작아지니까, 메이크업을 올려 껐을 때와 비슷한 크기로 맞추세요.',
-    '번호 2가 회색, 번호 3이 메이크업 줄 왼쪽에 톡. 막대 칸 위에 먹색 점선 「껐을 때 가장 큰 소리」(25 dB)가 그어지고, 지금 가장 큰 막대가 그보다 낮다는 것이 보인다. 딱지 「누른 만큼 작아져요」(노랑)',
+    '번호 2가 회색, 번호 3이 메이크업 줄 왼쪽에 톡. 파형 칸에 먹색 점선 한 쌍 「껐을 때 가장 큰 소리」(25 dB)가 그어지고, 지금 가장 큰 봉우리가 그보다 작다는 것이 보인다. 딱지 「누른 만큼 작아져요」(노랑)',
     '나레이션', W5 + ' 「지금 얼마나 누르나: GR」(누른 만큼 전체가 작아지므로 메이크업으로 다시 키운다)')
-cut(27, 's8', Ep, '2.4~4.6', 63.08, title() + picE(on=True, ratio=4, thr=T1, makeup=MAKEUP, num=3, peak_line=True, gr_val=gr(25, T1), finger=(360 + MAKEUP / 10 * 420, 1172)) + [sub('==메이크업==을 올려', '크기를 맞추세요')],
+cut(29, 's9', Ep, '2.4~4.6', 68.93, title() + picE(on=True, ratio=4, thr=T1, makeup=MAKEUP, num=3, peak_line=True, gr_val=gr(25, T1), finger=(360 + MAKEUP / 10 * 420, 1172)) + [sub('==메이크업==을 올려', '크기를 맞추세요')],
     '앞 컷에서 이어짐',
-    '<b>원인과 결과 둘</b>: 손이 메이크업 손잡이를 오른쪽으로 민다(0.6초, 숫자 칸 0 → +4.5). 막대 열하나가 <b>통째로</b> 같이 올라간다(첫 절도). GR 미터는 그대로 4.5(메이크업은 누르는 양을 바꾸지 않는다)',
+    '<b>원인과 결과 둘</b>: 손이 메이크업 손잡이를 오른쪽으로 민다(0.6초, 숫자 칸 0 → +4.5). 파형 전체가 <b>통째로</b> 같이 커진다(첫 절도). GR 미터는 그대로 4.5(메이크업은 누르는 양을 바꾸지 않는다)',
     '효과음 딸깍(2.4, 메이크업 손잡이)', W5 + ' 「지금 얼마나 누르나: GR」, ' + ADV + ' 「마지막으로 메이크업」(꺼졌을 때와 비슷한 크기로 맞춘다)')
-cut(28, 's8', Ep, '4.6~6.74', 65.28, title() + picE(on=True, ratio=4, thr=T1, makeup=MAKEUP, nums_all=True, peak_line=True, gr_val=gr(25, T1)) + [tag('껐을 때와 비슷해요', 96, 556, 'green', 320)] + [sub('==껐을 때==와 비슷한 크기로', '맞추세요')],
+cut(30, 's9', Ep, '4.6~6.74', 71.13, title() + picE(on=True, ratio=4, thr=T1, makeup=MAKEUP, nums_all=True, peak_line=True, gr_val=gr(25, T1)) + [tag('껐을 때와 비슷해요', 96, 556, 'green', 320)] + [sub('==껐을 때==와 비슷한 크기로', '맞추세요')],
     '앞 컷에서 이어짐',
-    '가장 큰 막대 꼭대기가 먹색 점선에 닿는다. 딱지 「껐을 때와 비슷해요」(초록). 5.4 번호 셋(1 레이시오, 2 스레숄드, 3 메이크업)이 한꺼번에 노랗게 켜져 한 장으로 남는다(할 일 정리)',
+    '가장 큰 봉우리 끝이 먹색 점선에 닿는다. 첫 절과 후렴의 차이는 처음보다 작다(누르기 전 파형과 견주면 보인다, s10). 딱지 「껐을 때와 비슷해요」(초록). 5.4 번호 셋(1 레이시오, 2 스레숄드, 3 메이크업)이 한꺼번에 노랗게 켜져 한 장으로 남는다(할 일 정리)',
     '나레이션', ADV + ' 「마지막으로 메이크업」, ' + W5 + ' 「현장에서는」')
 
-# s9 67.42~74.51 — E → A
+# s10 73.27~80.36 — E → A
 after = [comp(v, T1) + MAKEUP for v in SONG]
-cut(29, 's9', A, '0.0~2.4', 67.42, title() + picA(F_DOWN, levels=after, comp_on=True) + [sub('정리하면, ==컴프레서==는', '큰 소리만 눌러서')],
+cut(31, 's10', A, '0.0~2.4', 73.27, title() + picA(F_DOWN, levels=after, comp_on=True) + [sub('정리하면, ==컴프레서==는', '큰 소리만 눌러서')],
     '정리하면, 컴프레서는 문턱을 넘는 큰 소리만 눌러서 작았다 컸다 하는 차이를 줄여 줘요.',
-    '<b>넘어가기(0.0~0.8)</b>: 창이 줄어 채널 한 줄을 거쳐(0.4초) 그림 A로 돌아온다(컷 5의 거꾸로, 채널이 다시 페이더 조각으로 접힌다). 페이더 조각 위에 「컴프 켜짐」 딱지. 페이더는 s1 끝 자리(−3) 그대로. 막대는 컴프를 지난 높이라 첫 절 다섯과 후렴 여섯이 <b>모두 띠 안에서 초록</b>',
+    '<b>넘어가기(0.0~0.8)</b>: 창이 줄어 채널 한 줄을 거쳐(0.4초) 그림 A로 돌아온다(컷 8의 거꾸로, 채널이 다시 페이더 조각으로 접힌다). 페이더 조각 위에 「컴프 켜짐」 딱지. 페이더는 s2 끝 자리(−3) 그대로. 파형은 컴프와 메이크업을 지난 크기라 첫 절 다섯과 후렴 여섯의 끝이 <b>모두 띠 안에서 초록</b>',
     '효과음 휙(0.0)', W5 + ' 첫 카드, 「작은 소리와 큰 소리의 거리」')
-cut(30, 's9', A, '2.4~4.8', 69.82, title() + picA(F_DOWN, levels=after, comp_on=True, gap=[E('ghost', 242, ay(25), 16, ay(12) - ay(25), '', 'border: 4px dashed #8a8a8a; border-radius: 4px'), arrow2(250, ay(after[BIG] + F_DOWN), ay(after[0] + F_DOWN))]) + [tag('차이가 줄었어요', 300, 470, 'green', 300)] + [sub('문턱을 넘는 ==큰 소리만== 눌러서', '작았다 컸다 하는 ==차이==를 줄여요')],
+cut(32, 's10', A, '2.4~4.8', 75.67, title() + picA(F_DOWN, levels=after, comp_on=True, gap=[outline(SONG, AX0, AX0 + 11 * ASW, AMID, AK, F_DOWN), arrow2(250, ay(after[BIG] + F_DOWN), ay(after[0] + F_DOWN))]) + [tag('차이가 줄었어요', 300, 1140, 'green', 300)] + [sub('문턱을 넘는 ==큰 소리만== 눌러서', '작았다 컸다 하는 ==차이==를 줄여요')],
     '앞 컷에서 이어짐',
-    '칸 왼쪽에 컷 2의 두 머리 화살표가 회색 점선(처음 차이)으로 다시 나오고, 그 위에 지금 차이를 잇는 먹색 화살표가 짧게 그려진다(0.5초). 딱지 「차이가 줄었어요」(초록)',
+    '<b>누르기 전과 뒤를 견준다</b>: 같은 페이더 자리(−3)에서 컴프를 끈 파형의 윤곽이 회색 점선으로 겹쳐 나온다(0.4초). 첫 절은 점선보다 커졌고 후렴은 점선과 거의 같아서, 작은 대목과 큰 대목의 차이가 줄어든 것이 보인다. 칸 왼쪽에 지금 차이를 잇는 먹색 두 머리 화살표가 짧게 그려진다(0.5초, 컷 5의 화살표보다 짧다). 딱지 「차이가 줄었어요」(초록)',
     '나레이션', W5 + ' 「작은 소리와 큰 소리의 거리」(컴프레서는 큰 소리만 눌러 이 차이를 줄인다)')
-cut(31, 's9', A, '4.8~7.09', 72.22, title(check=True) + picA(F_DOWN, levels=after, comp_on=True, play=9) + [sub('작았다 컸다 하는', '==차이==를 줄여 줘요')],
+cut(33, 's10', A, '4.8~7.09', 78.07, title(check=True) + picA(F_DOWN, levels=after, comp_on=True, play=9) + [sub('작았다 컸다 하는', '==차이==를 줄여 줘요')],
     '앞 컷에서 이어짐',
-    '재생 선이 한 번 막대를 훑는 동안(1.6초) 마이크 위 음표는 크기가 거의 같다. 5.2 제목 질문 끝에 노란 체크',
+    '재생 선이 한 번 파형을 훑는 동안(1.6초) 마이크 위 음표는 크기가 거의 같다. 5.2 제목 질문 끝에 노란 체크',
     '효과음 딩(5.2, 체크)', W5 + ' 「작은 소리와 큰 소리의 거리」')
 
-# s10 74.51~78.31 — 끝 화면
-cut(32, 's10', '끝 화면', '0.0~3.8', 74.51, [E('acct', 120, 780, 840, 300, '뮤트 좀 풀어주세요<small>unmute_please_</small>')] + [sub('궁금한 주제가 있으면', '==댓글==로 남겨 주세요')],
+# s11 80.36~84.16 — 끝 화면
+cut(34, 's11', '끝 화면', '0.0~3.8', 80.36, [E('acct', 120, 780, 840, 300, '뮤트 좀 풀어주세요<small>unmute_please_</small>')] + [sub('궁금한 주제가 있으면', '==댓글==로 남겨 주세요')],
     '궁금한 주제가 있으면 댓글로 남겨 주세요.',
     '0.0 제목과 판이 걷히고(판이 아래로 접혀 사라진다, 0.3초) 가운데에 계정 이름 「뮤트 좀 풀어주세요 / unmute_please_」가 떠오른다. 0.4 자막. 뮤는 넣지 않는다(기본값). <b>사이트 주소는 넣지 않는다</b>',
     '배경음악이 마지막 0.5초에 줄어든다', '없음(2026-12-12 사용자 결정)')
@@ -487,37 +566,39 @@ def section(c):
   </section>'''
 
 HEAD = f'''<header class="doc">
-  <h1>14 노래가 작았다 컸다 하면요? (컴프레서 · GR 미터)</h1>
-  <p>스토리보드 · 예상 길이 약 78초 · 컷 {len(cuts)}개 · 기획서 <code>script.md</code> · 작성 2026-12-13 · 생성기 <code>tools/gen.py</code></p>
+  <h1>14 컴프레서가 뭔가요? (믹서 채널 · GR 미터)</h1>
+  <p>스토리보드 · 예상 길이 약 84초 · 컷 {len(cuts)}개 · 기획서 <code>script.md</code> · 작성 2026-12-13, 고침 1 2026-12-14(제목을 개념 질문으로, 여는 장면을 「컴프레서는 무슨 일을 하나」로), 고침 2 2026-12-14(막대 대신 파형) · 생성기 <code>tools/gen.py</code></p>
   <table class="plan">
     <thead><tr><th>막</th><th>장면</th><th>시간</th><th>그림</th><th>이 막이 하는 일</th></tr></thead>
     <tbody>
-      <tr><td>1 문제</td><td>s1</td><td>0~10.3초</td><td>A</td><td>첫 절은 작게, 후렴은 힘껏. 페이더를 올리면 후렴이 띠 위로(귀를 때림), 내리면 첫 절이 띠 아래로(묻힘). 막대가 통째로 움직인다</td></tr>
-      <tr><td>2 한 줄 답</td><td>s2</td><td>10.3~19.5초</td><td>A → B → C</td><td>채널마다 있는 컴프레서. 그 안으로 들어가면 손이 큰 소리만 누른다(페이더를 대신 잡는 손)</td></tr>
-      <tr><td>3 스레숄드</td><td>s3</td><td>19.5~27.2초</td><td>C</td><td>문턱: 이 선을 넘는 소리부터 누르고 아래는 그대로</td></tr>
-      <tr><td>4 레이시오</td><td>s4</td><td>27.2~35.7초</td><td>C → D → C</td><td>가장 큰 소리 하나를 키워 4:1: 넘친 네 칸이 한 칸으로</td></tr>
-      <tr><td>5 GR</td><td>s5</td><td>35.7~42.3초</td><td>C</td><td>눌려 빠진 조각이 GR 미터 눈금이 된다</td></tr>
-      <tr><td>6 할 일 ①</td><td>s6</td><td>42.3~50.4초</td><td>C → B → E</td><td>게인 먼저, 컴프 켜고 레이시오 2:1~4:1</td></tr>
-      <tr><td>7 할 일 ②</td><td>s7</td><td>50.4~60.7초</td><td>E</td><td>큰 소리에서 GR 4~5 dB가 되게 스레숄드를 내린다(8 dB 넘으면 눌린 티)</td></tr>
-      <tr><td>8 할 일 ③</td><td>s8</td><td>60.7~67.4초</td><td>E</td><td>메이크업으로 껐을 때와 비슷한 크기로. 번호 셋 한 장</td></tr>
-      <tr><td>9 정리</td><td>s9</td><td>67.4~74.5초</td><td>E → A</td><td>처음 그림으로: 같은 페이더 자리에서 첫 절도 후렴도 띠 안</td></tr>
-      <tr><td>10 끝 화면</td><td>s10</td><td>74.5~78.3초</td><td>끝 화면</td><td>계정 이름과 「궁금한 주제가 있으면 댓글로 남겨 주세요」</td></tr>
+      <tr><td>1 개념 질문과 한 줄 답</td><td>s1</td><td>0~8.5초</td><td>B</td><td>컴프레서는 무슨 일을 하나: EQ처럼 채널마다 있고, 큰 소리만 자동으로 누른다</td></tr>
+      <tr><td>2 예</td><td>s2</td><td>8.5~19.4초</td><td>B → A</td><td>노래 한 곡: 첫 절은 작게, 후렴은 힘껏. 페이더를 올리면 후렴이 띠 위로(귀를 때림), 내리면 첫 절이 띠 아래로(묻힘)</td></tr>
+      <tr><td>3 손</td><td>s3</td><td>19.4~25.3초</td><td>A → B → C</td><td>컴프레서 안으로 들어가면 손이 후렴의 큰 소리만 누른다(페이더를 대신 잡는 손)</td></tr>
+      <tr><td>4 스레숄드</td><td>s4</td><td>25.3~33.1초</td><td>C</td><td>문턱: 이 선을 넘는 소리부터 누르고 아래는 그대로</td></tr>
+      <tr><td>5 레이시오</td><td>s5</td><td>33.1~41.6초</td><td>C → D → C</td><td>가장 큰 소리 하나를 키워 4:1: 넘친 네 칸이 한 칸으로</td></tr>
+      <tr><td>6 GR</td><td>s6</td><td>41.6~48.1초</td><td>C</td><td>눌려 빠진 조각이 GR 미터 눈금이 된다</td></tr>
+      <tr><td>7 할 일 ①</td><td>s7</td><td>48.1~56.3초</td><td>C → B → E</td><td>게인 먼저, 컴프 켜고 레이시오 2:1~4:1</td></tr>
+      <tr><td>8 할 일 ②</td><td>s8</td><td>56.3~66.5초</td><td>E</td><td>큰 소리에서 GR 4~5 dB가 되게 스레숄드를 내린다(8 dB 넘으면 눌린 티)</td></tr>
+      <tr><td>9 할 일 ③</td><td>s9</td><td>66.5~73.3초</td><td>E</td><td>메이크업으로 껐을 때와 비슷한 크기로. 번호 셋 한 장</td></tr>
+      <tr><td>10 정리</td><td>s10</td><td>73.3~80.4초</td><td>E → A</td><td>처음 예의 그림으로: 같은 페이더 자리에서 첫 절도 후렴도 띠 안. 제목 끝 체크</td></tr>
+      <tr><td>11 끝 화면</td><td>s11</td><td>80.4~84.2초</td><td>끝 화면</td><td>계정 이름과 「궁금한 주제가 있으면 댓글로 남겨 주세요」</td></tr>
     </tbody>
   </table>
-  <p>그림 다섯: <b>A 노래 크기와 페이더</b>(마이크 스탠드, 「노래 크기」 막대 열하나 = 시간 순서의 크기, 초록 점선 띠 = 알맞게 들리는 크기, 오른쪽 페이더 조각. 막대 색: 띠 안 초록, 띠 위 빨강, 띠 아래 회색) · <b>B 채널 한 줄</b>(A의 페이더 조각이 위로 자란 「보컬 채널」: 게인 · EQ · 컴프 · 페이더) · <b>C 컴프레서 안</b>(B의 컴프 칸으로 들어간 그림: 같은 막대를 페이더 앞 높이로 크게, 빨간 점선 = 스레숄드(문턱), 왼쪽 문 그림, 누르는 손, s5부터 오른쪽 GR 미터) · <b>D 레이시오 확대</b>(C의 가장 큰 막대 꼭대기만 크게: 넘친 1 dB 칸 넷 → 하나) · <b>E 컴프 조작부</b>(위는 C와 같은 막대와 GR 미터, 아래는 먹색 조작부: 컴프 스위치, 레이시오 · 스레숄드 · 메이크업 슬라이더와 번호 1·2·3). 막대 높이·띠·문턱은 그림값이고 4:1 계산(넘친 만큼의 1/4만 남는다)으로 맞췄다. 판 밖에는 제목·질문·자막만 있다.</p>
+  <p>그림 다섯: <b>A 노래 크기와 페이더</b>(마이크 스탠드, 「노래 크기(파형)」 = 시간에 따라 흐르는 목소리 파형(가운데 선 위아래 대칭, 대목 열하나마다 봉우리 하나), 가운데 선 위아래의 초록 점선 띠 한 쌍 = 알맞게 들리는 크기, 오른쪽 페이더 조각. 파형 색: 끝이 띠 안 초록, 띠 밖 빨강, 띠에 못 미침 회색) · <b>B 채널 한 줄</b>(첫 화면. 「보컬 채널」: 게인 · EQ · 컴프 · 페이더. A로 갈 때는 아래로 접혀 페이더 조각이 되고, A에서 올 때는 페이더 조각이 위로 자란다) · <b>C 컴프레서 안</b>(B의 컴프 칸으로 들어간 그림: 같은 파형을 페이더 앞 크기로 크게, 빨간 점선 한 쌍 = 스레숄드(문턱), 왼쪽 문 그림, 누르는 손, s6부터 오른쪽 GR 미터) · <b>D 레이시오 확대</b>(C의 가장 큰 봉우리 위 끝만 크게: 문턱 위로 넘친 봉우리가 4분의 1로 눌린다. 옆의 데시벨 자로 칸 넷 → 하나를 센다) · <b>E 컴프 조작부</b>(위는 C와 같은 파형과 GR 미터, 아래는 먹색 조작부: 컴프 스위치, 레이시오 · 스레숄드 · 메이크업 슬라이더와 번호 1·2·3). 파형의 봉우리 반높이는 데시벨 눈금 그대로 그렸다(실제 파형의 진폭과 다르다. 그림은 어림이다). 그래서 4:1이 「문턱 밖으로 넘친 높이가 4분의 1이 된다」로 보인다. 봉우리 크기·띠·문턱은 그림값이고 4:1 계산으로 맞췄다. 판 밖에는 제목·질문·자막만 있다.</p>
   <ul class="key">
     <li><i style="background: repeating-linear-gradient(135deg, #0a5a38 0 3px, #0a7548 3px 6px)"></i>빗금: 데드존. 비운다</li>
     <li><i style="background: #0a7548; border-right: 2px dashed #fff"></i>점선 오른쪽: 버튼 기둥. 글자와 뮤 얼굴을 두지 않는다</li>
     <li><i style="background: #fff; border: 1px solid #cecece; box-shadow: 0 3px 5px rgba(0,0,0,.3)"></i>흰 판: 그림자 1단</li>
     <li><i style="background: #fff; border: 2px solid #15171a; box-shadow: 0 2px 3px rgba(0,0,0,.3)"></i>부품(채널 칸, 조작부): 2단</li>
     <li><i style="background: #f5c9ad; border: 2px solid #7a4636"></i>손(누르는 손, 손가락): 3단. 자리만 그렸다</li>
-    <li><i style="background: #14c476"></i>막대: 소리 크기(초록 = 알맞음·지나감)</li>
+    <li><i style="background: #14c476"></i>파형: 목소리(초록 = 알맞음·지나감, 옅은 면 = 파형의 윤곽)</li>
+    <li><i style="border-top: 3px dashed #8a8a8a; background: none"></i>회색 점선: 눌리기 전 파형 윤곽</li>
     <li><i style="background: #ffbe1a"></i>노랑: 문턱을 넘은 만큼, 눌린 양(GR)</li>
-    <li><i style="border-top: 3px dashed #f0443c; background: none"></i>빨간 점선: 스레숄드(문턱)</li>
+    <li><i style="border-top: 3px dashed #f0443c; background: none"></i>빨간 점선 한 쌍: 스레숄드(문턱)</li>
   </ul>
 </header>'''
 
-html = tpl.replace('<title>스토리보드 · NN 주제</title>', '<title>스토리보드 · 14 컴프레서 · GR 미터</title>')
+html = tpl.replace('<title>스토리보드 · NN 주제</title>', '<title>스토리보드 · 14 컴프레서가 뭔가요?</title>')
 html = html.replace('</style>\n</head>', '</style>\n' + EXTRA + '</head>')
 html = re.sub(r'<header class="doc">.*?</header>', lambda m: HEAD, html, flags=re.S)
 html = re.sub(r'<main>.*?</main>', lambda m: '<main>\n' + '\n'.join(section(c) for c in cuts) + '\n</main>', html, flags=re.S)

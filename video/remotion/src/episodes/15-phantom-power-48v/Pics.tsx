@@ -16,9 +16,10 @@ export const FU = 0.8; // 페이더를 올려 둔 자리
 
 /** +48V 불빛(0~1). A·C(DI)·D가 같이 쓴다 */
 export function lampAt(t: number, S: number[]) {
-  const [, s2, , , , , s7, s8, , s10] = S;
-  if (t < s2 + 0.6) return 0;
-  if (t < s7) return tween(t, s2 + 0.6, 0.15, 0, 1);
+  const [s1, , , , , , s7, s8, , s10] = S;
+  // 고침 3: s1에서 실제 패널의 48V 단추를 누를 때(X_PRESS) 켜져 그림 A로 넘어온다
+  if (t < s1 + X_PRESS[0] + 0.05) return 0;
+  if (t < s7) return tween(t, s1 + X_PRESS[0] + 0.05, 0.15, 0, 1);
   if (t < s7 + 4.45) return 0;
   // s7: 퍽을 보인 뒤 처음(꺼짐)으로 되돌린다. s8의 ②가 다시 켜는 자리라서
   if (t < s8) return Math.min(tween(t, s7 + 4.45, 0.15, 0, 1), tween(t, s7 + 6.85, 0.3, 1, 0));
@@ -35,16 +36,18 @@ export function faderAt(t: number, S: number[]) {
   if (t < s10) return 0;
   return tween(t, s10 + 0.6, 0.45, 0, FU, 'power2.inOut'); // 48V(s10 0.1)를 켠 다음 올린다
 }
+/** s1 실제 패널의 48V 단추를 누르는 동안(장면 시작부터 초) */
+export const X_PRESS: [number, number] = [3.2, 3.55];
 /** 단추가 눌린 정도 */
 function pressAt(t: number, S: number[]) {
-  const [, s2, , , , , s7, s8] = S;
-  const w: [number, number][] = [[s2 + 0.5, s2 + 1.2], [s7 + 4.35, s7 + 4.9], [s8 + 3.65, s8 + 4.1]];
+  const [, , , , , , s7, s8] = S;
+  const w: [number, number][] = [[s7 + 4.35, s7 + 4.9], [s8 + 3.65, s8 + 4.1]];
   const hit = w.find(([a, b]) => t >= a - 0.08 && t < b + 0.08);
   if (!hit) return 0;
   return Math.min(tween(t, hit[0] - 0.08, 0.08, 0, 1), tween(t, hit[1], 0.08, 1, 0));
 }
 /** 손가락 하나: a초에 들어와(0.3초) press초에 닿고 b초에 빠진다(0.3초). 몸 쪽(손등 방향)에서 들어온다 */
-function finger(t: number, a: number, b: number, x: number, y: number, ang: number, press: [number, number]) {
+export function finger(t: number, a: number, b: number, x: number, y: number, ang: number, press: [number, number]) {
   if (t < a || t > b + 0.3) return null;
   const u = Math.min(tween(t, a, 0.3, 0, 1, 'power2.out'), tween(t, b, 0.3, 1, 0, 'power2.in'));
   const th = ((ang + 90) * Math.PI) / 180;
@@ -58,7 +61,7 @@ const TR_A = track('M620 1200 L450 1200 C410 1120 380 960 362 838');
 const A_STRIP = stripGeom(640, 440, 240, 790);
 
 export const PicA: React.FC<{t: number; S: number[]}> = ({t, S}) => {
-  const [s1, s2, , s4, , , s7, s8, s9, s10] = S;
+  const [, s2, , s4, , , s7, s8, s9, s10] = S;
   const on = lampAt(t, S);
   const fader = faderAt(t, S);
   const down = pressAt(t, S);
@@ -91,11 +94,9 @@ export const PicA: React.FC<{t: number; S: number[]}> = ({t, S}) => {
       <Name x={404} y={736} s="메인 스피커" size={26} />
       <Name x={96} y={1262} s="콘덴서 마이크" size={26} />
 
-      {/* s1 질문 */}
-      <Ring r={btnRing} op={t < s2 + 0.4 ? 1 : tween(t, s2 + 0.4, 0.2, 1, 0)} />
-      <Tag x={bx - 114} y={by + bh / 2 - 39} s="?" kind="yellow" size={52} sc={life(t, s1 + 2.5, s2 + 0.3)} />
+      {/* s2 단추 테두리(s1의 실제 패널에서 넘어온 것. s2 전까지는 Episode가 화면 층에 그린다) */}
+      <Ring r={btnRing} op={t < s2 ? 0 : t < s2 + 0.4 ? 1 : tween(t, s2 + 0.4, 0.2, 1, 0)} />
       {/* s2 전기가 마이크 선을 거꾸로 */}
-      {finger(t, s2 + 0.2, s2 + 1.4, bx + bw / 2, by + bh / 2 + 10, -60, [s2 + 0.5, s2 + 1.2])}
       {t < s4 ? ride(t, TR_A, s2 + 2.8, 2.4, 0, 'power', '전기', s4) : null}
       {/* s7 퍽 */}
       <Ring r={faderRing} op={fade(t, s7 + 3.3, s7 + 4.2)} />

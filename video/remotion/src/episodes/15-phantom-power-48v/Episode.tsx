@@ -5,11 +5,14 @@ import {staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {tween} from '../../shared/motion';
 import {Defs, Voices} from '../../shared/parts';
 import type {SceneSpec, TimedProps} from '../../shared/timing';
-import {lerp, lerpRect, Mesh, type Rect} from './Draw';
-import {PANEL, PicA, PicB, PicC, PicD, ZB, ZM, ZS} from './Pics';
+import {lerp, lerpRect, life, Mesh, pop, Ring, smooth, Tag, type Rect} from './Draw';
+import {PanelX, X_BTN_SCREEN, xU} from './Panel';
+import {finger, lampAt, PANEL, PicA, PicB, PicC, PicD, X_PRESS, ZB, ZM, ZS} from './Pics';
 import './episode.css';
 
-// 15 팬텀파워, 48V 버튼이 뭘까요? 기획서·스토리보드: video/episodes/15-phantom-power-48v/ (고침 2, 2026-12-14)
+// 15 대부분 모르는 48V 버튼의 정체(제목 2026-12-14 고침, 앞 제목 「팬텀파워, 48V 버튼이 뭘까요?」) 기획서·스토리보드: video/episodes/15-phantom-power-48v/ (고침 2, 2026-12-14)
+// 고침 3(2026-12-14): s1은 실제 믹서 윗면(대표 기종 X32 계열, Panel.tsx). 콘솔 전체 → CONFIG / PREAMP로 다가가 48V 단추를 누르고,
+// 그 단추가 그림 A의 +48V 칸 자리로 옮겨 가며(같은 노란 테두리) A로 넘어간다.
 // 그림 넷: A 전체(마이크 → 선 → 믹서 채널 → 스피커) ↔ B 마이크 선 속(s3) ↔ C 마이크 속 → 다른 마이크 → DI 줄(s4~s6) ↔ D 채널 줄(s8).
 // A ↔ B·C는 10편 「창」(자리 사각형이 판 크기로 커진다), A ↔ D는 12편 방법(같은 채널 줄이 같은 점·같은 배율로 커진다).
 // 모든 값은 시각 t의 식이다. 단추 불빛·페이더 높이는 Pics.tsx의 lampAt·faderAt 하나를 A와 D가 같이 그린다.
@@ -23,7 +26,8 @@ export const SCRIPT: SceneSpec[] = [
 // 효과음: [파일, 장면 번호(0부터), 장면 시작부터 초]. 기획서 「소리」의 10개(시각은 실제 녹음의 낱말에 맞춤)
 const SFX: [string, number, number][] = [
   ['pop', 0, 0.0],
-  ['click', 1, 0.6],
+  ['whoosh', 0, 0.95],
+  ['click', 0, X_PRESS[0]],
   ['whoosh', 2, 0.1],
   ['whoosh', 3, 0.5],
   ['pop', 4, 5.85],
@@ -70,6 +74,15 @@ function winZoom(z: Rect, u: number) {
 const P_A: [number, number] = [760, 835];
 const Q_D: [number, number] = [350, 860];
 const SD = 1.5;
+// s1 실제 패널 → A: 패널의 48V 단추 가운데가 A의 +48V 칸 가운데로, 두 단추 크기의 비만큼(12편 방법)
+const XB = X_BTN_SCREEN;
+const X_C: [number, number] = [XB[0] + XB[2] / 2, XB[1] + XB[3] / 2];
+// 패널 쪽 테두리는 단추와 그 아래 인쇄 글자 「48V」를 같이 두른다(글자를 가리지 않게). 가운데가 단추보다 dy 아래
+const X_RING: [number, number] = [XB[2] + 30, XB[3] + 62];
+const X_RING_DY = 16;
+const A_C: [number, number] = [760, 526]; // A의 +48V 칸 가운데(Pics.tsx A_STRIP.btn)
+const A_RING: [number, number] = [188, 120];
+const SXA = Math.sqrt(((A_RING[0] - 28) / XB[2]) * ((A_RING[1] - 28) / XB[3]));
 
 type Zoom = {pic: 'B' | 'C' | 'D'; a: number; b: number; din: number; dout: number; zin?: Rect; zout?: Rect; lead?: number; outBox?: boolean};
 
@@ -130,6 +143,45 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     );
   }
 
+  // s1: 실제 패널(X). XA0~S2에 A로 넘어간다
+  const XA0 = S2 - 1.0;
+  const XA1 = S2 - 0.12;
+  let xLayer: React.ReactNode = null;
+  let ring: {r: Rect; op: number} | null = null;
+  if (t < XA1) {
+    const xu = xU(t, 0);
+    const v = t < XA0 ? 0 : tween(t, XA0, XA1 - XA0, 0, 1, 'power2.inOut');
+    const sc = SXA ** v;
+    const c = [lerp(X_C[0], A_C[0], v), lerp(X_C[1], A_C[1], v)];
+    const xOp = 1 - tween(v, 0.35, 0.25, 0, 1);
+    const xT = v > 0 ? `translate(${c[0]}px, ${c[1]}px) scale(${sc}) translate(${-X_C[0]}px, ${-X_C[1]}px)` : 'none';
+    const on = lampAt(t, S);
+    const down = t >= X_PRESS[0] && t < X_PRESS[1] ? 1 : 0;
+    if (v > 0) {
+      aT = `translate(${c[0]}px, ${c[1]}px) scale(${sc / SXA}) translate(${-A_C[0]}px, ${-A_C[1]}px)`;
+      aOp = tween(v, 0.4, 0.25, 0, 1);
+    } else aOp = 0;
+    xLayer = xOp > 0 ? (
+      <svg className="layer zl" width={1080} height={1920} viewBox="0 0 1080 1920" style={{transform: xT, opacity: xOp}}>
+        <PanelX u={xu} on={on} down={down} here={t < 0.95 ? tween(t, 0.2, 0.2, 0, 1) : 1 - tween(xu, 0.4, 0.4, 0, 1)} />
+        {/* 「여기」: 콘솔 전체에서 CONFIG / PREAMP 자리 */}
+        <Tag x={98} y={548} s="여기" kind="yellow" size={34} sc={t < 0.95 ? pop(t, 0.2) : 1 - tween(t, 0.95, 0.2, 0, 1)} />
+        <Tag x={X_C[0] - XB[2] / 2 - 88} y={X_C[1] - 35} s="?" kind="yellow" size={44} sc={life(t, 2.75, XA0 + 0.1)} />
+        {finger(t, 2.9, X_PRESS[1] + 0.2, X_C[0], X_C[1] + 8, -60, X_PRESS)}
+      </svg>
+    ) : null;
+    // 노란 테두리: 패널의 48V 단추(1.75초) → 넘어가며 A의 +48V 칸 테두리로 모양이 바뀐다
+    if (t >= 1.75) {
+      const m = smooth(0, 1, v);
+      const w = lerp(X_RING[0] * sc, A_RING[0] * (sc / SXA), m);
+      const h = lerp(X_RING[1] * sc, A_RING[1] * (sc / SXA), m);
+      const cy = c[1] + X_RING_DY * sc * (1 - m);
+      ring = {r: [c[0] - w / 2, cy - h / 2, w, h], op: tween(t, 1.75, 0.15, 0, 1)};
+    }
+  } else if (t < S2) {
+    ring = {r: [A_C[0] - A_RING[0] / 2, A_C[1] - A_RING[1] / 2, A_RING[0], A_RING[1]], op: 1};
+  }
+
   const red = (t >= S4 + 6.4 && t < S5) || (t >= S7 + 0.8 && t < S8 + 0.7);
   const done = t >= S10 + 3.4 ? tween(t, S10 + 3.4, 0.35, 0.4, 1, 'back.out(2.5)') : 0;
 
@@ -175,7 +227,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
           역할과 조심할 것
         </div>
         <div className="q">
-          팬텀파워, <span className="u">48V</span> 버튼이 뭘까요?
+          대부분 모르는 <span className="u">48V</span> 버튼의 정체
           {done > 0 ? (
             <span className="done" style={{transform: `scale(${done})`}}>
               <svg viewBox="0 0 54 54" width={54} height={54}>
@@ -198,7 +250,13 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
                   <PicA t={t} S={S} />
                 </svg>
               ) : null}
+              {xLayer}
               {inner}
+              {ring ? (
+                <svg className="layer" width={1080} height={1920} viewBox="0 0 1080 1920">
+                  <Ring r={ring.r} op={ring.op} />
+                </svg>
+              ) : null}
               {box && box.op > 0 ? <div className="zbox" style={{left: box.r[0] - 10, top: box.r[1] - 10, width: box.r[2] + 20, height: box.r[3] + 20, opacity: box.op}} /> : null}
             </div>
           </div>

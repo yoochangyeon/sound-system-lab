@@ -496,7 +496,7 @@ def pic_d(on=False, fader=0.85, n=None, all_n=False, out=False, punch=False, pow
 
 # ---------- 컷 ----------
 LABEL = '역할과 조심할 것'
-Q = '팬텀파워, <mark>48V</mark> 버튼이 뭘까요?'
+Q = '대부분 모르는 <mark>48V</mark> 버튼의 정체'
 Q_DONE = Q + ' <span style="display:inline-block;width:54px;height:54px;border-radius:50%;background:#fff;color:#0a7548;text-align:center;line-height:54px;font-size:40px;vertical-align:6px">✓</span>'
 
 CUTS = []
@@ -782,7 +782,7 @@ def main():
     doc = f'''<body>
 
 <header class="doc">
-  <h1>15 팬텀파워, 48V 버튼이 뭘까요?</h1>
+  <h1>15 대부분 모르는 48V 버튼의 정체</h1>
   <p>스토리보드 · 예상 길이 약 87초 · 컷 {len(CUTS)}개 · 그림 넷(A 전체, B 마이크 선 속, C 마이크 속, D 채널 줄) · 기획서 <code>script.md</code> · 작성 2026-12-13, 고침 1·2 2026-12-14 · 생성기 <code>tools/gen.py</code></p>
   <table class="plan">
     <thead><tr><th>막</th><th>장면</th><th>시간</th><th>그림</th><th>이 막이 하는 일</th></tr></thead>

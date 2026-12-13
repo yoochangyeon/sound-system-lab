@@ -2,30 +2,26 @@ import React from 'react';
 import '../../shared/base.css';
 import '../../shared/fonts';
 import {Defs} from '../../shared/parts';
-import {Mesh, Ring, YEL} from './Draw';
-import {PicA} from './Pics';
+import {Ring} from './Draw';
+import {PanelX, X_BTN_SCREEN} from './Panel';
 import './cover.css';
 import './episode.css';
 
-/** 15편 커버: 그림 A(기획서 「커버」). +48V 불빛 켜짐·노란 테두리, 마이크 선 위의 노란 구슬(전기가 마이크로 가는 중), 마이크 몸통 노란 테두리.
- *  PicA를 s2의 한 순간(단추를 누른 뒤 3.4초, 구슬이 선 가운데)으로 그리고, 테두리 둘만 더 얹는다 */
-const S = [0, 0, 1e3, 2e3, 3e3, 4e3, 5e3, 6e3, 7e3, 8e3, 9e3];
+/** 15편 커버: 고침 3(2026-12-14)의 새 첫 화면. 실제 믹서 윗면(X32 계열)의 CONFIG / PREAMP에서 48V 단추가 켜지고
+ *  단추와 인쇄 글자 「48V」에 노란 테두리(영상 s1의 다 들어간 모습 그대로) */
+const XB = X_BTN_SCREEN;
 export const Cover: React.FC = () => (
   <div className="ep e15-cover">
     <Defs />
     <div className="abs cv-key">팬텀파워</div>
-    <div className="abs cv-sub">48V 버튼이 뭘까요?</div>
+    <div className="abs cv-sub">대부분 모르는 48V 버튼의 정체</div>
     <div className="abs cv-board">
       <div className="panel" />
       <div className="pclip">
         <div className="pin">
           <svg className="layer" width={1080} height={1920} viewBox="0 0 1080 1920">
-            <Mesh />
-            <PicA t={4.0} S={S} />
-            <Ring r={[666, 466, 188, 120]} />
-            <g transform="translate(300 720) rotate(-30)">
-              <rect x={-40} y={-150} width={80} height={250} rx={12} fill="none" stroke={YEL} strokeWidth={6} />
-            </g>
+            <PanelX u={1} on={1} down={0} />
+            <Ring r={[XB[0] - 15, XB[1] - 15, XB[2] + 30, XB[3] + 62]} />
           </svg>
         </div>
       </div>

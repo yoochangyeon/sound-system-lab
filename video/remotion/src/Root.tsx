@@ -26,6 +26,8 @@ import {Cover as Cover15} from './episodes/15-phantom-power-48v/Cover';
 import {Episode as Episode15, SCRIPT as SCRIPT15} from './episodes/15-phantom-power-48v/Episode';
 import {Cover as Cover16} from './episodes/16-voice-eq-bands/Cover';
 import {Episode as Episode16, SCRIPT as SCRIPT16} from './episodes/16-voice-eq-bands/Episode';
+import {Cover as Cover17} from './episodes/17-camera-headroom-lookroom/Cover';
+import {Episode as Episode17, SCRIPT as SCRIPT17} from './episodes/17-camera-headroom-lookroom/Episode';
 import {FPS, timeScenes} from './shared/timing';
 
 // 편마다 영상(<편 id>)과 커버(<편 id>-cover)를 한 줄씩 건다.
@@ -58,5 +60,7 @@ export const Root: React.FC = () => (
     <Still id="15-phantom-power-48v-cover" component={Cover15} width={1080} height={1920} />
     <Composition id="16-voice-eq-bands" component={Episode16} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT16, scenes: []}} calculateMetadata={timeScenes} />
     <Still id="16-voice-eq-bands-cover" component={Cover16} width={1080} height={1920} />
+    <Composition id="17-camera-headroom-lookroom" component={Episode17} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT17, scenes: []}} calculateMetadata={timeScenes} />
+    <Still id="17-camera-headroom-lookroom-cover" component={Cover17} width={1080} height={1920} />
   </>
 );

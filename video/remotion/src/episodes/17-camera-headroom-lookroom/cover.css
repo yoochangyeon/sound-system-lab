@@ -1,0 +1,10 @@
+/* 17 커버. 수치는 video/CLAUDE.md 「화면 규칙」의 커버 항목. 모든 내용은 y 240~1680 안. 바탕은 영상과 같은 먹색(기획서 「커버」 기본값) */
+.e17-cover {
+  .cv-key { left: 112px; top: 360px; font-size: 168px; font-weight: 900; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; color: #ffbe1a; }
+  .cv-sub { left: 120px; top: 570px; font-size: 72px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; color: #fff; }
+  .cv-board { left: 60px; top: 720px; width: 960px; height: 566px; border-radius: 52px; background: #fff; overflow: hidden; }
+  .cv-frame { left: 16px; top: 16px; width: 928px; height: 534px; border-radius: 22px; background: #15171a; }
+  .cv-vf { left: 30px; top: 30px; width: 900px; height: 506px; overflow: hidden; background: #ece6dc; }
+  .cv-mue { left: 720px; top: 1380px; width: 230px; height: 217px; }
+  .cv-mue svg { width: 100%; height: 100%; display: block; overflow: visible; }
+}

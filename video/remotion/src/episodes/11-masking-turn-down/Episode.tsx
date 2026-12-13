@@ -7,11 +7,13 @@ import {Defs, Voices} from '../../shared/parts';
 import type {SceneSpec, TimedProps} from '../../shared/timing';
 import {INK, RED, YELLOW} from './Art';
 import './episode.css';
-import {A_BALLOON, A_EAR, A_MIX, A_PLOT, A_ROWS, type AS, B_PLOT, type BS, D_HX, D_ROWS, type DS, EQ_G, EQ_K, eqKnob, MAP0, type MapS, PicA, PicB, PicD, type Rect, type Row} from './Pics';
-import {chain, P1_MAP, VocalP1} from './Vocal';
+import {A_EAR, A_PLOT, type AS, B_PLOT, type BS, D_HX, D_ROWS, type DS, EQ_G, EQ_K, eqKnob, MAP0, type MapS, type P, PicA, PicB, PicD, type Rect} from './Pics';
+import {BAND_BOX, type Cam, CONSOLE_AT, CONSOLE_SIZE, faderPt, project, projectBox, SINGER_EAR, SINGER_MOUTH, Stage3D, WEDGE} from './Stage3D';
 
 // 11 “더 주세요”, 올리면 될까요?(고침 2: 주파수 대역 마스킹) 기획서·스토리보드: video/episodes/11-masking-turn-down/
 // 흰 판은 끝 화면 전까지 그대로 있고, 판 안의 그림이 넷(A 무대, B 주파수 지도, C 귀 속 칸, D 지도 + 믹서) 사이를 오간다(Pics.tsx).
+// A는 고침 4에서 3D 무대가 됐다(Stage3D.tsx): 무대 앞 가까이에서 보컬이 「더 주세요」를 청하고, 카메라가 방송실 믹서 뒤로 물러난다.
+// 그 뒤로 A는 늘 방송실 카메라이고, 귀 칸(작은 지도)·말풍선·고리 같은 2D를 project()로 3D 자리에 붙인다.
 // 넘어가기 = A에서 그 자리가 커지며 다음 그림이 되고(A는 커지며 흐려지고 다음 그림은 그 자리에서 커지며 나타난다), 돌아오기 = 거꾸로.
 // B ↔ C는 같은 가로축 위에서 언덕이 한 옥타브씩 칸으로 잘리고 다시 붙는다(값 하나 cut).
 // 「보컬 귀에 들리는 소리」 상태(언덕 높이·채움·EQ 파임·AUX 크기)는 하나이고 A·B·D의 지도가 모두 같은 값을 그린다.
@@ -34,7 +36,7 @@ export const SCRIPT: SceneSpec[] = [
 ];
 // 효과음: [파일, 장면 번호(0부터), 장면 시작부터 초]
 const SFX: [string, number, number][] = [
-  ['pop', 0, 0],
+  ['pop', 0, 0.95],
   ['whoosh', 1, 2.0],
   ['pop', 3, 7.2],
   ['whoosh', 5, 1.2],
@@ -78,10 +80,32 @@ const cap = (a: React.ReactNode, b: React.ReactNode) => (
 
 /** 넘어가기 한 번: A의 자리(중심 cs)가 다음 그림의 자리(중심 ct)로 s배 커진다 */
 type Zoom = {cs: [number, number]; ct: [number, number]; s: number};
+// 무대 카메라 둘: 무대 앞 가까이(s1 앞부분) → 방송실 믹서 뒤(그 뒤 A는 늘 이것)
+const CLOSE: Cam = {pos: [0.55, 1.4, 3.1], at: [0.35, 1.1, -0.6], fov: 38};
+const BOOTH: Cam = {pos: [0.95, 1.3, 5.1], at: [0.35, 0.3, -0.5], fov: 40};
+const mixCam = (a: Cam, b: Cam, u: number): Cam => ({
+  pos: a.pos.map((x, i) => x + (b.pos[i] - x) * u) as Cam['pos'],
+  at: a.at.map((x, i) => x + (b.at[i] - x) * u) as Cam['at'],
+  fov: a.fov + (b.fov - a.fov) * u,
+});
+// 방송실 카메라에서 본 자리(움직이지 않는다)
+const EAR = project(BOOTH, SINGER_EAR);
+const WEDGE_AT = project(BOOTH, [WEDGE[0], 0.2, WEDGE[2]]);
+const FADER_V = project(BOOTH, faderPt(0));
+const A_MIX: Rect = (() => {
+  const {w, d} = CONSOLE_SIZE;
+  const r = projectBox(BOOTH, [CONSOLE_AT[0] - w / 2, CONSOLE_AT[0] + w / 2], [CONSOLE_AT[1] - 0.02, CONSOLE_AT[1] + 0.12], [CONSOLE_AT[2] - d / 2, CONSOLE_AT[2] + d / 2 + 0.06]);
+  return [r[0] - 14, r[1] - 14, r[2] + 28, r[3] + 28];
+})();
+const A_BAND: Rect = (() => {
+  const r = projectBox(BOOTH, ...BAND_BOX);
+  return [r[0] - 10, r[1] - 10, r[2] + 20, r[3] + 20];
+})();
 const ZOOM: Record<'b' | 'd', Zoom> = {
   // 작은 지도 칸이 큰 지도 칸과 같은 비율이라 언덕이 그대로 커진다
   b: {cs: [(A_PLOT.x0 + A_PLOT.x1) / 2, (A_PLOT.top + A_PLOT.base) / 2], ct: [(B_PLOT.x0 + B_PLOT.x1) / 2, (B_PLOT.top + B_PLOT.base) / 2], s: (B_PLOT.x1 - B_PLOT.x0) / (A_PLOT.x1 - A_PLOT.x0)},
-  d: {cs: [815, 852], ct: [540, 840], s: 2.2},
+  // 믹서 자리가 커지며 D(믹서 안: 채널 EQ, AUX 샌드)가 된다
+  d: {cs: [A_MIX[0] + A_MIX[2] / 2, A_MIX[1] + A_MIX[3] / 2], ct: [540, 840], s: 900 / A_MIX[2]},
 };
 /** z(0 = A, 1 = 다음 그림)일 때 A와 다음 그림을 놓는 transform(화면 좌표: q = a + m·p) */
 function zoomXf(zm: Zoom, z: number) {
@@ -126,10 +150,14 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const aOp = detail ? tween(z, 0.35, 0.25, 1, 0) : 1;
   const detOp = detail ? tween(z, 0.4, 0.25, 0, 1) : 0;
   const still = z === 0 || z === 1;
-  const vMap = xf ? chain(xf.a1, xf.k, P1_MAP) : P1_MAP;
-  // 보컬의 숨·고개·입·깜빡임은 보컬이 말하는 동안(말풍선)만 간다. 그 밖에는 멈춘 시각에 머문다
-  const liveW: [number, number][] = [[S0 + 0.3, S0 + 2.9], [S7 + 1.7, S7 + 3.0]];
-  const tv = 0.4 + liveW.reduce((a, [w0, w1]) => a + Math.min(Math.max(t - w0, 0), w1 - w0), 0);
+  // 카메라: 무대 앞 가까이 → 「목소리부터 올리고 싶죠」에서 방송실 믹서 뒤로 물러난다(1초)
+  const cam = mixCam(CLOSE, BOOTH, tween(t, S0 + 2.85, 1.0, 0, 1, 'power2.inOut'));
+  // 보컬이 말하는 동안(말풍선)만 입이 움직이고 눈을 깜빡인다. 그 밖에는 멈춘 시각에 머문다
+  const talkW: [number, number][] = [[S0 + 1.1, S0 + 3.1], [S7 + 0.45, S7 + 1.6]];
+  const tv = 0.4 + talkW.reduce((a, [w0, w1]) => a + Math.min(Math.max(t - w0, 0), w1 - w0), 0);
+  const talking = inAny(t, talkW);
+  const gesture = kf(t, 0, [[S0 + 0.3, 0.5, 1], [S0 + 3.0, 0.5, 0]]);
+  const bp = (tv + 1.2) % 3.3;
 
   // ---------------------------------------------------------------- 보컬 귀에 들리는 소리(지도 셋이 같이 그린다)
   // 한 순간에 움직이는 것은 나레이션이 말하는 것 하나다: 언덕은 하나씩 차례로 솟고, 「악기에 묻혀요」에서 악기 언덕이 한 번 부푼다
@@ -142,7 +170,6 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const aG = kf(t, 1, [[S6 + 3.4, 0.5, 0]]);
   const aK = kf(t, 1, [[S6 + 4.1, 0.5, 0]]);
   const vk = kf(t, 1, [[S4 + 0.5, 0.5, 1.6], [S4 + 3.0, 0.5, 1]]);
-  const fixed = t >= S7;
   const map: MapS = {
     ...MAP0,
     vk,
@@ -157,24 +184,39 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     dimBand: t < S4 + 0.4 ? tween(t, S3 + 12.0, 0.3, 0, 1) : 0,
   };
 
-  // ---------------------------------------------------------------- A 상태
-  const handleV = win(t, [[S0 + 3.2, S1]], 0.3, 0.3);
-  const aHandles: Partial<Record<Row, number>> = fixed ? {v: 800, g: 760, k: 760} : handleV > 0 ? {v: 800} : {};
+  // ---------------------------------------------------------------- A 상태(3D 무대와 그 위의 2D)
+  const stage = {
+    gesture,
+    bob: talking && t < S1 ? 28 * Math.sin(2 * Math.PI * 1.6 * (t - S0 - 1.1)) : 0,
+    mouth: talking ? 0.15 + 0.6 * Math.abs(Math.sin(2 * Math.PI * 3.1 * tv)) : 0.08,
+    blink: bp < 0.16 ? Math.sin((Math.PI * bp) / 0.16) : 0,
+  };
+  const card = t < S1 + 0.6 ? 0 : tween(t, S1 + 0.6, 0.4, 0, 1, 'back.out(2)');
+  const voiceChip = win(t, [[S0 + 3.85, S1]], 0.25, 0.25);
   const aS: AS = {
-    t,
     map,
-    handles: aHandles,
-    rise: fixed ? 1 : handleV,
-    down: inAny(t, [[S0 + 3.6, S0 + 4.9]]) ? 'v' : null,
-    ghostV: fixed ? 0 : handleV * 0.8,
-    fixed: fixed ? 1 : 0,
+    card,
+    ear: EAR,
+    mouth: project(cam, SINGER_MOUTH) as P,
     balloon: Math.max(
-      t < S1 + 0.3 ? Math.min(pop(t, S0 + 0.3), tween(t, S1, 0.3, 1, 0, 'power2.in')) : 0,
-      t >= S7 + 1.7 ? Math.min(pop(t, S7 + 1.7), tween(t, S7 + 3.0, 0.3, 1, 0, 'power2.in')) : 0,
+      t < S1 + 0.3 ? Math.min(pop(t, S0 + 0.95), tween(t, S1, 0.3, 1, 0, 'power2.in')) : 0,
+      t >= S7 + 0.4 ? Math.min(pop(t, S7 + 0.4), tween(t, S7 + 1.75, 0.3, 1, 0, 'power2.in')) : 0,
     ),
-    balloonRot: wob(t, S0 + 0.5, 0.9, 5) + wob(t, S7 + 1.9, 0.8, 4),
-    outOn: inAny(t, [[S1 + 0.2, S1 + 1.5]]),
-    target: inAny(t, [[S1 + 1.5, S1 + 2.6]]) ? {r: A_EAR, o: tween(t, S1 + 1.5, 0.2, 0, 1)} : inAny(t, [[S5 + 0.6, S5 + 1.8]]) ? {r: A_MIX, o: tween(t, S5 + 0.6, 0.2, 0, 1)} : undefined,
+    balloonRot: wob(t, S0 + 1.15, 0.9, 5) + wob(t, S7 + 0.6, 0.8, 4),
+    wedge: win(t, [[S1 + 0.15, S1 + 1.45]]),
+    wedgeAt: WEDGE_AT,
+    chips: [
+      {p: [WEDGE_AT[0] + 14, WEDGE_AT[1] + 74], text: '보컬 모니터', o: win(t, [[S1 + 0.15, S1 + 1.45]]) > 0 ? Math.min(pop(t, S1 + 0.2), win(t, [[S1 + 0.15, S1 + 1.45]])) : 0},
+      {p: [FADER_V[0], FADER_V[1] - 70], text: '목소리', o: voiceChip > 0 ? Math.min(pop(t, S0 + 3.85), voiceChip) : 0},
+      {p: [A_BAND[0] + A_BAND[2] / 2, A_BAND[1] - 32], text: '기타·건반', o: t >= S7 + 2.6 ? pop(t, S7 + 2.6) : 0},
+    ],
+    target: inAny(t, [[S1 + 1.45, S1 + 2.6]])
+      ? {r: A_EAR, o: tween(t, S1 + 1.45, 0.2, 0, 1)}
+      : inAny(t, [[S5 + 0.6, S5 + 1.8]])
+        ? {r: A_MIX, o: tween(t, S5 + 0.6, 0.2, 0, 1)}
+        : t >= S7 + 2.6
+          ? {r: A_BAND, o: tween(t, S7 + 2.6, 0.2, 0, 1)}
+          : undefined,
   };
 
   // ---------------------------------------------------------------- B 상태
@@ -207,42 +249,11 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     keep: pop(t, S6 + 1.1),
   };
 
-  // ---------------------------------------------------------------- 포인터(지금 말하는 곳 하나). 그림이 넘어가는 동안은 숨긴다
-  const ptrList: [number, Rect | null][] = [
-    [0, null],
-    [S0 + 0.4, A_BALLOON],
-    [S0 + 2.9, A_MIX],
-    [S0 + 5.5, null],
-    [S7 + 0.7, A_EAR],
-    [S7 + 1.6, null],
-    [S7 + 3.0, [680, 868, 276, 170]],
-    [S8, null],
-  ];
-  let ptr: Rect | null = null;
-  let ptrOp = 0;
-  for (let i = 0; i < ptrList.length; i++) {
-    const [at, r] = ptrList[i];
-    if (t < at) break;
-    const prev = i > 0 ? ptrList[i - 1][1] : null;
-    if (r && prev) {
-      const u = tween(t, at, 0.35, 0, 1, 'power2.inOut');
-      ptr = r.map((v, j) => prev[j] + (v - prev[j]) * u) as Rect;
-      ptrOp = 1;
-    } else if (r) {
-      ptr = r;
-      ptrOp = tween(t, at, 0.2, 0, 1);
-    } else if (prev) {
-      ptr = prev;
-      ptrOp = tween(t, at, 0.2, 1, 0);
-    } else ptr = null;
-  }
-  if (!still) ptrOp = 0;
-
   // ---------------------------------------------------------------- 손가락
   let finger: [number, number] | null = null;
   let fingerOn = 0;
   const fOn = (ws: [number, number][]) => win(t, ws, 0.25, 0.25);
-  if (t < S1) (fingerOn = fOn([[S0 + 3.5, S0 + 4.9]])), (finger = [812, A_ROWS.v + 8]);
+  if (t < S1) (fingerOn = fOn([[S0 + 3.95, S0 + 5.0]])), (finger = [FADER_V[0] + 4, FADER_V[1] + 4]);
   else if (t >= S5 && t < S6) {
     fingerOn = fOn([[S5 + 4.0, S5 + 5.95]]);
     finger = t < S5 + 5.05 ? eqKnob(EQ_G, gdn) : eqKnob(EQ_K, kdn);
@@ -315,6 +326,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
 
   const problem = inAny(t, [[S1 + 3.9, S2], [S3 + 3.0, S4 + 3.0]]);
   const qm = t >= S0 + 5.6 && t < S1 + 0.3 ? Math.min(pop(t, S0 + 5.6), tween(t, S1, 0.3, 1, 0)) : 0;
+  const QM: P = [FADER_V[0] + 96, FADER_V[1] - 92];
 
   return (
     <div className="ep aa e11" ref={scope}>
@@ -339,17 +351,14 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
         {/* 흰 판(그대로 있다)과 그 안에서 오가는 그림 */}
         <div className="panel abs" style={{left: 30, top: 390, width: 1020, height: 900}} />
         <div className="view">
-          {/* A: 그림 뒤 → 3D 보컬 → 그림 앞. 보컬 칸은 transform 없이 카메라로 키운다. 세 층을 한 묶음으로 옅게 한다 */}
+          {/* A: 3D 무대 → 그 위의 2D. 3D는 CSS로 키우지 않고 같은 변환을 카메라(setViewOffset)로 넘긴다. 두 층을 한 묶음으로 옅게 한다 */}
           {aOp > 0 ? (
             <div className="grp" style={{opacity: aOp}}>
-              <div className="pic" style={{transform: xf ? xf.p1 : undefined}}>
-                <PicA s={aS} part="back" />
-              </div>
-              <div className="pic">
-                <VocalP1 t={tv} map={vMap} />
+              <div className="abs" style={{left: 0, top: 0}}>
+                <Stage3D cam={cam} s={stage} zoom={xf ? {a: xf.a1, k: xf.k} : null} />
               </div>
               <div className="pic" style={{transform: xf ? xf.p1 : undefined}}>
-                <PicA s={aS} part="front" />
+                <PicA s={aS} />
               </div>
             </div>
           ) : null}
@@ -367,11 +376,10 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
 
         {tagEls}
         {qm > 0 ? (
-          <div className="qm" style={{left: 878, top: 716, transform: `scale(${qm})`}}>
+          <div className="qm" style={{left: QM[0], top: QM[1], transform: `scale(${qm})`}}>
             ?
           </div>
         ) : null}
-        {ptr && ptrOp > 0 ? <div className="ptr" style={{left: ptr[0], top: ptr[1], width: ptr[2], height: ptr[3], opacity: ptrOp}} /> : null}
         {finger && fingerOn > 0 ? <Finger x={finger[0]} y={finger[1]} on={fingerOn} /> : null}
       </div>
 

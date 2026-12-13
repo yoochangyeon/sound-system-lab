@@ -33,7 +33,7 @@
     text-align: center; color: #fff; font-size: 50px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; z-index: 40; }
   .caption mark { background: none; color: #ffbe1a; font-weight: 800; }
 
-  /* 판 위에 얹는 것: 딱지(판 안 맨 아래 한 줄), 포인터, 물음표, 손가락 */
+  /* 판 위에 얹는 것: 딱지(판 안 맨 아래 한 줄), 물음표, 손가락 */
   .tag { position: absolute; height: 50px; display: flex; align-items: center; justify-content: center; background: #15171a; color: #fff; border-radius: 24px;
     font-size: 28px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); z-index: 4; }
   .tag b { color: #ffbe1a; font-weight: 800; }
@@ -41,7 +41,6 @@
   .tag.off { background: #f1f2f4; color: #555b64; border: 3px solid #d5d8dd; box-shadow: none; font-size: 30px; }
   .tag.red { background: #f0443c; font-size: 30px; }
   .tag.green { background: #14c476; color: #15171a; font-size: 30px; font-weight: 800; }
-  .ptr { position: absolute; border: 6px solid #ffbe1a; border-radius: 20px; z-index: 6; }
   .qm { position: absolute; width: 64px; height: 64px; border-radius: 50%; background: #ffbe1a; color: #15171a; font-size: 44px; font-weight: 900;
     display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); z-index: 5; }
   .hand { position: absolute; z-index: 8; filter: drop-shadow(0 6px 5px rgba(21, 23, 26, 0.3)); }

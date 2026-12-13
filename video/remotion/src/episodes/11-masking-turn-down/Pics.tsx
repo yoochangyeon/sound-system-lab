@@ -1,8 +1,7 @@
 import React from 'react';
-import {Amp, arcPath, GRAY, GREEN, GROOVE, INK, Keys, MUTED, RED, Wedge, YELLOW} from './Art';
-import {EAR1, P1_CLAMP} from './Vocal';
+import {GRAY, GREEN, GROOVE, INK, MUTED, RED, YELLOW} from './Art';
 
-// 11 그림 넷(고침 2): A 무대 전체, B 주파수 지도, C 귀 속 높이별 칸(B 안에서 언덕이 칸으로 잘린다), D 지도 + 믹서(채널 EQ → AUX 샌드).
+// 11 그림 넷(고침 2, A는 고침 4에서 3D): A 무대 전체(3D는 Stage3D.tsx, 여기는 그 위의 2D), B 주파수 지도, C 귀 속 높이별 칸(B 안에서 언덕이 칸으로 잘린다), D 지도 + 믹서(채널 EQ → AUX 샌드).
 // 좌표는 화면(1080×1920) 그대로이고 기획자의 스토리보드 생성기(video/episodes/11-masking-turn-down/tools/gen.py) 값을 옮겼다.
 // 그림은 받은 값만 그린다. 값은 Episode.tsx가 시각 t의 식으로 계산한다. 커버(Cover.tsx)도 같은 그림을 멈춘 값으로 그린다.
 // 언덕 모양(voiceLv·guitarLv·keysLv·notch)은 gen.py와 같은 설명용 그림값이다. 화면에 숫자로 내지 않는다.
@@ -10,49 +9,12 @@ import {EAR1, P1_CLAMP} from './Vocal';
 export type P = [number, number];
 export type Rect = [number, number, number, number];
 export const KEYS = '#3a3f47'; // 건반 언덕: 기타(회색)와 갈리는 짙은 먹회색
-const FLOW_V = 180; // 방향 표시가 가는 빠르기(px/초)
 
 export const pts = (p: P[]) => 'M' + p.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' L');
-function along(p: P[], d: number): P {
-  let rest = d;
-  for (let i = 1; i < p.length; i++) {
-    const L = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
-    if (rest <= L) return [p[i - 1][0] + ((p[i][0] - p[i - 1][0]) * rest) / L, p[i - 1][1] + ((p[i][1] - p[i - 1][1]) * rest) / L];
-    rest -= L;
-  }
-  return p[p.length - 1];
-}
-const plen = (p: P[]) => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
-function heading(p: P[], d: number) {
-  let rest = d;
-  for (let i = 1; i < p.length; i++) {
-    const L = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
-    if (rest <= L || i === p.length - 1) return (Math.atan2(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0]) * 180) / Math.PI;
-    rest -= L;
-  }
-  return 0;
-}
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 
 const Groove: React.FC<{d: string; w: number}> = ({d, w}) => <path d={d} stroke={GROOVE} strokeWidth={w} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
-/** 소리 길: 멈춘 초록 선 하나 + 방향 표시 하나. on이면 표시가 길을 따라 가고, 아니면 0.55 자리에 멈춘다 */
-const Flow: React.FC<{p: P[]; w: number; t: number; on?: boolean; head?: boolean}> = ({p, w, t, on, head = true}) => {
-  const L = plen(p);
-  const d = on ? (FLOW_V * t) % L : L * 0.55;
-  const [x, y] = along(p, d);
-  const s = Math.max(13, w * 1.3);
-  return (
-    <>
-      <path d={pts(p)} stroke={GREEN} strokeWidth={w} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      {head ? (
-        <path d={`M${s} 0 L${-s * 0.7} ${-s * 0.8} L${-s * 0.7} ${s * 0.8}Z`} fill={GREEN} stroke="#fff" strokeWidth={3} strokeLinejoin="round"
-          opacity={on ? Math.min(1, d / 30, (L - d) / 30) : 1} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${heading(p, d).toFixed(1)})`} />
-      ) : null}
-    </>
-  );
-};
-
 export const Txt: React.FC<{x: number; y: number; s: number; w?: number; c?: string; a?: 'start' | 'middle' | 'end'; o?: number; children: React.ReactNode}> = ({x, y, s, w = 700, c = MUTED, a = 'start', o = 1, children}) => (
   <text x={x} y={y} fontSize={s} fontWeight={w} fill={c} textAnchor={a} opacity={o} letterSpacing="-0.02em">
     {children}
@@ -232,124 +194,79 @@ const Meter: React.FC<{x: number; yb: number; n: number; blink: number}> = ({x, 
   </g>
 );
 
-/* ------------------------------------------------------------------ A 무대 전체(왼쪽 무대, 오른쪽 방송실 믹서) */
-export const A_EAR: Rect = [54, 440, 330, 250]; // 귀에 들리는 소리(작은 지도) → B로 커지는 자리
-export const A_MIX: Rect = [670, 632, 290, 440]; // 믹서 → D로 커지는 자리
-export const A_BALLOON: Rect = [684, 434, 272, 108];
-export const A_ROWS = {v: 840, g: 920, k: 1000} as const;
-export type Row = keyof typeof A_ROWS;
-export const ROW_NAME: Record<Row, string> = {v: '목소리', g: '기타', k: '건반'};
-export const ROW_COL: Record<Row, string> = {v: GREEN, g: GRAY, k: KEYS};
-// 작은 지도 칸: 큰 지도(B_PLOT)를 같은 비율로 줄인 것(가로 282). 그래서 A → B가 같은 언덕이 그대로 커지는 모양이 된다
+/* ------------------------------------------------------------------ A 무대(3D, Stage3D.tsx) 위에 얹는 2D: 귀 칸(작은 지도), 말풍선, 고리·딱지·테두리 */
+// 귀 칸은 판 왼쪽, 보컬 귀 높이에 둔다(기타·건반은 보컬 오른쪽 뒤라 가리지 않는다)
+export const A_EAR: Rect = [54, 470, 300, 250]; // 귀에 들리는 소리(작은 지도) → B로 커지는 자리
+// 작은 지도 칸: 큰 지도(B_PLOT)를 같은 비율로 줄인 것(가로 260). 그래서 A → B가 같은 언덕이 그대로 커지는 모양이 된다
 export const B_PLOT: Plot = {x0: 94, x1: 946, top: 564, base: 1118};
-const AK = 282 / 852;
-export const A_PLOT: Plot = {x0: 78, x1: 360, top: 494, base: 494 + (1118 - 564) * AK};
-export const MONITOR_PATH: P[] = [[800, 1064], [800, 1152], [560, 1152], [560, 944]];
+const AK = 260 / 852;
+export const A_PLOT: Plot = {x0: 74, x1: 334, top: 532, base: 532 + (1118 - 564) * AK};
+export const ROW_NAME = {v: '목소리', g: '기타', k: '건반'} as const;
+export type Row = keyof typeof ROW_NAME;
+export const ROW_COL: Record<Row, string> = {v: GREEN, g: GRAY, k: KEYS};
 
 export type AS = {
-  t: number;
   map: MapS;
-  handles: Partial<Record<Row, number>>;
-  rise: number;
-  down?: Row | null;
-  ghostV: number; // 목소리 「올린 자리」 점선
-  fixed: number; // 기타·건반 줄의 「EQ 파임」 표시
+  card: number; // 귀 칸이 나온 정도(0~1)
+  ear: P; // 보컬 귀(화면)
+  mouth: P; // 보컬 입(화면, 지금 카메라)
   balloon: number;
   balloonRot: number;
-  outOn: boolean;
+  wedge: number; // 발밑 모니터 고리
+  wedgeAt: P;
+  chips: {p: P; text: string; o: number}[];
   target?: {r: Rect; o: number};
 };
 
-/** part: 3D 보컬(Vocal.tsx)의 뒤에 깔 것(back)과 앞에 얹을 것(front) */
-export const PicA: React.FC<{s: AS; part: 'back' | 'front'; id?: string}> = ({s, part, id = 'a'}) => (
-  <svg className="layer" width={1080} height={1920}>
-    {part === 'back' ? (
-      <>
-        <Txt x={70} y={428} s={28} w={800}>무대</Txt>
-        <Txt x={700} y={428} s={28} w={800}>방송실</Txt>
-        <rect x={664} y={420} width={6} height={840} rx={3} fill="#eef0f2" />
-        <rect x={54} y={958} width={600} height={4} rx={2} fill="#d5d8dd" />
+const Chip: React.FC<{p: P; text: string; o: number}> = ({p, text, o}) => {
+  const w = text.length * 30 + 36;
+  return o <= 0 ? null : (
+    <g className="s3" transform={`translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) scale(${o})`}>
+      <rect x={-w / 2} y={-25} width={w} height={50} rx={24} fill={INK} />
+      <Txt x={0} y={10} s={28} w={700} c="#fff" a="middle">{text}</Txt>
+    </g>
+  );
+};
 
-        {/* 귀에 들리는 소리(작은 주파수 지도) */}
-        <rect x={A_EAR[0]} y={A_EAR[1]} width={A_EAR[2]} height={A_EAR[3]} rx={30} fill="#f6f7f8" stroke="#d5d8dd" strokeWidth={2} />
-        <Txt x={72} y={474} s={28} w={800} c={INK}>귀에 들리는 소리</Txt>
-        <FreqMap p={A_PLOT} s={s.map} mini id={`${id}-m`} />
-
-        {/* 케이블: 무대 → 믹서(한 길로 모인다), 믹서 → 보컬 모니터. 멈춘 초록 선, 방향 표시는 하나 */}
-        <Groove d={pts([[134, 950], [134, 1040]])} w={22} />
-        <Groove d={pts([[300, 958], [300, 1040]])} w={22} />
-        <Groove d={pts([[604, 960], [604, 1040]])} w={22} />
-        <Groove d={pts([[134, 1040], [680, 1040]])} w={22} />
-        <Flow p={[[134, 950], [134, 1040]]} w={10} t={s.t} head={false} />
-        <Flow p={[[300, 958], [300, 1040]]} w={10} t={s.t} head={false} />
-        <Flow p={[[604, 960], [604, 1040]]} w={10} t={s.t} head={false} />
-        <Flow p={[[134, 1040], [680, 1040]]} w={12} t={s.t} />
-        <Groove d={pts(MONITOR_PATH)} w={24} />
-        <Flow p={MONITOR_PATH} w={12} t={s.t} on={s.outOn} />
-        <Txt x={584} y={1202} s={28}>보컬 모니터로</Txt>
-
-        {/* 기타 앰프와 건반(X자 스탠드) */}
-        <Txt x={134} y={746} s={28} a="middle">기타 앰프</Txt>
-        <Amp x={64} y={762} s={1} />
-        <Txt x={300} y={736} s={28} a="middle">건반</Txt>
-        <Keys x={215} y={762} s={1} />
-        {/* 마이크 스탠드(기둥과 받침). 마이크는 3D로 보컬과 같이 그린다 */}
-        <line x1={604} y1={P1_CLAMP[1]} x2={604} y2={954} stroke="#8a8f97" strokeWidth={8} strokeLinecap="round" />
-        <path d="M604 934 L570 960 M604 934 L638 960 M604 934 L604 960" stroke={INK} strokeWidth={5} strokeLinecap="round" />
-      </>
-    ) : (
-      <>
-        <Txt x={436} y={700} s={28} a="end">보컬</Txt>
-        {[[828, 50, 22], [812, 86, 32], [794, 122, 42]].map(([y, w, h]) => (
-          <path key={y} d={arcPath(495, y, w, h)} fill="none" stroke={INK} strokeWidth={4} strokeLinecap="round" />
-        ))}
-        <Wedge x={400} y={834} s={1} />
-        <Txt x={495} y={994} s={28} a="middle">모니터</Txt>
-        {/* 귀의 노란 고리와 작은 지도까지 점선 */}
-        <circle cx={EAR1[0]} cy={EAR1[1]} r={21} fill="none" stroke={YELLOW} strokeWidth={5} />
-        <line x1={A_EAR[0] + A_EAR[2] + 2} y1={EAR1[1]} x2={EAR1[0] - 23} y2={EAR1[1]} stroke={YELLOW} strokeWidth={5} strokeDasharray="12 9" />
-
-        {/* 방송실 믹서: 줄 셋(목소리·기타·건반) */}
-        <g className="s2">
-          <rect x={680} y={640} width={270} height={424} rx={24} fill="#fff" stroke={INK} strokeWidth={3} />
-        </g>
-        <Txt x={700} y={684} s={30} w={800} c={INK}>믹서</Txt>
-        {(Object.keys(A_ROWS) as Row[]).map((r) => {
-          const cy = A_ROWS[r];
-          return (
-            <g key={r}>
-              <circle cx={710} cy={cy - 38} r={9} fill={ROW_COL[r]} stroke={INK} strokeWidth={2} />
-              <Txt x={728} y={cy - 28} s={28}>{ROW_NAME[r]}</Txt>
-              <Groove d={pts([[708, cy], [922, cy]])} w={16} />
-              {r !== 'v' && s.fixed > 0 ? (
-                <g opacity={s.fixed}>
-                  <rect x={842} y={cy - 54} width={86} height={34} rx={8} fill="#fff" stroke={INK} strokeWidth={2} />
-                  <path d={`M850 ${cy - 44} L874 ${cy - 44} Q885 ${cy - 20} 896 ${cy - 44} L920 ${cy - 44}`} fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" />
-                </g>
-              ) : null}
-            </g>
-          );
-        })}
-        <Ghost x={900} cy={A_ROWS.v} w={24} h={36} o={s.ghostV} />
-        {(Object.keys(s.handles) as Row[]).map((r) => (
-          <Cap key={r} x={s.handles[r] as number} cy={A_ROWS[r]} w={24} h={36} rise={s.rise} down={s.down === r} />
-        ))}
-
-        {/* 말풍선 */}
-        {s.balloon > 0 ? (
-          <g className="s3" transform={`translate(820 488) rotate(${s.balloonRot}) scale(${s.balloon}) translate(-820 -488)`}>
-            <path d="M700 500 L586 532 L706 516Z" fill="#fff" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-            <rect x={690} y={440} width={260} height={96} rx={22} fill="#fff" stroke={INK} strokeWidth={3} />
-            <rect x={693} y={496} width={20} height={20} fill="#fff" />
-            <Txt x={820} y={480} s={30} w={800} c={INK} a="middle">제 소리 좀</Txt>
-            <Txt x={820} y={518} s={30} w={800} c={INK} a="middle">더 주세요!</Txt>
+export const PicA: React.FC<{s: AS; id?: string}> = ({s, id = 'a'}) => {
+  const [mx, my] = s.mouth;
+  // 말풍선: 입 오른쪽 위. 판 위 끝(410)을 넘지 않는다
+  const bx = mx + 74;
+  const by = Math.max(410, my - 160);
+  const cx = bx + 130;
+  const cy = by + 48;
+  return (
+    <svg className="layer" width={1080} height={1920}>
+      {s.card > 0 ? (
+        <g opacity={Math.min(1, s.card * 1.5)} transform={`translate(${A_EAR[0] + A_EAR[2]} ${s.ear[1]}) scale(${(0.6 + 0.4 * Math.min(1, s.card)).toFixed(3)}) translate(${-(A_EAR[0] + A_EAR[2])} ${-s.ear[1]})`}>
+          <g className="s2">
+            <rect x={A_EAR[0]} y={A_EAR[1]} width={A_EAR[2]} height={A_EAR[3]} rx={30} fill="#fff" stroke="#d5d8dd" strokeWidth={2} />
           </g>
-        ) : null}
-        {s.target ? <Dash r={s.target.r} o={s.target.o} /> : null}
-      </>
-    )}
-  </svg>
-);
+          <Txt x={74} y={512} s={28} w={800} c={INK}>귀에 들리는 소리</Txt>
+          <FreqMap p={A_PLOT} s={s.map} mini id={`${id}-m`} />
+          <line x1={A_EAR[0] + A_EAR[2] + 2} y1={s.ear[1]} x2={s.ear[0] - 19} y2={s.ear[1]} stroke={YELLOW} strokeWidth={5} strokeDasharray="12 9" />
+          <circle cx={s.ear[0]} cy={s.ear[1]} r={16} fill="none" stroke={YELLOW} strokeWidth={5} />
+        </g>
+      ) : null}
+      {s.wedge > 0 ? (
+        <ellipse cx={s.wedgeAt[0]} cy={s.wedgeAt[1]} rx={74} ry={36} fill="none" stroke={YELLOW} strokeWidth={6} strokeDasharray="16 10" opacity={s.wedge} />
+      ) : null}
+      {s.chips.map((c) => (
+        <Chip key={c.text} {...c} />
+      ))}
+      {s.balloon > 0 ? (
+        <g className="s3" transform={`translate(${cx} ${cy}) rotate(${s.balloonRot}) scale(${s.balloon}) translate(${-cx} ${-cy})`}>
+          <path d={`M${bx + 14} ${by + 58} L${mx + 16} ${my - 4} L${bx + 30} ${by + 80}Z`} fill="#fff" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+          <rect x={bx} y={by} width={260} height={96} rx={22} fill="#fff" stroke={INK} strokeWidth={3} />
+          <rect x={bx + 4} y={by + 56} width={30} height={26} fill="#fff" />
+          <Txt x={cx} y={by + 40} s={30} w={800} c={INK} a="middle">제 소리 좀</Txt>
+          <Txt x={cx} y={by + 78} s={30} w={800} c={INK} a="middle">더 주세요!</Txt>
+        </g>
+      ) : null}
+      {s.target ? <Dash r={s.target.r} o={s.target.o} /> : null}
+    </svg>
+  );
+};
 
 /* ------------------------------------------------------------------ B 주파수 지도(C 귀 속 칸은 같은 그림의 cut) */
 export const B_BOX: Rect = [54, 414, 972, 800];

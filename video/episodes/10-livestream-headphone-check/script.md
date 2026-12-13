@@ -174,6 +174,8 @@ s3·s9의 카메라 이동과 s4·s8의 창 확대에는 소리를 두지 않는
 
 ## 캡션
 
+게시: 2026-12-13 video-uploader가 Aside로 올렸다. https://www.instagram.com/reel/Dg4OdarhDrr/
+
 ```
 현장은 꽉 차게 들리는데, 온라인은 왜 작고 밋밋할까요?
 

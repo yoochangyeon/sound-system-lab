@@ -300,6 +300,8 @@ C1 → C2, C2 → C3(모양 바꾸기), 박 막대, 빗 그림, 빠진 음 채�
 
 ## 캡션
 
+게시: 2026-12-13 video-uploader가 Aside로 올렸다. https://www.instagram.com/reel/Dg5EOnWh9gy/
+
 고침 3에서 「파형」 줄에 물결 비유, 「콤 필터」 줄에 박자와 빗 풀이를 더했다. 나머지는 그대로다.
 
 ```

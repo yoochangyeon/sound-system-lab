@@ -1,0 +1,1598 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>스토리보드 · 14 컴프레서 · GR 미터</title>
+<style>
+/* 릴스 스토리보드 틀. 원본은 .claude/skills/video-storyboard/storyboard-template.html이고,
+   편 폴더(video/episodes/<편>/storyboard.html)에 복사해 채운다. 이 <style>은 고치지 않는다.
+   화면 좌표는 영상과 같은 1080×1920이다. 틀이 1/4로 줄여 보여 준다. 영역은 video/CLAUDE.md 「화면 규칙」 표와 같다. */
+@font-face {
+  font-family: 'Pretendard Variable';
+  src: url('../../shared/fonts/PretendardVariable.woff2') format('woff2-variations');
+  font-weight: 45 920;
+  font-display: swap;
+}
+:root { --green: #0a7548; --ink: #15171a; --yellow: #ffbe1a; --mint: #cfeadd; --red: #f0443c; --line: #e0e0e0; --bg: #f9f9f9; --muted: #555b64; --faint: #666c75; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink); font: 14px/1.55 'Pretendard Variable', Pretendard, -apple-system, system-ui, 'Apple SD Gothic Neo', sans-serif; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: break-word; }
+.doc h1 { margin: 0 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+.doc p { margin: 0; color: var(--muted); }
+.plan { margin: 14px 0 8px; border-collapse: collapse; background: #fff; }
+.plan th, .plan td { padding: 6px 10px; text-align: left; vertical-align: top; border: 1px solid var(--line); }
+.plan th { font-size: 12px; color: var(--faint); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 20px; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
+.key i { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: 3px; }
+
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.cut { display: grid; gap: 10px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; break-inside: avoid; }
+.cut > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cut > header b { font-size: 15px; font-weight: 800; }
+.cut > header span { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cut dl { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 4px 8px; margin: 0; font-size: 13px; }
+.cut dt { color: var(--faint); }
+.cut dd { margin: 0; }
+
+/* 화면 한 장: 1080×1920을 1/4(270×480)로 줄인다 */
+.frame { position: relative; width: 270px; height: 480px; margin: 0 auto; overflow: hidden; background: var(--green); border-radius: 8px; }
+.canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform: scale(0.25); transform-origin: 0 0; color: #fff; }
+.canvas > * { position: absolute; }
+/* 안내선: 빗금 = 위·아래 데드존(0~220, 1480~1920), 점선 = 오른쪽 버튼 기둥(960~1080) */
+.canvas::before { content: ''; position: absolute; z-index: 5; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.24) 0 14px, rgba(0, 0, 0, 0.1) 14px 28px) top / 100% 220px no-repeat,
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.24) 0 14px, rgba(0, 0, 0, 0.1) 14px 28px) bottom / 100% 440px no-repeat; }
+.canvas::after { content: ''; position: absolute; z-index: 5; left: 960px; top: 220px; width: 120px; height: 1260px; pointer-events: none; border-left: 4px dashed rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.06); }
+
+/* 제목: 편 내내 위에 남는 질문. 자리는 고정이다(라벨 y 240, 질문 y 284) */
+.t-label { left: 120px; top: 240px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; line-height: 1.2; color: var(--mint); }
+.t-label::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--yellow); }
+.t-label.problem::before { background: var(--red); }
+.t-q { left: 120px; top: 284px; font-size: 60px; font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; white-space: nowrap; }
+/* 자막: 두 줄. 자리는 고정이다(y 1310~1450) */
+.sub { left: 120px; width: 840px; top: 1310px; height: 140px; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 50px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; }
+.canvas mark { background: none; color: var(--yellow); }
+/* 그림 자리: style에 left·top·width·height를 1080×1920 좌표로 준다. 주 그림 영역은 x 60~1020, y 400~1280 */
+.panel, .dark, .obj, .note { display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: 40px; font-weight: 700; line-height: 1.3; }
+.panel { align-items: flex-start; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 40px; }
+.dark { align-items: flex-start; color: #fff; background: var(--ink); border-radius: 40px; }
+.obj { color: var(--ink); background: rgba(255, 255, 255, 0.75); border: 5px dashed #8a8a8a; border-radius: 28px; }
+.note { color: #fff; font-size: 34px; font-weight: 600; border: 4px dashed rgba(255, 255, 255, 0.65); border-radius: 24px; }
+.dot { border-radius: 50%; background: #14c476; }
+.dot.red { background: var(--red); }
+.dot.yellow { background: var(--yellow); }
+img.mue { object-fit: contain; }
+</style>
+<style>
+/* 14편 그림용 덧붙임(틀의 <style>은 그대로다). 그림자 세 단은 video/CLAUDE.md 「화면 규칙」 */
+.canvas .panel, .canvas .dark { box-shadow: 0 14px 30px rgba(3, 40, 24, 0.4); }
+.canvas .part { display: block; padding: 6px; background: #fff; border: 3px solid #15171a; border-radius: 18px; font-size: 30px; font-weight: 800; line-height: 1.15; color: #15171a; box-shadow: 0 8px 16px rgba(21, 23, 26, 0.22); }
+.canvas .part.ink { background: #25282d; color: #fff; }
+.canvas .part.hl { outline: 8px solid #ffbe1a; }
+.canvas .zone { background: #f4f5f7; border-radius: 22px; }
+.canvas .zname { font-size: 30px; font-weight: 800; color: #555b64; white-space: nowrap; }
+.canvas .axis { border-top: 4px solid #8d959f; }
+.canvas .bar { border-radius: 8px 8px 0 0; background: #14c476; }
+.canvas .bar.r { background: #f0443c; }
+.canvas .bar.k { background: #b9bdc4; }
+.canvas .bar.y { background: #ffbe1a; border-radius: 8px 8px 0 0; }
+.canvas .ghost { border: 4px dashed #8a8a8a; border-bottom: none; border-radius: 8px 8px 0 0; }
+.canvas .ghost.y { border-color: #e0a000; }
+.canvas .band { background: rgba(20, 196, 118, 0.16); border-top: 5px dashed #0a7548; border-bottom: 5px dashed #0a7548; }
+.canvas .bname { font-size: 28px; font-weight: 800; color: #0a7548; white-space: nowrap; }
+.canvas .play { background: #ffbe1a; border-radius: 4px; box-shadow: 0 0 0 3px rgba(21, 23, 26, 0.25); }
+.canvas .thr { border-top: 7px dashed #f0443c; }
+.canvas .hand { display: flex; align-items: center; justify-content: center; text-align: center; background: #f5c9ad; border: 4px solid #7a4636; border-radius: 40px 40px 60px 60px; color: #7a4636; font-size: 28px; font-weight: 800; line-height: 1.2; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
+.canvas .finger { display: flex; align-items: center; justify-content: center; background: #f5c9ad; border: 4px solid #7a4636; border-radius: 30px; color: #7a4636; font-size: 24px; font-weight: 800; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
+.canvas .groove { background: #4b5058; border-radius: 6px; }
+.canvas .groove.lt { background: #cfd3d8; }
+.canvas .cap { background: #f4f5f7; border: 3px solid #15171a; border-radius: 8px; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
+.canvas .cap.y { background: #ffbe1a; }
+.canvas .zoneg { background: rgba(20, 196, 118, 0.55); border-radius: 6px; }
+.canvas .zoner { background: rgba(240, 68, 60, 0.55); border-radius: 6px; }
+.canvas .meter { background: #e7e9ec; border: 3px solid #15171a; border-radius: 10px; }
+.canvas .grbar { background: #ffbe1a; border-radius: 0 0 6px 6px; }
+.canvas .grbar.r { background: #f0443c; }
+.canvas .tick { font-size: 28px; font-weight: 800; color: #555b64; text-align: right; }
+.canvas .lbl { font-size: 34px; font-weight: 800; color: #15171a; white-space: nowrap; line-height: 1.1; }
+.canvas .lbl small { display: block; font-size: 26px; font-weight: 600; color: #8d959f; }
+.canvas .lbl.w { color: #fff; }
+.canvas .lbl.w small { color: #b9bdc4; }
+.canvas .read { display: flex; align-items: center; justify-content: center; background: #15171a; color: #ffbe1a; border: 2px solid #4b5058; border-radius: 10px; font-size: 32px; font-weight: 800; }
+.canvas .sw { background: #4b5058; border-radius: 30px; }
+.canvas .sw.on { background: #14c476; }
+.canvas .swk { background: #fff; border-radius: 50%; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
+.canvas .tag { display: flex; align-items: center; justify-content: center; padding: 4px 16px; background: #15171a; color: #fff; border-radius: 30px; font-size: 30px; font-weight: 700; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); white-space: nowrap; }
+.canvas .tag.red { background: #f0443c; }
+.canvas .tag.green { background: #0a7548; }
+.canvas .tag.yel { background: #ffbe1a; color: #15171a; }
+.canvas .num { display: flex; align-items: center; justify-content: center; background: #15171a; color: #ffbe1a; border-radius: 50%; font-size: 44px; font-weight: 800; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
+.canvas .num.dim { background: #8d959f; color: #fff; }
+.canvas .ring7 { border: 8px solid #ffbe1a; border-radius: 22px; }
+.canvas .ring7.dash { border-style: dashed; }
+.canvas .blk { border: 4px solid #15171a; background: #ffbe1a; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; color: #15171a; }
+.canvas .blk.gh { border: 4px dashed #8a8a8a; background: none; color: #8a8a8a; }
+.canvas .ratio { display: flex; align-items: center; justify-content: center; background: #15171a; color: #ffbe1a; border-radius: 24px; font-size: 76px; font-weight: 900; box-shadow: 0 6px 10px rgba(21, 23, 26, 0.35); }
+.canvas .acct { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 64px; font-weight: 800; line-height: 1.3; color: #fff; }
+.canvas .acct small { font-size: 44px; font-weight: 600; color: #cfeadd; }
+.canvas .arrow { border-left: 6px solid #15171a; }
+.canvas .dim { opacity: 0.35; }
+.canvas svg { overflow: visible; }
+</style>
+</head>
+<body>
+
+<header class="doc">
+  <h1>14 노래가 작았다 컸다 하면요? (컴프레서 · GR 미터)</h1>
+  <p>스토리보드 · 예상 길이 약 78초 · 컷 32개 · 기획서 <code>script.md</code> · 작성 2026-12-13 · 생성기 <code>tools/gen.py</code></p>
+  <table class="plan">
+    <thead><tr><th>막</th><th>장면</th><th>시간</th><th>그림</th><th>이 막이 하는 일</th></tr></thead>
+    <tbody>
+      <tr><td>1 문제</td><td>s1</td><td>0~10.3초</td><td>A</td><td>첫 절은 작게, 후렴은 힘껏. 페이더를 올리면 후렴이 띠 위로(귀를 때림), 내리면 첫 절이 띠 아래로(묻힘). 막대가 통째로 움직인다</td></tr>
+      <tr><td>2 한 줄 답</td><td>s2</td><td>10.3~19.5초</td><td>A → B → C</td><td>채널마다 있는 컴프레서. 그 안으로 들어가면 손이 큰 소리만 누른다(페이더를 대신 잡는 손)</td></tr>
+      <tr><td>3 스레숄드</td><td>s3</td><td>19.5~27.2초</td><td>C</td><td>문턱: 이 선을 넘는 소리부터 누르고 아래는 그대로</td></tr>
+      <tr><td>4 레이시오</td><td>s4</td><td>27.2~35.7초</td><td>C → D → C</td><td>가장 큰 소리 하나를 키워 4:1: 넘친 네 칸이 한 칸으로</td></tr>
+      <tr><td>5 GR</td><td>s5</td><td>35.7~42.3초</td><td>C</td><td>눌려 빠진 조각이 GR 미터 눈금이 된다</td></tr>
+      <tr><td>6 할 일 ①</td><td>s6</td><td>42.3~50.4초</td><td>C → B → E</td><td>게인 먼저, 컴프 켜고 레이시오 2:1~4:1</td></tr>
+      <tr><td>7 할 일 ②</td><td>s7</td><td>50.4~60.7초</td><td>E</td><td>큰 소리에서 GR 4~5 dB가 되게 스레숄드를 내린다(8 dB 넘으면 눌린 티)</td></tr>
+      <tr><td>8 할 일 ③</td><td>s8</td><td>60.7~67.4초</td><td>E</td><td>메이크업으로 껐을 때와 비슷한 크기로. 번호 셋 한 장</td></tr>
+      <tr><td>9 정리</td><td>s9</td><td>67.4~74.5초</td><td>E → A</td><td>처음 그림으로: 같은 페이더 자리에서 첫 절도 후렴도 띠 안</td></tr>
+      <tr><td>10 끝 화면</td><td>s10</td><td>74.5~78.3초</td><td>끝 화면</td><td>계정 이름과 「궁금한 주제가 있으면 댓글로 남겨 주세요」</td></tr>
+    </tbody>
+  </table>
+  <p>그림 다섯: <b>A 노래 크기와 페이더</b>(마이크 스탠드, 「노래 크기」 막대 열하나 = 시간 순서의 크기, 초록 점선 띠 = 알맞게 들리는 크기, 오른쪽 페이더 조각. 막대 색: 띠 안 초록, 띠 위 빨강, 띠 아래 회색) · <b>B 채널 한 줄</b>(A의 페이더 조각이 위로 자란 「보컬 채널」: 게인 · EQ · 컴프 · 페이더) · <b>C 컴프레서 안</b>(B의 컴프 칸으로 들어간 그림: 같은 막대를 페이더 앞 높이로 크게, 빨간 점선 = 스레숄드(문턱), 왼쪽 문 그림, 누르는 손, s5부터 오른쪽 GR 미터) · <b>D 레이시오 확대</b>(C의 가장 큰 막대 꼭대기만 크게: 넘친 1 dB 칸 넷 → 하나) · <b>E 컴프 조작부</b>(위는 C와 같은 막대와 GR 미터, 아래는 먹색 조작부: 컴프 스위치, 레이시오 · 스레숄드 · 메이크업 슬라이더와 번호 1·2·3). 막대 높이·띠·문턱은 그림값이고 4:1 계산(넘친 만큼의 1/4만 남는다)으로 맞췄다. 판 밖에는 제목·질문·자막만 있다.</p>
+  <ul class="key">
+    <li><i style="background: repeating-linear-gradient(135deg, #0a5a38 0 3px, #0a7548 3px 6px)"></i>빗금: 데드존. 비운다</li>
+    <li><i style="background: #0a7548; border-right: 2px dashed #fff"></i>점선 오른쪽: 버튼 기둥. 글자와 뮤 얼굴을 두지 않는다</li>
+    <li><i style="background: #fff; border: 1px solid #cecece; box-shadow: 0 3px 5px rgba(0,0,0,.3)"></i>흰 판: 그림자 1단</li>
+    <li><i style="background: #fff; border: 2px solid #15171a; box-shadow: 0 2px 3px rgba(0,0,0,.3)"></i>부품(채널 칸, 조작부): 2단</li>
+    <li><i style="background: #f5c9ad; border: 2px solid #7a4636"></i>손(누르는 손, 손가락): 3단. 자리만 그렸다</li>
+    <li><i style="background: #14c476"></i>막대: 소리 크기(초록 = 알맞음·지나감)</li>
+    <li><i style="background: #ffbe1a"></i>노랑: 문턱을 넘은 만큼, 눌린 양(GR)</li>
+    <li><i style="border-top: 3px dashed #f0443c; background: none"></i>빨간 점선: 스레숄드(문턱)</li>
+  </ul>
+</header>
+
+<main>
+  <section class="cut">
+    <header><b>컷 1</b><span>s1 · 0.0~2.5초 (전체 0.0초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="obj" style="left: 70px; top: 560px; width: 150px; height: 690px; font-size: 30px; align-items: flex-start; padding-top: 30px">마이크<br>스탠드</div>
+      <div class="note" style="left: 90px; top: 430px; width: 110px; height: 110px; border: none; color: #15171a; font-size: 70px; font-weight: 800">♪</div>
+      <div class="zone" style="left: 240px; top: 410px; width: 560px; height: 860px"></div>
+      <div class="zname" style="left: 262px; top: 422px; width: 300px; height: 40px">노래 크기</div>
+      <div class="band" style="left: 244px; top: 660px; width: 552px; height: 216px"></div>
+      <div class="bname" style="left: 262px; top: 620px; width: 190px; height: 36px">알맞은 크기</div>
+      <div class="bar k" style="left: 262px; top: 912px; width: 36px; height: 288px"></div>
+      <div class="bar k" style="left: 310px; top: 888px; width: 36px; height: 312px"></div>
+      <div class="bar k" style="left: 358px; top: 912px; width: 36px; height: 288px"></div>
+      <div class="bar k" style="left: 406px; top: 888px; width: 36px; height: 312px"></div>
+      <div class="bar k" style="left: 454px; top: 912px; width: 36px; height: 288px"></div>
+      <div class="bar g" style="left: 502px; top: 672px; width: 36px; height: 528px"></div>
+      <div class="bar r" style="left: 550px; top: 624px; width: 36px; height: 576px"></div>
+      <div class="bar r" style="left: 598px; top: 648px; width: 36px; height: 552px"></div>
+      <div class="bar r" style="left: 646px; top: 600px; width: 36px; height: 600px"></div>
+      <div class="bar r" style="left: 694px; top: 648px; width: 36px; height: 552px"></div>
+      <div class="bar g" style="left: 742px; top: 672px; width: 36px; height: 528px"></div>
+      <div class="axis" style="left: 250px; top: 1200px; width: 540px; height: 0px"></div>
+      <div class="zname" style="left: 300px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname" style="left: 590px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="play" style="left: 373px; top: 470px; width: 6px; height: 730px"></div>
+      <div class="part ink" style="left: 820px; top: 700px; width: 130px; height: 560px; padding: 0"></div>
+      <div class="lbl w" style="left: 836px; top: 712px; width: 110px; height: 40px; font-size: 28px">페이더</div>
+      <div class="groove" style="left: 878px; top: 790px; width: 14px; height: 420px"></div>
+      <div class="cap" style="left: 852px; top: 982px; width: 66px; height: 36px"></div>
+      <div class="sub"><span>첫 절은 <mark>작게</mark></span><span>후렴은 <mark>힘껏</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>A 노래 크기와 페이더</dd>
+      <dt>나레이션</dt><dd>첫 절은 작게, 후렴은 힘껏 부르면 노래 소리가 작았다 컸다 해요.</dd>
+      <dt>움직임</dt><dd>0.0 질문과 그림 A가 이미 있다(썸네일): 왼쪽 마이크 스탠드와 음표, 가운데 「노래 크기」 칸(막대 열하나, 첫 절 다섯은 띠 아래라 회색, 후렴 여섯 중 넷은 띠 위라 빨강), 초록 점선 띠 「알맞은 크기」, 오른쪽 먹색 페이더 조각(손잡이 가운데). <b>움직이는 것 하나</b>: 노란 재생 선이 왼쪽에서 오른쪽으로 막대를 훑는다(2.5초에 다섯째까지). 선이 지나는 막대만 조금 밝아진다</dd>
+      <dt>소리</dt><dd>효과음 톡(0.0, 질문). 배경음악 시작</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 첫 카드(첫 절은 속삭이듯, 후렴은 힘껏)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 2</b><span>s1 · 2.5~5.0초 (전체 2.5초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="obj" style="left: 70px; top: 560px; width: 150px; height: 690px; font-size: 30px; align-items: flex-start; padding-top: 30px">마이크<br>스탠드</div>
+      <div class="note" style="left: 90px; top: 430px; width: 110px; height: 110px; border: none; color: #15171a; font-size: 120px; font-weight: 800">♪</div>
+      <div class="zone" style="left: 240px; top: 410px; width: 560px; height: 860px"></div>
+      <div class="zname" style="left: 262px; top: 422px; width: 300px; height: 40px">노래 크기</div>
+      <div class="band" style="left: 244px; top: 660px; width: 552px; height: 216px"></div>
+      <div class="bname" style="left: 262px; top: 620px; width: 190px; height: 36px">알맞은 크기</div>
+      <div class="bar k" style="left: 262px; top: 912px; width: 36px; height: 288px"></div>
+      <div class="bar k" style="left: 310px; top: 888px; width: 36px; height: 312px"></div>
+      <div class="bar k" style="left: 358px; top: 912px; width: 36px; height: 288px"></div>
+      <div class="bar k" style="left: 406px; top: 888px; width: 36px; height: 312px"></div>
+      <div class="bar k" style="left: 454px; top: 912px; width: 36px; height: 288px"></div>
+      <div class="bar g" style="left: 502px; top: 672px; width: 36px; height: 528px"></div>
+      <div class="bar r" style="left: 550px; top: 624px; width: 36px; height: 576px"></div>
+      <div class="bar r" style="left: 598px; top: 648px; width: 36px; height: 552px"></div>
+      <div class="bar r" style="left: 646px; top: 600px; width: 36px; height: 600px"></div>
+      <div class="bar r" style="left: 694px; top: 648px; width: 36px; height: 552px"></div>
+      <div class="bar g" style="left: 742px; top: 672px; width: 36px; height: 528px"></div>
+      <div class="axis" style="left: 250px; top: 1200px; width: 540px; height: 0px"></div>
+      <div class="zname" style="left: 300px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname" style="left: 590px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="play" style="left: 661px; top: 470px; width: 6px; height: 730px"></div>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><line x1="250" y1="614" x2="250" y2="898" stroke="#15171a" stroke-width="6"/><path d="M236 618 L250 600 L264 618Z M236 894 L250 912 L264 894Z" fill="#15171a"/></svg>
+      <div class="part ink" style="left: 820px; top: 700px; width: 130px; height: 560px; padding: 0"></div>
+      <div class="lbl w" style="left: 836px; top: 712px; width: 110px; height: 40px; font-size: 28px">페이더</div>
+      <div class="groove" style="left: 878px; top: 790px; width: 14px; height: 420px"></div>
+      <div class="cap" style="left: 852px; top: 982px; width: 66px; height: 36px"></div>
+      <div class="tag red" style="left: 300px; top: 470px; width: 224px; height: 58px">작았다 컸다</div>
+      <div class="sub"><span>노래 소리가</span><span><mark>작았다 컸다</mark> 해요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>A 노래 크기와 페이더</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>재생 선이 후렴으로 들어가면 마이크 위 음표가 크게 부푼다(0.3초, 재생 선은 계속 간다). 4.0에 칸 왼쪽에 두 머리 화살표가 첫 절 꼭대기 → 후렴 꼭대기로 그려진다(차이). 딱지 「작았다 컸다」(빨강). 재생 선은 끝에서 멈추고 사라진다</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 첫 카드, 「작은 소리와 큰 소리의 거리」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 3</b><span>s1 · 5.0~7.5초 (전체 5.0초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="obj" style="left: 70px; top: 560px; width: 150px; height: 690px; font-size: 30px; align-items: flex-start; padding-top: 30px">마이크<br>스탠드</div>
+      <div class="note" style="left: 90px; top: 430px; width: 110px; height: 110px; border: none; color: #15171a; font-size: 70px; font-weight: 800">♪</div>
+      <div class="zone" style="left: 240px; top: 410px; width: 560px; height: 860px"></div>
+      <div class="zname" style="left: 262px; top: 422px; width: 300px; height: 40px">노래 크기</div>
+      <div class="band" style="left: 244px; top: 660px; width: 552px; height: 216px"></div>
+      <div class="bname" style="left: 262px; top: 620px; width: 190px; height: 36px">알맞은 크기</div>
+      <div class="bar g" style="left: 262px; top: 840px; width: 36px; height: 360px"></div>
+      <div class="bar g" style="left: 310px; top: 816px; width: 36px; height: 384px"></div>
+      <div class="bar g" style="left: 358px; top: 840px; width: 36px; height: 360px"></div>
+      <div class="bar g" style="left: 406px; top: 816px; width: 36px; height: 384px"></div>
+      <div class="bar g" style="left: 454px; top: 840px; width: 36px; height: 360px"></div>
+      <div class="bar r" style="left: 502px; top: 600px; width: 36px; height: 600px"></div>
+      <div class="bar r" style="left: 550px; top: 552px; width: 36px; height: 648px"></div>
+      <div class="bar r" style="left: 598px; top: 576px; width: 36px; height: 624px"></div>
+      <div class="bar r" style="left: 646px; top: 528px; width: 36px; height: 672px"></div>
+      <div class="bar r" style="left: 694px; top: 576px; width: 36px; height: 624px"></div>
+      <div class="bar r" style="left: 742px; top: 600px; width: 36px; height: 600px"></div>
+      <div class="axis" style="left: 250px; top: 1200px; width: 540px; height: 0px"></div>
+      <div class="zname" style="left: 300px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname" style="left: 590px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="part ink" style="left: 820px; top: 700px; width: 130px; height: 560px; padding: 0"></div>
+      <div class="lbl w" style="left: 836px; top: 712px; width: 110px; height: 40px; font-size: 28px">페이더</div>
+      <div class="groove" style="left: 878px; top: 790px; width: 14px; height: 420px"></div>
+      <div class="cap" style="left: 852px; top: 892px; width: 66px; height: 36px"></div>
+      <div class="finger" style="left: 760px; top: 920px; width: 90px; height: 60px">손</div>
+      <div class="tag red" style="left: 520px; top: 470px; width: 224px; height: 58px">귀를 때려요</div>
+      <div class="sub"><span>첫 절에 맞추면</span><span>후렴이 <mark>귀를 때려요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>A 노래 크기와 페이더</dd>
+      <dt>나레이션</dt><dd>첫 절에 맞추면 후렴이 귀를 때리고, 후렴에 맞추면 첫 절이 묻혀요.</dd>
+      <dt>움직임</dt><dd><b>원인과 결과 둘</b>: 손이 페이더 손잡이를 잡고(그림자 짧아짐) 위로 민다(0.5초). 그만큼 막대 열하나가 <b>통째로</b> 올라간다(1 dB = 24px, +3 dB). 첫 절 다섯이 띠 안으로 들어와 초록이 되고, 후렴 여섯은 모두 띠 위라 빨강. 딱지 「귀를 때려요」(빨강)</dd>
+      <dt>소리</dt><dd>효과음 딸깍(5.0, 손잡이를 잡는다)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 첫 카드(첫 절에 맞추면 후렴이 귀를 때린다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 4</b><span>s1 · 7.5~10.25초 (전체 7.5초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="obj" style="left: 70px; top: 560px; width: 150px; height: 690px; font-size: 30px; align-items: flex-start; padding-top: 30px">마이크<br>스탠드</div>
+      <div class="note" style="left: 90px; top: 430px; width: 110px; height: 110px; border: none; color: #15171a; font-size: 70px; font-weight: 800">♪</div>
+      <div class="zone" style="left: 240px; top: 410px; width: 560px; height: 860px"></div>
+      <div class="zname" style="left: 262px; top: 422px; width: 300px; height: 40px">노래 크기</div>
+      <div class="band" style="left: 244px; top: 660px; width: 552px; height: 216px"></div>
+      <div class="bname" style="left: 262px; top: 620px; width: 190px; height: 36px">알맞은 크기</div>
+      <div class="bar k" style="left: 262px; top: 984px; width: 36px; height: 216px"></div>
+      <div class="bar k" style="left: 310px; top: 960px; width: 36px; height: 240px"></div>
+      <div class="bar k" style="left: 358px; top: 984px; width: 36px; height: 216px"></div>
+      <div class="bar k" style="left: 406px; top: 960px; width: 36px; height: 240px"></div>
+      <div class="bar k" style="left: 454px; top: 984px; width: 36px; height: 216px"></div>
+      <div class="bar g" style="left: 502px; top: 744px; width: 36px; height: 456px"></div>
+      <div class="bar g" style="left: 550px; top: 696px; width: 36px; height: 504px"></div>
+      <div class="bar g" style="left: 598px; top: 720px; width: 36px; height: 480px"></div>
+      <div class="bar g" style="left: 646px; top: 672px; width: 36px; height: 528px"></div>
+      <div class="bar g" style="left: 694px; top: 720px; width: 36px; height: 480px"></div>
+      <div class="bar g" style="left: 742px; top: 744px; width: 36px; height: 456px"></div>
+      <div class="axis" style="left: 250px; top: 1200px; width: 540px; height: 0px"></div>
+      <div class="zname" style="left: 300px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname" style="left: 590px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="part ink" style="left: 820px; top: 700px; width: 130px; height: 560px; padding: 0"></div>
+      <div class="lbl w" style="left: 836px; top: 712px; width: 110px; height: 40px; font-size: 28px">페이더</div>
+      <div class="groove" style="left: 878px; top: 790px; width: 14px; height: 420px"></div>
+      <div class="cap" style="left: 852px; top: 1072px; width: 66px; height: 36px"></div>
+      <div class="finger" style="left: 760px; top: 1100px; width: 90px; height: 60px">손</div>
+      <div class="tag" style="left: 300px; top: 1100px; width: 140px; height: 58px">묻혀요</div>
+      <div class="sub"><span>후렴에 맞추면</span><span>첫 절이 <mark>묻혀요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>A 노래 크기와 페이더</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>손이 페이더를 아래로 당긴다(0.6초, +3 → −3 dB). 막대가 통째로 내려가 후렴 여섯은 띠 안(초록), 첫 절 다섯은 띠 아래(회색). 딱지 「묻혀요」(먹색). 9.4 손이 빠진다. 페이더는 −3에 남는다(s9까지 그대로)</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 첫 카드(후렴에 맞추면 첫 절이 묻힌다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 5</b><span>s2 · 0.0~2.6초 (전체 10.2초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="obj dim" style="left: 70px; top: 560px; width: 150px; height: 690px; font-size: 30px; align-items: flex-start; padding-top: 30px">마이크<br>스탠드</div>
+      <div class="note dim" style="left: 90px; top: 430px; width: 110px; height: 110px; border: none; color: #15171a; font-size: 70px; font-weight: 800">♪</div>
+      <div class="zone dim" style="left: 240px; top: 410px; width: 560px; height: 860px"></div>
+      <div class="zname dim" style="left: 262px; top: 422px; width: 300px; height: 40px">노래 크기</div>
+      <div class="band dim" style="left: 244px; top: 660px; width: 552px; height: 216px"></div>
+      <div class="bname dim" style="left: 262px; top: 620px; width: 190px; height: 36px">알맞은 크기</div>
+      <div class="bar k dim" style="left: 262px; top: 984px; width: 36px; height: 216px"></div>
+      <div class="bar k dim" style="left: 310px; top: 960px; width: 36px; height: 240px"></div>
+      <div class="bar k dim" style="left: 358px; top: 984px; width: 36px; height: 216px"></div>
+      <div class="bar k dim" style="left: 406px; top: 960px; width: 36px; height: 240px"></div>
+      <div class="bar k dim" style="left: 454px; top: 984px; width: 36px; height: 216px"></div>
+      <div class="bar g dim" style="left: 502px; top: 744px; width: 36px; height: 456px"></div>
+      <div class="bar g dim" style="left: 550px; top: 696px; width: 36px; height: 504px"></div>
+      <div class="bar g dim" style="left: 598px; top: 720px; width: 36px; height: 480px"></div>
+      <div class="bar g dim" style="left: 646px; top: 672px; width: 36px; height: 528px"></div>
+      <div class="axis dim" style="left: 250px; top: 1200px; width: 540px; height: 0px"></div>
+      <div class="zname dim" style="left: 300px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname dim" style="left: 590px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="part ink" style="left: 700px; top: 410px; width: 250px; height: 860px; padding: 0"></div>
+      <div class="lbl w" style="left: 724px; top: 424px; width: 200px; height: 40px; font-size: 30px">보컬 채널</div>
+      <div class="part" style="left: 724px; top: 480px; width: 202px; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 40px">게인</div>
+      <div class="part" style="left: 724px; top: 610px; width: 202px; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 40px">EQ</div>
+      <div class="part hl" style="left: 724px; top: 740px; width: 202px; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 40px">컴프</div>
+      <div class="lbl w" style="left: 736px; top: 876px; width: 180px; height: 40px; font-size: 28px">페이더</div>
+      <div class="groove" style="left: 818px; top: 930px; width: 14px; height: 320px"></div>
+      <div class="cap" style="left: 792px; top: 1144px; width: 66px; height: 36px"></div>
+      <div class="tag yel" style="left: 470px; top: 880px; width: 314px; height: 58px">EQ처럼 채널마다</div>
+      <div class="sub"><span>이럴 때 쓰는 게</span><span><mark>컴프레서</mark>예요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>B 채널 한 줄</dd>
+      <dt>나레이션</dt><dd>이럴 때 쓰는 게 컴프레서예요. 정해 둔 크기를 넘는 큰 소리만 자동으로 눌러 주는, 페이더를 대신 잡아 주는 손이에요.</dd>
+      <dt>움직임</dt><dd><b>넘어가기(0.0~0.6)</b>: 페이더 조각이 그 자리에서 위로 자라 「보컬 채널」 한 줄이 된다(위에서부터 게인 · EQ · 컴프 칸, 맨 아래 같은 페이더, 손잡이 −3 그대로). 노래 크기 칸은 옅어진다. 1.0 「컴프」 칸에 노란 테두리, 딱지 「EQ처럼 채널마다」. 1.8 노란 점선 테두리가 컴프 칸 둘레에 앉는다(다음에 그리로 들어간다). 제목 라벨 점이 노랑으로</dd>
+      <dt>소리</dt><dd>나레이션(효과음 없음. 휙은 다음 컷의 창에 한 번만)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「오늘의 자리」(EQ처럼 믹서 채널마다 들어 있다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 6</b><span>s2 · 2.6~5.4초 (전체 12.8초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">컴프레서 안: 노래 크기</div>
+      <div class="axis" style="left: 90px; top: 1200px; width: 766px; height: 0px"></div>
+      <div class="bar" style="left: 120px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 186px; top: 862px; width: 48px; height: 338px"></div>
+      <div class="bar" style="left: 252px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 318px; top: 862px; width: 48px; height: 338px"></div>
+      <div class="bar" style="left: 384px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 450px; top: 628px; width: 48px; height: 572px"></div>
+      <div class="bar" style="left: 516px; top: 576px; width: 48px; height: 624px"></div>
+      <div class="bar" style="left: 582px; top: 602px; width: 48px; height: 598px"></div>
+      <div class="bar" style="left: 648px; top: 550px; width: 48px; height: 650px"></div>
+      <div class="bar" style="left: 714px; top: 602px; width: 48px; height: 598px"></div>
+      <div class="bar" style="left: 780px; top: 628px; width: 48px; height: 572px"></div>
+      <div class="zname" style="left: 190px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname" style="left: 570px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="hand" style="left: 570px; top: 410px; width: 180px; height: 150px">누르는 손<br>(손바닥)</div>
+      <div class="sub"><span>정해 둔 크기를 넘는</span><span><mark>큰 소리만</mark> 자동으로 눌러요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>C 컴프레서 안</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd><b>넘어가기(0.0~0.6, 창)</b>: 컴프 칸이 판 크기로 커지는 흰 창이 되고, 그 안에 같은 노래 크기 막대(페이더를 거치기 전이라 페이더 값이 빠진 높이, 모두 초록)가 크게 나온다. 띠는 없다. 1.0 손바닥을 아래로 편 손이 위에서 내려와 후렴 막대 위에 멈춘다(손목·소매는 판 위 가장자리에서 잘린다)</dd>
+      <dt>소리</dt><dd>효과음 휙(2.6, 창)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 첫 카드(정해 둔 크기를 넘는 소리만 자동으로 눌러 준다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 7</b><span>s2 · 5.4~7.4초 (전체 14.8초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">컴프레서 안: 노래 크기</div>
+      <div class="axis" style="left: 90px; top: 1200px; width: 766px; height: 0px"></div>
+      <div class="bar" style="left: 120px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 186px; top: 862px; width: 48px; height: 338px"></div>
+      <div class="bar" style="left: 252px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 318px; top: 862px; width: 48px; height: 338px"></div>
+      <div class="bar" style="left: 384px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 450px; top: 648px; width: 48px; height: 552px"></div>
+      <div class="ghost" style="left: 450px; top: 628px; width: 48px; height: 20px"></div>
+      <div class="bar" style="left: 516px; top: 634px; width: 48px; height: 566px"></div>
+      <div class="ghost" style="left: 516px; top: 576px; width: 48px; height: 58px"></div>
+      <div class="bar" style="left: 582px; top: 641px; width: 48px; height: 559px"></div>
+      <div class="ghost" style="left: 582px; top: 602px; width: 48px; height: 39px"></div>
+      <div class="bar" style="left: 648px; top: 550px; width: 48px; height: 650px"></div>
+      <div class="bar" style="left: 714px; top: 602px; width: 48px; height: 598px"></div>
+      <div class="bar" style="left: 780px; top: 628px; width: 48px; height: 572px"></div>
+      <div class="zname" style="left: 190px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname" style="left: 570px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="play" style="left: 603px; top: 470px; width: 6px; height: 730px"></div>
+      <div class="hand" style="left: 516px; top: 487px; width: 180px; height: 150px">누르는 손<br>(손바닥)</div>
+      <div class="sub"><span>정해 둔 크기를 넘는</span><span><mark>큰 소리만</mark> 자동으로 눌러요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>C 컴프레서 안</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd><b>움직이는 것 둘(원인과 결과)</b>: 노란 재생 선이 첫 절을 지나 후렴으로 간다. 손이 재생 선을 따라 옆으로 가며, 선이 닿은 후렴 막대의 윗부분을 꾹 눌러 낮춘다(원래 꼭대기는 회색 점선으로 남는다). 첫 절 막대는 손이 지나가도 그대로. (문턱 선은 아직 그리지 않는다. 손바닥 밑면 높이가 곧 다음 컷의 문턱이다)</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 첫 카드</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 8</b><span>s2 · 7.4~9.2초 (전체 16.9초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">컴프레서 안: 노래 크기</div>
+      <div class="axis" style="left: 90px; top: 1200px; width: 766px; height: 0px"></div>
+      <div class="bar" style="left: 120px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 186px; top: 862px; width: 48px; height: 338px"></div>
+      <div class="bar" style="left: 252px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 318px; top: 862px; width: 48px; height: 338px"></div>
+      <div class="bar" style="left: 384px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 450px; top: 648px; width: 48px; height: 552px"></div>
+      <div class="ghost" style="left: 450px; top: 628px; width: 48px; height: 20px"></div>
+      <div class="bar" style="left: 516px; top: 634px; width: 48px; height: 566px"></div>
+      <div class="ghost" style="left: 516px; top: 576px; width: 48px; height: 58px"></div>
+      <div class="bar" style="left: 582px; top: 641px; width: 48px; height: 559px"></div>
+      <div class="ghost" style="left: 582px; top: 602px; width: 48px; height: 39px"></div>
+      <div class="bar" style="left: 648px; top: 628px; width: 48px; height: 572px"></div>
+      <div class="ghost" style="left: 648px; top: 550px; width: 48px; height: 78px"></div>
+      <div class="bar" style="left: 714px; top: 641px; width: 48px; height: 559px"></div>
+      <div class="ghost" style="left: 714px; top: 602px; width: 48px; height: 39px"></div>
+      <div class="bar" style="left: 780px; top: 648px; width: 48px; height: 552px"></div>
+      <div class="ghost" style="left: 780px; top: 628px; width: 48px; height: 20px"></div>
+      <div class="zname" style="left: 190px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname" style="left: 570px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="hand" style="left: 714px; top: 494px; width: 180px; height: 150px">누르는 손<br>(손바닥)</div>
+      <div class="tag green" style="left: 180px; top: 470px; width: 380px; height: 58px">페이더를 대신 잡는 손</div>
+      <div class="sub"><span>페이더를 대신 잡아 주는</span><span><mark>손</mark>이에요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>C 컴프레서 안</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>재생 선이 끝에 닿아 사라지고 손은 마지막 막대 위에 멈춘다. 후렴 여섯이 모두 눌려 꼭대기가 고르다. 딱지 「페이더를 대신 잡는 손」(초록)</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 첫 카드(페이더를 대신 잡아 주는 손이다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 9</b><span>s3 · 0.0~2.7초 (전체 19.4초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">컴프레서 안: 노래 크기</div>
+      <div class="axis" style="left: 90px; top: 1200px; width: 766px; height: 0px"></div>
+      <div class="bar" style="left: 120px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 186px; top: 862px; width: 48px; height: 338px"></div>
+      <div class="bar" style="left: 252px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 318px; top: 862px; width: 48px; height: 338px"></div>
+      <div class="bar" style="left: 384px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 450px; top: 628px; width: 48px; height: 572px"></div>
+      <div class="bar" style="left: 516px; top: 576px; width: 48px; height: 624px"></div>
+      <div class="bar" style="left: 582px; top: 602px; width: 48px; height: 598px"></div>
+      <div class="bar" style="left: 648px; top: 550px; width: 48px; height: 650px"></div>
+      <div class="bar" style="left: 714px; top: 602px; width: 48px; height: 598px"></div>
+      <div class="bar" style="left: 780px; top: 628px; width: 48px; height: 572px"></div>
+      <div class="zname" style="left: 190px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname" style="left: 570px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="thr" style="left: 90px; top: 654px; width: 766px; height: 0px"></div>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><path d="M130 654 V544 H200 V654" fill="#f4f5f7" stroke="#15171a" stroke-width="6" stroke-linejoin="round"/><rect x="120" y="650" width="90" height="12" rx="3" fill="#15171a"/></svg>
+      <div class="tag red" style="left: 220px; top: 534px; width: 314px; height: 58px">스레숄드 = 문턱</div>
+      <div class="hand" style="left: 570px; top: 390px; width: 180px; height: 150px">누르는 손<br>(손바닥)</div>
+      <div class="sub"><span><mark>스레숄드</mark>는</span><span><mark>문턱</mark>이라는 뜻이에요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>C 컴프레서 안</dd>
+      <dt>나레이션</dt><dd>스레숄드는 문턱이라는 뜻이에요. 이 문턱을 넘는 소리부터 누르고, 그 아래 소리는 그대로 둬요.</dd>
+      <dt>움직임</dt><dd>눌렸던 막대가 처음 높이로 돌아오고 손은 막대 위로 들려 기다린다(0.3초). 21 dB 높이에 빨간 점선이 왼쪽 → 오른쪽으로 그어진다(0.6초, 컷 8에서 눌린 막대 꼭대기가 고르던 높이 바로 아래). 점선 왼쪽 끝에 문 그림(문틀과 문턱)이 서는데, 문턱이 점선과 같은 높이다. 딱지 「스레숄드 = 문턱」(빨강)</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「선이 꺾이는 곳부터 누른다」(스레숄드를 넘는 소리부터 누른다). 「문턱」은 영어 낱말 뜻(레슨 밖, 확인 필요)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 10</b><span>s3 · 2.7~5.2초 (전체 22.1초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">컴프레서 안: 노래 크기</div>
+      <div class="axis" style="left: 90px; top: 1200px; width: 766px; height: 0px"></div>
+      <div class="bar" style="left: 120px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 186px; top: 862px; width: 48px; height: 338px"></div>
+      <div class="bar" style="left: 252px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 318px; top: 862px; width: 48px; height: 338px"></div>
+      <div class="bar" style="left: 384px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 450px; top: 654px; width: 48px; height: 546px"></div>
+      <div class="bar y" style="left: 450px; top: 628px; width: 48px; height: 26px"></div>
+      <div class="bar" style="left: 516px; top: 654px; width: 48px; height: 546px"></div>
+      <div class="bar y" style="left: 516px; top: 576px; width: 48px; height: 78px"></div>
+      <div class="bar" style="left: 582px; top: 654px; width: 48px; height: 546px"></div>
+      <div class="bar y" style="left: 582px; top: 602px; width: 48px; height: 52px"></div>
+      <div class="bar" style="left: 648px; top: 654px; width: 48px; height: 546px"></div>
+      <div class="bar y" style="left: 648px; top: 550px; width: 48px; height: 104px"></div>
+      <div class="bar" style="left: 714px; top: 654px; width: 48px; height: 546px"></div>
+      <div class="bar y" style="left: 714px; top: 602px; width: 48px; height: 52px"></div>
+      <div class="bar" style="left: 780px; top: 654px; width: 48px; height: 546px"></div>
+      <div class="bar y" style="left: 780px; top: 628px; width: 48px; height: 26px"></div>
+      <div class="zname" style="left: 190px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname" style="left: 570px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="thr" style="left: 90px; top: 654px; width: 766px; height: 0px"></div>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><path d="M130 654 V544 H200 V654" fill="#f4f5f7" stroke="#15171a" stroke-width="6" stroke-linejoin="round"/><rect x="120" y="650" width="90" height="12" rx="3" fill="#15171a"/></svg>
+      <div class="tag red" style="left: 220px; top: 534px; width: 314px; height: 58px">스레숄드 = 문턱</div>
+      <div class="hand" style="left: 570px; top: 390px; width: 180px; height: 150px">누르는 손<br>(손바닥)</div>
+      <div class="tag yel" style="left: 606px; top: 542px; width: 194px; height: 58px">넘은 만큼</div>
+      <div class="sub"><span>이 문턱을 <mark>넘는 소리</mark>부터</span><span>눌러요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>C 컴프레서 안</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>후렴 막대 여섯의 <b>점선 위로 넘은 부분만</b> 노랗게 칠해진다(왼쪽부터 0.15초 간격). 딱지 「넘은 만큼」(노랑). 손은 멈춰 있다</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「선이 꺾이는 곳부터 누른다」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 11</b><span>s3 · 5.2~7.8초 (전체 24.6초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">컴프레서 안: 노래 크기</div>
+      <div class="axis" style="left: 90px; top: 1200px; width: 766px; height: 0px"></div>
+      <div class="bar" style="left: 120px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 186px; top: 862px; width: 48px; height: 338px"></div>
+      <div class="bar" style="left: 252px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 318px; top: 862px; width: 48px; height: 338px"></div>
+      <div class="bar" style="left: 384px; top: 888px; width: 48px; height: 312px"></div>
+      <div class="bar" style="left: 450px; top: 648px; width: 48px; height: 552px"></div>
+      <div class="ghost" style="left: 450px; top: 628px; width: 48px; height: 20px"></div>
+      <div class="bar" style="left: 516px; top: 634px; width: 48px; height: 566px"></div>
+      <div class="ghost" style="left: 516px; top: 576px; width: 48px; height: 58px"></div>
+      <div class="bar" style="left: 582px; top: 641px; width: 48px; height: 559px"></div>
+      <div class="ghost" style="left: 582px; top: 602px; width: 48px; height: 39px"></div>
+      <div class="bar" style="left: 648px; top: 628px; width: 48px; height: 572px"></div>
+      <div class="ghost" style="left: 648px; top: 550px; width: 48px; height: 78px"></div>
+      <div class="bar" style="left: 714px; top: 641px; width: 48px; height: 559px"></div>
+      <div class="ghost" style="left: 714px; top: 602px; width: 48px; height: 39px"></div>
+      <div class="bar" style="left: 780px; top: 648px; width: 48px; height: 552px"></div>
+      <div class="ghost" style="left: 780px; top: 628px; width: 48px; height: 20px"></div>
+      <div class="zname" style="left: 190px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname" style="left: 570px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="thr" style="left: 90px; top: 654px; width: 766px; height: 0px"></div>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><path d="M130 654 V544 H200 V654" fill="#f4f5f7" stroke="#15171a" stroke-width="6" stroke-linejoin="round"/><rect x="120" y="650" width="90" height="12" rx="3" fill="#15171a"/></svg>
+      <div class="tag red" style="left: 220px; top: 534px; width: 314px; height: 58px">스레숄드 = 문턱</div>
+      <div class="hand" style="left: 570px; top: 474px; width: 180px; height: 150px">누르는 손<br>(손바닥)</div>
+      <div class="tag green" style="left: 130px; top: 760px; width: 320px; height: 58px">그 아래는 그대로</div>
+      <div class="sub"><span>문턱 아래 소리는</span><span><mark>그대로</mark> 둬요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>C 컴프레서 안</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>손이 내려와 노란 부분만 누른다(0.5초, 막대마다 문턱 위 넘친 만큼의 1/4만 남는다. 4:1은 다음 장면에서 풀이한다). 첫 절 다섯 위에 딱지 「그 아래는 그대로」(초록). 첫 절 막대는 움직이지 않는다</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「선이 꺾이는 곳부터 누른다」(그 아래 소리는 손대지 않는다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 12</b><span>s4 · 0.0~2.9초 (전체 27.2초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 500px; height: 40px">가장 큰 소리 하나를 크게</div>
+      <div class="bar" style="left: 380px; top: 960px; width: 240px; height: 310px; border-radius: 0"></div>
+      <div class="thr" style="left: 60px; top: 960px; width: 900px; height: 0px"></div>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><path d="M110 960 V810 H206 V960" fill="#f4f5f7" stroke="#15171a" stroke-width="6" stroke-linejoin="round"/><rect x="100" y="956" width="116" height="12" rx="3" fill="#15171a"/></svg>
+      <div class="blk" style="left: 380px; top: 870px; width: 240px; height: 90px">1 dB</div>
+      <div class="blk" style="left: 380px; top: 780px; width: 240px; height: 90px">2 dB</div>
+      <div class="blk" style="left: 380px; top: 690px; width: 240px; height: 90px">3 dB</div>
+      <div class="blk" style="left: 380px; top: 600px; width: 240px; height: 90px">4 dB</div>
+      <div class="tag yel" style="left: 650px; top: 700px; width: 254px; height: 58px">넘친 4 dB</div>
+      <div class="ratio" style="left: 650px; top: 470px; width: 290px; height: 140px">4 : 1</div>
+      <div class="tag green" style="left: 60px; top: 1180px; width: 400px; height: 58px">레이시오 = 누르는 세기</div>
+      <div class="sub"><span><mark>레이시오</mark>는</span><span>얼마나 세게 누를지 정하는 <mark>비율</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>D 레이시오 확대</dd>
+      <dt>나레이션</dt><dd>레이시오는 얼마나 세게 누를지 정하는 비율이에요. 사 대 일이면 사 데시벨 넘친 소리가 일 데시벨만 넘쳐요.</dd>
+      <dt>움직임</dt><dd><b>넘어가기(0.0~0.6, 창)</b>: s3 끝의 눌림이 풀린 뒤(막대가 원래 높이), 가장 큰 막대(후렴 넷째, 25 dB)의 꼭대기 둘레가 노란 점선 테두리로 둘리고 그 자리가 판 크기로 커진다. 문턱 점선과 문 그림이 같이 커진다. 문턱 위로 넘친 부분이 1 dB 칸 넷(노랑, 「1 dB」~「4 dB」)으로 쌓인다(0.15초 간격). 1.4 먹색 판 「4 : 1」이 톡. 딱지 「레이시오 = 누르는 세기」</dd>
+      <dt>소리</dt><dd>효과음 휙(0.0, 창)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「얼마나 세게 누를까」(레이시오: 넘친 만큼을 얼마나 줄일지)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 13</b><span>s4 · 2.9~5.6초 (전체 30.1초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 500px; height: 40px">가장 큰 소리 하나를 크게</div>
+      <div class="bar" style="left: 380px; top: 960px; width: 240px; height: 310px; border-radius: 0"></div>
+      <div class="thr" style="left: 60px; top: 960px; width: 900px; height: 0px"></div>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><path d="M110 960 V810 H206 V960" fill="#f4f5f7" stroke="#15171a" stroke-width="6" stroke-linejoin="round"/><rect x="100" y="956" width="116" height="12" rx="3" fill="#15171a"/></svg>
+      <div class="blk" style="left: 380px; top: 870px; width: 240px; height: 90px">1 dB</div>
+      <div class="blk" style="left: 380px; top: 780px; width: 240px; height: 90px">2 dB</div>
+      <div class="blk" style="left: 380px; top: 690px; width: 240px; height: 90px">3 dB</div>
+      <div class="blk" style="left: 380px; top: 600px; width: 240px; height: 90px">4 dB</div>
+      <div class="tag yel" style="left: 650px; top: 700px; width: 254px; height: 58px">넘친 4 dB</div>
+      <div class="ratio" style="left: 650px; top: 470px; width: 290px; height: 140px">4 : 1</div>
+      <div class="sub"><span><mark>4:1</mark>이면</span><span>4 dB 넘친 소리가</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>D 레이시오 확대</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>「문턱을 넘친 4 dB」 딱지(노랑)가 칸 넷 옆에 붙는다. 노란 테두리가 칸 넷을 한 번에 둘렀다가 걷힌다. 손은 아직 없다(나레이션 「사 데시벨 넘친 소리가」와 맞춘다)</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「얼마나 세게 누를까」(4:1이면 4 dB 넘친 소리가 1 dB만 넘친다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 14</b><span>s4 · 5.6~8.5초 (전체 32.8초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 500px; height: 40px">가장 큰 소리 하나를 크게</div>
+      <div class="bar" style="left: 380px; top: 960px; width: 240px; height: 310px; border-radius: 0"></div>
+      <div class="thr" style="left: 60px; top: 960px; width: 900px; height: 0px"></div>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><path d="M110 960 V810 H206 V960" fill="#f4f5f7" stroke="#15171a" stroke-width="6" stroke-linejoin="round"/><rect x="100" y="956" width="116" height="12" rx="3" fill="#15171a"/></svg>
+      <div class="blk" style="left: 380px; top: 870px; width: 240px; height: 90px">1 dB</div>
+      <div class="blk gh" style="left: 380px; top: 780px; width: 240px; height: 90px"></div>
+      <div class="blk gh" style="left: 380px; top: 690px; width: 240px; height: 90px"></div>
+      <div class="blk gh" style="left: 380px; top: 600px; width: 240px; height: 90px"></div>
+      <div class="hand" style="left: 410px; top: 720px; width: 180px; height: 150px">누르는 손</div>
+      <div class="tag green" style="left: 640px; top: 820px; width: 300px; height: 58px">1 dB만 넘쳐요</div>
+      <div class="ratio" style="left: 650px; top: 470px; width: 290px; height: 140px">4 : 1</div>
+      <div class="sub"><span><mark>1 dB</mark>만</span><span>넘치게 눌러요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>D 레이시오 확대</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd><b>원인과 결과 둘</b>: 손이 위에서 내려와 칸 넷을 누른다(0.6초). 위 세 칸이 납작하게 접혀 회색 점선 칸으로 남고, 맨 아래 한 칸만 노랗게 남는다. 딱지 「1 dB만 넘쳐요」(초록). 8.0~8.5 창이 줄어 그림 C로 돌아가고, 후렴 여섯이 모두 4:1로 눌린 모습이 된다(다음 컷의 첫 모습)</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「얼마나 세게 누를까」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 15</b><span>s5 · 0.0~2.2초 (전체 35.7초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">컴프레서 안: 노래 크기</div>
+      <div class="axis" style="left: 90px; top: 1200px; width: 646px; height: 0px"></div>
+      <div class="bar" style="left: 110px; top: 888px; width: 40px; height: 312px"></div>
+      <div class="bar" style="left: 166px; top: 862px; width: 40px; height: 338px"></div>
+      <div class="bar" style="left: 222px; top: 888px; width: 40px; height: 312px"></div>
+      <div class="bar" style="left: 278px; top: 862px; width: 40px; height: 338px"></div>
+      <div class="bar" style="left: 334px; top: 888px; width: 40px; height: 312px"></div>
+      <div class="bar" style="left: 390px; top: 628px; width: 40px; height: 572px"></div>
+      <div class="bar" style="left: 446px; top: 576px; width: 40px; height: 624px"></div>
+      <div class="bar" style="left: 502px; top: 602px; width: 40px; height: 598px"></div>
+      <div class="bar" style="left: 558px; top: 550px; width: 40px; height: 650px"></div>
+      <div class="bar" style="left: 614px; top: 602px; width: 40px; height: 598px"></div>
+      <div class="bar" style="left: 670px; top: 628px; width: 40px; height: 572px"></div>
+      <div class="zname" style="left: 180px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname" style="left: 510px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="thr" style="left: 90px; top: 654px; width: 646px; height: 0px"></div>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><path d="M130 654 V544 H200 V654" fill="#f4f5f7" stroke="#15171a" stroke-width="6" stroke-linejoin="round"/><rect x="120" y="650" width="90" height="12" rx="3" fill="#15171a"/></svg>
+      <div class="lbl" style="left: 844px; top: 408px; width: 120px; height: 50px; font-size: 40px">GR</div>
+      <div class="meter" style="left: 850px; top: 470px; width: 56px; height: 540px"></div>
+      <div class="tick" style="left: 780px; top: 452px; width: 56px; height: 36px">0</div>
+      <div class="tick" style="left: 780px; top: 668px; width: 56px; height: 36px">4</div>
+      <div class="tick" style="left: 780px; top: 884px; width: 56px; height: 36px">8</div>
+      <div class="tag" style="left: 100px; top: 470px; width: 520px; height: 58px">GR = Gain Reduction · 줄인 양</div>
+      <div class="sub"><span><mark>GR</mark>, 게인 리덕션 미터는</span><span>지금 누르는 양을 보여 줘요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>C 컴프레서 안</dd>
+      <dt>나레이션</dt><dd>지알, 게인 리덕션 미터는 컴프레서가 지금 몇 데시벨을 누르고 있는지 보여 줘요.</dd>
+      <dt>움직임</dt><dd>막대 열하나가 왼쪽으로 좁혀 모이고(0.4초, 간격 66 → 56px) 비는 오른쪽에서 <b>GR 미터</b>가 솟는다(위가 0, 아래로 갈수록 많이 누름, 눈금 0 · 4 · 8). 막대는 다시 원래 높이(아직 안 누른 모습). 용어 딱지 「GR = Gain Reduction · 줄인 양」</dd>
+      <dt>소리</dt><dd>나레이션(효과음 없음)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「지금 얼마나 누르나: GR」(GR: 컴프레서가 지금 줄이고 있는 양)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 16</b><span>s5 · 2.2~4.4초 (전체 37.9초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">컴프레서 안: 노래 크기</div>
+      <div class="axis" style="left: 90px; top: 1200px; width: 646px; height: 0px"></div>
+      <div class="bar" style="left: 110px; top: 888px; width: 40px; height: 312px"></div>
+      <div class="bar" style="left: 166px; top: 862px; width: 40px; height: 338px"></div>
+      <div class="bar" style="left: 222px; top: 888px; width: 40px; height: 312px"></div>
+      <div class="bar" style="left: 278px; top: 862px; width: 40px; height: 338px"></div>
+      <div class="bar" style="left: 334px; top: 888px; width: 40px; height: 312px"></div>
+      <div class="bar" style="left: 390px; top: 628px; width: 40px; height: 572px"></div>
+      <div class="bar" style="left: 446px; top: 576px; width: 40px; height: 624px"></div>
+      <div class="bar" style="left: 502px; top: 602px; width: 40px; height: 598px"></div>
+      <div class="bar" style="left: 558px; top: 550px; width: 40px; height: 650px"></div>
+      <div class="bar" style="left: 614px; top: 602px; width: 40px; height: 598px"></div>
+      <div class="bar" style="left: 670px; top: 628px; width: 40px; height: 572px"></div>
+      <div class="zname" style="left: 180px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname" style="left: 510px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="thr" style="left: 90px; top: 654px; width: 646px; height: 0px"></div>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><path d="M130 654 V544 H200 V654" fill="#f4f5f7" stroke="#15171a" stroke-width="6" stroke-linejoin="round"/><rect x="120" y="650" width="90" height="12" rx="3" fill="#15171a"/></svg>
+      <div class="play" style="left: 295px; top: 470px; width: 6px; height: 730px"></div>
+      <div class="lbl" style="left: 844px; top: 408px; width: 120px; height: 50px; font-size: 40px">GR</div>
+      <div class="meter" style="left: 850px; top: 470px; width: 56px; height: 540px"></div>
+      <div class="tick" style="left: 780px; top: 452px; width: 56px; height: 36px">0</div>
+      <div class="tick" style="left: 780px; top: 668px; width: 56px; height: 36px">4</div>
+      <div class="tick" style="left: 780px; top: 884px; width: 56px; height: 36px">8</div>
+      <div class="tag green" style="left: 300px; top: 760px; width: 240px; height: 58px">0: 안 눌러요</div>
+      <div class="sub"><span>지금 <mark>몇 dB</mark>를</span><span>누르고 있는지</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>C 컴프레서 안</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd><b>움직이는 것 둘</b>: 재생 선이 첫 절을 지난다. 첫 절은 문턱 아래라 GR 미터가 0에 머문다. 딱지 「0: 안 눌러요」(초록)</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「지금 얼마나 누르나: GR」, <code>src/content/lessons/advanced/01-compressor.mdx</code> 「이제 모두 함께」(노래가 커질 때마다 GR이 움직인다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 17</b><span>s5 · 4.4~6.56초 (전체 40.1초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">컴프레서 안: 노래 크기</div>
+      <div class="axis" style="left: 90px; top: 1200px; width: 646px; height: 0px"></div>
+      <div class="bar" style="left: 110px; top: 888px; width: 40px; height: 312px"></div>
+      <div class="bar" style="left: 166px; top: 862px; width: 40px; height: 338px"></div>
+      <div class="bar" style="left: 222px; top: 888px; width: 40px; height: 312px"></div>
+      <div class="bar" style="left: 278px; top: 862px; width: 40px; height: 338px"></div>
+      <div class="bar" style="left: 334px; top: 888px; width: 40px; height: 312px"></div>
+      <div class="bar" style="left: 390px; top: 648px; width: 40px; height: 552px"></div>
+      <div class="ghost" style="left: 390px; top: 628px; width: 40px; height: 20px"></div>
+      <div class="bar" style="left: 446px; top: 634px; width: 40px; height: 566px"></div>
+      <div class="ghost" style="left: 446px; top: 576px; width: 40px; height: 58px"></div>
+      <div class="bar" style="left: 502px; top: 641px; width: 40px; height: 559px"></div>
+      <div class="ghost" style="left: 502px; top: 602px; width: 40px; height: 39px"></div>
+      <div class="bar" style="left: 558px; top: 628px; width: 40px; height: 572px"></div>
+      <div class="ghost" style="left: 558px; top: 550px; width: 40px; height: 78px"></div>
+      <div class="bar" style="left: 614px; top: 602px; width: 40px; height: 598px"></div>
+      <div class="bar" style="left: 670px; top: 628px; width: 40px; height: 572px"></div>
+      <div class="zname" style="left: 180px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname" style="left: 510px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="thr" style="left: 90px; top: 654px; width: 646px; height: 0px"></div>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><path d="M130 654 V544 H200 V654" fill="#f4f5f7" stroke="#15171a" stroke-width="6" stroke-linejoin="round"/><rect x="120" y="650" width="90" height="12" rx="3" fill="#15171a"/></svg>
+      <div class="play" style="left: 575px; top: 470px; width: 6px; height: 730px"></div>
+      <div class="lbl" style="left: 844px; top: 408px; width: 120px; height: 50px; font-size: 40px">GR</div>
+      <div class="meter" style="left: 850px; top: 470px; width: 56px; height: 540px"></div>
+      <div class="tick" style="left: 780px; top: 452px; width: 56px; height: 36px">0</div>
+      <div class="tick" style="left: 780px; top: 668px; width: 56px; height: 36px">4</div>
+      <div class="tick" style="left: 780px; top: 884px; width: 56px; height: 36px">8</div>
+      <div class="grbar" style="left: 856px; top: 473px; width: 44px; height: 162px"></div>
+      <div class="tag yel" style="left: 600px; top: 470px; width: 254px; height: 58px">눌린 3 dB</div>
+      <div class="sub"><span>눌린 만큼이</span><span><mark>GR</mark> 눈금이 돼요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>C 컴프레서 안</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>재생 선이 후렴으로 들어가면 막대마다 문턱 위가 눌리고, <b>눌려 빠진 노란 조각이 GR 미터로 날아가 그만큼 미터가 아래로 내려온다</b>(0.75 → 2.25 → 1.5 → 3 dB, 막대마다 0.4초). 가장 큰 막대에서 3 dB(딱지 「눌린 3 dB」). 재생 선은 가장 큰 막대에서 멈추고, 미터도 3에 멈춘다</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「지금 얼마나 누르나: GR」. 3 dB는 4:1 계산(4 dB 넘침 − 1 dB 남음)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 18</b><span>s6 · 0.0~2.4초 (전체 42.3초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="obj dim" style="left: 70px; top: 560px; width: 150px; height: 690px; font-size: 30px; align-items: flex-start; padding-top: 30px">마이크<br>스탠드</div>
+      <div class="note dim" style="left: 90px; top: 430px; width: 110px; height: 110px; border: none; color: #15171a; font-size: 70px; font-weight: 800">♪</div>
+      <div class="zone dim" style="left: 240px; top: 410px; width: 560px; height: 860px"></div>
+      <div class="zname dim" style="left: 262px; top: 422px; width: 300px; height: 40px">노래 크기</div>
+      <div class="band dim" style="left: 244px; top: 660px; width: 552px; height: 216px"></div>
+      <div class="bname dim" style="left: 262px; top: 620px; width: 190px; height: 36px">알맞은 크기</div>
+      <div class="bar k dim" style="left: 262px; top: 984px; width: 36px; height: 216px"></div>
+      <div class="bar k dim" style="left: 310px; top: 960px; width: 36px; height: 240px"></div>
+      <div class="bar k dim" style="left: 358px; top: 984px; width: 36px; height: 216px"></div>
+      <div class="bar k dim" style="left: 406px; top: 960px; width: 36px; height: 240px"></div>
+      <div class="bar k dim" style="left: 454px; top: 984px; width: 36px; height: 216px"></div>
+      <div class="bar g dim" style="left: 502px; top: 744px; width: 36px; height: 456px"></div>
+      <div class="bar g dim" style="left: 550px; top: 696px; width: 36px; height: 504px"></div>
+      <div class="bar g dim" style="left: 598px; top: 720px; width: 36px; height: 480px"></div>
+      <div class="bar g dim" style="left: 646px; top: 672px; width: 36px; height: 528px"></div>
+      <div class="axis dim" style="left: 250px; top: 1200px; width: 540px; height: 0px"></div>
+      <div class="zname dim" style="left: 300px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname dim" style="left: 590px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="part ink" style="left: 700px; top: 410px; width: 250px; height: 860px; padding: 0"></div>
+      <div class="lbl w" style="left: 724px; top: 424px; width: 200px; height: 40px; font-size: 30px">보컬 채널</div>
+      <div class="part hl" style="left: 724px; top: 480px; width: 202px; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 40px">게인</div>
+      <div class="part" style="left: 724px; top: 610px; width: 202px; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 40px">EQ</div>
+      <div class="part" style="left: 724px; top: 740px; width: 202px; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 40px">컴프</div>
+      <div class="tag green" style="left: 600px; top: 500px; width: 120px; height: 58px; font-size: 26px">✓ 먼저</div>
+      <div class="lbl w" style="left: 736px; top: 876px; width: 180px; height: 40px; font-size: 28px">페이더</div>
+      <div class="groove" style="left: 818px; top: 930px; width: 14px; height: 320px"></div>
+      <div class="cap" style="left: 792px; top: 1144px; width: 66px; height: 36px"></div>
+      <div class="sub"><span>주일에는 <mark>게인</mark>을</span><span>먼저 맞추고</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>B 채널 한 줄</dd>
+      <dt>나레이션</dt><dd>주일에는 게인을 먼저 맞추고, 보컬 채널의 컴프를 켜서 레이시오를 이 대 일에서 사 대 일 사이에 두세요.</dd>
+      <dt>움직임</dt><dd><b>넘어가기(0.0~0.6)</b>: 창이 줄어 채널 한 줄(B)로 돌아온다(컷 6의 거꾸로). 1.0 「게인」 칸에 노란 테두리와 딱지 「✓ 먼저」(04편에서 다룬 순서. 게인 칸 안은 그리지 않는다). 1.8 노란 점선 테두리가 컴프 칸으로 옮겨 간다</dd>
+      <dt>소리</dt><dd>나레이션(효과음 없음)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「현장에서는」(컴프레서보다 게인을 먼저 맞춘다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 19</b><span>s6 · 2.4~5.0초 (전체 44.7초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">노래 크기</div>
+      <div class="axis" style="left: 90px; top: 880px; width: 610px; height: 0px"></div>
+      <div class="bar" style="left: 110px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 164px; top: 685px; width: 38px; height: 195px"></div>
+      <div class="bar" style="left: 218px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 272px; top: 685px; width: 38px; height: 195px"></div>
+      <div class="bar" style="left: 326px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 380px; top: 550px; width: 38px; height: 330px"></div>
+      <div class="bar" style="left: 434px; top: 520px; width: 38px; height: 360px"></div>
+      <div class="bar" style="left: 488px; top: 535px; width: 38px; height: 345px"></div>
+      <div class="bar" style="left: 542px; top: 505px; width: 38px; height: 375px"></div>
+      <div class="bar" style="left: 596px; top: 535px; width: 38px; height: 345px"></div>
+      <div class="bar" style="left: 650px; top: 550px; width: 38px; height: 330px"></div>
+      <div class="thr" style="left: 90px; top: 460px; width: 610px; height: 0px"></div>
+      <div class="lbl" style="left: 854px; top: 408px; width: 120px; height: 50px; font-size: 40px">GR</div>
+      <div class="meter" style="left: 860px; top: 470px; width: 56px; height: 410px"></div>
+      <div class="zoneg" style="left: 863px; top: 634px; width: 50px; height: 41px"></div>
+      <div class="zoner" style="left: 863px; top: 798px; width: 50px; height: 79px"></div>
+      <div class="tick" style="left: 790px; top: 452px; width: 56px; height: 36px">0</div>
+      <div class="tick" style="left: 790px; top: 616px; width: 56px; height: 36px">4</div>
+      <div class="tick" style="left: 790px; top: 780px; width: 56px; height: 36px">8</div>
+      <div class="part ink" style="left: 54px; top: 910px; width: 920px; height: 360px; padding: 0"></div>
+      <div class="lbl w" style="left: 80px; top: 928px; width: 140px; height: 50px">컴프</div>
+      <div class="sw on" style="left: 220px; top: 926px; width: 108px; height: 54px"></div>
+      <div class="swk" style="left: 282px; top: 931px; width: 44px; height: 44px"></div>
+      <div class="lbl w" style="left: 346px; top: 934px; width: 140px; height: 50px; font-size: 30px">켜짐</div>
+      <div class="lbl w" style="left: 140px; top: 1000px; width: 190px; height: 70px; font-size: 32px">레이시오<small>Ratio</small></div>
+      <div class="groove" style="left: 360px; top: 1026px; width: 420px; height: 14px"></div>
+      <div class="zoneg" style="left: 507px; top: 1022px; width: 127px; height: 22px"></div>
+      <div class="cap y" style="left: 358px; top: 1008px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1006px; width: 140px; height: 54px">1:1</div>
+      <div class="num" style="left: 70px; top: 1006px; width: 58px; height: 58px">1</div>
+      <div class="lbl w" style="left: 140px; top: 1086px; width: 190px; height: 70px; font-size: 32px">스레숄드<small>Threshold</small></div>
+      <div class="groove" style="left: 360px; top: 1112px; width: 420px; height: 14px"></div>
+      <div class="cap" style="left: 738px; top: 1094px; width: 44px; height: 50px"></div>
+      <div class="lbl w" style="left: 140px; top: 1172px; width: 190px; height: 70px; font-size: 32px">메이크업<small>Makeup</small></div>
+      <div class="groove" style="left: 360px; top: 1198px; width: 420px; height: 14px"></div>
+      <div class="cap" style="left: 338px; top: 1180px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1178px; width: 140px; height: 54px">0</div>
+      <div class="sub"><span>보컬 채널의 <mark>컴프</mark>를</span><span>켜고</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>E 컴프 조작부</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd><b>넘어가기(0.0~0.6, 창)</b>: 컴프 칸이 판 크기로 커져 그림 E가 된다: 위는 노래 크기 막대(C와 같은 막대를 작게)와 오른쪽 GR 미터(4~5 칸 초록, 8~10 칸 빨강이 이제 보인다), 아래는 먹색 조작부(컴프 스위치, 레이시오 · 스레숄드 · 메이크업 가로 슬라이더). 문턱 점선은 맨 위(28 dB, 넘는 소리 없음). 1.2 스위치가 켜짐으로 미끄러지고 초록이 된다. 번호 1이 레이시오 줄 왼쪽에 톡</dd>
+      <dt>소리</dt><dd>효과음 딸깍(3.6, 켜기. 창 넘어가기에는 효과음을 넣지 않는다)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「보고 듣기」(처리 켜짐 스위치), 「현장에서는」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 20</b><span>s6 · 5.0~8.14초 (전체 47.3초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">노래 크기</div>
+      <div class="axis" style="left: 90px; top: 880px; width: 610px; height: 0px"></div>
+      <div class="bar" style="left: 110px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 164px; top: 685px; width: 38px; height: 195px"></div>
+      <div class="bar" style="left: 218px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 272px; top: 685px; width: 38px; height: 195px"></div>
+      <div class="bar" style="left: 326px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 380px; top: 550px; width: 38px; height: 330px"></div>
+      <div class="bar" style="left: 434px; top: 520px; width: 38px; height: 360px"></div>
+      <div class="bar" style="left: 488px; top: 535px; width: 38px; height: 345px"></div>
+      <div class="bar" style="left: 542px; top: 505px; width: 38px; height: 375px"></div>
+      <div class="bar" style="left: 596px; top: 535px; width: 38px; height: 345px"></div>
+      <div class="bar" style="left: 650px; top: 550px; width: 38px; height: 330px"></div>
+      <div class="thr" style="left: 90px; top: 460px; width: 610px; height: 0px"></div>
+      <div class="lbl" style="left: 854px; top: 408px; width: 120px; height: 50px; font-size: 40px">GR</div>
+      <div class="meter" style="left: 860px; top: 470px; width: 56px; height: 410px"></div>
+      <div class="zoneg" style="left: 863px; top: 634px; width: 50px; height: 41px"></div>
+      <div class="zoner" style="left: 863px; top: 798px; width: 50px; height: 79px"></div>
+      <div class="tick" style="left: 790px; top: 452px; width: 56px; height: 36px">0</div>
+      <div class="tick" style="left: 790px; top: 616px; width: 56px; height: 36px">4</div>
+      <div class="tick" style="left: 790px; top: 780px; width: 56px; height: 36px">8</div>
+      <div class="part ink" style="left: 54px; top: 910px; width: 920px; height: 360px; padding: 0"></div>
+      <div class="lbl w" style="left: 80px; top: 928px; width: 140px; height: 50px">컴프</div>
+      <div class="sw on" style="left: 220px; top: 926px; width: 108px; height: 54px"></div>
+      <div class="swk" style="left: 282px; top: 931px; width: 44px; height: 44px"></div>
+      <div class="lbl w" style="left: 346px; top: 934px; width: 140px; height: 50px; font-size: 30px">켜짐</div>
+      <div class="lbl w" style="left: 140px; top: 1000px; width: 190px; height: 70px; font-size: 32px">레이시오<small>Ratio</small></div>
+      <div class="groove" style="left: 360px; top: 1026px; width: 420px; height: 14px"></div>
+      <div class="zoneg" style="left: 507px; top: 1022px; width: 127px; height: 22px"></div>
+      <div class="cap y" style="left: 611px; top: 1008px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1006px; width: 140px; height: 54px">4:1</div>
+      <div class="num" style="left: 70px; top: 1006px; width: 58px; height: 58px">1</div>
+      <div class="lbl w" style="left: 140px; top: 1086px; width: 190px; height: 70px; font-size: 32px">스레숄드<small>Threshold</small></div>
+      <div class="groove" style="left: 360px; top: 1112px; width: 420px; height: 14px"></div>
+      <div class="cap" style="left: 738px; top: 1094px; width: 44px; height: 50px"></div>
+      <div class="lbl w" style="left: 140px; top: 1172px; width: 190px; height: 70px; font-size: 32px">메이크업<small>Makeup</small></div>
+      <div class="groove" style="left: 360px; top: 1198px; width: 420px; height: 14px"></div>
+      <div class="cap" style="left: 338px; top: 1180px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1178px; width: 140px; height: 54px">0</div>
+      <div class="finger" style="left: 588px; top: 1030px; width: 90px; height: 60px">손</div>
+      <div class="tag" style="left: 300px; top: 470px; width: 280px; height: 58px">아직 안 눌러요</div>
+      <div class="sub"><span><mark>레이시오</mark>는</span><span><mark>2:1~4:1</mark> 사이에 두세요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>E 컴프 조작부</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd><b>움직이는 것 하나</b>: 손이 레이시오 손잡이를 1:1에서 오른쪽으로 민다(0.8초). 홈 위의 초록 칸 「2:1~4:1」 안, 4:1에서 멈추고 숫자 칸이 「4:1」. 문턱이 맨 위라 막대는 그대로이고 GR은 0. 딱지 「아직 안 눌러요」(2.0)</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「얼마나 세게 누를까」(라이브 보컬은 2:1~4:1에서 시작한다), <code>src/content/lessons/advanced/01-compressor.mdx</code> 「이제 모두 함께」(스레숄드를 0 쪽으로 올리면 GR이 거의 안 움직인다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 21</b><span>s7 · 0.0~2.5초 (전체 50.4초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">노래 크기</div>
+      <div class="axis" style="left: 90px; top: 880px; width: 610px; height: 0px"></div>
+      <div class="bar" style="left: 110px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 164px; top: 685px; width: 38px; height: 195px"></div>
+      <div class="bar" style="left: 218px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 272px; top: 685px; width: 38px; height: 195px"></div>
+      <div class="bar" style="left: 326px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 380px; top: 550px; width: 38px; height: 330px"></div>
+      <div class="bar" style="left: 434px; top: 520px; width: 38px; height: 360px"></div>
+      <div class="bar" style="left: 488px; top: 535px; width: 38px; height: 345px"></div>
+      <div class="bar" style="left: 542px; top: 505px; width: 38px; height: 375px"></div>
+      <div class="bar" style="left: 596px; top: 535px; width: 38px; height: 345px"></div>
+      <div class="bar" style="left: 650px; top: 550px; width: 38px; height: 330px"></div>
+      <div class="thr" style="left: 90px; top: 460px; width: 610px; height: 0px"></div>
+      <div class="play" style="left: 558px; top: 450px; width: 6px; height: 430px"></div>
+      <div class="lbl" style="left: 854px; top: 408px; width: 120px; height: 50px; font-size: 40px">GR</div>
+      <div class="meter" style="left: 860px; top: 470px; width: 56px; height: 410px"></div>
+      <div class="zoneg" style="left: 863px; top: 634px; width: 50px; height: 41px"></div>
+      <div class="zoner" style="left: 863px; top: 798px; width: 50px; height: 79px"></div>
+      <div class="tick" style="left: 790px; top: 452px; width: 56px; height: 36px">0</div>
+      <div class="tick" style="left: 790px; top: 616px; width: 56px; height: 36px">4</div>
+      <div class="tick" style="left: 790px; top: 780px; width: 56px; height: 36px">8</div>
+      <div class="part ink" style="left: 54px; top: 910px; width: 920px; height: 360px; padding: 0"></div>
+      <div class="lbl w" style="left: 80px; top: 928px; width: 140px; height: 50px">컴프</div>
+      <div class="sw on" style="left: 220px; top: 926px; width: 108px; height: 54px"></div>
+      <div class="swk" style="left: 282px; top: 931px; width: 44px; height: 44px"></div>
+      <div class="lbl w" style="left: 346px; top: 934px; width: 140px; height: 50px; font-size: 30px">켜짐</div>
+      <div class="lbl w" style="left: 140px; top: 1000px; width: 190px; height: 70px; font-size: 32px">레이시오<small>Ratio</small></div>
+      <div class="groove" style="left: 360px; top: 1026px; width: 420px; height: 14px"></div>
+      <div class="zoneg" style="left: 507px; top: 1022px; width: 127px; height: 22px"></div>
+      <div class="cap" style="left: 611px; top: 1008px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1006px; width: 140px; height: 54px">4:1</div>
+      <div class="lbl w" style="left: 140px; top: 1086px; width: 190px; height: 70px; font-size: 32px">스레숄드<small>Threshold</small></div>
+      <div class="groove" style="left: 360px; top: 1112px; width: 420px; height: 14px"></div>
+      <div class="cap y" style="left: 738px; top: 1094px; width: 44px; height: 50px"></div>
+      <div class="num" style="left: 70px; top: 1092px; width: 58px; height: 58px">2</div>
+      <div class="lbl w" style="left: 140px; top: 1172px; width: 190px; height: 70px; font-size: 32px">메이크업<small>Makeup</small></div>
+      <div class="groove" style="left: 360px; top: 1198px; width: 420px; height: 14px"></div>
+      <div class="cap" style="left: 338px; top: 1180px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1178px; width: 140px; height: 54px">0</div>
+      <div class="sub"><span>그다음 <mark>후렴</mark>처럼</span><span>큰 소리에서</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>E 컴프 조작부</dd>
+      <dt>나레이션</dt><dd>그다음 후렴처럼 큰 소리에서 지알이 사에서 오 데시벨쯤 움직이게 스레숄드를 내리세요. 팔 데시벨을 넘으면 눌린 티가 나기 쉬워요.</dd>
+      <dt>움직임</dt><dd>번호 1이 회색으로 물러나고 번호 2가 스레숄드 줄 왼쪽에 크게 톡. 노란 재생 선이 후렴으로 들어가 가장 큰 막대 위에 선다(그 소리가 이어지는 동안). GR은 0</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「현장에서는」(큰 소리에서 GR이 몇 dB만 움직이게 스레숄드를 잡는다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 22</b><span>s7 · 2.5~4.9초 (전체 52.9초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">노래 크기</div>
+      <div class="axis" style="left: 90px; top: 880px; width: 610px; height: 0px"></div>
+      <div class="bar" style="left: 110px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 164px; top: 685px; width: 38px; height: 195px"></div>
+      <div class="bar" style="left: 218px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 272px; top: 685px; width: 38px; height: 195px"></div>
+      <div class="bar" style="left: 326px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 380px; top: 561px; width: 38px; height: 319px"></div>
+      <div class="ghost" style="left: 380px; top: 550px; width: 38px; height: 11px"></div>
+      <div class="bar" style="left: 434px; top: 554px; width: 38px; height: 326px"></div>
+      <div class="ghost" style="left: 434px; top: 520px; width: 38px; height: 34px"></div>
+      <div class="bar" style="left: 488px; top: 558px; width: 38px; height: 322px"></div>
+      <div class="ghost" style="left: 488px; top: 535px; width: 38px; height: 22px"></div>
+      <div class="bar" style="left: 542px; top: 550px; width: 38px; height: 330px"></div>
+      <div class="ghost" style="left: 542px; top: 505px; width: 38px; height: 45px"></div>
+      <div class="bar" style="left: 596px; top: 558px; width: 38px; height: 322px"></div>
+      <div class="ghost" style="left: 596px; top: 535px; width: 38px; height: 22px"></div>
+      <div class="bar" style="left: 650px; top: 561px; width: 38px; height: 319px"></div>
+      <div class="ghost" style="left: 650px; top: 550px; width: 38px; height: 11px"></div>
+      <div class="thr" style="left: 90px; top: 565px; width: 610px; height: 0px"></div>
+      <div class="play" style="left: 558px; top: 450px; width: 6px; height: 430px"></div>
+      <div class="lbl" style="left: 854px; top: 408px; width: 120px; height: 50px; font-size: 40px">GR</div>
+      <div class="meter" style="left: 860px; top: 470px; width: 56px; height: 410px"></div>
+      <div class="zoneg" style="left: 863px; top: 634px; width: 50px; height: 41px"></div>
+      <div class="zoner" style="left: 863px; top: 798px; width: 50px; height: 79px"></div>
+      <div class="tick" style="left: 790px; top: 452px; width: 56px; height: 36px">0</div>
+      <div class="tick" style="left: 790px; top: 616px; width: 56px; height: 36px">4</div>
+      <div class="tick" style="left: 790px; top: 780px; width: 56px; height: 36px">8</div>
+      <div class="grbar" style="left: 866px; top: 473px; width: 44px; height: 123px"></div>
+      <div class="part ink" style="left: 54px; top: 910px; width: 920px; height: 360px; padding: 0"></div>
+      <div class="lbl w" style="left: 80px; top: 928px; width: 140px; height: 50px">컴프</div>
+      <div class="sw on" style="left: 220px; top: 926px; width: 108px; height: 54px"></div>
+      <div class="swk" style="left: 282px; top: 931px; width: 44px; height: 44px"></div>
+      <div class="lbl w" style="left: 346px; top: 934px; width: 140px; height: 50px; font-size: 30px">켜짐</div>
+      <div class="lbl w" style="left: 140px; top: 1000px; width: 190px; height: 70px; font-size: 32px">레이시오<small>Ratio</small></div>
+      <div class="groove" style="left: 360px; top: 1026px; width: 420px; height: 14px"></div>
+      <div class="zoneg" style="left: 507px; top: 1022px; width: 127px; height: 22px"></div>
+      <div class="cap" style="left: 611px; top: 1008px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1006px; width: 140px; height: 54px">4:1</div>
+      <div class="lbl w" style="left: 140px; top: 1086px; width: 190px; height: 70px; font-size: 32px">스레숄드<small>Threshold</small></div>
+      <div class="groove" style="left: 360px; top: 1112px; width: 420px; height: 14px"></div>
+      <div class="cap y" style="left: 590px; top: 1094px; width: 44px; height: 50px"></div>
+      <div class="num" style="left: 70px; top: 1092px; width: 58px; height: 58px">2</div>
+      <div class="lbl w" style="left: 140px; top: 1172px; width: 190px; height: 70px; font-size: 32px">메이크업<small>Makeup</small></div>
+      <div class="groove" style="left: 360px; top: 1198px; width: 420px; height: 14px"></div>
+      <div class="cap" style="left: 338px; top: 1180px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1178px; width: 140px; height: 54px">0</div>
+      <div class="finger" style="left: 567px; top: 1116px; width: 90px; height: 60px">손</div>
+      <div class="sub"><span><mark>GR</mark>이 4~5 dB쯤 움직이게</span><span><mark>스레숄드</mark>를 내리세요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>E 컴프 조작부</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd><b>원인과 결과 둘</b>: 손이 스레숄드 손잡이를 왼쪽으로 천천히 민다. 손잡이와 막대 칸의 빨간 문턱 점선이 같은 값으로 움직여 점선이 내려오고, 가장 큰 막대의 문턱 위가 눌리며 GR 미터가 0 → 3으로 내려온다</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「현장에서는」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 23</b><span>s7 · 4.9~6.9초 (전체 55.3초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">노래 크기</div>
+      <div class="axis" style="left: 90px; top: 880px; width: 610px; height: 0px"></div>
+      <div class="bar" style="left: 110px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 164px; top: 685px; width: 38px; height: 195px"></div>
+      <div class="bar" style="left: 218px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 272px; top: 685px; width: 38px; height: 195px"></div>
+      <div class="bar" style="left: 326px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 380px; top: 584px; width: 38px; height: 296px"></div>
+      <div class="ghost" style="left: 380px; top: 550px; width: 38px; height: 34px"></div>
+      <div class="bar" style="left: 434px; top: 576px; width: 38px; height: 304px"></div>
+      <div class="ghost" style="left: 434px; top: 520px; width: 38px; height: 56px"></div>
+      <div class="bar" style="left: 488px; top: 580px; width: 38px; height: 300px"></div>
+      <div class="ghost" style="left: 488px; top: 535px; width: 38px; height: 45px"></div>
+      <div class="bar" style="left: 542px; top: 572px; width: 38px; height: 308px"></div>
+      <div class="ghost" style="left: 542px; top: 505px; width: 38px; height: 68px"></div>
+      <div class="bar" style="left: 596px; top: 580px; width: 38px; height: 300px"></div>
+      <div class="ghost" style="left: 596px; top: 535px; width: 38px; height: 45px"></div>
+      <div class="bar" style="left: 650px; top: 584px; width: 38px; height: 296px"></div>
+      <div class="ghost" style="left: 650px; top: 550px; width: 38px; height: 34px"></div>
+      <div class="thr" style="left: 90px; top: 595px; width: 610px; height: 0px"></div>
+      <div class="play" style="left: 558px; top: 450px; width: 6px; height: 430px"></div>
+      <div class="lbl" style="left: 854px; top: 408px; width: 120px; height: 50px; font-size: 40px">GR</div>
+      <div class="meter" style="left: 860px; top: 470px; width: 56px; height: 410px"></div>
+      <div class="zoneg" style="left: 863px; top: 634px; width: 50px; height: 41px"></div>
+      <div class="zoner" style="left: 863px; top: 798px; width: 50px; height: 79px"></div>
+      <div class="tick" style="left: 790px; top: 452px; width: 56px; height: 36px">0</div>
+      <div class="tick" style="left: 790px; top: 616px; width: 56px; height: 36px">4</div>
+      <div class="tick" style="left: 790px; top: 780px; width: 56px; height: 36px">8</div>
+      <div class="grbar" style="left: 866px; top: 473px; width: 44px; height: 184px"></div>
+      <div class="part ink" style="left: 54px; top: 910px; width: 920px; height: 360px; padding: 0"></div>
+      <div class="lbl w" style="left: 80px; top: 928px; width: 140px; height: 50px">컴프</div>
+      <div class="sw on" style="left: 220px; top: 926px; width: 108px; height: 54px"></div>
+      <div class="swk" style="left: 282px; top: 931px; width: 44px; height: 44px"></div>
+      <div class="lbl w" style="left: 346px; top: 934px; width: 140px; height: 50px; font-size: 30px">켜짐</div>
+      <div class="lbl w" style="left: 140px; top: 1000px; width: 190px; height: 70px; font-size: 32px">레이시오<small>Ratio</small></div>
+      <div class="groove" style="left: 360px; top: 1026px; width: 420px; height: 14px"></div>
+      <div class="zoneg" style="left: 507px; top: 1022px; width: 127px; height: 22px"></div>
+      <div class="cap" style="left: 611px; top: 1008px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1006px; width: 140px; height: 54px">4:1</div>
+      <div class="lbl w" style="left: 140px; top: 1086px; width: 190px; height: 70px; font-size: 32px">스레숄드<small>Threshold</small></div>
+      <div class="groove" style="left: 360px; top: 1112px; width: 420px; height: 14px"></div>
+      <div class="cap y" style="left: 548px; top: 1094px; width: 44px; height: 50px"></div>
+      <div class="num" style="left: 70px; top: 1092px; width: 58px; height: 58px">2</div>
+      <div class="lbl w" style="left: 140px; top: 1172px; width: 190px; height: 70px; font-size: 32px">메이크업<small>Makeup</small></div>
+      <div class="groove" style="left: 360px; top: 1198px; width: 420px; height: 14px"></div>
+      <div class="cap" style="left: 338px; top: 1180px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1178px; width: 140px; height: 54px">0</div>
+      <div class="finger" style="left: 525px; top: 1116px; width: 90px; height: 60px">손</div>
+      <div class="tag green" style="left: 300px; top: 470px; width: 280px; height: 58px">4~5 dB 출발점</div>
+      <div class="sub"><span><mark>GR</mark>이 4~5 dB쯤 움직이게</span><span><mark>스레숄드</mark>를 내리세요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>E 컴프 조작부</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>GR이 4.5에 닿아 미터의 초록 칸(4~5) 안에 든다. 손이 멈춘다. 딱지 「4~5 dB 출발점」(초록)</dd>
+      <dt>소리</dt><dd>효과음 딩(5.2, 초록 칸)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「지금 얼마나 누르나: GR」(큰 소리에서 4~5 dB가 출발점). GR 4.5 = 6 dB 넘침 × 3/4(4:1 계산)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 24</b><span>s7 · 6.9~8.7초 (전체 57.3초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">노래 크기</div>
+      <div class="axis" style="left: 90px; top: 880px; width: 610px; height: 0px"></div>
+      <div class="bar" style="left: 110px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 164px; top: 685px; width: 38px; height: 195px"></div>
+      <div class="bar" style="left: 218px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 272px; top: 685px; width: 38px; height: 195px"></div>
+      <div class="bar" style="left: 326px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 380px; top: 640px; width: 38px; height: 240px"></div>
+      <div class="ghost" style="left: 380px; top: 550px; width: 38px; height: 90px"></div>
+      <div class="bar" style="left: 434px; top: 632px; width: 38px; height: 248px"></div>
+      <div class="ghost" style="left: 434px; top: 520px; width: 38px; height: 112px"></div>
+      <div class="bar" style="left: 488px; top: 636px; width: 38px; height: 244px"></div>
+      <div class="ghost" style="left: 488px; top: 535px; width: 38px; height: 101px"></div>
+      <div class="bar" style="left: 542px; top: 629px; width: 38px; height: 251px"></div>
+      <div class="ghost" style="left: 542px; top: 505px; width: 38px; height: 124px"></div>
+      <div class="bar" style="left: 596px; top: 636px; width: 38px; height: 244px"></div>
+      <div class="ghost" style="left: 596px; top: 535px; width: 38px; height: 101px"></div>
+      <div class="bar" style="left: 650px; top: 640px; width: 38px; height: 240px"></div>
+      <div class="ghost" style="left: 650px; top: 550px; width: 38px; height: 90px"></div>
+      <div class="thr" style="left: 90px; top: 670px; width: 610px; height: 0px"></div>
+      <div class="play" style="left: 558px; top: 450px; width: 6px; height: 430px"></div>
+      <div class="lbl" style="left: 854px; top: 408px; width: 120px; height: 50px; font-size: 40px">GR</div>
+      <div class="meter" style="left: 860px; top: 470px; width: 56px; height: 410px"></div>
+      <div class="zoneg" style="left: 863px; top: 634px; width: 50px; height: 41px"></div>
+      <div class="zoner" style="left: 863px; top: 798px; width: 50px; height: 79px"></div>
+      <div class="tick" style="left: 790px; top: 452px; width: 56px; height: 36px">0</div>
+      <div class="tick" style="left: 790px; top: 616px; width: 56px; height: 36px">4</div>
+      <div class="tick" style="left: 790px; top: 780px; width: 56px; height: 36px">8</div>
+      <div class="grbar r" style="left: 866px; top: 473px; width: 44px; height: 338px"></div>
+      <div class="part ink" style="left: 54px; top: 910px; width: 920px; height: 360px; padding: 0"></div>
+      <div class="lbl w" style="left: 80px; top: 928px; width: 140px; height: 50px">컴프</div>
+      <div class="sw on" style="left: 220px; top: 926px; width: 108px; height: 54px"></div>
+      <div class="swk" style="left: 282px; top: 931px; width: 44px; height: 44px"></div>
+      <div class="lbl w" style="left: 346px; top: 934px; width: 140px; height: 50px; font-size: 30px">켜짐</div>
+      <div class="lbl w" style="left: 140px; top: 1000px; width: 190px; height: 70px; font-size: 32px">레이시오<small>Ratio</small></div>
+      <div class="groove" style="left: 360px; top: 1026px; width: 420px; height: 14px"></div>
+      <div class="zoneg" style="left: 507px; top: 1022px; width: 127px; height: 22px"></div>
+      <div class="cap" style="left: 611px; top: 1008px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1006px; width: 140px; height: 54px">4:1</div>
+      <div class="lbl w" style="left: 140px; top: 1086px; width: 190px; height: 70px; font-size: 32px">스레숄드<small>Threshold</small></div>
+      <div class="groove" style="left: 360px; top: 1112px; width: 420px; height: 14px"></div>
+      <div class="cap y" style="left: 442px; top: 1094px; width: 44px; height: 50px"></div>
+      <div class="num" style="left: 70px; top: 1092px; width: 58px; height: 58px">2</div>
+      <div class="lbl w" style="left: 140px; top: 1172px; width: 190px; height: 70px; font-size: 32px">메이크업<small>Makeup</small></div>
+      <div class="groove" style="left: 360px; top: 1198px; width: 420px; height: 14px"></div>
+      <div class="cap" style="left: 338px; top: 1180px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1178px; width: 140px; height: 54px">0</div>
+      <div class="finger" style="left: 419px; top: 1116px; width: 90px; height: 60px">손</div>
+      <div class="tag red" style="left: 300px; top: 470px; width: 170px; height: 58px">눌린 티</div>
+      <div class="sub"><span><mark>8 dB</mark>를 넘으면</span><span>눌린 티가 나기 쉬워요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>E 컴프 조작부</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>손이 더 밀면(0.5초) 문턱이 많이 내려가 가장 큰 막대가 납작해지고 GR이 8을 넘어 빨간 칸에 들어간다. 미터 막대가 빨강, 딱지 「눌린 티」(빨강), 제목 라벨 점 빨강</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「지금 얼마나 누르나: GR」(8 dB를 넘으면 눌린 티가 나기 쉽다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 25</b><span>s7 · 8.7~10.25초 (전체 59.1초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">노래 크기</div>
+      <div class="axis" style="left: 90px; top: 880px; width: 610px; height: 0px"></div>
+      <div class="bar" style="left: 110px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 164px; top: 685px; width: 38px; height: 195px"></div>
+      <div class="bar" style="left: 218px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 272px; top: 685px; width: 38px; height: 195px"></div>
+      <div class="bar" style="left: 326px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 380px; top: 584px; width: 38px; height: 296px"></div>
+      <div class="ghost" style="left: 380px; top: 550px; width: 38px; height: 34px"></div>
+      <div class="bar" style="left: 434px; top: 576px; width: 38px; height: 304px"></div>
+      <div class="ghost" style="left: 434px; top: 520px; width: 38px; height: 56px"></div>
+      <div class="bar" style="left: 488px; top: 580px; width: 38px; height: 300px"></div>
+      <div class="ghost" style="left: 488px; top: 535px; width: 38px; height: 45px"></div>
+      <div class="bar" style="left: 542px; top: 572px; width: 38px; height: 308px"></div>
+      <div class="ghost" style="left: 542px; top: 505px; width: 38px; height: 68px"></div>
+      <div class="bar" style="left: 596px; top: 580px; width: 38px; height: 300px"></div>
+      <div class="ghost" style="left: 596px; top: 535px; width: 38px; height: 45px"></div>
+      <div class="bar" style="left: 650px; top: 584px; width: 38px; height: 296px"></div>
+      <div class="ghost" style="left: 650px; top: 550px; width: 38px; height: 34px"></div>
+      <div class="thr" style="left: 90px; top: 595px; width: 610px; height: 0px"></div>
+      <div class="play" style="left: 558px; top: 450px; width: 6px; height: 430px"></div>
+      <div class="lbl" style="left: 854px; top: 408px; width: 120px; height: 50px; font-size: 40px">GR</div>
+      <div class="meter" style="left: 860px; top: 470px; width: 56px; height: 410px"></div>
+      <div class="zoneg" style="left: 863px; top: 634px; width: 50px; height: 41px"></div>
+      <div class="zoner" style="left: 863px; top: 798px; width: 50px; height: 79px"></div>
+      <div class="tick" style="left: 790px; top: 452px; width: 56px; height: 36px">0</div>
+      <div class="tick" style="left: 790px; top: 616px; width: 56px; height: 36px">4</div>
+      <div class="tick" style="left: 790px; top: 780px; width: 56px; height: 36px">8</div>
+      <div class="grbar" style="left: 866px; top: 473px; width: 44px; height: 184px"></div>
+      <div class="part ink" style="left: 54px; top: 910px; width: 920px; height: 360px; padding: 0"></div>
+      <div class="lbl w" style="left: 80px; top: 928px; width: 140px; height: 50px">컴프</div>
+      <div class="sw on" style="left: 220px; top: 926px; width: 108px; height: 54px"></div>
+      <div class="swk" style="left: 282px; top: 931px; width: 44px; height: 44px"></div>
+      <div class="lbl w" style="left: 346px; top: 934px; width: 140px; height: 50px; font-size: 30px">켜짐</div>
+      <div class="lbl w" style="left: 140px; top: 1000px; width: 190px; height: 70px; font-size: 32px">레이시오<small>Ratio</small></div>
+      <div class="groove" style="left: 360px; top: 1026px; width: 420px; height: 14px"></div>
+      <div class="zoneg" style="left: 507px; top: 1022px; width: 127px; height: 22px"></div>
+      <div class="cap" style="left: 611px; top: 1008px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1006px; width: 140px; height: 54px">4:1</div>
+      <div class="lbl w" style="left: 140px; top: 1086px; width: 190px; height: 70px; font-size: 32px">스레숄드<small>Threshold</small></div>
+      <div class="groove" style="left: 360px; top: 1112px; width: 420px; height: 14px"></div>
+      <div class="cap y" style="left: 548px; top: 1094px; width: 44px; height: 50px"></div>
+      <div class="num" style="left: 70px; top: 1092px; width: 58px; height: 58px">2</div>
+      <div class="lbl w" style="left: 140px; top: 1172px; width: 190px; height: 70px; font-size: 32px">메이크업<small>Makeup</small></div>
+      <div class="groove" style="left: 360px; top: 1198px; width: 420px; height: 14px"></div>
+      <div class="cap" style="left: 338px; top: 1180px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1178px; width: 140px; height: 54px">0</div>
+      <div class="finger" style="left: 525px; top: 1116px; width: 90px; height: 60px">손</div>
+      <div class="sub"><span><mark>8 dB</mark>를 넘으면</span><span>눌린 티가 나기 쉬워요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>E 컴프 조작부</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>손이 손잡이를 4.5 자리로 되돌린다(0.5초). GR이 초록 칸으로 돌아오고 미터가 노랑, 라벨 점 노랑. 손이 빠진다. 재생 선이 사라진다</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「현장에서는」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 26</b><span>s8 · 0.0~2.4초 (전체 60.7초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">노래 크기</div>
+      <div class="axis" style="left: 90px; top: 880px; width: 610px; height: 0px"></div>
+      <div class="bar" style="left: 110px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 164px; top: 685px; width: 38px; height: 195px"></div>
+      <div class="bar" style="left: 218px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 272px; top: 685px; width: 38px; height: 195px"></div>
+      <div class="bar" style="left: 326px; top: 700px; width: 38px; height: 180px"></div>
+      <div class="bar" style="left: 380px; top: 584px; width: 38px; height: 296px"></div>
+      <div class="ghost" style="left: 380px; top: 550px; width: 38px; height: 34px"></div>
+      <div class="bar" style="left: 434px; top: 576px; width: 38px; height: 304px"></div>
+      <div class="ghost" style="left: 434px; top: 520px; width: 38px; height: 56px"></div>
+      <div class="bar" style="left: 488px; top: 580px; width: 38px; height: 300px"></div>
+      <div class="ghost" style="left: 488px; top: 535px; width: 38px; height: 45px"></div>
+      <div class="bar" style="left: 542px; top: 572px; width: 38px; height: 308px"></div>
+      <div class="ghost" style="left: 542px; top: 505px; width: 38px; height: 68px"></div>
+      <div class="bar" style="left: 596px; top: 580px; width: 38px; height: 300px"></div>
+      <div class="ghost" style="left: 596px; top: 535px; width: 38px; height: 45px"></div>
+      <div class="bar" style="left: 650px; top: 584px; width: 38px; height: 296px"></div>
+      <div class="ghost" style="left: 650px; top: 550px; width: 38px; height: 34px"></div>
+      <div class="ghost" style="left: 90px; top: 505px; width: 610px; height: 0px; border-top: 5px dashed #15171a; border-radius: 0"></div>
+      <div class="tag" style="left: 300px; top: 439px; width: 330px; height: 58px">껐을 때 가장 큰 소리</div>
+      <div class="thr" style="left: 90px; top: 595px; width: 610px; height: 0px"></div>
+      <div class="lbl" style="left: 854px; top: 408px; width: 120px; height: 50px; font-size: 40px">GR</div>
+      <div class="meter" style="left: 860px; top: 470px; width: 56px; height: 410px"></div>
+      <div class="zoneg" style="left: 863px; top: 634px; width: 50px; height: 41px"></div>
+      <div class="zoner" style="left: 863px; top: 798px; width: 50px; height: 79px"></div>
+      <div class="tick" style="left: 790px; top: 452px; width: 56px; height: 36px">0</div>
+      <div class="tick" style="left: 790px; top: 616px; width: 56px; height: 36px">4</div>
+      <div class="tick" style="left: 790px; top: 780px; width: 56px; height: 36px">8</div>
+      <div class="grbar" style="left: 866px; top: 473px; width: 44px; height: 184px"></div>
+      <div class="part ink" style="left: 54px; top: 910px; width: 920px; height: 360px; padding: 0"></div>
+      <div class="lbl w" style="left: 80px; top: 928px; width: 140px; height: 50px">컴프</div>
+      <div class="sw on" style="left: 220px; top: 926px; width: 108px; height: 54px"></div>
+      <div class="swk" style="left: 282px; top: 931px; width: 44px; height: 44px"></div>
+      <div class="lbl w" style="left: 346px; top: 934px; width: 140px; height: 50px; font-size: 30px">켜짐</div>
+      <div class="lbl w" style="left: 140px; top: 1000px; width: 190px; height: 70px; font-size: 32px">레이시오<small>Ratio</small></div>
+      <div class="groove" style="left: 360px; top: 1026px; width: 420px; height: 14px"></div>
+      <div class="zoneg" style="left: 507px; top: 1022px; width: 127px; height: 22px"></div>
+      <div class="cap" style="left: 611px; top: 1008px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1006px; width: 140px; height: 54px">4:1</div>
+      <div class="lbl w" style="left: 140px; top: 1086px; width: 190px; height: 70px; font-size: 32px">스레숄드<small>Threshold</small></div>
+      <div class="groove" style="left: 360px; top: 1112px; width: 420px; height: 14px"></div>
+      <div class="cap" style="left: 548px; top: 1094px; width: 44px; height: 50px"></div>
+      <div class="lbl w" style="left: 140px; top: 1172px; width: 190px; height: 70px; font-size: 32px">메이크업<small>Makeup</small></div>
+      <div class="groove" style="left: 360px; top: 1198px; width: 420px; height: 14px"></div>
+      <div class="cap y" style="left: 338px; top: 1180px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1178px; width: 140px; height: 54px">0</div>
+      <div class="num" style="left: 70px; top: 1178px; width: 58px; height: 58px">3</div>
+      <div class="tag yel" style="left: 96px; top: 620px; width: 340px; height: 58px">누른 만큼 작아져요</div>
+      <div class="sub"><span>누른 만큼</span><span>전체가 <mark>작아지니까</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>E 컴프 조작부</dd>
+      <dt>나레이션</dt><dd>누른 만큼 전체가 작아지니까, 메이크업을 올려 껐을 때와 비슷한 크기로 맞추세요.</dd>
+      <dt>움직임</dt><dd>번호 2가 회색, 번호 3이 메이크업 줄 왼쪽에 톡. 막대 칸 위에 먹색 점선 「껐을 때 가장 큰 소리」(25 dB)가 그어지고, 지금 가장 큰 막대가 그보다 낮다는 것이 보인다. 딱지 「누른 만큼 작아져요」(노랑)</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「지금 얼마나 누르나: GR」(누른 만큼 전체가 작아지므로 메이크업으로 다시 키운다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 27</b><span>s8 · 2.4~4.6초 (전체 63.1초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">노래 크기</div>
+      <div class="axis" style="left: 90px; top: 880px; width: 610px; height: 0px"></div>
+      <div class="bar" style="left: 110px; top: 632px; width: 38px; height: 248px"></div>
+      <div class="bar" style="left: 164px; top: 618px; width: 38px; height: 262px"></div>
+      <div class="bar" style="left: 218px; top: 632px; width: 38px; height: 248px"></div>
+      <div class="bar" style="left: 272px; top: 618px; width: 38px; height: 262px"></div>
+      <div class="bar" style="left: 326px; top: 632px; width: 38px; height: 248px"></div>
+      <div class="bar" style="left: 380px; top: 516px; width: 38px; height: 364px"></div>
+      <div class="bar" style="left: 434px; top: 509px; width: 38px; height: 371px"></div>
+      <div class="bar" style="left: 488px; top: 512px; width: 38px; height: 368px"></div>
+      <div class="bar" style="left: 542px; top: 505px; width: 38px; height: 375px"></div>
+      <div class="bar" style="left: 596px; top: 512px; width: 38px; height: 368px"></div>
+      <div class="bar" style="left: 650px; top: 516px; width: 38px; height: 364px"></div>
+      <div class="ghost" style="left: 90px; top: 505px; width: 610px; height: 0px; border-top: 5px dashed #15171a; border-radius: 0"></div>
+      <div class="tag" style="left: 300px; top: 439px; width: 330px; height: 58px">껐을 때 가장 큰 소리</div>
+      <div class="thr dim" style="left: 90px; top: 595px; width: 610px; height: 0px"></div>
+      <div class="lbl" style="left: 854px; top: 408px; width: 120px; height: 50px; font-size: 40px">GR</div>
+      <div class="meter" style="left: 860px; top: 470px; width: 56px; height: 410px"></div>
+      <div class="zoneg" style="left: 863px; top: 634px; width: 50px; height: 41px"></div>
+      <div class="zoner" style="left: 863px; top: 798px; width: 50px; height: 79px"></div>
+      <div class="tick" style="left: 790px; top: 452px; width: 56px; height: 36px">0</div>
+      <div class="tick" style="left: 790px; top: 616px; width: 56px; height: 36px">4</div>
+      <div class="tick" style="left: 790px; top: 780px; width: 56px; height: 36px">8</div>
+      <div class="grbar" style="left: 866px; top: 473px; width: 44px; height: 184px"></div>
+      <div class="part ink" style="left: 54px; top: 910px; width: 920px; height: 360px; padding: 0"></div>
+      <div class="lbl w" style="left: 80px; top: 928px; width: 140px; height: 50px">컴프</div>
+      <div class="sw on" style="left: 220px; top: 926px; width: 108px; height: 54px"></div>
+      <div class="swk" style="left: 282px; top: 931px; width: 44px; height: 44px"></div>
+      <div class="lbl w" style="left: 346px; top: 934px; width: 140px; height: 50px; font-size: 30px">켜짐</div>
+      <div class="lbl w" style="left: 140px; top: 1000px; width: 190px; height: 70px; font-size: 32px">레이시오<small>Ratio</small></div>
+      <div class="groove" style="left: 360px; top: 1026px; width: 420px; height: 14px"></div>
+      <div class="zoneg" style="left: 507px; top: 1022px; width: 127px; height: 22px"></div>
+      <div class="cap" style="left: 611px; top: 1008px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1006px; width: 140px; height: 54px">4:1</div>
+      <div class="lbl w" style="left: 140px; top: 1086px; width: 190px; height: 70px; font-size: 32px">스레숄드<small>Threshold</small></div>
+      <div class="groove" style="left: 360px; top: 1112px; width: 420px; height: 14px"></div>
+      <div class="cap" style="left: 548px; top: 1094px; width: 44px; height: 50px"></div>
+      <div class="lbl w" style="left: 140px; top: 1172px; width: 190px; height: 70px; font-size: 32px">메이크업<small>Makeup</small></div>
+      <div class="groove" style="left: 360px; top: 1198px; width: 420px; height: 14px"></div>
+      <div class="cap y" style="left: 527px; top: 1180px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1178px; width: 140px; height: 54px">+4.5</div>
+      <div class="num" style="left: 70px; top: 1178px; width: 58px; height: 58px">3</div>
+      <div class="finger" style="left: 504px; top: 1202px; width: 90px; height: 60px">손</div>
+      <div class="sub"><span><mark>메이크업</mark>을 올려</span><span>크기를 맞추세요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>E 컴프 조작부</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd><b>원인과 결과 둘</b>: 손이 메이크업 손잡이를 오른쪽으로 민다(0.6초, 숫자 칸 0 → +4.5). 막대 열하나가 <b>통째로</b> 같이 올라간다(첫 절도). GR 미터는 그대로 4.5(메이크업은 누르는 양을 바꾸지 않는다)</dd>
+      <dt>소리</dt><dd>효과음 딸깍(2.4, 메이크업 손잡이)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「지금 얼마나 누르나: GR」, <code>src/content/lessons/advanced/01-compressor.mdx</code> 「마지막으로 메이크업」(꺼졌을 때와 비슷한 크기로 맞춘다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 28</b><span>s8 · 4.6~6.74초 (전체 65.3초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="zname" style="left: 60px; top: 404px; width: 400px; height: 40px">노래 크기</div>
+      <div class="axis" style="left: 90px; top: 880px; width: 610px; height: 0px"></div>
+      <div class="bar" style="left: 110px; top: 632px; width: 38px; height: 248px"></div>
+      <div class="bar" style="left: 164px; top: 618px; width: 38px; height: 262px"></div>
+      <div class="bar" style="left: 218px; top: 632px; width: 38px; height: 248px"></div>
+      <div class="bar" style="left: 272px; top: 618px; width: 38px; height: 262px"></div>
+      <div class="bar" style="left: 326px; top: 632px; width: 38px; height: 248px"></div>
+      <div class="bar" style="left: 380px; top: 516px; width: 38px; height: 364px"></div>
+      <div class="bar" style="left: 434px; top: 509px; width: 38px; height: 371px"></div>
+      <div class="bar" style="left: 488px; top: 512px; width: 38px; height: 368px"></div>
+      <div class="bar" style="left: 542px; top: 505px; width: 38px; height: 375px"></div>
+      <div class="bar" style="left: 596px; top: 512px; width: 38px; height: 368px"></div>
+      <div class="bar" style="left: 650px; top: 516px; width: 38px; height: 364px"></div>
+      <div class="ghost" style="left: 90px; top: 505px; width: 610px; height: 0px; border-top: 5px dashed #15171a; border-radius: 0"></div>
+      <div class="tag" style="left: 300px; top: 439px; width: 330px; height: 58px">껐을 때 가장 큰 소리</div>
+      <div class="thr dim" style="left: 90px; top: 595px; width: 610px; height: 0px"></div>
+      <div class="lbl" style="left: 854px; top: 408px; width: 120px; height: 50px; font-size: 40px">GR</div>
+      <div class="meter" style="left: 860px; top: 470px; width: 56px; height: 410px"></div>
+      <div class="zoneg" style="left: 863px; top: 634px; width: 50px; height: 41px"></div>
+      <div class="zoner" style="left: 863px; top: 798px; width: 50px; height: 79px"></div>
+      <div class="tick" style="left: 790px; top: 452px; width: 56px; height: 36px">0</div>
+      <div class="tick" style="left: 790px; top: 616px; width: 56px; height: 36px">4</div>
+      <div class="tick" style="left: 790px; top: 780px; width: 56px; height: 36px">8</div>
+      <div class="grbar" style="left: 866px; top: 473px; width: 44px; height: 184px"></div>
+      <div class="part ink" style="left: 54px; top: 910px; width: 920px; height: 360px; padding: 0"></div>
+      <div class="lbl w" style="left: 80px; top: 928px; width: 140px; height: 50px">컴프</div>
+      <div class="sw on" style="left: 220px; top: 926px; width: 108px; height: 54px"></div>
+      <div class="swk" style="left: 282px; top: 931px; width: 44px; height: 44px"></div>
+      <div class="lbl w" style="left: 346px; top: 934px; width: 140px; height: 50px; font-size: 30px">켜짐</div>
+      <div class="lbl w" style="left: 140px; top: 1000px; width: 190px; height: 70px; font-size: 32px">레이시오<small>Ratio</small></div>
+      <div class="groove" style="left: 360px; top: 1026px; width: 420px; height: 14px"></div>
+      <div class="zoneg" style="left: 507px; top: 1022px; width: 127px; height: 22px"></div>
+      <div class="cap" style="left: 611px; top: 1008px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1006px; width: 140px; height: 54px">4:1</div>
+      <div class="num" style="left: 70px; top: 1006px; width: 58px; height: 58px">1</div>
+      <div class="lbl w" style="left: 140px; top: 1086px; width: 190px; height: 70px; font-size: 32px">스레숄드<small>Threshold</small></div>
+      <div class="groove" style="left: 360px; top: 1112px; width: 420px; height: 14px"></div>
+      <div class="cap" style="left: 548px; top: 1094px; width: 44px; height: 50px"></div>
+      <div class="num" style="left: 70px; top: 1092px; width: 58px; height: 58px">2</div>
+      <div class="lbl w" style="left: 140px; top: 1172px; width: 190px; height: 70px; font-size: 32px">메이크업<small>Makeup</small></div>
+      <div class="groove" style="left: 360px; top: 1198px; width: 420px; height: 14px"></div>
+      <div class="cap" style="left: 527px; top: 1180px; width: 44px; height: 50px"></div>
+      <div class="read" style="left: 800px; top: 1178px; width: 140px; height: 54px">+4.5</div>
+      <div class="num" style="left: 70px; top: 1178px; width: 58px; height: 58px">3</div>
+      <div class="tag green" style="left: 96px; top: 556px; width: 320px; height: 58px">껐을 때와 비슷해요</div>
+      <div class="sub"><span><mark>껐을 때</mark>와 비슷한 크기로</span><span>맞추세요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>E 컴프 조작부</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>가장 큰 막대 꼭대기가 먹색 점선에 닿는다. 딱지 「껐을 때와 비슷해요」(초록). 5.4 번호 셋(1 레이시오, 2 스레숄드, 3 메이크업)이 한꺼번에 노랗게 켜져 한 장으로 남는다(할 일 정리)</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/advanced/01-compressor.mdx</code> 「마지막으로 메이크업」, <code>src/content/lessons/w5/03-compressor.mdx</code> 「현장에서는」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 29</b><span>s9 · 0.0~2.4초 (전체 67.4초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="obj" style="left: 70px; top: 560px; width: 150px; height: 690px; font-size: 30px; align-items: flex-start; padding-top: 30px">마이크<br>스탠드</div>
+      <div class="note" style="left: 90px; top: 430px; width: 110px; height: 110px; border: none; color: #15171a; font-size: 70px; font-weight: 800">♪</div>
+      <div class="zone" style="left: 240px; top: 410px; width: 560px; height: 860px"></div>
+      <div class="zname" style="left: 262px; top: 422px; width: 300px; height: 40px">노래 크기</div>
+      <div class="band" style="left: 244px; top: 660px; width: 552px; height: 216px"></div>
+      <div class="bname" style="left: 262px; top: 620px; width: 190px; height: 36px">알맞은 크기</div>
+      <div class="bar g" style="left: 262px; top: 876px; width: 36px; height: 324px"></div>
+      <div class="bar g" style="left: 310px; top: 852px; width: 36px; height: 348px"></div>
+      <div class="bar g" style="left: 358px; top: 876px; width: 36px; height: 324px"></div>
+      <div class="bar g" style="left: 406px; top: 852px; width: 36px; height: 348px"></div>
+      <div class="bar g" style="left: 454px; top: 876px; width: 36px; height: 324px"></div>
+      <div class="bar g" style="left: 502px; top: 690px; width: 36px; height: 510px"></div>
+      <div class="bar g" style="left: 550px; top: 678px; width: 36px; height: 522px"></div>
+      <div class="bar g" style="left: 598px; top: 684px; width: 36px; height: 516px"></div>
+      <div class="bar g" style="left: 646px; top: 672px; width: 36px; height: 528px"></div>
+      <div class="bar g" style="left: 694px; top: 684px; width: 36px; height: 516px"></div>
+      <div class="bar g" style="left: 742px; top: 690px; width: 36px; height: 510px"></div>
+      <div class="axis" style="left: 250px; top: 1200px; width: 540px; height: 0px"></div>
+      <div class="zname" style="left: 300px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname" style="left: 590px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="part ink" style="left: 820px; top: 700px; width: 130px; height: 560px; padding: 0"></div>
+      <div class="lbl w" style="left: 836px; top: 712px; width: 110px; height: 40px; font-size: 28px">페이더</div>
+      <div class="groove" style="left: 878px; top: 790px; width: 14px; height: 420px"></div>
+      <div class="cap" style="left: 852px; top: 1072px; width: 66px; height: 36px"></div>
+      <div class="tag yel" style="left: 800px; top: 640px; width: 150px; height: 52px; font-size: 26px">컴프 켜짐</div>
+      <div class="sub"><span>정리하면, <mark>컴프레서</mark>는</span><span>큰 소리만 눌러서</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>A 노래 크기와 페이더</dd>
+      <dt>나레이션</dt><dd>정리하면, 컴프레서는 문턱을 넘는 큰 소리만 눌러서 작았다 컸다 하는 차이를 줄여 줘요.</dd>
+      <dt>움직임</dt><dd><b>넘어가기(0.0~0.8)</b>: 창이 줄어 채널 한 줄을 거쳐(0.4초) 그림 A로 돌아온다(컷 5의 거꾸로, 채널이 다시 페이더 조각으로 접힌다). 페이더 조각 위에 「컴프 켜짐」 딱지. 페이더는 s1 끝 자리(−3) 그대로. 막대는 컴프를 지난 높이라 첫 절 다섯과 후렴 여섯이 <b>모두 띠 안에서 초록</b></dd>
+      <dt>소리</dt><dd>효과음 휙(0.0)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 첫 카드, 「작은 소리와 큰 소리의 거리」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 30</b><span>s9 · 2.4~4.8초 (전체 69.8초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요?</div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="obj" style="left: 70px; top: 560px; width: 150px; height: 690px; font-size: 30px; align-items: flex-start; padding-top: 30px">마이크<br>스탠드</div>
+      <div class="note" style="left: 90px; top: 430px; width: 110px; height: 110px; border: none; color: #15171a; font-size: 70px; font-weight: 800">♪</div>
+      <div class="zone" style="left: 240px; top: 410px; width: 560px; height: 860px"></div>
+      <div class="zname" style="left: 262px; top: 422px; width: 300px; height: 40px">노래 크기</div>
+      <div class="band" style="left: 244px; top: 660px; width: 552px; height: 216px"></div>
+      <div class="bname" style="left: 262px; top: 620px; width: 190px; height: 36px">알맞은 크기</div>
+      <div class="bar g" style="left: 262px; top: 876px; width: 36px; height: 324px"></div>
+      <div class="bar g" style="left: 310px; top: 852px; width: 36px; height: 348px"></div>
+      <div class="bar g" style="left: 358px; top: 876px; width: 36px; height: 324px"></div>
+      <div class="bar g" style="left: 406px; top: 852px; width: 36px; height: 348px"></div>
+      <div class="bar g" style="left: 454px; top: 876px; width: 36px; height: 324px"></div>
+      <div class="bar g" style="left: 502px; top: 690px; width: 36px; height: 510px"></div>
+      <div class="bar g" style="left: 550px; top: 678px; width: 36px; height: 522px"></div>
+      <div class="bar g" style="left: 598px; top: 684px; width: 36px; height: 516px"></div>
+      <div class="bar g" style="left: 646px; top: 672px; width: 36px; height: 528px"></div>
+      <div class="bar g" style="left: 694px; top: 684px; width: 36px; height: 516px"></div>
+      <div class="bar g" style="left: 742px; top: 690px; width: 36px; height: 510px"></div>
+      <div class="axis" style="left: 250px; top: 1200px; width: 540px; height: 0px"></div>
+      <div class="zname" style="left: 300px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname" style="left: 590px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="ghost" style="left: 242px; top: 600px; width: 16px; height: 312px; border: 4px dashed #8a8a8a; border-radius: 4px"></div>
+      <svg style="left: 0; top: 0; width: 1080px; height: 1920px" viewBox="0 0 1080 1920"><line x1="250" y1="686.0" x2="250" y2="862.0" stroke="#15171a" stroke-width="6"/><path d="M236 690.0 L250 672.0 L264 690.0Z M236 858.0 L250 876.0 L264 858.0Z" fill="#15171a"/></svg>
+      <div class="part ink" style="left: 820px; top: 700px; width: 130px; height: 560px; padding: 0"></div>
+      <div class="lbl w" style="left: 836px; top: 712px; width: 110px; height: 40px; font-size: 28px">페이더</div>
+      <div class="groove" style="left: 878px; top: 790px; width: 14px; height: 420px"></div>
+      <div class="cap" style="left: 852px; top: 1072px; width: 66px; height: 36px"></div>
+      <div class="tag yel" style="left: 800px; top: 640px; width: 150px; height: 52px; font-size: 26px">컴프 켜짐</div>
+      <div class="tag green" style="left: 300px; top: 470px; width: 300px; height: 58px">차이가 줄었어요</div>
+      <div class="sub"><span>문턱을 넘는 <mark>큰 소리만</mark> 눌러서</span><span>작았다 컸다 하는 <mark>차이</mark>를 줄여요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>A 노래 크기와 페이더</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>칸 왼쪽에 컷 2의 두 머리 화살표가 회색 점선(처음 차이)으로 다시 나오고, 그 위에 지금 차이를 잇는 먹색 화살표가 짧게 그려진다(0.5초). 딱지 「차이가 줄었어요」(초록)</dd>
+      <dt>소리</dt><dd>나레이션</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「작은 소리와 큰 소리의 거리」(컴프레서는 큰 소리만 눌러 이 차이를 줄인다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 31</b><span>s9 · 4.8~7.09초 (전체 72.2초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">컴프레서 · GR 미터</div>
+      <div class="t-q">노래가 <mark>작았다 컸다</mark> 하면요? <mark>✓</mark></div>
+      <div class="panel" style="left: 30px; top: 390px; width: 1020px; height: 900px; padding: 0"></div>
+      <div class="obj" style="left: 70px; top: 560px; width: 150px; height: 690px; font-size: 30px; align-items: flex-start; padding-top: 30px">마이크<br>스탠드</div>
+      <div class="note" style="left: 90px; top: 430px; width: 110px; height: 110px; border: none; color: #15171a; font-size: 70px; font-weight: 800">♪</div>
+      <div class="zone" style="left: 240px; top: 410px; width: 560px; height: 860px"></div>
+      <div class="zname" style="left: 262px; top: 422px; width: 300px; height: 40px">노래 크기</div>
+      <div class="band" style="left: 244px; top: 660px; width: 552px; height: 216px"></div>
+      <div class="bname" style="left: 262px; top: 620px; width: 190px; height: 36px">알맞은 크기</div>
+      <div class="bar g" style="left: 262px; top: 876px; width: 36px; height: 324px"></div>
+      <div class="bar g" style="left: 310px; top: 852px; width: 36px; height: 348px"></div>
+      <div class="bar g" style="left: 358px; top: 876px; width: 36px; height: 324px"></div>
+      <div class="bar g" style="left: 406px; top: 852px; width: 36px; height: 348px"></div>
+      <div class="bar g" style="left: 454px; top: 876px; width: 36px; height: 324px"></div>
+      <div class="bar g" style="left: 502px; top: 690px; width: 36px; height: 510px"></div>
+      <div class="bar g" style="left: 550px; top: 678px; width: 36px; height: 522px"></div>
+      <div class="bar g" style="left: 598px; top: 684px; width: 36px; height: 516px"></div>
+      <div class="bar g" style="left: 646px; top: 672px; width: 36px; height: 528px"></div>
+      <div class="bar g" style="left: 694px; top: 684px; width: 36px; height: 516px"></div>
+      <div class="bar g" style="left: 742px; top: 690px; width: 36px; height: 510px"></div>
+      <div class="axis" style="left: 250px; top: 1200px; width: 540px; height: 0px"></div>
+      <div class="zname" style="left: 300px; top: 1212px; width: 160px; height: 40px">첫 절</div>
+      <div class="zname" style="left: 590px; top: 1212px; width: 160px; height: 40px">후렴</div>
+      <div class="play" style="left: 709px; top: 470px; width: 6px; height: 730px"></div>
+      <div class="part ink" style="left: 820px; top: 700px; width: 130px; height: 560px; padding: 0"></div>
+      <div class="lbl w" style="left: 836px; top: 712px; width: 110px; height: 40px; font-size: 28px">페이더</div>
+      <div class="groove" style="left: 878px; top: 790px; width: 14px; height: 420px"></div>
+      <div class="cap" style="left: 852px; top: 1072px; width: 66px; height: 36px"></div>
+      <div class="tag yel" style="left: 800px; top: 640px; width: 150px; height: 52px; font-size: 26px">컴프 켜짐</div>
+      <div class="sub"><span>작았다 컸다 하는</span><span><mark>차이</mark>를 줄여 줘요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>A 노래 크기와 페이더</dd>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>재생 선이 한 번 막대를 훑는 동안(1.6초) 마이크 위 음표는 크기가 거의 같다. 5.2 제목 질문 끝에 노란 체크</dd>
+      <dt>소리</dt><dd>효과음 딩(5.2, 체크)</dd>
+      <dt>근거</dt><dd><code>src/content/lessons/w5/03-compressor.mdx</code> 「작은 소리와 큰 소리의 거리」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 32</b><span>s10 · 0.0~3.8초 (전체 74.5초~)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="acct" style="left: 120px; top: 780px; width: 840px; height: 300px">뮤트 좀 풀어주세요<small>unmute_please_</small></div>
+      <div class="sub"><span>궁금한 주제가 있으면</span><span><mark>댓글</mark>로 남겨 주세요</span></div>
+    </div></div>
+    <dl>
+      <dt>그림</dt><dd>끝 화면</dd>
+      <dt>나레이션</dt><dd>궁금한 주제가 있으면 댓글로 남겨 주세요.</dd>
+      <dt>움직임</dt><dd>0.0 제목과 판이 걷히고(판이 아래로 접혀 사라진다, 0.3초) 가운데에 계정 이름 「뮤트 좀 풀어주세요 / unmute_please_」가 떠오른다. 0.4 자막. 뮤는 넣지 않는다(기본값). <b>사이트 주소는 넣지 않는다</b></dd>
+      <dt>소리</dt><dd>배경음악이 마지막 0.5초에 줄어든다</dd>
+      <dt>근거</dt><dd>없음(2026-12-12 사용자 결정)</dd>
+    </dl>
+  </section>
+</main>
+
+</body>
+</html>

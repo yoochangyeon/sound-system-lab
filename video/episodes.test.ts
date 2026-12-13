@@ -40,7 +40,8 @@ describe('video/episodes.json', () => {
       expect(e.title).toBeTruthy();
       expect(e.explains).toBeTruthy();
       const lessons = e.lessons as string[];
-      expect(lessons.length).toBeGreaterThan(0);
+      // 특별 편(special: true)은 사이트에 근거 레슨이 없는 주제다(17편 카메라). 출처는 기획서에 적는다
+      if (!e.special) expect(lessons.length).toBeGreaterThan(0);
       for (const l of lessons) {
         expect(l).toMatch(LESSON);
         expect(at(l), l).toBe(true);

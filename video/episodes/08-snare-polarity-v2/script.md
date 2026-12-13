@@ -237,6 +237,8 @@
 
 ## 캡션
 
+게시: 2026-12-13 video-uploader가 Aside로 올렸다. https://www.instagram.com/reel/Dg4cmGrBoLU/
+
 08편 캡션 그대로다.
 
 ```

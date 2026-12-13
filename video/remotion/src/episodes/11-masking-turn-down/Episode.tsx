@@ -1,19 +1,20 @@
 import {useGsapTimeline} from '@remotion/gsap';
 import {Audio} from '@remotion/media';
 import React from 'react';
-import {staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {tween} from '../../shared/motion';
 import {Defs, Voices} from '../../shared/parts';
 import type {SceneSpec, TimedProps} from '../../shared/timing';
 import {INK, RED, YELLOW} from './Art';
 import './episode.css';
 import {A_EAR, A_PLOT, type AS, B_PLOT, type BS, D_HX, D_ROWS, type DS, EQ_G, EQ_K, eqKnob, MAP0, type MapS, type P, PicA, PicB, PicD, type Rect} from './Pics';
-import {BAND_BOX, type Cam, CONSOLE_AT, CONSOLE_SIZE, faderPt, project, projectBox, SINGER_EAR, SINGER_MOUTH, Stage3D, WEDGE} from './Stage3D';
+import {C3D} from './coords';
 
 // 11 “더 주세요”, 올리면 될까요?(고침 2: 주파수 대역 마스킹) 기획서·스토리보드: video/episodes/11-masking-turn-down/
 // 흰 판은 끝 화면 전까지 그대로 있고, 판 안의 그림이 넷(A 무대, B 주파수 지도, C 귀 속 칸, D 지도 + 믹서) 사이를 오간다(Pics.tsx).
-// A는 고침 4에서 3D 무대가 됐다(Stage3D.tsx): 무대 앞 가까이에서 보컬이 「더 주세요」를 청하고, 카메라가 방송실 믹서 뒤로 물러난다.
-// 그 뒤로 A는 늘 방송실 카메라이고, 귀 칸(작은 지도)·말풍선·고리 같은 2D를 project()로 3D 자리에 붙인다.
+// A는 3D 무대다(고침 4 three.js → 고침 5 Blender Cycles로 그린 PNG, video/episodes/11-masking-turn-down/tools/README.md): 무대 앞 가까이에서
+// 보컬이 「더 주세요」를 청하고, 카메라가 방송실 믹서 뒤로 물러난다. 그 뒤로 A는 늘 방송실 카메라이고, 귀 칸(작은 지도)·말풍선·고리 같은 2D를
+// Blender가 프레임마다 내보낸 화면 좌표(coords.ts)에 붙인다. 움직이는 구간만 프레임으로 그렸고 멈춘 동안은 한 장을 잡아 둔다(pick3d).
 // 넘어가기 = A에서 그 자리가 커지며 다음 그림이 되고(A는 커지며 흐려지고 다음 그림은 그 자리에서 커지며 나타난다), 돌아오기 = 거꾸로.
 // B ↔ C는 같은 가로축 위에서 언덕이 한 옥타브씩 칸으로 잘리고 다시 붙는다(값 하나 cut).
 // 「보컬 귀에 들리는 소리」 상태(언덕 높이·채움·EQ 파임·AUX 크기)는 하나이고 A·B·D의 지도가 모두 같은 값을 그린다.
@@ -80,25 +81,23 @@ const cap = (a: React.ReactNode, b: React.ReactNode) => (
 
 /** 넘어가기 한 번: A의 자리(중심 cs)가 다음 그림의 자리(중심 ct)로 s배 커진다 */
 type Zoom = {cs: [number, number]; ct: [number, number]; s: number};
-// 무대 카메라 둘: 무대 앞 가까이(s1 앞부분) → 방송실 믹서 뒤(그 뒤 A는 늘 이것)
-const CLOSE: Cam = {pos: [0.55, 1.4, 3.1], at: [0.35, 1.1, -0.6], fov: 38};
-const BOOTH: Cam = {pos: [0.95, 1.3, 5.1], at: [0.35, 0.3, -0.5], fov: 40};
-const mixCam = (a: Cam, b: Cam, u: number): Cam => ({
-  pos: a.pos.map((x, i) => x + (b.pos[i] - x) * u) as Cam['pos'],
-  at: a.at.map((x, i) => x + (b.at[i] - x) * u) as Cam['at'],
-  fov: a.fov + (b.fov - a.fov) * u,
-});
-// 방송실 카메라에서 본 자리(움직이지 않는다)
-const EAR = project(BOOTH, SINGER_EAR);
-const WEDGE_AT = project(BOOTH, [WEDGE[0], 0.2, WEDGE[2]]);
-const FADER_V = project(BOOTH, faderPt(0));
+// 3D 구간(Blender, tools/scene.py): S1 = 영상 프레임 9~116(손 들기·말하기·카메라가 방송실로 물러남, 1360×1200),
+// B = 방송실 카메라에서 입 벌림 셋(s8 말하는 동안), Z = 방송실 카메라 쉼을 2배 크기(2720×2400)로 그린 한 장(확대 전환 동안 CSS로 키운다)
+const S1_FIRST = 9;
+const S1_N = C3D.S1.length;
+const MOUTHS = [0.2, 0.45, 0.7];
+const png = (seg: string, f: number) => staticFile(`episodes/11-masking-turn-down/assets/3d/${seg}/f_${String(f).padStart(4, '0')}.png`);
+// 방송실 카메라에서 본 자리(움직이지 않는다. S1 마지막 장 = 방송실 쉼)
+const BOOTH = C3D.S1[S1_N - 1];
+const EAR = BOOTH.pts.ear;
+const WEDGE_AT = BOOTH.pts.wedge;
+const FADER_V = BOOTH.pts.fader;
 const A_MIX: Rect = (() => {
-  const {w, d} = CONSOLE_SIZE;
-  const r = projectBox(BOOTH, [CONSOLE_AT[0] - w / 2, CONSOLE_AT[0] + w / 2], [CONSOLE_AT[1] - 0.02, CONSOLE_AT[1] + 0.12], [CONSOLE_AT[2] - d / 2, CONSOLE_AT[2] + d / 2 + 0.06]);
+  const r = BOOTH.boxes.mix;
   return [r[0] - 14, r[1] - 14, r[2] + 28, r[3] + 28];
 })();
 const A_BAND: Rect = (() => {
-  const r = projectBox(BOOTH, ...BAND_BOX);
+  const r = BOOTH.boxes.band;
   return [r[0] - 10, r[1] - 10, r[2] + 20, r[3] + 20];
 })();
 const ZOOM: Record<'b' | 'd', Zoom> = {
@@ -150,14 +149,23 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const aOp = detail ? tween(z, 0.35, 0.25, 1, 0) : 1;
   const detOp = detail ? tween(z, 0.4, 0.25, 0, 1) : 0;
   const still = z === 0 || z === 1;
-  // 카메라: 무대 앞 가까이 → 「목소리부터 올리고 싶죠」에서 방송실 믹서 뒤로 물러난다(1초)
-  const cam = mixCam(CLOSE, BOOTH, tween(t, S0 + 2.85, 1.0, 0, 1, 'power2.inOut'));
-  // 보컬이 말하는 동안(말풍선)만 입이 움직이고 눈을 깜빡인다. 그 밖에는 멈춘 시각에 머문다
+  // 보컬이 말하는 동안(말풍선)만 입이 움직인다. s1의 손 들기·말하기·카메라(무대 앞 → 방송실, 2.85초부터 1초)는 S1 구간 프레임에 그려져 있다.
+  // s8은 방송실 카메라에서 입 벌림 셋 중 가까운 장을 고른다(입 값의 식은 고침 4와 같다)
   const talkW: [number, number][] = [[S0 + 1.1, S0 + 3.1], [S7 + 0.45, S7 + 1.6]];
   const tv = 0.4 + talkW.reduce((a, [w0, w1]) => a + Math.min(Math.max(t - w0, 0), w1 - w0), 0);
   const talking = inAny(t, talkW);
-  const gesture = kf(t, 0, [[S0 + 0.3, 0.5, 1], [S0 + 3.0, 0.5, 0]]);
-  const bp = (tv + 1.2) % 3.3;
+  function pick3d(): ['S1' | 'B' | 'Z', number] {
+    if (xf) return ['Z', 0];
+    const f = Math.round((t - S0) * 30);
+    if (f < S1_FIRST + S1_N) return ['S1', Math.min(Math.max(f - S1_FIRST, 0), S1_N - 1)];
+    if (talking) {
+      const m = 0.15 + 0.6 * Math.abs(Math.sin(2 * Math.PI * 3.1 * tv));
+      return ['B', MOUTHS.reduce((bi, v, i) => (Math.abs(v - m) < Math.abs(MOUTHS[bi] - m) ? i : bi), 0)];
+    }
+    return ['S1', S1_N - 1];
+  }
+  const [seg3, f3] = pick3d();
+  const c3 = C3D[seg3][f3];
 
   // ---------------------------------------------------------------- 보컬 귀에 들리는 소리(지도 셋이 같이 그린다)
   // 한 순간에 움직이는 것은 나레이션이 말하는 것 하나다: 언덕은 하나씩 차례로 솟고, 「악기에 묻혀요」에서 악기 언덕이 한 번 부푼다
@@ -184,20 +192,14 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     dimBand: t < S4 + 0.4 ? tween(t, S3 + 12.0, 0.3, 0, 1) : 0,
   };
 
-  // ---------------------------------------------------------------- A 상태(3D 무대와 그 위의 2D)
-  const stage = {
-    gesture,
-    bob: talking && t < S1 ? 28 * Math.sin(2 * Math.PI * 1.6 * (t - S0 - 1.1)) : 0,
-    mouth: talking ? 0.15 + 0.6 * Math.abs(Math.sin(2 * Math.PI * 3.1 * tv)) : 0.08,
-    blink: bp < 0.16 ? Math.sin((Math.PI * bp) / 0.16) : 0,
-  };
+  // ---------------------------------------------------------------- A 상태(3D 무대 위의 2D)
   const card = t < S1 + 0.6 ? 0 : tween(t, S1 + 0.6, 0.4, 0, 1, 'back.out(2)');
   const voiceChip = win(t, [[S0 + 3.85, S1]], 0.25, 0.25);
   const aS: AS = {
     map,
     card,
     ear: EAR,
-    mouth: project(cam, SINGER_MOUTH) as P,
+    mouth: c3.pts.mouth as P,
     balloon: Math.max(
       t < S1 + 0.3 ? Math.min(pop(t, S0 + 0.95), tween(t, S1, 0.3, 1, 0, 'power2.in')) : 0,
       t >= S7 + 0.4 ? Math.min(pop(t, S7 + 0.4), tween(t, S7 + 1.75, 0.3, 1, 0, 'power2.in')) : 0,
@@ -351,15 +353,11 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
         {/* 흰 판(그대로 있다)과 그 안에서 오가는 그림 */}
         <div className="panel abs" style={{left: 30, top: 390, width: 1020, height: 900}} />
         <div className="view">
-          {/* A: 3D 무대 → 그 위의 2D. 3D는 CSS로 키우지 않고 같은 변환을 카메라(setViewOffset)로 넘긴다. 두 층을 한 묶음으로 옅게 한다 */}
+          {/* A: 3D 무대(Blender PNG)와 그 위의 2D를 한 층에 두고 같이 키운다. 키우는 동안은 2배 크기로 그린 Z 장을 써서 흐려지지 않는다 */}
           {aOp > 0 ? (
-            <div className="grp" style={{opacity: aOp}}>
-              <div className="abs" style={{left: 0, top: 0}}>
-                <Stage3D cam={cam} s={stage} zoom={xf ? {a: xf.a1, k: xf.k} : null} />
-              </div>
-              <div className="pic" style={{transform: xf ? xf.p1 : undefined}}>
-                <PicA s={aS} />
-              </div>
+            <div className="pic" style={{transform: xf ? xf.p1 : undefined, opacity: aOp}}>
+              <Img src={png(seg3, f3)} className="abs" style={{left: 30, top: 390, width: 1020, height: 900}} />
+              <PicA s={aS} />
             </div>
           ) : null}
           {detail === 'b' && detOp > 0 ? (

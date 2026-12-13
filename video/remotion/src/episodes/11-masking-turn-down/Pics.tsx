@@ -1,7 +1,7 @@
 import React from 'react';
 import {GRAY, GREEN, GROOVE, INK, MUTED, RED, YELLOW} from './Art';
 
-// 11 그림 넷(고침 2, A는 고침 4에서 3D): A 무대 전체(3D는 Stage3D.tsx, 여기는 그 위의 2D), B 주파수 지도, C 귀 속 높이별 칸(B 안에서 언덕이 칸으로 잘린다), D 지도 + 믹서(채널 EQ → AUX 샌드).
+// 11 그림 넷(고침 2, A는 고침 4에서 3D): A 무대 전체(3D는 Blender PNG, 여기는 그 위의 2D), B 주파수 지도, C 귀 속 높이별 칸(B 안에서 언덕이 칸으로 잘린다), D 지도 + 믹서(채널 EQ → AUX 샌드).
 // 좌표는 화면(1080×1920) 그대로이고 기획자의 스토리보드 생성기(video/episodes/11-masking-turn-down/tools/gen.py) 값을 옮겼다.
 // 그림은 받은 값만 그린다. 값은 Episode.tsx가 시각 t의 식으로 계산한다. 커버(Cover.tsx)도 같은 그림을 멈춘 값으로 그린다.
 // 언덕 모양(voiceLv·guitarLv·keysLv·notch)은 gen.py와 같은 설명용 그림값이다. 화면에 숫자로 내지 않는다.
@@ -194,7 +194,7 @@ const Meter: React.FC<{x: number; yb: number; n: number; blink: number}> = ({x, 
   </g>
 );
 
-/* ------------------------------------------------------------------ A 무대(3D, Stage3D.tsx) 위에 얹는 2D: 귀 칸(작은 지도), 말풍선, 고리·딱지·테두리 */
+/* ------------------------------------------------------------------ A 무대(3D, Blender PNG) 위에 얹는 2D: 귀 칸(작은 지도), 말풍선, 고리·딱지·테두리 */
 // 귀 칸은 판 왼쪽, 보컬 귀 높이에 둔다(기타·건반은 보컬 오른쪽 뒤라 가리지 않는다)
 export const A_EAR: Rect = [54, 470, 300, 250]; // 귀에 들리는 소리(작은 지도) → B로 커지는 자리
 // 작은 지도 칸: 큰 지도(B_PLOT)를 같은 비율로 줄인 것(가로 260). 그래서 A → B가 같은 언덕이 그대로 커지는 모양이 된다

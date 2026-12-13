@@ -426,8 +426,8 @@ def pic_d(on=False, fader=0.85, n=None, all_n=False, out=False, punch=False, pow
 
 
 # ---------- 컷 ----------
-LABEL = '팬텀 파워 · +48V'
-Q = '<mark>48V</mark> 버튼, 언제 어떻게 켜요?'
+LABEL = '역할과 조심할 것'
+Q = '팬텀파워, <mark>48V</mark> 버튼이 뭘까요?'
 Q_DONE = Q + ' <span style="display:inline-block;width:54px;height:54px;border-radius:50%;background:#fff;color:#0a7548;text-align:center;line-height:54px;font-size:40px;vertical-align:6px">✓</span>'
 
 CUTS = []
@@ -447,12 +447,12 @@ SHURE = 'Shure 「What is Phantom Power & Why Do I Need It?」(레슨 출처 주
 g, btn, fad = pic_a(fader=0.8)
 bx, by, bw, bh = btn
 cut(1, 's1', 0.0, 2.4, g + ring(bx - 14, by - 14, bw + 28, bh + 28),
-    ('믹서의 <mark>48V</mark> 버튼', '언제 켜고, 어떻게 다룰까요?'),
-    '믹서의 사십팔 볼트 버튼, 언제 켜고 어떻게 다뤄야 할까요?',
+    ('믹서의 <mark>48V</mark> 버튼', '무엇을 켜는 버튼일까요?'),
+    '믹서에 있는 사십팔 볼트 버튼, 이건 무엇을 켜는 버튼일까요?',
     '0.0 그림 A(무대의 콘덴서 마이크 → 마이크 선 → 믹서 채널 → 메인 스피커)와 제목, +48V 단추의 노란 테두리가 이미 있다(첫 프레임 = 썸네일). 움직이는 것 없음',
     '톡(0.0, 질문 등장)', L1, )
 cut(2, 's1', 2.4, 5.0, g + ring(bx - 14, by - 14, bw + 28, bh + 28) + tag(bx - 120, by + bh + 40, '?', 'yellow', 52),
-    ('믹서의 <mark>48V</mark> 버튼', '언제 켜고, 어떻게 다룰까요?'),
+    ('믹서의 <mark>48V</mark> 버튼', '무엇을 켜는 버튼일까요?'),
     '앞 컷에서 이어짐',
     '2.4 단추 아래에 노란 물음표 딱지가 톡 튀어나온다(움직이는 것 하나)',
     '없음', L1)
@@ -682,8 +682,8 @@ def main():
     doc = f'''<body>
 
 <header class="doc">
-  <h1>15 48V 버튼, 언제 어떻게 켜요? (팬텀 파워)</h1>
-  <p>스토리보드 · 예상 길이 약 75초 · 컷 {len(CUTS)}개 · 그림 넷(A 전체, B 마이크 선 속, C 마이크 속, D 채널 줄) · 기획서 <code>script.md</code> · 작성 2026-12-13 · 생성기 <code>tools/gen.py</code></p>
+  <h1>15 팬텀파워, 48V 버튼이 뭘까요?</h1>
+  <p>스토리보드 · 예상 길이 약 75초 · 컷 {len(CUTS)}개 · 그림 넷(A 전체, B 마이크 선 속, C 마이크 속, D 채널 줄) · 기획서 <code>script.md</code> · 작성 2026-12-13, 고침 1 2026-12-14 · 생성기 <code>tools/gen.py</code></p>
   <table class="plan">
     <thead><tr><th>막</th><th>장면</th><th>시간</th><th>그림</th><th>이 막이 하는 일</th></tr></thead>
     <tbody>{rows}</tbody>

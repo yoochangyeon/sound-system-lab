@@ -29,30 +29,31 @@ import './episode.css';
 // B 안에서는 지도(가로축 범위)만 전체 → 낮은 쪽 → 높은 쪽 → 전체로 움직이고, 손잡이 줄은 그대로 서 있다.
 // 모든 값은 시각 t의 식이다(12편 방법). 손잡이 각도가 곧 EQ 곡선의 주파수·게인이고(Pics.tsx knobFreq·knobGain),
 // 몸통 덩어리의 불어남도 게인 손잡이 값에서 나온다(s4: 손잡이를 내리는 만큼 그 칸만 가라앉는다).
-// 장면 안 시각은 나레이션의 쉼(silencedetect −35 dB)에 맞췄다. 시험음·예시 소리는 없다(사용자 메모).
+// 장면 안 시각은 나레이션의 쉼(silencedetect −32 dB, 0.05초)에 맞췄다. 시험음·예시 소리는 없다(사용자 메모).
+// 고침 2(2026-12-14): 나레이션 일곱 줄을 다시 받았다. 장면 길이는 0.25 + 말 끝 + 0.35초 안팎을 프레임에 맞춘 `length`다(녹음 끝 무음을 덜어 75초 안에 둔다).
 
 const A = 'episodes/16-voice-eq-bands/assets/';
 export const SCRIPT: SceneSpec[] = [
-  {id: 's1', voice: A + 'voice/s1.mp3'},
-  {id: 's2', voice: A + 'voice/s2.mp3'},
-  {id: 's3', voice: A + 'voice/s3.mp3'},
-  {id: 's4', voice: A + 'voice/s4.mp3'},
-  {id: 's5', voice: A + 'voice/s5.mp3'},
-  {id: 's6', voice: A + 'voice/s6.mp3'},
-  {id: 's7', voice: A + 'voice/s7.mp3'},
+  {id: 's1', voice: A + 'voice/s1.mp3', length: 7.1},
+  {id: 's2', voice: A + 'voice/s2.mp3', length: 9.5},
+  {id: 's3', voice: A + 'voice/s3.mp3', length: 9.5},
+  {id: 's4', voice: A + 'voice/s4.mp3', length: 6.9},
+  {id: 's5', voice: A + 'voice/s5.mp3', length: 10.8},
+  {id: 's6', voice: A + 'voice/s6.mp3', length: 10.0},
+  {id: 's7', voice: A + 'voice/s7.mp3', length: 15.2},
   {id: 's8', voice: A + 'voice/s8.mp3', length: 4.2},
 ];
 // 효과음: [파일, 장면 번호(0부터), 장면 시작부터 초]. 기획서 「소리」의 꼭 넣을 10개
 const SFX: [string, number, number][] = [
   ['pop', 0, 0.2],
-  ['whoosh', 0, 4.6],
-  ['click', 1, 7.2],
-  ['click', 3, 1.2],
-  ['click', 3, 3.9],
-  ['ding', 3, 4.9],
+  ['whoosh', 0, 4.35],
+  ['click', 1, 7.6],
+  ['click', 3, 1.8],
+  ['click', 3, 4.55],
+  ['ding', 3, 5.55],
   ['whoosh', 4, 0],
   ['whoosh', 6, 0],
-  ['ding', 6, 11.6],
+  ['ding', 6, 13.7],
   ['whoosh', 7, 0],
 ];
 
@@ -97,7 +98,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const [S1, S2, S3, S4, S5, S6, S7, S8] = scenes.map((s) => s.from / fps);
 
   // ── 그림 A ↔ B 창 ──
-  const u = kf(t, 0, [[S1 + 4.6, 0.6, 1], [S8 + 0.0, 0.6, 0]]);
+  const u = kf(t, 0, [[S1 + 4.35, 0.6, 1], [S8 + 0.0, 0.6, 0]]);
   const W = BOX.map((v, i) => lerp(v, PANEL[i], u));
   const k = KA ** u;
   const c = [lerp(BOXC[0], PANC[0], u), lerp(BOXC[1], PANC[1], u)];
@@ -109,7 +110,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const boxOp = t < S8 ? Math.min(tween(t, S1 + 2.4, 0.25, 0, 1), 1 - tween(u, 0.6, 0.35, 0, 1)) : Math.min(tween(t, S8, 0.15, 0, 1), 1 - tween(t, S8 + 0.75, 0.3, 0, 1));
 
   const aS: AState = {
-    bead: t < S1 + 4.6 ? alongPath(PATH_MIC, tween(t, S1 + 0.3, 1.2, 0, 1, 'power1.inOut')) : null,
+    bead: t < S1 + 4.35 ? alongPath(PATH_MIC, tween(t, S1 + 0.3, 1.2, 0, 1, 'power1.inOut')) : null,
     clean: t >= S8 ? 1 : 0,
     bubble: t >= S8 + 0.7 ? pop(t, S8 + 0.7) : 0,
   };
@@ -121,91 +122,91 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const vscale = kf(t, 1, [[S5, 0.6, 1.5], [S7, 0.6, 1]]);
   const zc = (z: Zone) => fxOf(zoneMid(z), lo, hi);
 
-  const hpf = kf(t, 0, [[S2 + 7.2, 0.4, 1], [S7 + 0.05, 0.45, 0], [S7 + 10.3, 0.4, 1]]);
-  const freqDeg = kf(t, 15, [[S4 + 1.2, 0.8, -60], [S7 + 0.05, 0.5, 15]]);
-  const gainDeg = kf(t, 0, [[S4 + 3.9, 0.8, -45], [S7 + 0.05, 0.5, 0]]);
+  const hpf = kf(t, 0, [[S2 + 7.6, 0.4, 1], [S7 + 0.05, 0.45, 0], [S7 + 12.4, 0.4, 1]]);
+  const freqDeg = kf(t, 15, [[S4 + 1.8, 0.8, -60], [S7 + 0.05, 0.5, 15]]);
+  const gainDeg = kf(t, 0, [[S4 + 4.55, 0.8, -45], [S7 + 0.05, 0.5, 0]]);
   const gainFrac = gainDeg / -45;
-  const body = t < S4 ? kf(t, 0, [[S3 + 5.3, 0.8, 1.4]]) + 0.3 * bump(t, S3 + 3.9, 0.7) : t < S7 + 10.6 ? 1.4 * (1 - gainFrac) : tween(t, S7 + 10.6, 0.4, 1.4, 0);
-  const clear = kf(t, 0, [[S5 + 4.4, 0.5, 1.0], [S5 + 6.6, 0.6, -0.8], [S6 + 0.0, 0.4, 0], [S7 + 0.05, 0.5, 1.3], [S7 + 10.9, 0.4, 0]]);
-  const sss = kf(t, 0, [[S6 + 5.3, 0.4, 1.2], [S6 + 7.1, 0.4, 0.3], [S7 + 0.05, 0.5, 1.2], [S7 + 11.2, 0.4, 0.3]]);
+  const body = t < S4 ? kf(t, 0, [[S3 + 6.0, 0.8, 1.4]]) + 0.3 * bump(t, S3 + 4.0, 0.7) : t < S7 + 12.7 ? 1.4 * (1 - gainFrac) : tween(t, S7 + 12.7, 0.4, 1.4, 0);
+  const clear = kf(t, 0, [[S5 + 4.6, 0.5, 1.0], [S5 + 8.3, 0.6, -0.8], [S6 + 0.0, 0.4, 0], [S7 + 0.05, 0.5, 1.3], [S7 + 13.0, 0.4, 0]]);
+  const sss = kf(t, 0, [[S6 + 5.8, 0.4, 1.2], [S6 + 8.2, 0.4, 0.3], [S7 + 0.05, 0.5, 1.2], [S7 + 13.3, 0.4, 0.3]]);
   const bumps = {body, clear, sss};
   const peakTop = (z: Zone) => BASE - vscale * hill(zoneMid(z), bumps, hpf);
 
   const lit: Record<Zone, number> = {
     noise: win(t, [[S2 + 0.4, S3], [S7 + 1.3, END]]),
-    body: win(t, [[S3 + 0.3, S5 + 0.3], [S7 + 3.2, END]]),
-    clear: win(t, [[S5 + 0.5, S6], [S7 + 5.5, END]]),
-    sss: win(t, [[S6 + 0.3, S7], [S7 + 8.1, END]]),
+    body: win(t, [[S3 + 0.3, S5 + 0.3], [S7 + 3.7, END]]),
+    clear: win(t, [[S5 + 0.5, S6], [S7 + 6.3, END]]),
+    sss: win(t, [[S6 + 0.3, S7], [S7 + 9.2, END]]),
   };
-  const sssNarrow = t >= S6 && t < S6 + 3.1 ? tween(t, S6 + 2.4, 0.6, 1, 0) : 0;
+  const sssNarrow = t >= S6 && t < S6 + 3.6 ? tween(t, S6 + 2.9, 0.6, 1, 0) : 0;
 
   const tags: Tag[] = [
-    {text: '에어컨 · 발소리', color: '#5c626a', cx: zc('noise'), y: 570, s: popWin(t, S2 + 2.0, S2 + 5.6)},
-    {text: '웅웅', color: RED, cx: zc('noise'), y: 570, s: popWin(t, S2 + 5.6, S2 + 7.5)},
-    {text: '따뜻함', color: DGRN, cx: 820, y: 690, s: popWin(t, S3 + 3.9, S3 + 6.3)},
-    {text: '답답 · 먹먹', color: RED, cx: 820, y: 690, s: popWin(t, S3 + 6.3, S4 + 4.3)},
-    {text: '쏜다', color: RED, cx: 280, y: 600, s: popWin(t, S5 + 4.9, S5 + 6.6)},
-    {text: '말이 묻힌다', color: '#5c626a', cx: 280, y: 600, s: popWin(t, S5 + 7.1, S6 + 0.3)},
-    {text: '스 · 츠', color: '#5c626a', cx: zc('sss'), y: 560, s: popWin(t, S6 + 0.4, S6 + 5.3)},
-    {text: '귀를 찌른다', color: RED, cx: zc('sss') - 230, y: 600, s: popWin(t, S6 + 5.3, S7)},
+    {text: '에어컨 · 발소리', color: '#5c626a', cx: zc('noise'), y: 570, s: popWin(t, S2 + 2.3, S2 + 4.55)},
+    {text: '웅웅 울림', color: RED, cx: zc('noise'), y: 570, s: popWin(t, S2 + 5.0, S2 + 7.9)},
+    {text: '따뜻함', color: DGRN, cx: 820, y: 690, s: popWin(t, S3 + 4.0, S3 + 6.4)},
+    {text: '답답 · 먹먹', color: RED, cx: 820, y: 690, s: popWin(t, S3 + 6.4, S4 + 4.6)},
+    {text: '날카롭게 쏜다', color: RED, cx: 280, y: 600, s: popWin(t, S5 + 5.8, S5 + 8.3)},
+    {text: '말이 묻힌다', color: '#5c626a', cx: 280, y: 600, s: popWin(t, S5 + 8.9, S6 + 0.3)},
+    {text: '스 · 츠', color: '#5c626a', cx: zc('sss'), y: 560, s: popWin(t, S6 + 0.4, S6 + 5.8)},
+    {text: '귀를 찌른다', color: RED, cx: zc('sss') - 230, y: 600, s: popWin(t, S6 + 5.8, S7)},
   ];
   const arrows = [
-    {cx: zc('clear'), y: peakTop('clear') - 16, op: win(t, [[S5 + 5.5, S5 + 6.6]], 0.2)},
-    ...(['noise', 'body', 'clear'] as Zone[]).map((z, i) => ({cx: zc(z), y: 676 + 22 * tween(t, S7 + 10.3 + 0.3 * i, 0.25, 0, 1, 'power2.out'), op: t < S7 ? 0 : tween(t, S7 + 10.3 + 0.3 * i, 0.25, 0, 1)})),
+    {cx: zc('clear'), y: peakTop('clear') - 16, op: win(t, [[S5 + 7.2, S5 + 8.3]], 0.2)},
+    ...(['noise', 'body', 'clear'] as Zone[]).map((z, i) => ({cx: zc(z), y: 676 + 22 * tween(t, S7 + 12.4 + 0.3 * i, 0.25, 0, 1, 'power2.out'), op: t < S7 ? 0 : tween(t, S7 + 12.4 + 0.3 * i, 0.25, 0, 1)})),
   ];
-  const nums = ZK.map((z, i) => ({n: i + 1, cx: zc(z), s: t < S7 ? 0 : pop(t, S7 + [1.3, 3.2, 5.5, 8.1][i])}));
-  const deS = t < S7 ? popWin(t, S6 + 6.9, S7) : pop(t, S7 + 8.1);
+  const nums = ZK.map((z, i) => ({n: i + 1, cx: zc(z), s: t < S7 ? 0 : pop(t, S7 + [1.3, 3.7, 6.3, 9.2][i])}));
+  const deS = t < S7 ? popWin(t, S6 + 7.9, S7) : pop(t, S7 + 9.2);
   const deesser = deS > 0 ? {cx: zc('sss'), y: peakTop('sss') - 14 - 52, s: deS} : null;
 
   // 손: s2 HPF 스위치, s4 주파수 → 게인 손잡이. 손가락 끝이 손잡이 왼쪽 테에 붙는다
   let hand: BState['hand'] = null;
-  if (t >= S2 + 5.9 && t < S3) hand = {x: 188 + 74 * hpf, y: 1040, on: win(t, [[S2 + 6.0, S2 + 8.3]]), down: inAny(t, [[S2 + 7.0, S2 + 7.6]])};
-  if (t >= S4 + 0.5 && t < S5) hand = {x: lerp(450, 730, tween(t, S4 + 3.1, 0.45, 0, 1, 'power2.inOut')), y: 1050, on: win(t, [[S4 + 0.6, S4 + 5.4]]), down: inAny(t, [[S4 + 1.15, S4 + 2.05], [S4 + 3.85, S4 + 4.75]])};
+  if (t >= S2 + 6.3 && t < S3) hand = {x: 188 + 74 * hpf, y: 1040, on: win(t, [[S2 + 6.4, S2 + 8.9]]), down: inAny(t, [[S2 + 7.4, S2 + 8.0]])};
+  if (t >= S4 + 0.9 && t < S5) hand = {x: lerp(450, 730, tween(t, S4 + 3.75, 0.45, 0, 1, 'power2.inOut')), y: 1050, on: win(t, [[S4 + 1.0, S4 + 6.2]]), down: inAny(t, [[S4 + 1.75, S4 + 2.65], [S4 + 4.5, S4 + 5.4]])};
 
   const bS: BState = {
     lo,
     hi,
     vscale,
-    hillsIn: tween(t, S1 + 5.3, 0.8, 0, 1, 'power2.out'),
-    labelOn: ZK.map((_, i) => tween(t, S1 + 6.1 + 0.25 * i, 0.3, 0, 1)),
+    hillsIn: tween(t, S1 + 5.05, 0.8, 0, 1, 'power2.out'),
+    labelOn: ZK.map((_, i) => tween(t, S1 + 5.7 + 0.25 * i, 0.3, 0, 1)),
     lit,
     sssNarrow,
     bumps,
     hpf,
     freqDeg,
     gainDeg,
-    pointOn: t < S4 + 0.9 ? 0 : t < S7 ? tween(t, S4 + 0.9, 0.3, 0, 1, 'back.out(2)') : tween(t, S7, 0.3, 1, 0),
+    pointOn: t < S4 + 1.5 ? 0 : t < S7 ? tween(t, S4 + 1.5, 0.3, 0, 1, 'back.out(2)') : tween(t, S7, 0.3, 1, 0),
     tags,
     nums,
     arrows,
     deesser,
     hand,
-    box: win(t, [[S6 + 8.6, S7 + 0.3]], 0.2),
+    box: win(t, [[S6 + 9.1, S7 + 0.3]], 0.2),
   };
 
   const [capAt, capNode] = pick<React.ReactNode>(t, [
-    [0, cap(<>보컬 <Y>EQ 가이드</Y></>, '높이별로 하나씩 짚어요')],
-    [S1 + 2.2, cap(<>보컬 채널 <Y>EQ</Y>에</>, '목소리를 펼쳐 놓고')],
-    [S1 + 5.85, cap('낮은 쪽부터', <>칸마다 <Y>무엇을 맡는지</Y></>)],
-    [S2, cap('100 Hz 밑은', <>목소리가 아닌 <Y>잡음</Y> 자리</>)],
-    [S2 + 5.6, cap('웅웅거리면', <><Y>HPF</Y>로</>)],
-    [S2 + 7.1, cap('아래를 통째로', <Y>잘라요</Y>)],
+    [0, cap(<>보컬 <Y>EQ 가이드</Y></>, '칸마다 하나씩 짚어요')],
+    [S1 + 2.4, cap(<><Y>EQ</Y> 화면에</>, '목소리를 펼쳐 놓고')],
+    [S1 + 5.45, cap('낮은 칸부터', <><Y>차례로</Y> 볼게요</>)],
+    [S2, cap('100 Hz 아래는', <>에어컨·발소리 같은 <Y>잡음</Y> 자리</>)],
+    [S2 + 4.55, cap('잡음이 웅웅 울리면', <><Y>HPF</Y>를 켜서</>)],
+    [S2 + 8.1, cap('100 Hz 아래를', <Y>잘라요</Y>)],
     [S3, cap('200~500 Hz는', <>목소리의 <Y>몸통</Y></>)],
-    [S3 + 3.85, cap('목소리에', <><Y>따뜻함</Y>을 주는 자리</>)],
-    [S3 + 5.3, cap(<>많으면 <Y>이불 덮은 듯</Y></>, '먹먹해요')],
-    [S4, cap(<><Y>주파수</Y>(어디를)로</>, '이 자리를 고르고')],
-    [S4 + 3.6, cap(<><Y>게인</Y>(얼마나)을</>, '조금 내려 깎아요')],
-    [S5, cap('2~4 kHz는', <>말을 <Y>알아듣게</Y> 하는 자리</>)],
-    [S5 + 4.3, cap('많아서 쏘면', <Y>살짝 깎고</Y>)],
-    [S5 + 6.5, cap('모자라면', <>말이 <Y>묻혀요</Y></>)],
+    [S3 + 3.95, cap('몸통은 목소리를', <><Y>따뜻하게</Y> 해요</>)],
+    [S3 + 5.85, cap('이 칸이 크면', <><Y>이불 덮은 듯</Y> 먹먹해요</>)],
+    [S4, cap(<><Y>주파수</Y> 손잡이로</>, '이 칸을 고르고')],
+    [S4 + 4.25, cap(<><Y>게인</Y> 손잡이를</>, '조금 내려 깎아요')],
+    [S5, cap('2~4 kHz는', <>말을 <Y>알아듣게</Y> 하는 칸</>)],
+    [S5 + 4.35, cap('이 칸이 커서 날카로우면', <Y>살짝 깎고</Y>)],
+    [S5 + 8.3, cap('이 칸이 모자라면', <>말이 <Y>묻혀요</Y></>)],
     [S6, cap('스 · 츠 같은', <><Y>치찰음</Y>은</>)],
-    [S6 + 1.95, cap('흔히', <><Y>6~9 kHz</Y> 언저리</>)],
-    [S6 + 5.15, cap('귀를 찌르면', <>셀 때만 누르는 <Y>디에서</Y></>)],
-    [S7, cap('웅웅은', <Y>HPF</Y>)],
-    [S7 + 3.05, cap('먹먹은', <Y>200~500</Y>)],
-    [S7 + 5.4, cap('쏘면', <Y>2~4k</Y>)],
-    [S7 + 8.0, cap('스 소리는', <Y>디에서</Y>)],
-    [S7 + 10.1, cap('올리기보다', <>먼저 조금 <Y>깎기</Y></>)],
+    [S6 + 2.5, cap('흔히', <><Y>6~9 kHz</Y> 언저리</>)],
+    [S6 + 5.15, cap('치찰음이 귀를 찌르면', <>셀 때만 누르는 <Y>디에서</Y></>)],
+    [S7, cap('웅웅 울리면', <Y>HPF</Y>)],
+    [S7 + 3.6, cap('먹먹하면', <Y>200~500 Hz</Y>)],
+    [S7 + 6.2, cap('날카로우면', <Y>2~4 kHz</Y>)],
+    [S7 + 9.1, cap('스 소리가 세면', <Y>디에서</Y>)],
+    [S7 + 11.85, cap('그 칸을 올리기보다', <>먼저 조금 <Y>깎아요</Y></>)],
     [S8, cap('궁금한 주제가 있으면', <><Y>댓글</Y>로 남겨 주세요</>)],
   ]);
 

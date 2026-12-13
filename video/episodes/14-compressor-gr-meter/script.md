@@ -307,6 +307,8 @@ S → B, B → A, A → B, C → B, B → E, 「Comp」 탭 테두리, 레이시
 
 ## 캡션
 
+게시: 2026-12-14 video-uploader가 Aside로 올렸다. https://www.instagram.com/reel/Dg56P8whhdZ/
+
 캡션 고침(2026-12-14, 사용자: 본문 SEO·AEO 점검)
 
 ```

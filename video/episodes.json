@@ -75,7 +75,8 @@
       "instagramUrl": null,
       "youtubeUrl": null,
       "replaces": null,
-      "notes": "2026-12-13 사용자 요청: Blender 3D로 다시 만드는 v2. 같은 날 사용자 결정: v2로 가고 올리지 않은 v1(08-snare-polarity)은 지웠다(v1의 기획·코드는 Git 이력 ee7f76b에 있다)"
+      "notes": "2026-12-13 사용자 요청: Blender 3D로 다시 만드는 v2. 같은 날 사용자 결정: v2로 가고 올리지 않은 v1(08-snare-polarity)은 지웠다(v1의 기획·코드는 Git 이력 ee7f76b에 있다)",
+      "postApprovedAt": "2026-12-13"
     },
     {
       "id": "09-mic-grip",

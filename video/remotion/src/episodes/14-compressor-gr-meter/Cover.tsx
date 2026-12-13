@@ -2,33 +2,17 @@ import React from 'react';
 import '../../shared/base.css';
 import '../../shared/fonts';
 import {Defs} from '../../shared/parts';
-import {type ABState, PicAB, SONG, T0} from './Pics';
+import {PicS, type SState} from './Pics';
 import './cover.css';
 import './episode.css';
 
-/** 14편 커버: 컷 3의 그림 B(보컬 채널 한 줄의 「컴프」 칸에 노란 테두리, 왼쪽 파형은 후렴 봉우리만 눌려 원래 윤곽이 회색 점선으로 남는다) */
+/**
+ * 14편 커버: 영상 첫 화면의 그림 S(콘솔의 컴프 화면)를 멈춘 값으로 크게. 곡선 위 점이 꺾이는 곳(문턱) 위에 있고 GR 미터가 약 3 dB 눌린 순간.
+ * 2026-12-14 사용자(웹 고쳐 달라): 「썸네일만 변경. 실제 컴프레서 화면이 썸네일이어야해」. 그 전 커버는 그림 B(채널 줄과 눌린 파형)였다
+ */
 export const Cover: React.FC = () => {
-  const s: ABState = {
-    fold: 0,
-    fader: 0,
-    aOp: 1,
-    band: 0,
-    colorsOn: false,
-    thr: T0,
-    press: SONG.map((_, i) => (i >= 5 ? 1 : 0)),
-    makeup: 0,
-    ghost: true,
-    outline: 0,
-    play: null,
-    playOp: 0,
-    note: 1.4,
-    arrow: null,
-    hl: {gain: 0, eq: 0, comp: 1},
-    ring: 0,
-    compTag: 0,
-    handDown: false,
-    tags: [],
-  };
+  const dot = 0.85;
+  const s: SState = {dot, gr: (dot - 0.6) * 0.75 * 16, tab: 1, tags: []};
   return (
     <div className="ep e14-cover">
       <Defs />
@@ -39,7 +23,7 @@ export const Cover: React.FC = () => {
         <div className="pclip">
           <div className="pin">
             <div className="layer">
-              <PicAB s={s} />
+              <PicS s={s} />
             </div>
           </div>
         </div>

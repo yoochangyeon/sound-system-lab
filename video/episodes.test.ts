@@ -140,7 +140,7 @@ describe('video/hypotheses.json', () => {
   for (const h of hypotheses) {
     it(`${h.id}: 칸이 상태에 맞다`, () => {
       expect(H_STATUS).toContain(h.status);
-      expect(['topic', 'format', 'external']).toContain(h.axis);
+      expect(['content', 'hook', 'external']).toContain(h.axis);
       expect(['weak', 'ok']).toContain(h.strength);
       expect(h.addedAt).toMatch(DATE);
       expect(h.claim).toBeTruthy();

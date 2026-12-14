@@ -236,6 +236,22 @@
       "postAt": null,
       "postFiredAt": null,
       "special": true
+    },
+    {
+      "id": "18-noise-gate",
+      "status": "planning",
+      "updatedAt": "2026-12-14",
+      "title": "작은 소리를 닫는 문, 게이트",
+      "keyword": "게이트",
+      "explains": "게이트는 소리가 스레시홀드보다 작아지면 문을 닫아(레인지만큼 줄여) 드럼을 쉬는 사이 마이크에 새어 든 소리(블리드)를 줄이고, 넘으면 그대로 보낸다. 말소리 마이크에 걸면 작은 말끝이 잘린다",
+      "action": "탐 채널 게이트를 켜고 스레시홀드를 맨 아래에서 천천히 올려, 탐을 쉬는 동안은 닫힘, 가장 작게 친 타격에는 열림이 되는 자리에서 멈춘다(레인지는 작게 시작)",
+      "lessons": ["src/content/lessons/advanced/02-gate.mdx", "src/content/lessons/w5/03-compressor.mdx"],
+      "folder": "video/episodes/18-noise-gate",
+      "postedAt": null,
+      "instagramUrl": null,
+      "youtubeUrl": null,
+      "replaces": null,
+      "notes": "2026-12-14 사용자가 웹 상황판 자유 명령으로 청함(「Gate 에대한 개념 설명 영상을 기획해보자.」, sk 2026-12-14T06:41:17.641Z#1ce914). 1단계 구성안 셋(A 실물 패널·개념 먼저, B 탐은 쉬는데 미터가 움직여요, C 소리 먼저). 추천 A. title은 안 A의 첫째 제목 후보이고 고른 안에 따라 바뀐다. 시리즈는 실전 음향(6주 과정 밖 심화)"
     }
   ]
 }

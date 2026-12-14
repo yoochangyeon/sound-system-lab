@@ -1,7 +1,7 @@
 import React from 'react';
 
 // 16 물건 그림: 손(12편 Art.tsx의 손을 옮겨 왔다. 12편 파일은 고치지 않는다), 메인 스피커, 마이크 스탠드.
-// 기준은 video/CLAUDE.md 「09편에서 배운 것」: 살갗 세 톤 + 짙은 갈색 윤곽선, 빛은 왼쪽 위, 물건은 두세 톤 + 먹색 윤곽선. 로고·모델명 없음.
+// 기준은 video/retros/09-mic-grip.md: 살갗 세 톤 + 짙은 갈색 윤곽선, 빛은 왼쪽 위, 물건은 두세 톤 + 먹색 윤곽선. 로고·모델명 없음.
 
 export const INK = '#15171a';
 const SK = {light: '#fde4d3', base: '#f5c9ad', shade: '#dc9f82', line: '#7a4636'};

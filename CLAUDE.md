@@ -8,7 +8,7 @@
 
 - 대상은 교회 방송실 봉사자처럼 음향을 전공하지 않고 현장에서 일하는 사람이다. 이론보다 "주일 예배에서 이 소리가 나면 무엇을 만지나"처럼 현장 상황에서 출발한다.
 - 용어는 처음 나올 때 한 줄로 풀어 쓴다.
-- 문서와 레슨 본문(개념 설명·그림 설명·용어 풀이·퀴즈 문항과 해설)은 '~한다' 체로 쓴다. 수강생에게 말을 거는 안내(홈 소개, 주차 설명, 레슨 목표, 퀴즈 안내·정답 알림·결과)는 '~합니다' 체로 쓰고, 조작을 시킬 때는 '~하세요'를 쓴다. '~요' 체는 등장인물 대사와 릴스 나레이션(`video/CLAUDE.md`)에만 쓴다(2026-12-12).
+- 문서와 레슨 본문(개념 설명·그림 설명·용어 풀이·퀴즈 문항과 해설)은 '~한다' 체로 쓴다. 수강생에게 말을 거는 안내(홈 소개, 주차 설명, 레슨 목표, 퀴즈 안내·정답 알림·결과)는 '~합니다' 체로 쓰고, 조작을 시킬 때는 '~하세요'를 쓴다. '~요' 체는 등장인물 대사와 릴스 나레이션(스킬 `video-narration`)에만 쓴다(2026-12-12).
 - 레슨과 퀴즈는 휴대폰에서 먼저 읽히게 만든다.
 - 화면은 밝고 깔끔하게 만들되 토스를 닮지 않게 한다(5차 「불빛」: 회백 바탕 #f9f9f9, Pretendard, 먹색 글자와 버튼, 색은 초록·빨강·노랑 불빛으로만, 파란 강조 없음). 규칙은 `docs/prd.md` 10장, 토큰은 `src/styles/tokens.css`.
 - 레슨은 카드형이다. 원고의 `---`(앞뒤 빈 줄)로 카드를 나누고, 카드 하나에 개념 하나, 글은 2~3줄 안쪽으로 쓴다. 설명은 `src/components/lesson/`의 그림 컴포넌트(신호 흐름도, 주파수 지도, 비교 카드, O/X 퀴즈 등)를 먼저 쓴다.
@@ -52,7 +52,7 @@
 | `tools/make-og.py` | 레슨·퀴즈마다 공유 미리보기(OG) 이미지를 만든다(`public/og/`). 사이트 전체용 `og/default.png`는 `make-brand.py`가 만든다 |
 | `infra/` | 인프라 그림(`architecture.svg`·`.png`)과 설명. 자원 정의는 `course` 저장소 `infra/`에 있다(「배포」) |
 | `video/` | 인스타그램 릴스 영상(Remotion + 일레븐랩스 나레이션. 화면 코드는 `video/remotion/`, 01·01-v2는 HyperFrames로 만든 기록). 사이트 빌드와 따로 돈다. 작업 규칙은 `video/CLAUDE.md`. 상황판(`video/episodes.json`·`topics.json`)은 `npm run board`로 본다 |
-| `.claude/agents/`, `.claude/skills/` | 서브에이전트(QA 셋, 릴스 다섯)와 프로젝트 스킬(릴스용 여덟 + 밖에서 들인 영상·대본 스킬) |
+| `.claude/agents/`, `.claude/skills/` | 서브에이전트(QA 셋, 릴스 여섯)와 프로젝트 스킬(릴스용 열둘 + 밖에서 들인 영상·대본 스킬) |
 
 파일·폴더 이름은 영문 소문자와 하이픈(kebab-case)으로 짓는다. 한글 파일명은 쓰지 않는다. 내용(본문·제목)은 한국어로 쓴다.
 
@@ -114,9 +114,9 @@ Astro 문서: https://docs.astro.build
 
 ## 릴스 영상
 
-- 레슨 내용을 1분 안팎의 세로 영상으로 만들어 인스타그램에 올린다(주 1~2편). 영상 작업을 할 때는 **먼저 `video/CLAUDE.md`를 읽고 그 규칙을 따른다**(폴더 구조, 화면·애니메이션 규칙, 나레이션 만드는 법, 렌더·검수 순서). 기획 규칙은 `.claude/agents/video-planner.md`(구성 틀, 후킹, 이론 검토, 승인 전 확인표), 레퍼런스 기록과 캐릭터 「뮤」는 `video/planning.md`, 편마다 제작 회고는 `video/retros/`.
-- 서브에이전트 다섯이 일을 나눠 한다(2026-12-12, 회고는 2026-12-14): `video-scout`(인스타그램·유튜브를 Aside로 조사해 주제 후보와 레퍼런스를 `video/topics.json`에 쌓음) → `video-planner`(구성안 → 기획서 `script.md`와 스토리보드 `storyboard.html`, 논문 위주 이론 검토) → `video-editor`(승인된 기획대로 나레이션·장면·렌더·자체 검수, 썸네일, 편집 규칙 관리) → `video-uploader`(Aside로 인스타그램에 올림) → `video-analyst`(게시한 편의 수치를 읽어 가설을 세우고 다음 주제를 제안. `video/metrics.json`·`hypotheses.json`·`reviews/`) → 다시 `video-scout`. 다섯 다 커밋하지 않는다.
-- 스킬 여덟(`.claude/skills/`): `video-board`(상황판 고치기), `video-topic-research`(주제 조사), `video-storyboard`(기획서·스토리보드), `video-thumbnail`(커버), `video-edit-rules`(편집 규칙 관리), `instagram-upload`(Aside로 올리기), `youtube-upload`(같은 영상을 유튜브 채널 @unmute_please에 쇼츠로 올리기), `video-performance-review`(성과 회고: 수집·비교·가설·다음 편 제안·판정). 에이전트 파일의 `skills:`에 붙여 두었고 메인 세션도 쓴다.
+- 레슨 내용을 1분 안팎의 세로 영상으로 만들어 인스타그램에 올린다(주 1~2편). 영상 작업을 할 때는 **먼저 `video/CLAUDE.md`를 읽고 그 규칙을 따른다**(단계, 승인 셋, 공통 금지, 폴더, 상황판). 편집 규칙은 2026-12-14부터 스킬에 있다: 화면 `video-screen-rules`(기획자와 같이 본다), 코드 `video-remotion`, 나레이션·소리 `video-narration`, 렌더·검수·파일 `video-render`. 기획 규칙은 `.claude/agents/video-planner.md`(구성 틀, 후킹, 이론 검토, 승인 전 확인표), 레퍼런스 기록과 캐릭터 「뮤」는 `video/planning.md`, 편마다 제작 회고는 `video/retros/`.
+- 서브에이전트 여섯이 일을 나눠 한다(2026-12-12, 회고와 검수자는 2026-12-14): `video-scout`(인스타그램·유튜브를 Aside로 조사해 주제 후보와 레퍼런스를 `video/topics.json`에 쌓음) → `video-planner`(구성안 → 기획서 `script.md`와 스토리보드 `storyboard.html`, 논문 위주 이론 검토) → `video-editor`(승인된 기획으로 나레이션·장면·렌더·자체 검수·썸네일까지 끝까지 만듦. 배치는 더 나은 쪽으로 바꿀 수 있음, 기술 요령을 스킬에 올림) → `video-reviewer`(렌더 뒤 나레이션·자막 한국어, 사실·수치, 기획 의도를 따로 검수. 고치지 않음) → `video-uploader`(Aside로 인스타그램에 올림) → `video-analyst`(게시한 편의 수치를 읽어 가설을 세우고 다음 주제를 제안. `video/metrics.json`·`hypotheses.json`·`reviews/`) → 다시 `video-scout`. 여섯 다 커밋하지 않는다.
+- 스킬 열둘(`.claude/skills/`): `video-board`(상황판 고치기), `video-topic-research`(주제 조사), `video-storyboard`(기획서·스토리보드), `video-screen-rules`(화면 규칙), `video-remotion`(화면 코드·애니메이션), `video-narration`(나레이션·소리), `video-render`(렌더·자체 검수·파일), `video-thumbnail`(커버), `video-edit-rules`(편집 규칙 관리), `instagram-upload`(Aside로 올리기), `youtube-upload`(같은 영상을 유튜브 채널 @unmute_please에 쇼츠로 올리기), `video-performance-review`(성과 회고: 수집·비교·가설·다음 편 제안·판정). 에이전트 파일의 `skills:`에 붙여 두었고 메인 세션도 쓴다.
 - 밖에서 들인 스킬(2026-12-14, `npx skills add`로 설치, 출처·커밋은 `skills-lock.json`): Remotion 공식 14개(`remotion-*`. `remotion-video`만 iart-ai 것), `ffmpeg-skill`, 일레븐랩스 공식 넷(`text-to-speech`·`sound-effects`·`music`·`speech-to-text`), 모션 열(iart-ai: `animation-principles`·`motion-art-direction`·`explainer-video` 등), 대본·후킹(`social`·`video`·`copywriting`·`copy-editing`·`marketing-psychology`). 영어권 기준이라 참고로만 쓰고, 이 문서와 `video/CLAUDE.md`의 규칙이 먼저다. `ffmpeg-skill`은 시연·사이트·테스트 폴더를 지운 판이다(갱신하면 다시 지운다). Blender MCP는 `.mcp.json`의 `blender`(Blender 5.3에 애드온 설치, Blender가 켜져 있어야 붙는다).
 - 상황판: 편마다 지금 상태(기획 중·편집 중·검수 대기 등)를 `video/episodes.json`에, 주제 후보를 `video/topics.json`에 적는다. 사용자는 웹 상황판 https://reels.changyeon.dev (비밀번호, 승인·메모 가능)로 보고, 에이전트는 JSON을 고치기 전후에 `node video/tools/board.mjs pull`·`push`로 맞춘다. 밖에서는 웹 입력창으로 Claude에게 시키고, Mac의 메인 세션이 `board.mjs watch`로 받아 처리한다(스킬 `video-board`). 로컬은 `npm run board`(`http://localhost:4330`). 칸과 상태는 `video/CLAUDE.md` 「상황판」.
 - 사용자 승인이 네 번 있다: 구성안 고르기(상태는 `planning` 그대로, 채팅이나 웹 「대화」), 기획 승인(`scripted`), 영상 승인(`ready`), 게시 승인(「이 편 올려」라는 사용자의 말. 보통 업로더가 돌려준 게시 확인서를 보고 한다). 상태는 사용자가 승인한 뒤 메인 세션이 바꾸고, 게시는 `video-uploader`만, 그 편의 게시 승인을 받은 뒤에만 한다.
@@ -126,7 +126,7 @@ Astro 문서: https://docs.astro.build
 ## Git
 
 - 브랜치를 만들지 않는다. `main`에 바로 커밋하며 작업한다(2026-12-12). PR도 만들지 않는다.
-- 작업이 끝나면 묻지 않고 커밋하고 `origin main`에 푸시한다(2026-12-12 사용자 결정). 이번 작업에서 고친 파일만 담고, 다른 작업이 남긴 변경은 건드리지 않는다. 강제 푸시와 이력 고치기는 하지 않는다. 릴스 서브에이전트 다섯은 지금처럼 커밋하지 않고, 메인 세션이 한다.
+- 작업이 끝나면 묻지 않고 커밋하고 `origin main`에 푸시한다(2026-12-12 사용자 결정). 이번 작업에서 고친 파일만 담고, 다른 작업이 남긴 변경은 건드리지 않는다. 강제 푸시와 이력 고치기는 하지 않는다. 릴스 서브에이전트 여섯은 지금처럼 커밋하지 않고, 메인 세션이 한다.
 
 ## 배포
 

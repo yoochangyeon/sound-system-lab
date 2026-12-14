@@ -44,7 +44,7 @@ skills:
 
 1. `video/episodes.json`에서 그 편의 항목(`status`, `folder`)
 2. 그 편의 기획서 `script.md`(「캡션」 절, 예상 길이)
-3. `video/CLAUDE.md`의 「상황판」과 「파일과 용량」
+3. `video/CLAUDE.md`의 「상황판」과 스킬 `video-render`의 「파일과 용량」
 4. `aside guide`(Aside 사용법. 브라우저를 열기 전에 읽는다)
 
 ## 지킬 것

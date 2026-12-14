@@ -18,5 +18,5 @@ NN편 「<첫 화면 질문>」을 <그림 구성>으로 만들며 알게 된 �
 - **<교훈 한 문장>** <무슨 일이 있었는지, 수치>
 ```
 
-- 모든 편에 적용할 규칙이 되면 `video/CLAUDE.md`(편집)나 `.claude/agents/video-planner.md`(기획)의 맞는 절로 옮기고, 여기에는 「○○ 규칙으로 옮겼다」만 남긴다
+- 다음 편에도 쓸 기술 요령(렌더 옵션·코드 함정·도구 사용법)은 편집자가 스킬 `video-remotion`·`video-narration`·`video-render`의 「기술 요령」에 올리고, 여기에는 「○○ 기술 요령으로 올렸다」만 남긴다. 화면에 보이는 규칙(색·구도·움직임·글자)이나 기획 규칙이 될 만한 것은 「규칙 제안」으로 보고하고, 사용자가 정하면 `video-screen-rules`나 `.claude/agents/video-planner.md`에 적는다(2026-12-14 사용자 결정. `video/CLAUDE.md`에는 적지 않는다)
 - 성과 수치(조회·저장 등)는 적지 않는다. 그것은 `video/metrics.json`과 `video/reviews/`에 있다

@@ -3,7 +3,7 @@ import {tween} from '../../shared/motion';
 
 // 15 물건 그림과 그림 도구. 좌표는 모두 1080×1920 화면 좌표이고, 기획자의 생성기(video/episodes/15-phantom-power-48v/tools/gen.py)의
 // 함수(pencil_mic·stand·xlr_*·speaker·strip·dyn_mic·ribbon_mic·di_box …)를 그대로 옮겼다.
-// 물건은 금속 세 톤 + 먹색 윤곽 3px + 그림자 2단(.s2), 손으로 움직이는 것·딱지는 3단(.s3)이다(video/CLAUDE.md 「화면 규칙」).
+// 물건은 금속 세 톤 + 먹색 윤곽 3px + 그림자 2단(.s2), 손으로 움직이는 것·딱지는 3단(.s3)이다(스킬 video-screen-rules).
 
 export const INK = '#15171a';
 export const GRN = '#14c476';

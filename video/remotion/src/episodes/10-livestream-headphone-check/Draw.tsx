@@ -2,7 +2,7 @@ import React from 'react';
 import {tween} from '../../shared/motion';
 
 // 10 물건 그림과 그림 도구. 모든 좌표는 1080×1920 화면 좌표다(그림 A~D가 같은 좌표를 쓰고, 확대·축소는 Episode가 transform으로 한다).
-// 물건은 두세 톤 + 먹색 윤곽선 + 그림자 2단(.s2), 손으로 움직이는 것·딱지는 3단(.s3)이다(video/CLAUDE.md 「화면 규칙」).
+// 물건은 두세 톤 + 먹색 윤곽선 + 그림자 2단(.s2), 손으로 움직이는 것·딱지는 3단(.s3)이다(스킬 video-screen-rules).
 // 사람의 살갗 세 톤과 갈색 윤곽선은 09편 Person.tsx의 기준을 옮겼다.
 
 export const INK = '#15171a';

@@ -1,0 +1,41 @@
+---
+name: video-remotion
+description: 릴스 화면 코드를 Remotion으로 짜는 법. 버전 고정과 명령(list·check·studio·render·still), 화면 코드 폴더(Episode.tsx·episode.css·Root.tsx), 애니메이션 규칙(프레임만으로 정해지는 화면, useGsapTimeline 하나, Clip, 막히는 GSAP 기능, 시각 t의 식, staticFile), 「새 편 만들기」 4~6단계(폴더 만들기, 장면 짜고 검사, 정지 화면 보기)와 편집자가 올린 기술 요령을 담는다. "장면 짜 줘", "Episode.tsx 고쳐 줘", "remotion still 찍어 줘", "타입 오류", "GSAP이 막혀"에 쓴다.
+---
+
+# 릴스 Remotion 화면 코드
+
+`video/remotion/`의 Remotion 프로젝트로 장면을 짜는 법이다(2026-12-14: `video/CLAUDE.md`의 「환경」 Remotion 부분, 「애니메이션 규칙」, 「새 편 만들기」 4~6단계를 이 스킬로 옮겼다). 화면에 무엇을 어디에 둘지는 스킬 `video-screen-rules`, 나레이션과 시간표는 `video-narration`, 렌더는 `video-render`에 있다.
+
+## 환경
+
+- Remotion은 `video/remotion/package.json`에 4.0.549로 고정한다. `remotion`과 `@remotion/*`는 모두 같은 버전이어야 한다. 처음 한 번 `cd video/remotion && npm ci`. 렌더용 브라우저(Chrome Headless Shell)는 첫 렌더 때 `node_modules/.remotion/`에 받아진다
+- 명령은 `video/remotion/`에서 돌린다: `npm run list`(편 목록과 길이), `npm run check`(타입 검사), `npm run studio`(브라우저 미리 보기), `npm run render -- <편> ../out/<편>.raw.mp4`, `npx remotion still <편> <파일.png> --frame=<프레임>`
+
+Node 버전, Remotion 라이선스, HyperFrames(옛 편) 규칙은 `video/CLAUDE.md` 「환경」.
+
+## 4~6단계: 폴더, 장면, 정지 화면
+
+4. 화면 코드 폴더를 만든다: `video/remotion/src/episodes/<번호>-<주제>/`에 `Episode.tsx`(장면·타임라인·소리)와 `episode.css`를 쓰고, `src/Root.tsx`에 `<Composition id="<번호>-<주제>" ...>` 한 줄을 건다. `01-hz-eq-numbers-v2`를 본으로 삼는다. 편 폴더(`video/episodes/<번호>-<주제>/`)에는 기획자가 둔 `script.md`·`storyboard.html`과 나레이션이 있다. **편 폴더를 비우거나 지우지 않는다.** 기획서와 스토리보드는 커밋 전이라 거기에만 있다. 스토리보드의 HTML은 그대로 붙이지 못하고 JSX로 옮겨 쓴다(`class` → `className`, `style`은 객체)
+   - `video/remotion/node_modules/`가 없으면 `cd video/remotion && npm ci`. 폴더가 이미 있으면 그대로 쓴다
+   - 스토리보드의 컷마다 배치(1080×1920 좌표)와 움직임을 JSX로 옮긴다. 위쪽 제목(A안), 2~3초마다 바뀌는 요소, 자막 핵심 단어 노란 글자, 효과음 `<Audio>`를 넣는다. 배치·움직임은 더 나은 쪽으로 바꿔도 된다(`.claude/agents/video-editor.md` 「지킬 것」, 2026-12-14)
+   - `Episode.tsx`의 `SCRIPT`에 장면마다 나레이션·시험음 파일을 적는다(시간표는 `timeScenes`가 정한다. 스킬 `video-narration` 「시간표」)
+5. 장면을 짜고 검사한다(`video/remotion/`에서): `npm run check`(타입 오류 0), `npm run list`(편이 목록에 뜨고 길이가 기획과 맞는지). 안전 영역·색 대비·자막 읽는 시간을 재 주는 자동 검사는 없다(HyperFrames의 `check --safe-zone reels`에 해당하는 것이 Remotion에 없다). 6단계 정지 화면과 8단계 컨택트 시트(스킬 `video-render`)에서 스킬 `video-screen-rules`의 영역 표로 직접 확인한다
+6. 정지 화면을 보고 고친다: `npx remotion still <편> <스크래치 폴더>/<이름>.png --frame=<초 × 30>`(한 장에 약 2초). 렌더 전에 Claude가 이미지를 직접 읽는다. 장면마다 움직임 앞·가운데·뒤를 찍는다
+   - 장면마다 시작 직후와 가운데의 정지 화면을 스토리보드의 같은 컷과 나란히 보고, 빈 화면, 잘린 글자, 영역표 밖 글자, 위쪽에 몰린 그림을 고친다. 한 화면에서 움직이는 것을 센다(스킬 `video-screen-rules` 6절)
+
+## 애니메이션 규칙
+
+- 모든 화면은 프레임 번호만으로 정해져야 한다. Remotion은 프레임을 여러 탭에서 순서 없이 그린다. `Date.now`, `requestAnimationFrame`, `setTimeout`, 시드 없는 `Math.random`, 렌더 중 `fetch`, CSS `transition`·`animation`을 쓰지 않는다
+- 편 하나는 컴포넌트 하나(`Episode.tsx`)이고, `useGsapTimeline`(`@remotion/gsap`)으로 만든 타임라인 하나가 모든 장면을 움직인다. 시각은 초로 적고 장면 시작(`scenes[i].from / fps`)에서 잰다. 무한 반복(`repeat: -1`)을 쓰지 않는다
+- 장면 요소는 `<Clip scene={scenes[i]}>`(`shared/parts.tsx`)로 감싼다. 그 장면 시간에만 보이고 DOM에는 늘 있어서 타임라인이 처음부터 모든 요소를 잡는다. `<Sequence>`로 감싸면 요소가 떼였다 붙어 타임라인이 다시 만들어진다
+- `@remotion/gsap`은 프레임마다 값이 달라질 수 있는 것을 오류로 막는다(2026-12-12 시험). 막히는 것: 콜백(`onUpdate`·`onStart`·`onComplete`), 숫자 객체 트윈(`tl.to({v: 0}, ...)`), `timeline.call()`, 타임라인 밖 트윈(0초 `gsap.set`은 된다), `random()`. 되는 것: 선택자 대상의 `to`·`from`·`fromTo`·`set`, `stagger`, `yoyo`·`repeat`, `attr`, `snap`, `modifiers`
+- 파형·곡선·세는 숫자처럼 매 프레임 새로 그리는 것은 `onUpdate` 대신 컴포넌트에서 시각 `t = useCurrentFrame() / fps`의 식으로 계산해 JSX에 넣는다. `shared/motion.ts`의 `tween(t, 시작, 길이, from, to, ease)`가 GSAP ease 이름 그대로 값을 준다. 글자를 바꾸는 것도 `t`의 조건식으로 쓴다(01-v2의 파형·EQ 곡선·`#readout`)
+- React가 프레임마다 값을 바꾸는 속성(`d`, 글자, `style`의 값)을 GSAP으로 같이 움직이지 않는다. 한 속성은 한쪽만 맡는다
+- 소리는 `<Audio src={staticFile(...)} from={프레임} volume={...}>`(`@remotion/media`)로 깐다. 나레이션과 시험음은 `<Voices scenes={scenes}>`가 시간표대로 깐다
+- 파일은 `staticFile()`로 부른다(`public/` 기준: `episodes/<편>/assets/...`, `shared/...`). 사이트의 순수 함수(`src/audio/dsp/`)는 상대 경로로 바로 import해 실제 값으로 그릴 수 있다(2026-12-12 시험: `biquadResponseDb`로 HPF 응답 곡선, `@remotion/media-utils`의 `visualizeAudio`와 `binsToThirdOctave`로 소리에 반응하는 미터). 사이트의 React 컴포넌트(`ResponseGraph`)는 돌기는 하지만 크기·색이 사이트용이라 영상에 그대로 쓰지 않는다
+- 영상 뿌리는 `className="ep aa <편 클래스>"`다. `aa`는 macOS에서 글자가 굵게 보정되는 것을 끈다(`-webkit-font-smoothing: antialiased`, 옛 영상과 같은 굵기). 커버는 `aa` 없이 쓴다
+
+## 기술 요령
+
+편을 만들며 알게 된, 다음 편에도 쓸 렌더 옵션·코드 함정·도구 사용법을 편집자가 한 줄씩 더한다(2026-12-14 사용자 결정. 스킬 `video-edit-rules` 「기술 요령 올리기」). 형식: `- <요령 한 문장> (YYYY-MM-DD, NN편)`. 화면에 보이는 규칙(색·구도·움직임·글자)은 여기에 적지 않는다.

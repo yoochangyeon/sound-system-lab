@@ -4,7 +4,7 @@
 # 사용: video/tools/cover.sh <편 id> [출력.png]
 #   → video/out/<편>.cover.png       게시할 때 커버로 올리는 이미지
 #   → video/out/<편>.cover.grid.png  프로필 격자에 보이는 가운데 3:4(y 240~1680)만 잘라 휴대폰 크기쯤(360×480)으로 줄인 확인용
-# (옛 편만) Chrome을 다른 곳에서 쓰려면 CHROME=<실행 파일 경로>. 규칙은 video/CLAUDE.md 「화면 규칙」의 커버 항목.
+# (옛 편만) Chrome을 다른 곳에서 쓰려면 CHROME=<실행 파일 경로>. 규칙은 스킬 video-thumbnail(.claude/skills/video-thumbnail/SKILL.md).
 set -euo pipefail
 ep="${1:?사용: video/tools/cover.sh <편 id> [출력.png]}"
 root="$(cd "$(dirname "$0")/../.." && pwd)"

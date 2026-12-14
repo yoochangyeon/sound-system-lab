@@ -1,4 +1,4 @@
-/* 17 커버. 수치는 video/CLAUDE.md 「화면 규칙」의 커버 항목. 모든 내용은 y 240~1680 안. 바탕은 영상과 같은 먹색(기획서 「커버」 기본값) */
+/* 17 커버. 수치는 스킬 video-thumbnail. 모든 내용은 y 240~1680 안. 바탕은 영상과 같은 먹색(기획서 「커버」 기본값) */
 .e17-cover {
   .cv-key { left: 112px; top: 360px; font-size: 168px; font-weight: 900; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; color: #ffbe1a; }
   .cv-sub { left: 120px; top: 570px; font-size: 72px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; color: #fff; }

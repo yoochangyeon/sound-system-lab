@@ -12,7 +12,7 @@ description: 릴스 한 편의 구성을 정하고 기획서(script.md)와 스�
 | `script.md` (기획서) | 무엇을 설명하나: 목표, 구성, 나레이션 문장, 자막, 소리, 근거, 캡션 |
 | `storyboard.html` (스토리보드) | 어떻게 보이나: 컷마다 화면에 무엇이 어디에 있고 어떻게 움직이나 |
 
-둘은 장면 번호(`s1`, `s2`…)로 이어진다. 같은 내용을 두 곳에 길게 쓰지 않는다. 기획 규칙의 정본은 `.claude/agents/video-planner.md`, 화면 수치의 정본은 `video/CLAUDE.md` 「화면 규칙」이다.
+둘은 장면 번호(`s1`, `s2`…)로 이어진다. 같은 내용을 두 곳에 길게 쓰지 않는다. 기획 규칙의 정본은 `.claude/agents/video-planner.md`, 화면 수치의 정본은 스킬 `video-screen-rules`이다.
 
 ## 1. 구성을 정한다
 
@@ -97,7 +97,7 @@ cp .claude/skills/video-storyboard/storyboard-template.html video/episodes/<편>
 | `dot` | 불빛 점. `dot red`, `dot yellow`. 초록 불빛은 흰 판 안에서만 쓴다 | 좌표를 준다 |
 | `img.mue` | 뮤. `../../shared/character/mue-base.svg`·`mue-question.svg`·`mue-joy.svg` | 좌표를 준다 |
 
-좌표를 줄 때 보는 영역(정본은 `video/CLAUDE.md` 「화면 규칙」 표):
+좌표를 줄 때 보는 영역(정본은 스킬 `video-screen-rules` 1절 표):
 
 | 영역 | y | 둘 것 |
 |---|---|---|

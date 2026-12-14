@@ -1,4 +1,4 @@
-/* 10 커버. 수치는 video/CLAUDE.md 「화면 규칙」의 커버 항목. 모든 내용은 y 240~1680 안. 그림(.stage)의 규칙은 episode.css에 있다 */
+/* 10 커버. 수치는 스킬 video-thumbnail. 모든 내용은 y 240~1680 안. 그림(.stage)의 규칙은 episode.css에 있다 */
 .e10-cover {
   .cv-key { left: 112px; top: 290px; font-size: 180px; font-weight: 900; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; color: #ffbe1a; }
   .cv-sub { left: 120px; top: 510px; font-size: 72px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; color: #fff; }

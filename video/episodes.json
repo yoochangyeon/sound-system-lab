@@ -219,7 +219,7 @@
     },
     {
       "id": "17-camera-headroom-lookroom",
-      "status": "ready",
+      "status": "rendered",
       "updatedAt": "2026-12-14",
       "title": "미디어팀을 위한 카메라 구도 가이드",
       "keyword": "카메라 구도",
@@ -239,7 +239,7 @@
     },
     {
       "id": "18-noise-gate",
-      "status": "drafted",
+      "status": "editing",
       "updatedAt": "2026-12-14",
       "title": "작은 소리를 닫는 문, 게이트",
       "keyword": "게이트",

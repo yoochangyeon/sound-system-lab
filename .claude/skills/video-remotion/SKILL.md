@@ -44,3 +44,6 @@ Node 버전, Remotion 라이선스, HyperFrames(옛 편) 규칙은 `video/CLAUDE
 - 실물 치수(mm)로 그린 기기를 `scale(px/mm)`로 키울 때는 테두리 선에 `vectorEffect: 'non-scaling-stroke'`를 주어 4px 그대로 두고, 여러 번 쓰는 그림의 `clipPath` id는 인스턴스마다 다르게 받는다(06편 `Sm58`은 `id` 속성으로 받는다) (2026-12-14, 06·09편 커버)
 - 제조사 설명서 PDF가 JS 페이지에 막히면 도서관·판매처 사본을 브라우저 User-Agent로 curl 받아 치수도를 보고, 제품 사진은 Aside로 제품 페이지를 연 뒤 이미지 주소를 받아 본다 (2026-12-14, 06·10편 커버)
 - 제조사 PDF·제품 페이지가 WebFetch에 403이면 Aside REPL에서 `openTab` 뒤 `fetch`로 받아 base64로 내보내 로컬에서 풀고, `pdftoppm`으로 그림 쪽을 찍어 격자를 대고 부품 자리를 잰다(Pillow는 `/opt/homebrew/opt/python@3.14/bin/python3.14`에만 있다) (2026-12-14, 04편 커버)
+- 그림 사이 넘어가기를 한 함수 `focal(pa, pb, K, u)`로 묶었다: 앞 그림의 점 pa가 다음 그림의 같은 뜻의 점 pb로 곧게 옮겨 가고 앞 그림은 `K ** u`, 다음 그림은 `K ** (u - 1)`배라 두 그림이 한 카메라처럼 움직인다. 넘어가기가 장면 경계를 걸치면(경계 0.1~0.15초 전 시작) 나가는 그림의 컴포넌트가 다음 장면 상태로 바뀌지 않게 「이 그림이 마지막으로 보이는 장면」 기준으로 상태를 가른다(18편 PicB는 `t < s4 - 0.5`까지 s2 모습) (2026-12-14, 18편)
+- `remotion still`을 여러 장 찍어 볼 때는 `--scale=0.5 --log=error`로 한 장에 약 3초, 그 뒤 `ffmpeg … -filter_complex "[0:v]scale=300:-1[v0];…hstack=inputs=N"`로 가로로 이어 한 번에 읽는다(이 Mac의 ffmpeg에는 `drawtext`가 없다) (2026-12-14, 18편)
+- 제조사 페이지 이미지가 확장자는 `.png`·`.jpg`인데 실제로는 AVIF로 오는 일이 있다(pro.sony). `file`로 확인하고 `ffmpeg -i x.png x.v.png`로 풀어 본다. 크기를 재려면 Pillow로 20px 격자와 100px 눈금 글자를 얹어 2배로 키워 읽는다 (2026-12-14, 17편 커버)

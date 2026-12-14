@@ -264,6 +264,8 @@
 
 ## 캡션
 
+게시: 2026-12-15 video-uploader가 Aside로 올렸다. https://www.instagram.com/reel/Dg7vS2Lh0en/
+
 캡션 고침(2026-12-14, 사용자: 본문 SEO·AEO 점검)
 
 ```

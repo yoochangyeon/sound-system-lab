@@ -56,14 +56,6 @@
       "source": "kajisho5/ffmpeg-skill",
       "sourceType": "github"
     },
-    "hook-generator": {
-      "commit": "10ca79c0ec0be0f7654d19cd4f0c86b6fa6ed23b",
-      "computedHash": "2e61e0a5fbc95574536ed2b5c8b63a050aaa5d27049b6b71756d274970233019",
-      "installMode": "copy",
-      "skillPath": "skills/hook-generator/SKILL.md",
-      "source": "charlie947/social-media-skills",
-      "sourceType": "github"
-    },
     "javascript-animation": {
       "commit": "eaa73411fc299ef205c89ada88f0d74f018378d1",
       "computedHash": "c1fa5b33e26da174db6ab10b7a831fa13b96e5fd2aa8469bc72211633bef6b11",
@@ -102,14 +94,6 @@
       "installMode": "copy",
       "skillPath": "music/SKILL.md",
       "source": "elevenlabs/skills",
-      "sourceType": "github"
-    },
-    "reels-scripting": {
-      "commit": "10ca79c0ec0be0f7654d19cd4f0c86b6fa6ed23b",
-      "computedHash": "505b43b642bb9db16f58eef928794e08234b192909ee12b39e05558cb7fcfdb8",
-      "installMode": "copy",
-      "skillPath": "skills/reels-scripting/SKILL.md",
-      "source": "charlie947/social-media-skills",
       "sourceType": "github"
     },
     "remotion-best-practices": {

@@ -90,11 +90,16 @@ npm run test:browser  # Chromium·WebKit 엔진 테스트만(*.browser.test.ts).
 npm run board    # 릴스 상황판 http://localhost:4330 (video/ 폴더를 127.0.0.1에만 내준다. 사이트와 상관없다)
 ```
 
-개발 서버는 `npx astro dev --background`로 띄우고 `npx astro dev stop`으로 끈다. `.claude/launch.json`에는 이름으로 띄우는 서버 셋이 있다: `site-preview`(4329, QA용 미리보기), `video-board`(4330), `studio-dev`(4331). 화면 확인은 Aside에서 `http://localhost:4321`을 바로 연다. Aside는 창 크기를 바꾸지 못하므로 휴대폰 폭 확인만 내장 브라우저(모바일 에뮬레이션)로 한다.
+개발 서버는 `npx astro dev --background`로 띄우고 `npx astro dev stop`으로 끈다. `.claude/launch.json`에는 이름으로 띄우는 서버 셋이 있다: `site-preview`(4329, QA용 미리보기), `video-board`(4330), `studio-dev`(4331). 화면 확인은 Aside에서 `http://localhost:4321`을 바로 연다(휴대폰 폭 확인도 Aside로 한다, 아래 「브라우저」).
 
 레슨 파일을 새로 만들었는데 퀴즈 테스트가 레슨 수를 하나 적게 세면 Vitest 변환 캐시(`node_modules/.vitest-cache`)를 지우고 다시 돌린다.
 
 Astro 문서: https://docs.astro.build
+
+## 브라우저
+
+- 모든 브라우저 작업(웹 조사, 로컬·공개 사이트 화면 확인, 휴대폰 폭 확인, 인스타그램·유튜브 읽기·올리기)은 Aside로 한다(2026-12-14 사용자 결정). 내장 브라우저(`mcp__Claude_Browser__*`)와 Claude in Chrome(`mcp__claude-in-chrome__*`)은 쓰지 않는다. 쓰는 법은 스킬 `aside-browser`와 `aside guide`.
+- 사람이 보는 브라우저가 아닌 스크립트는 예외다: Vitest 브라우저 모드, `tools/qa/`의 Playwright, 스토리보드·인프라 그림을 찍는 Chrome 헤드리스.
 
 ## QA
 

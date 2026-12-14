@@ -39,3 +39,8 @@ Node 버전, Remotion 라이선스, HyperFrames(옛 편) 규칙은 `video/CLAUDE
 ## 기술 요령
 
 편을 만들며 알게 된, 다음 편에도 쓸 렌더 옵션·코드 함정·도구 사용법을 편집자가 한 줄씩 더한다(2026-12-14 사용자 결정. 스킬 `video-edit-rules` 「기술 요령 올리기」). 형식: `- <요령 한 문장> (YYYY-MM-DD, NN편)`. 화면에 보이는 규칙(색·구도·움직임·글자)은 여기에 적지 않는다.
+
+- 한 번들에 모든 편의 CSS가 같이 실리므로, 편의 `episode.css`가 `.eNN-cover svg { overflow: visible }`을 걸어 두었으면 새 커버의 뿌리 이름을 `eNN-cv`처럼 바꾸고, 확대 칸으로 쓰는 안쪽 `<svg viewBox>`에는 `style={{overflow: 'hidden'}}`을 직접 준다(안 주면 확대 칸 밖으로 그림이 넘친다) (2026-12-14, 07편 커버)
+- 실물 치수(mm)로 그린 기기를 `scale(px/mm)`로 키울 때는 테두리 선에 `vectorEffect: 'non-scaling-stroke'`를 주어 4px 그대로 두고, 여러 번 쓰는 그림의 `clipPath` id는 인스턴스마다 다르게 받는다(06편 `Sm58`은 `id` 속성으로 받는다) (2026-12-14, 06·09편 커버)
+- 제조사 설명서 PDF가 JS 페이지에 막히면 도서관·판매처 사본을 브라우저 User-Agent로 curl 받아 치수도를 보고, 제품 사진은 Aside로 제품 페이지를 연 뒤 이미지 주소를 받아 본다 (2026-12-14, 06·10편 커버)
+- 제조사 PDF·제품 페이지가 WebFetch에 403이면 Aside REPL에서 `openTab` 뒤 `fetch`로 받아 base64로 내보내 로컬에서 풀고, `pdftoppm`으로 그림 쪽을 찍어 격자를 대고 부품 자리를 잰다(Pillow는 `/opt/homebrew/opt/python@3.14/bin/python3.14`에만 있다) (2026-12-14, 04편 커버)

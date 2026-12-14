@@ -1,9 +1,5 @@
-/* 07 커버. 수치는 스킬 video-thumbnail. 모든 내용은 y 240~1680 안. 그림(.rig)의 규칙은 episode.css에 있다 */
-.e07-cover {
-  .cv-key { left: 112px; top: 290px; font-size: 180px; font-weight: 900; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; color: #ffbe1a; }
-  .cv-sub { left: 120px; top: 510px; font-size: 72px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; color: #fff; }
-  /* 갈림길 그림(흰 판 y 410~1070)을 아래로 250px 내려 y 660~1320에 둔다 */
-  .cv-rig { left: 0; top: 250px; width: 1080px; height: 1920px; }
-  .cv-mue { left: 720px; top: 1400px; width: 230px; height: 217px; }
-  .cv-mue svg { width: 100%; height: 100%; }
+/* 07 커버. 틀은 shared/cover.css, 수치는 스킬 video-thumbnail. 그림은 Cover.tsx의 SVG 하나(채널 줄은 04편 Cover.tsx) */
+/* 뿌리 이름은 e07-cv: episode.css가 .e07-cover의 svg를 넘치게(overflow: visible) 두기 때문 */
+.e07-cv {
+  .cv-art svg text { letter-spacing: -0.02em; }
 }

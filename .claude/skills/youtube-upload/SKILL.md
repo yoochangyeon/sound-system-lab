@@ -155,3 +155,14 @@ aside session resume <세션 id> --json --timeout 10m "방금 채운 업로드 �
 - 게시: 쇼츠 주소, 고친 파일, 1단계에서 본 설정 값, 넘긴 창의 글, 화면이 이 스킬과 달랐던 곳
 - 기록만: 적은 주소와 고친 파일
 - 멈췄으면: 어디서 왜 멈췄는지, 화면에 보인 글, Aside 세션 id, 초안이 남았는지
+
+## 썸네일 바꾸기(게시한 뒤)
+
+2026-12-14 게시 9편의 썸네일을 새 커버로 바꿀 때 쓴 순서다(Aside REPL, 편마다 한 번에 돈다).
+
+1. 선택된 채널이 `@unmute_please`인지 먼저 본다(위 「채널 전환」). 아니면 스튜디오가 「오류가 발생했습니다」만 띄운다
+2. `https://studio.youtube.com/video/<id>/edit`을 열고 링크 「썸네일 자세히 알아보기」가 뜰 때까지 기다린다. 제목 칸 글이 그 편 제목인지 본다
+3. `http://localhost:4330/out/<편>.cover.png`(상황판 서버를 띄워 둔다)를 `fetch`로 받아 `./artifacts/`에 쓰고 `#file-loader`(accept `image/jpeg,image/png`)에 `setInputFiles`. 썸네일 칸 단추 이름이 파일 이름으로 바뀌면 들어간 것이다. 1080×1920 PNG(140~580KB)는 2MB 한도 안이라 그대로 받았다
+4. 대화형 스냅샷에서 「저장」 단추의 ref를 찾아 누른다. 역할 이름(`getByRole('button',{name:'저장'})`)으로 누르면 저장되지 않은 적이 있다. 「모든 변경사항이 저장되었습니다」와 「변경사항 실행취소」가 disabled인지 본다. 저장 직후 `reload`하면 떠날지 묻는 창 때문에 멈춘다
+5. 새 탭으로 다시 열어 썸네일 `img`(`i9.ytimg.com/vi/<id>/sddefault.jpg?v=…`)를 받아 눈으로 본다. `v=` 값이 바뀐다
+

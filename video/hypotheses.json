@@ -1,4 +1,61 @@
 {
-  "about": "릴스 성과 가설: video-analyst가 튄 편마다 주제(topic)·형식(format)·바깥 사정(external) 축으로 세우고, 시험 편의 D+7 수치로 판정한다. 열린 가설은 세 개까지. 하는 법은 스킬 video-performance-review, 형식 검사는 video/episodes.test.ts",
-  "hypotheses": []
+  "about": "릴스 성과 가설: video-analyst가 튄 편마다 내용(content)·후킹(hook) 축으로 세우고, 바깥 사정(external)은 맞수로 세워 먼저 걸러 낸다. 시험 편의 D+7 인스타그램 수치로 판정한다. 열린 가설은 세 개까지. 하는 법은 스킬 video-performance-review, 형식 검사는 video/episodes.test.ts",
+  "hypotheses": [
+    {
+      "id": "hook-contrast-why-first-line",
+      "status": "open",
+      "addedAt": "2026-12-14",
+      "axis": "hook",
+      "claim": "첫 문장이 현장에서 겪는 어긋남을 「~했는데 ~해요, 왜 ~까요?」로 묻는 편은 조회가 높고, 설명 없이 소리부터 들려주며 여는 편은 조회가 낮다",
+      "evidence": [
+        { "episode": "07-monitor-pre-fader", "metric": "views", "value": 6000, "baseline": 2609, "daysAfter": 2, "platform": "instagram" },
+        { "episode": "10-livestream-headphone-check", "metric": "views", "value": 5169, "baseline": 2609, "daysAfter": 1, "platform": "instagram" },
+        { "episode": "08-snare-polarity-v2", "metric": "views", "value": 1981, "baseline": 2609, "daysAfter": 1, "platform": "instagram" },
+        { "episode": "13-two-mics-comb-filter", "metric": "views", "value": 1492, "baseline": 2609, "daysAfter": 1, "platform": "instagram" }
+      ],
+      "rivals": ["external-exposure-time"],
+      "predicts": "시험 편: 기초 믹서 운용 주제(내용의 결은 07·08편과 같게)에 첫 문장만 「~했는데 ~해요, 왜 ~까요?」꼴로 연다. 0초 화면의 질문 글자와 핵심 그림, 길이 60~70초는 지금 편들과 같게 둔다. 판정: 시험 편 인스타그램 D+7 조회 ≥ 1.5 × B7. B7은 근거 8편(01·04·06·07·08·09·10·13)의 인스타그램 D+7 조회 중앙값으로, 2026-12-20 D+7 수집 때 숫자로 고정하고 그 뒤로 바꾸지 않는다. 이 가설을 세운 날의 D+1 묶음 기준선은 2609(1.5배 3914)다",
+      "strength": "weak",
+      "tests": [],
+      "decidedAt": null,
+      "verdict": null,
+      "rule": null
+    },
+    {
+      "id": "content-action-for-team",
+      "status": "open",
+      "addedAt": "2026-12-14",
+      "axis": "content",
+      "claim": "할 일의 주인이 방송실 밖 사람(싱어팀 등)인 예배 응용 편은 같은 방송실 사람이 아니라 그 사람에게 보내므로 공유율이 높다",
+      "evidence": [
+        { "episode": "09-mic-grip", "metric": "shares/views", "value": 0.0071, "baseline": 0.0034, "daysAfter": 1, "platform": "instagram" }
+      ],
+      "rivals": ["external-exposure-time"],
+      "predicts": "시험 편: 할 일의 주인이 방송실 밖 사람(설교자·인도자·찬양팀·연주자)인 예배 응용 주제. 09편과 달리 제목·첫 문장에 「보내 주세요」를 넣지 않고 지금 편들의 현장 질문꼴로 연다(공유를 직접 청한 말이 공유율을 올렸다는 맞수를 걸러 내려고). 판정: 시험 편 인스타그램 D+7 공유율(shares ÷ views) ≥ 1.5 × S7. S7은 근거 8편의 인스타그램 D+7 공유율 중앙값으로, 2026-12-20 D+7 수집 때 숫자로 고정한다. 이 가설을 세운 날의 D+1 묶음 기준선은 0.34%(1.5배 0.51%)다",
+      "strength": "weak",
+      "tests": [],
+      "decidedAt": null,
+      "verdict": null,
+      "rule": null
+    },
+    {
+      "id": "external-exposure-time",
+      "status": "open",
+      "addedAt": "2026-12-14",
+      "axis": "external",
+      "claim": "D+1 묶음의 차이(13편의 낮은 조회, 12/12 묶음의 높은 저장률·팔로우율)는 내용·후킹이 아니라 잰 때까지 지난 시간(13편 약 16시간, 01편 약 63시간)과 게시 날(12/12 토, 12/13 일)로 설명된다",
+      "evidence": [
+        { "episode": "13-two-mics-comb-filter", "metric": "views", "value": 1492, "baseline": 2609, "daysAfter": 1, "platform": "instagram" },
+        { "episode": "04-gain-before-fader", "metric": "saves/views", "value": 0.0176, "baseline": 0.0117, "daysAfter": 2, "platform": "instagram" },
+        { "episode": "04-gain-before-fader", "metric": "follows/views", "value": 0.008, "baseline": 0.0047, "daysAfter": 2, "platform": "instagram" }
+      ],
+      "rivals": ["hook-contrast-why-first-line", "content-action-for-team"],
+      "predicts": "새 편 없이 2026-12-20 D+7 수집(인스타그램, 8편 모두 게시 뒤 7~8일)으로 판정한다. (a) 13편 D+7 조회가 8편 D+7 조회 중앙값의 0.67배를 넘고, (b) 12/12 4편과 12/13 4편의 저장률 중앙값 비가 1.2배 이하로 줄면(이 가설을 세운 날 D+1은 1.48% ÷ 1.01% = 1.47배) 지지. 둘 다 아니면 기각, 하나만 맞으면 open으로 두고 D+7 묶음 안에서 다시 본다",
+      "strength": "weak",
+      "tests": [],
+      "decidedAt": null,
+      "verdict": null,
+      "rule": null
+    }
+  ]
 }

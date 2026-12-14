@@ -52,7 +52,18 @@ raw 데이터는 `metrics.json`·`hypotheses.json` 두 JSON이 정본이다. 보
 
 ### 수집 방법(확인함)
 
-아직 없다. 첫 수집 때 채운다.
+확인한 날: 2026-12-14(첫 수집, `video/reviews/2026-12-14.md`). 8편에 약 90초.
+
+인스타그램(인사이트):
+1. 릴스 주소의 짧은 코드(`/reel/<코드>/`)를 미디어 id로 바꾼다: 글자표 `A–Z a–z 0–9 - _`의 64진수로 읽는다(예: `Dg0F94nzZrU` → `4049888207830883028`). id를 23비트 오른쪽으로 민 값 + 1314220021721이 게시 시각(밀리초)이다
+2. Aside `repl`의 `openTab('https://www.instagram.com/insights/media/<미디어 id>/')`로 열고 7초 기다린 뒤 `snapshot`을 읽는다. 릴스 주소로 들어가지 않으므로 429에 걸리지 않았다(편 사이 3초)
+3. 화면 글자 → 우리 칸: 「조회수」 `views`, 「조회한 사람」 `reach`, 「좋아요」 `likes`, 「댓글」 `comments`, 「저장」 `saves`, 「공유」 `shares`, 「프로필 활동」 아래 「팔로우」 `follows`. 「반응」「참여한 계정」은 옮기지 않는다
+4. 평균 시청 시간·건너뛰지 않은 비율은 웹 인사이트에 없다(`null`). 화면의 「좋아요 취소」·「저장」·「공유하기」 단추는 누르지 않는다
+5. 계정 인사이트 `https://www.instagram.com/accounts/insights/?timeframe=30` 「모두 보기」는 카드 목록이고, 카드는 같은 `/insights/media/<id>/`로 간다. 목록 날짜는 한국 날짜보다 하루 이를 수 있다
+
+유튜브: `youtube.getMetadata(<id>)`의 `viewCount`만 읽는다. 스튜디오는 Aside에서 선택된 채널이 `@unmute_please`가 아니면 「이 페이지를 볼 권한이 없습니다」로 막힌다(채널 전환은 사용자에게 묻는 중, 2026-12-14).
+
+영상 길이 `lengthSec`: `video/out/<편>.mp4`를 ffprobe로 잰다.
 
 | 칸 | 뜻 | 어디서 |
 |---|---|---|

@@ -58,7 +58,7 @@ const readDoc = (kind) => JSON.parse(readFileSync(join(ROOT, KINDS[kind].file), 
 const writeDoc = (kind, doc) => writeFileSync(join(ROOT, KINDS[kind].file), fmt(doc) + '\n');
 // DynamoDB 는 객체의 칸 순서를 지키지 않는다. 해시는 칸 이름 순으로 재고, 받아 쓸 때는 정해 둔 순서(video/CLAUDE.md 「상황판」의 칸 표)로 되돌린다
 const ORDER = {
-  episode: ['id', 'status', 'updatedAt', 'title', 'keyword', 'explains', 'action', 'lessons', 'folder', 'postedAt', 'instagramUrl', 'youtubeUrl', 'replaces', 'hypothesis', 'notes'],
+  episode: ['id', 'status', 'updatedAt', 'title', 'keyword', 'explains', 'action', 'lessons', 'folder', 'postedAt', 'instagramUrl', 'youtubeUrl', 'naverClipUrl', 'replaces', 'hypothesis', 'notes'],
   topic: ['id', 'status', 'addedAt', 'title', 'why', 'action', 'lessons', 'references', 'episode', 'hypothesis', 'notes'],
   reference: ['url', 'platform', 'account', 'note', 'checkedAt'],
 };

@@ -63,6 +63,7 @@
 | `postedAt`, `instagramUrl` | 게시일과 릴스 주소. 게시 전에는 `null` |
 | `postApprovedAt`, `postAt`, `postFiredAt` | 웹이 적는 칸: 게시 승인한 날, 예약 게시 시각(UTC ISO), 감시가 그 예약을 알린 표시(`postAt`과 같은 값). 없으면 칸이 없거나 `null` |
 | `youtubeUrl` | 유튜브 쇼츠 주소(`https://www.youtube.com/shorts/<id>`). 유튜브에 올리기 전에는 `null`. `posted`인 편에만 적는다 |
+| `naverClipUrl` | 네이버 클립 주소(`https://clip.naver.com/…`). 인스타그램에 올린 편만 올리고(2026-12-15 사용자 결정), 올리기 전에는 칸이 없거나 `null` |
 | `replaces` | 다시 만든 편이면 앞 편의 `id` |
 | `hypothesis` | 이 편이 시험하는 성과 가설 id(`video/hypotheses.json`, 아래 「성과 회고」). 없으면 칸을 두지 않는다 |
 | `notes` | 그 밖에 적어 둘 것 |
@@ -165,6 +166,9 @@
     - 「AI 사용」 질문은 「예, AI가 사용되었습니다.」로 올린다(AI 라벨과 같은 결정). 수익 창출·광고·유료 프로모션은 켜지 않는다
     - 유튜브는 광고를 붙일 수 있으므로 비상업 조건의 소리(Cambridge-MT 곡)가 들어간 영상은 올리지 않는다. 일레븐랩스로 만든 소리의 조건은 사용자가 확인했다(`shared/audio/README.md`)
     - 올린 뒤 상황판의 `youtubeUrl`만 채운다. 유튜브 웹 업로드는 2026-12-12에 04편·06편으로 끝까지 해 봤다(실제 화면은 스킬 `youtube-upload`의 「실제로 본 화면」). 선택된 채널이 다르면 업로더가 `@unmute_please`로 바꾼다(2026-12-12 사용자 결정)
+12. 네이버 클립에 올린다(2026-12-15 사용자 결정: 「인스타에 올라간것들은 네이버에 클립으로 다 올려줘」). 프로필은 사용자 개인 ID의 `clip.naver.com/@unmute_please`, 이름은 인스타그램과 같은 「뮤트 좀 풀어주세요」다
+    - 인스타그램에 올린 편(`posted`)만, 같은 파일 `out/<편>.mp4`와 같은 캡션(`out/<편>.caption.txt`)으로 PC 웹 https://clipcreators.naver.com/web 에서 Aside로 올린다. 「AI 활용」은 켜고, 클립 크리에이터·수익화·광고·협찬 표기는 켜지 않는다
+    - 올린 뒤 상황판의 `naverClipUrl`만 채운다. 조사 기록은 `docs/research/naver-clip.md`
 
 ## 규칙이 사는 곳
 

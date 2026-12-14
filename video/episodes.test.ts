@@ -17,6 +17,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const LESSON = /^src\/content\/lessons\/.+\.mdx$/;
 const REEL = /^https:\/\/www\.instagram\.com\/reel\/[\w-]+\/$/;
 const SHORT = /^https:\/\/www\.youtube\.com\/shorts\/[\w-]+$/;
+const CLIP = /^https:\/\/clip\.naver\.com\/\S+$/;
 const episodeIds = episodes.map((e) => e.id);
 
 describe('video/episodes.json', () => {
@@ -27,7 +28,7 @@ describe('video/episodes.json', () => {
 
   it('릴스 주소는 겹치지 않는다', () => {
     // 같은 주소가 두 편에 적히면 한쪽은 올라가지 않은 편이다
-    for (const key of ['instagramUrl', 'youtubeUrl']) {
+    for (const key of ['instagramUrl', 'youtubeUrl', 'naverClipUrl']) {
       const urls = episodes.map((e) => e[key]).filter(Boolean);
       expect(new Set(urls).size, key).toBe(urls.length);
     }
@@ -61,6 +62,11 @@ describe('video/episodes.json', () => {
         expect(e.youtubeUrl).toBeNull(); // 유튜브는 인스타그램에 올린 뒤에 올린다
       }
       expect(e.youtubeUrl === null || SHORT.test(e.youtubeUrl as string), 'youtubeUrl').toBe(true);
+      // 네이버 클립은 인스타그램에 올린 편만 올린다(2026-12-15). 칸이 없어도 된다
+      if (e.naverClipUrl) {
+        expect(e.status).toBe('posted');
+        expect(e.naverClipUrl).toMatch(CLIP);
+      }
       if (e.instagramUrl) expect(e.instagramUrl).toMatch(REEL);
       if (e.replaces) expect(episodeIds).toContain(e.replaces);
     });

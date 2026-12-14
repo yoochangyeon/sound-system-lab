@@ -1,9 +1,9 @@
 // 상황판 웹앱을 로컬에서 눌러 보는 서버: node video/studio/dev.mjs → http://localhost:4331
-// 실서버·DynamoDB 에 닿지 않는다. API 는 진짜 처리기(api/index.mjs)를 메모리 DB 로 돌리고, 데이터는 작업본(video/episodes.json·topics.json)에서 읽는다.
+// node video/studio/dev.mjs --review 면 회고 탭에 시험용 수치·가설·보고서를 넣는다. 실서버·DynamoDB 에 닿지 않는다. API 는 진짜 처리기(api/index.mjs)를 메모리 DB 로 돌리고, 데이터는 작업본(video/episodes.json·topics.json)에서 읽는다.
 // 모든 화면을 볼 수 있게 몇 편의 상태를 바꾸고 댓글·대화를 지어 넣는다(메모리에서만. 서버를 끄면 사라진다).
 // 비밀번호는 아래 PASSWORD(로컬 전용). 응답에 실서버와 같은 CSP 를 붙여 인라인 스크립트·스타일을 여기서 먼저 잡는다
 import { createServer } from 'node:http';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { scryptSync } from 'node:crypto';
 import { resolve, extname } from 'node:path';
 import { createHandler, FILE_KEY } from './api/index.mjs';
@@ -51,6 +51,30 @@ hist(50, { kind: 'request', action: 'request', by: 'web', note: '다음 편 주�
 hist(48, { kind: 'reply', action: 'reply', by: 'agent', re: `${ago(50)}#50`, state: 'done', note: '후보 셋을 골랐습니다.\n1. 모니터 스피커 각도\n2. 무선 마이크 끊김\n3. 리버브 양' });
 hist(6, { kind: 'request', action: 'request', by: 'web', note: '06편 자막 크기 좀 봐 줘' }); // 답이 없는 명령: 「아직 받지 않음」을 본다
 hist(30, { kind: 'episode', id: eps.at(-1).id, action: 'agent', by: 'agent', from: 'scripted', to: 'editing' });
+// 성과 회고: 작업본(metrics.json·hypotheses.json·reviews/)을 board.mjs push 와 같은 항목으로 넣는다. --review 면 시험용 수치·가설·보고서를 지어 넣는다
+const review = process.argv.includes('--review');
+const posted = eps.filter((e) => e.status === 'posted');
+const snap = (e, platform, d, v) => ({ episode: e.id, platform, checkedAt: e.postedAt, daysAfter: d, source: 'aside', views: v[0], reach: null, likes: null, comments: null, saves: v[1], shares: v[2], follows: v[3], avgWatchSec: null, retention3s: null, lengthSec: null });
+const demoSnaps = posted.slice(0, 5).flatMap((e, i) => [
+  snap(e, 'instagram', 7, [[1200, 30, 8, 3], [5400, 260, 90, 21], [900, null, 4, 1], [1500, 20, 6, null], [700, 4, 0, 0]][i]),
+  snap(e, 'instagram', 1, [[400, 9, 2, 1], [1800, 70, 30, 8], [300, null, 1, 0], [500, 6, 2, null], [200, 1, 0, 0]][i]),
+  ...(i < 3 ? [snap(e, 'youtube', 7, [[300, null, null, 1], [2200, null, null, 9], [150, null, null, 0]][i])] : []),
+]);
+const demoHyp = [
+  { id: 'hands-on-control', status: 'open', addedAt: '2026-12-14', axis: 'format', claim: '손으로 조작부를 움직이는 장면이 저장을 끌어올린다', evidence: [], rivals: [], predicts: '조작 장면을 넣은 다음 편의 저장률이 기준선의 1.5배 이상이면 지지', tests: posted.slice(0, 1).map((e) => e.id), strength: 'weak', decidedAt: null, verdict: null },
+  { id: 'trend-timing', status: 'rejected', addedAt: '2026-12-07', axis: 'external', claim: '주말 저녁에 올리면 조회가 는다', evidence: [], rivals: [], predicts: '같은 형식으로 토요일 저녁에 올린 편의 조회가 1.5배 이상', tests: [], strength: 'weak', decidedAt: '2026-12-14', verdict: '조회 0.9배로 차이가 없었다' },
+];
+db.put({ pk: 'studio#review', sk: 'metrics', data: review ? { snapshots: demoSnaps } : json('metrics.json') });
+db.put({ pk: 'studio#review', sk: 'hypotheses', data: review ? { hypotheses: demoHyp } : json('hypotheses.json') });
+const reviewsDir = resolve(ROOT, 'video/reviews');
+if (existsSync(reviewsDir)) for (const f of readdirSync(reviewsDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.md$/.test(f))) db.put({ pk: 'studio#report', sk: f.slice(0, 10), text: readFileSync(resolve(reviewsDir, f), 'utf8') });
+if (review) {
+  db.put({ pk: 'studio#report', sk: '2026-12-07', text: '# 주간 회고 2026-12-07\n\n지난주 편은 조회가 고르게 나왔다. 튄 지표 없음.' });
+  db.put({ pk: 'studio#report', sk: '2026-12-14', text: '# 주간 회고 2026-12-14\n\n## 튄 것\n- 둘째 편 저장률이 기준선의 2.2배\n\n## 다음 편 제안\n1. hands-on-control: 조작 장면을 넣은 편' });
+  const at = ago(20);
+  db.put({ pk: 'studio#history', sk: `${at}#r`, at, kind: 'request', id: 'review', action: 'request', from: null, to: null, by: 'web', note: '저장이 왜 튀었는지 더 봐 줘' });
+  hist(18, { kind: 'reply', action: 'reply', by: 'agent', re: `${at}#r`, state: 'done', note: '조작 장면이 있는 편이 저장이 높았습니다. 가설 hands-on-control로 적었습니다.' });
+}
 db.put({ pk: 'studio#comment', sk: 'instagram#demo1', episode: eps[0].id, platform: 'instagram', author: 'sound_kim', text: '저희 교회도 딱 이 문제였어요. 다음 편도 기다릴게요!', at: ago(120), foundAt: ago(90) });
 
 const salt = Buffer.from('local-dev-salt-0');

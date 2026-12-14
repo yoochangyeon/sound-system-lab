@@ -1,5 +1,5 @@
 // 릴스 상황판 화면. API 는 /studio-api/*(video/studio/api/index.mjs). 글자는 모두 텍스트 노드로 넣는다(조사한 웹의 글이 데이터에 들어온다)
-// 가운데 「시키기」 버튼으로 보낸 글은 「자유 명령」으로 DB 에 남고, Mac 에서 board.mjs watch 로 기다리는 Claude 세션이 받아 처리한다(video/CLAUDE.md 「상황판」)
+// 「대화」·「회고」 아래 입력창으로 보낸 글은 「자유 명령」으로 DB 에 남고(회고 탭에서 보낸 것은 id 가 review), Mac 에서 board.mjs watch 로 기다리는 Claude 세션이 받아 처리한다(video/CLAUDE.md 「상황판」)
 // 화면 짜임과 디자인 규칙은 docs/reels-board-plan.md 「웹앱」
 'use strict';
 
@@ -21,8 +21,8 @@ const STAGES = [
   { name: '업로드', statuses: ['ready'] },
   { name: '게시됨', statuses: ['posted'] },
 ];
-const VIEWS = { todo: '할 일', eps: '영상', topics: '주제', talk: '대화' };
-const SLOT = { todo: 0, eps: 1, topics: 3, talk: 4 }; // 탭 바 다섯 칸. 가운데(2)는 「시키기」 버튼
+const VIEWS = { todo: '할 일', eps: '영상', review: '회고', topics: '주제', talk: '대화' };
+const SLOT = { todo: 0, eps: 1, review: 2, topics: 3, talk: 4 }; // 탭 바 다섯 칸
 const ACTION_LABEL = { approve: '승인', revise: '고쳐 달라', 'allow-post': '게시 승인', schedule: '게시 예약', unschedule: '예약 취소', note: '메모', drop: '만들지 않음', restore: '후보로 되살림', agent: '고침' };
 const FILE_LABEL = { 'script.md': '기획서', 'storyboard.html': '스토리보드', mp4: '영상', 'cover.png': '커버', 'cover.grid.png': '격자', 'caption.txt': '캡션' };
 const PLATFORM = { instagram: ['인스타그램', 'instagramUrl', '인스타'], youtube: ['유튜브', 'youtubeUrl', '유튜브'] };
@@ -35,7 +35,7 @@ const ICON = {
 };
 
 const $ = (id) => document.getElementById(id);
-let state = { episodes: [], topics: [], history: [], comments: [] };
+let state = { episodes: [], topics: [], history: [], comments: [], review: { snapshots: [], hypotheses: [], reports: [] } };
 let snap = '';
 let view = localStorage.getItem('view') in VIEWS ? localStorage.getItem('view') : 'todo';
 let openId = null;
@@ -167,24 +167,34 @@ function confirmSheet(title, sub, ok, onOk, cancel = '취소') {
 let drafts = new Map();
 try { drafts = new Map(Object.entries(JSON.parse(localStorage.getItem('drafts') || '{}'))); } catch { /* 깨진 값은 버린다 */ }
 const saveDrafts = () => localStorage.setItem('drafts', JSON.stringify(Object.fromEntries(drafts)));
-function noteSheet(title, key, onSend, hint) {
+// 글 칸 + 보내기 버튼. 시트(note)와 화면 아래 입력창(composer)이 같이 쓴다. onSend 가 true 를 주면 글을 비운다
+function writer(key, name, hint, onSend, cls = 'note') {
   // 마우스·키보드에서는 Enter 로 보내고, 휴대폰 키보드의 Enter 는 줄 바꿈이다(보내기는 버튼으로)
   const desk = matchMedia('(pointer: fine)').matches;
-  const ta = h('textarea', { class: 'field', maxlength: '2000', 'aria-label': title, placeholder: hint, enterkeyhint: desk ? 'send' : null, autofocus: true });
+  const inline = cls !== 'note';
+  const ta = h('textarea', { class: 'field', maxlength: '2000', 'aria-label': name, placeholder: hint, enterkeyhint: desk ? 'send' : null, autofocus: !inline, rows: inline ? '1' : null });
   ta.value = drafts.get(key) || '';
   const send = h('button', { type: 'submit', class: 'bb press' }, '보내기');
-  const sync = () => { if (ta.value) drafts.set(key, ta.value); else drafts.delete(key); saveDrafts(); send.disabled = !ta.value.trim(); };
+  const fit = () => { if (inline) { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; } }; // 입력창은 글만큼 자란다(CSS 의 max-height 까지)
+  const sync = () => { if (ta.value) drafts.set(key, ta.value); else drafts.delete(key); saveDrafts(); send.disabled = !ta.value.trim(); fit(); };
   ta.addEventListener('input', sync);
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && desk) { e.preventDefault(); form.requestSubmit(); } });
-  const form = h('form', { class: 'note', onsubmit: async (e) => {
+  const form = h('form', { class: cls, onsubmit: async (e) => {
     e.preventDefault();
     const text = ta.value.trim();
     if (!text || send.disabled) return;
     send.disabled = true; send.textContent = '보내는 중…';
-    if (await onSend(text)) { drafts.delete(key); saveDrafts(); back(); } else { send.disabled = false; send.textContent = '보내기'; }
+    const ok = await onSend(text);
+    send.textContent = '보내기';
+    if (ok) { drafts.delete(key); ta.value = ''; }
+    sync();
   } }, ta, send);
   sync();
-  openSheet(title, form);
+  requestAnimationFrame(fit); // 붙은 뒤에야 높이를 잰다
+  return form;
+}
+function noteSheet(title, key, onSend, hint) {
+  openSheet(title, writer(key, title, hint, async (text) => { const ok = await onSend(text); if (ok) back(); return ok; }));
 }
 
 // 게시 예약 시각을 고르는 시트. 시각은 이 기기의 시간대로 고르고 서버에는 UTC 로 보낸다
@@ -258,6 +268,7 @@ $('retry').addEventListener('click', async (e) => {
 $('logout').addEventListener('click', () => confirmSheet('로그아웃할까요?', '다시 들어오려면 비밀번호가 필요합니다. 쓰던 글은 지워집니다.', '로그아웃', async () => {
   try { await api('logout', {}); } catch { /* 이미 나감 */ }
   drafts.clear(); saveDrafts(); sessionStorage.removeItem('open');
+  for (const t of document.querySelectorAll('.composer textarea')) { t.value = ''; t.dispatchEvent(new Event('input')); }
   navigator.clearAppBadge?.().catch(() => {});
   showLogin();
 }));
@@ -274,23 +285,23 @@ function show(v) {
   if (prev === v) el.scrollTo({ top: 0, behavior: 'smooth' }); // 지금 탭을 다시 누르면 맨 위로
   else { el.classList.remove('a-shr', 'a-shl'); void el.offsetWidth; el.classList.add(SLOT[v] > SLOT[prev] ? 'a-shr' : 'a-shl'); }
   if (v === 'talk') { localStorage.setItem('talkSeen', new Date().toISOString()); renderBadges(); if (prev !== v) el.scrollTop = el.scrollHeight; }
+  if (v === 'review') { localStorage.setItem('reviewSeen', new Date().toISOString()); renderBadges(); }
 }
 for (const b of document.querySelectorAll('.tab')) b.addEventListener('click', () => show(b.dataset.view));
 
-// ---- Claude에게 시키기(자유 명령) ----
-async function request(text) {
+// ---- Claude에게 시키기(자유 명령): 「대화」·「회고」 아래 입력창 ----
+// about: 'review' 면 회고에 대한 글이다(회고 탭의 대화에 모인다)
+async function request(text, about) {
   try {
-    await api('requests', { text });
+    await api('requests', about ? { text, about } : { text });
     await load(true);
     return true;
   } catch (err) { toast(err.message); return false; }
 }
-$('fab').addEventListener('click', () => noteSheet('Claude에게 시키기', 'request', async (text) => {
-  if (!(await request(text))) return false;
-  show('talk'); // 보낸 말과 「받기 전 → 하는 중 → 끝남」이 여기 보인다
-  $('v-talk').scrollTop = $('v-talk').scrollHeight;
-  return true;
-}, '예: 다음 영상 주제 후보 골라 줘'));
+// 보낸 말과 「받기 전 → 하는 중 → 끝남」이 입력창 바로 위에 보인다
+const toEnd = (v) => { const el = $('v-' + v); el.scrollTop = el.scrollHeight; };
+$('v-talk').append(writer('request', 'Claude에게 시키기', '예: 주제 후보 골라 줘', async (text) => (await request(text)) && (toEnd('talk'), true), 'composer'));
+$('v-review').append(writer('review', '회고에 대해 Claude에게', '예: 다음 편 가설 골라 줘', async (text) => (await request(text, 'review')) && (toEnd('review'), true), 'composer'));
 
 // ---- 읽기 ----
 // own: 내가 방금 한 일 때문에 다시 읽는 것(알림을 띄우지 않는다)
@@ -330,7 +341,7 @@ function notice(prev, next) {
   const cms = (next.comments || []).filter((c) => !old.has(c.key)).length;
   const go = (fn) => (stack.length ? [] : ['보기', fn]); // 다른 것을 열어 둔 동안에는 알리기만 한다
   if (mine) toast(`내 차례: ${label(mine.status)} · ${mine.title}`, ...go(() => openDetail('episode', mine.id)));
-  else if (reply && view !== 'talk') toast('Claude가 답했습니다.', ...go(() => show('talk')));
+  else if (reply && view !== (isReview(reply) ? 'review' : 'talk')) toast('Claude가 답했습니다.', ...go(() => show(isReview(reply) ? 'review' : 'talk')));
   else if (cms) toast(`새 댓글 ${cms}건`, ...(view === 'todo' ? [] : go(() => show('todo'))));
 }
 async function refresh(spinner) {
@@ -347,7 +358,7 @@ const finished = (x) => state.history.some((y) => y.kind === 'reply' && y.re ===
 const openReq = () => state.history.some((x) => x.kind === 'request' && Date.now() - new Date(x.at) < 600e3 && !finished(x));
 (function tick() {
   setTimeout(async () => {
-    if (!document.hidden && entered) { await load(); if (openReq()) renderTalk(); }
+    if (!document.hidden && entered) { await load(); if (openReq()) { renderTalk(); renderReview(); } }
     tick();
   }, entered && openReq() ? 8000 : 20000);
 })();
@@ -406,7 +417,9 @@ const waiting = () => state.episodes.filter((e) => STATUS[e.status]?.mine && !(e
 function renderBadges() {
   const seen = localStorage.getItem('talkSeen') || '';
   const replies = view === 'talk' ? 0 : state.history.filter((x) => x.by === 'agent' && x.kind === 'reply' && x.at > seen).length;
-  for (const [id, n] of [['b-todo', waiting()], ['b-talk', replies]]) { $(id).hidden = !n; $(id).textContent = n; }
+  const rseen = localStorage.getItem('reviewSeen') || '';
+  const rreplies = view === 'review' ? 0 : state.history.filter((x) => x.by === 'agent' && x.kind === 'reply' && isReview(x) && x.at > rseen).length;
+  for (const [id, n] of [['b-todo', waiting()], ['b-talk', replies], ['b-review', rreplies]]) { $(id).hidden = !n; $(id).textContent = n; }
   // 홈 화면 아이콘의 숫자(되는 기기에서만). 앱을 열어 본 때의 값이다
   if (entered && navigator.setAppBadge) (waiting() ? navigator.setAppBadge(waiting()) : navigator.clearAppBadge()).catch(() => {});
 }
@@ -417,6 +430,7 @@ function render() {
   renderEps();
   renderTopics();
   renderTalk();
+  renderReview();
   if (openId && $('detail').open) renderDetail();
 }
 
@@ -541,17 +555,113 @@ function renderTalk() {
       if (x.length === 1) x = x[0];
       else return h('li', { class: 'sys' }, `${x[0].by === 'web' ? '나' : 'Claude'} · ${ACTION_LABEL[x[0].action] || x[0].action} ${x.length}건 · ${fmtTime(x[x.length - 1].at)}`);
     }
-    if (x.kind === 'request') {
-      const late = !answered(x) && Date.now() - new Date(x.at) > WAIT_MS;
-      const st = finished(x) ? ['done', '끝남'] : answered(x) ? ['', '하는 중'] : late ? ['late', '아직 받지 않음'] : ['wait', '받기 전'];
-      return h('li', { class: 'me' }, h('div', { class: 'bubble' }, x.note), h('span', null, h('time', { datetime: x.at }, fmtTime(x.at)), h('span', { class: `state ${st[0]}` }, st[1])),
-        late ? h('span', { class: 'hint' }, 'Mac에서 Claude가 기다리고 있어야 받습니다.') : null);
-    }
-    if (x.kind === 'reply') return h('li', { class: 'ai' }, h('div', { class: 'bubble' }, x.note), h('time', { datetime: x.at }, `Claude · ${fmtTime(x.at)}`));
-    return h('li', { class: 'sys' }, logLine(x, (x.kind === 'episode' ? state.episodes : state.topics).find((y) => y.id === x.id)?.title || x.id));
+    return talkItem(x, true);
   });
   $('talk').replaceChildren(...(items.length ? items : [empty('아직 대화가 없습니다.')]));
   if (atEnd) scr.scrollTop = scr.scrollHeight;
+}
+// 대화 한 줄. mark: 「대화」 탭에서 회고 글에 「회고」 표시를 붙인다
+function talkItem(x, mark) {
+  const tag = mark && isReview(x) ? h('span', { class: 'pf' }, '회고') : null;
+  if (x.kind === 'request') {
+    const late = !answered(x) && Date.now() - new Date(x.at) > WAIT_MS;
+    const st = finished(x) ? ['done', '끝남'] : answered(x) ? ['', '하는 중'] : late ? ['late', '아직 받지 않음'] : ['wait', '받기 전'];
+    return h('li', { class: 'me' }, h('div', { class: 'bubble' }, x.note), h('span', { class: 'meta' }, tag, h('time', { datetime: x.at }, fmtTime(x.at)), h('span', { class: `state ${st[0]}` }, st[1])),
+      late ? h('span', { class: 'hint' }, 'Mac에서 Claude가 기다리고 있어야 받습니다.') : null);
+  }
+  if (x.kind === 'reply') return h('li', { class: 'ai' }, h('div', { class: 'bubble' }, x.note), h('span', { class: 'meta' }, tag, h('time', { datetime: x.at }, `Claude · ${fmtTime(x.at)}`)));
+  return h('li', { class: 'sys' }, logLine(x, (x.kind === 'episode' ? state.episodes : state.topics).find((y) => y.id === x.id)?.title || x.id));
+}
+// 회고 글: 회고 탭에서 보낸 명령(id review)과 그 답(re 가 그 명령, 또는 say --review 로 남긴 것)
+const isReview = (x) => x.id === 'review' || (x.kind === 'reply' && !!x.re && state.history.some((y) => y.sk === x.re && y.id === 'review'));
+
+// ---- 회고: 편별 지표 표 → 가설 → 보고서 → 회고 대화. 규칙은 스킬 video-performance-review ----
+// 조회는 그 값, 저장·공유·팔로우는 조회로 나눈 비율을 같은 플랫폼·같은 D+N 묶음의 중앙값과 견준다. 1.5배 이상·0.67배 이하만 불빛을 켠다
+const METRIC_COLS = [['views', '조회'], ['saves', '저장'], ['shares', '공유'], ['follows', '팔로우']];
+const H_STATUS = { open: ['열림', 'yellow'], supported: ['지지', 'green'], rejected: ['기각', 'red'], dropped: ['버림', ''] };
+const H_AXIS = { topic: '주제', format: '형식', external: '바깥 사정' };
+const H_STRENGTH = { weak: '근거 약함', ok: '근거 보통' };
+let dayFilter = null;
+function median(xs) {
+  const v = xs.filter((x) => typeof x === 'number' && Number.isFinite(x)).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const m = v.length >> 1;
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+}
+// 한 묶음(같은 플랫폼·같은 daysAfter)의 지표별 배수. 값이 없거나(null) 기준선이 0이면 배수도 없다
+function ratios(group) {
+  const basis = (s, k) => (k === 'views' ? s.views : s[k] == null || !s.views ? null : s[k] / s.views);
+  const base = Object.fromEntries(METRIC_COLS.map(([k]) => [k, median(group.map((s) => basis(s, k)))]));
+  return new Map(group.map((s) => [s, Object.fromEntries(METRIC_COLS.map(([k]) => { const b = basis(s, k); return [k, b == null || !base[k] ? null : b / base[k]]; }))]));
+}
+function cell(value, ratio) {
+  if (value == null) return h('td', { class: 'mv none' }, '못 봄');
+  const hi = ratio != null && ratio >= 1.5, lo = ratio != null && ratio <= 0.67;
+  return h('td', { class: 'mv' }, h('span', null, value.toLocaleString('ko-KR')),
+    ratio == null ? null : h('small', { class: hi || lo ? 'hit' : null }, hi || lo ? h('span', { class: `dot ${hi ? 'green' : 'red'}`, 'aria-hidden': 'true' }) : null, `×${ratio.toFixed(ratio >= 10 ? 0 : 1)}`));
+}
+function metricsTable(snaps) {
+  const days = [...new Set(snaps.map((s) => s.daysAfter))].sort((a, b) => a - b);
+  if (!days.includes(dayFilter)) dayFilter = days.includes(7) ? 7 : days.at(-1); // D+7 이 대표값이다
+  const pick = (d) => { dayFilter = d; renderReview(); };
+  const chips = days.length > 1 ? h('div', { class: 'chips', role: 'group', 'aria-label': '게시 뒤 날 수' }, days.map((d) => chip(d, `D+${d}`, snaps.filter((s) => s.daysAfter === d).length, d === dayFilter, pick))) : null;
+  const group = (p) => snaps.filter((s) => s.platform === p && s.daysAfter === dayFilter);
+  const ig = group('instagram'), yt = group('youtube');
+  const igR = ratios(ig), ytR = ratios(yt);
+  const ids = [...new Set([...ig, ...yt].map((s) => s.episode))].sort();
+  const title = (id) => state.episodes.find((e) => e.id === id)?.title || id;
+  const rows = ids.map((id) => {
+    const a = ig.find((s) => s.episode === id), y = yt.find((s) => s.episode === id);
+    return h('tr', null, h('th', { scope: 'row', title: title(id) }, `${id.slice(0, 2)}편`),
+      ...METRIC_COLS.map(([k]) => (a ? cell(a[k], igR.get(a)[k]) : h('td', { class: 'mv none' }, '-'))),
+      y ? cell(y.views, ytR.get(y).views) : h('td', { class: 'mv none ref' }, '-'));
+  });
+  return h('div', { class: 'sec' }, h('h2', { class: 'label sec-h' }, `편별 지표 · D+${dayFilter}`), chips,
+    h('div', { class: 'tbl' }, h('table', { class: 'metrics' },
+      h('thead', null, h('tr', null, h('th', { scope: 'col' }, '편'), ...METRIC_COLS.map(([, n]) => h('th', { scope: 'col' }, n)), h('th', { scope: 'col', class: 'ref' }, '유튜브'))),
+      h('tbody', null, rows))),
+    h('p', { class: 'sub' }, '인스타그램 · 배수는 같은 날 중앙값 대비(저장·공유·팔로우는 조회 대비 비율). 유튜브는 조회만'));
+}
+function hypothesisCard(x) {
+  const [st, light] = H_STATUS[x.status] || [x.status, ''];
+  const tests = (x.tests || []).map((t) => state.episodes.find((e) => e.id === t)?.title || state.topics.find((e) => e.id === t)?.title || t);
+  const busyNow = busy.get(x.id);
+  return h('article', { class: 'tcard' },
+    h('div', { class: 'tcard-m' },
+      h('p', { class: 'st' }, h('span', { class: `dot ${light}`, 'aria-hidden': 'true' }), [st, H_AXIS[x.axis] || x.axis, H_STRENGTH[x.strength] || x.strength].filter(Boolean).join(' · ')),
+      h('p', { class: 'tcard-x' }, x.claim),
+      h('dl', { class: 'info' }, pair('판정 기준', x.predicts), pair('시험 편', tests.join('\n')), pair('판정', x.verdict)),
+      h('p', { class: 'sub' }, x.id)),
+    x.status === 'open' ? h('div', { class: 'btns' }, h('button', { type: 'button', class: 'bb md x2 press', disabled: !!busyNow, onclick: () => pickHypothesis(x) }, busyNow ? '보내는 중…' : '이 가설로 다음 편')) : null);
+}
+// 시험할 가설 고르기: 새 API 가 아니라 회고 글을 보내는 지름길이다(보낼 글을 시트에서 먼저 보여 준다)
+function pickHypothesis(x) {
+  const text = `가설 ${x.id}(「${x.claim}」)를 시험할 다음 편으로 가자`;
+  confirmSheet('이 가설로 다음 편을 만들까요?', `Claude에게 이렇게 보냅니다: ${text}`, '보내기', async () => {
+    busy.set(x.id, 'pick'); renderReview();
+    const ok = await request(text, 'review');
+    busy.delete(x.id); renderReview();
+    if (ok) { toast('Claude에게 보냈습니다. 답은 아래 회고 대화에 옵니다.'); toEnd('review'); }
+  });
+}
+function renderReview() {
+  const r = state.review || { snapshots: [], hypotheses: [], reports: [] };
+  const box = $('review');
+  const scr = $('v-review');
+  const atEnd = scr.scrollHeight - scr.scrollTop - scr.clientHeight < 80;
+  const open = new Set([...box.querySelectorAll('details[open]')].map((d) => d.dataset.date)); // 다시 그려도 펼친 보고서는 그대로
+  const first = !box.childElementCount;
+  const parts = [];
+  if (r.snapshots.length) parts.push(metricsTable(r.snapshots));
+  const hs = [...r.hypotheses].sort((a, b) => (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1) || String(b.addedAt).localeCompare(String(a.addedAt)));
+  if (hs.length) parts.push(h('div', { class: 'sec' }, h('h2', { class: 'label sec-h' }, '가설', h('span', null, hs.length)), h('div', { class: 'cards flat' }, hs.map(hypothesisCard))));
+  if (r.reports.length) parts.push(h('div', { class: 'sec' }, h('h2', { class: 'label sec-h' }, '회고 보고서', h('span', null, r.reports.length)),
+    h('div', { class: 'reports' }, r.reports.map((p, i) => h('details', { 'data-date': p.date, open: (first ? i === 0 : open.has(p.date)) || null },
+      h('summary', { class: 'press press-soft' }, p.date, icon(ICON.right, 'ic chev')), h('div', { class: 'report' }, p.text))))));
+  const talk = state.history.filter((x) => ['request', 'reply'].includes(x.kind) && isReview(x)).reverse().map((x) => talkItem(x));
+  if (talk.length) parts.push(h('div', { class: 'sec' }, h('h2', { class: 'label sec-h' }, '회고 대화'), h('ol', { class: 'talk' }, talk)));
+  box.replaceChildren(...(parts.length ? parts.flatMap((s, i) => (i ? [h('div', { class: 'sec-line' }), s] : [s])) : [empty('아직 회고가 없습니다.')]));
+  if (atEnd && talk.length && !first) scr.scrollTop = scr.scrollHeight;
 }
 
 // ---- 동작 ----

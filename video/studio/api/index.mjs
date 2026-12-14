@@ -8,13 +8,15 @@
 //   studio#history / <ISO 시각>#<난수> 누가·무엇을·언제(kind, id, action, from, to, note, by)
 //                    kind request = 웹에서 보낸 자유 명령(by web), kind reply = 에이전트의 답(by agent, re = 명령의 sk, state working|done). board.mjs say 가 쓴다
 //   studio#comment / <platform>#<댓글 id> 릴스·쇼츠에 달린 댓글(episode, platform, author, text, at, foundAt, seenAt). board.mjs comments 가 처음 보는 것만 넣는다
+//   studio#review  / metrics | hypotheses   data = video/metrics.json·hypotheses.json 그대로(성과 회고). 웹은 읽기만, board.mjs push 가 통째로 쓴다
+//   studio#report  / <YYYY-MM-DD>     text = video/reviews/<날짜>.md 그대로. board.mjs push 가 쓴다
 //   studio#session / sha256(토큰)     로그인 쿠키, expires_at(TTL) 30일
 //   studio#rate    / login#<누구>#<10분 창> 로그인 시도 횟수, expires_at
 //
 // 주소(모두 /studio-api/ 아래):
 //   POST login {password} · POST logout · GET session
-//   GET board                          편·주제·최근 이력 100개·아직 확인하지 않은 댓글
-//   POST requests {text}               Claude 에게 보내는 자유 명령(감시 중인 세션이 board.mjs watch 로 받는다)
+//   GET board                          편·주제·최근 이력 100개·아직 확인하지 않은 댓글·회고(review: snapshots, hypotheses, reports 최근 10개)
+//   POST requests {text, about?}       Claude 에게 보내는 자유 명령(감시 중인 세션이 board.mjs watch 로 받는다). about: 'review' 면 회고에 대한 글(이력의 id 가 review)
 //   POST comments/seen {key}           댓글을 확인함으로 적는다(「새 댓글」 칸에서 사라진다)
 //   POST episodes/<id>/<동작> {from, note}   approve(기획·영상 승인) · revise(고쳐 달라, note 필수) · allow-post(게시 승인) · note(메모)
 //        schedule {at: ISO 시각}(예약 게시: postAt 을 적고 게시 승인도 같이 적는다. 5분 뒤 ~ 60일 안) · unschedule(예약 취소: postAt·postApprovedAt 을 비운다)
@@ -28,7 +30,7 @@ import { createHash, randomBytes, scryptSync, timingSafeEqual, createHmac } from
 const ORIGIN = 'https://reels.changyeon.dev';
 const SESSION_DAYS = 30;
 const LOGIN_LIMIT = { ip: 5, all: 20 }; // 10분 창마다 로그인 시도 횟수(맞는 것도 센다). 넘으면 그 창이 끝날 때까지 로그인을 받지 않는다
-const PK = { episode: 'studio#episode', topic: 'studio#topic', history: 'studio#history', comment: 'studio#comment', session: 'studio#session', rate: 'studio#rate' };
+const PK = { episode: 'studio#episode', topic: 'studio#topic', history: 'studio#history', comment: 'studio#comment', session: 'studio#session', review: 'studio#review', report: 'studio#report', rate: 'studio#rate' };
 
 // 웹에서 할 수 있는 상태 이동. 나머지 이동(기획 중·편집 중·게시됨 등)은 에이전트가 board.mjs 로 한다(video/CLAUDE.md 「상황판」)
 export const MOVES = {
@@ -140,10 +142,12 @@ export function createHandler(deps) {
   }
 
   async function board() {
-    const [eps, tps, hist, cms] = await Promise.all([db.query(PK.episode), db.query(PK.topic), db.query(PK.history, { desc: true, limit: 100 }), db.query(PK.comment)]);
-    const strip = ({ pk, sk, ...rest }) => rest;
+    const [eps, tps, hist, cms, rev, reps] = await Promise.all([db.query(PK.episode), db.query(PK.topic), db.query(PK.history, { desc: true, limit: 100 }), db.query(PK.comment),
+      db.query(PK.review), db.query(PK.report, { desc: true, limit: 10 })]);
+    const doc = (sk) => rev.find((i) => i.sk === sk)?.data || {};
     return json(200, { episodes: eps.map((i) => ({ ...i.data, files: i.files || [] })), topics: tps.map((i) => i.data), history: hist.map(({ pk, ...rest }) => rest), // sk 는 남긴다: 답(reply)의 re 가 명령의 sk 를 가리킨다
-      comments: cms.filter((c) => !c.seenAt).map(({ pk, sk, ...rest }) => ({ key: sk, ...rest })) });
+      comments: cms.filter((c) => !c.seenAt).map(({ pk, sk, ...rest }) => ({ key: sk, ...rest })),
+      review: { snapshots: doc('metrics').snapshots || [], hypotheses: doc('hypotheses').hypotheses || [], reports: reps.map((i) => ({ date: i.sk, text: i.text || '' })) } });
   }
 
   async function seen(body) {
@@ -157,7 +161,7 @@ export function createHandler(deps) {
     const text = typeof body.text === 'string' ? body.text.trim().slice(0, 2000) : '';
     if (!text) fail(400, '보낼 말을 적어 주세요.');
     const t = new Date(now()).toISOString();
-    const item = { pk: PK.history, sk: `${t}#${randomBytes(3).toString('hex')}`, at: t, kind: 'request', id: 'board', action: 'request', from: null, to: null, note: text, by: 'web' };
+    const item = { pk: PK.history, sk: `${t}#${randomBytes(3).toString('hex')}`, at: t, kind: 'request', id: body.about === 'review' ? 'review' : 'board', action: 'request', from: null, to: null, note: text, by: 'web' };
     await db.put(item);
     return json(200, { ok: true, sk: item.sk });
   }

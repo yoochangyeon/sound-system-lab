@@ -215,6 +215,27 @@ describe('자유 명령', () => {
     const b = await res(ev('GET', 'board', { cookie }));
     expect(b.data.history.find((x) => x.kind === 'request')).toMatchObject({ id: 'board', action: 'request', note: '주제 더 찾아 줘', by: 'web' });
   });
+  it('회고에 대한 글은 id 가 review 다', async () => {
+    const cookie = await loginCookie();
+    await res(ev('POST', 'requests', { cookie, body: { text: '가설 a로 가자', about: 'review' } }));
+    const b = await res(ev('GET', 'board', { cookie }));
+    expect(b.data.history.find((x) => x.kind === 'request')).toMatchObject({ id: 'review', note: '가설 a로 가자' });
+  });
+});
+
+describe('회고', () => {
+  it('비어 있으면 빈 목록, 넣으면 지표·가설·보고서(최근 것부터)를 준다', async () => {
+    const cookie = await loginCookie();
+    expect((await res(ev('GET', 'board', { cookie }))).data.review).toEqual({ snapshots: [], hypotheses: [], reports: [] });
+    db.put({ pk: 'studio#review', sk: 'metrics', data: { snapshots: [{ episode: '07-x', views: 10 }] } });
+    db.put({ pk: 'studio#review', sk: 'hypotheses', data: { hypotheses: [{ id: 'h1' }] } });
+    db.put({ pk: 'studio#report', sk: '2026-12-07', text: '옛' });
+    db.put({ pk: 'studio#report', sk: '2026-12-14', text: '새' });
+    const r = (await res(ev('GET', 'board', { cookie }))).data.review;
+    expect(r.snapshots).toEqual([{ episode: '07-x', views: 10 }]);
+    expect(r.hypotheses).toEqual([{ id: 'h1' }]);
+    expect(r.reports).toEqual([{ date: '2026-12-14', text: '새' }, { date: '2026-12-07', text: '옛' }]);
+  });
 });
 
 describe('파일 주소', () => {

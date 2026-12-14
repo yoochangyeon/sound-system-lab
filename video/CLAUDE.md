@@ -48,10 +48,10 @@
 |---|---|
 | `video/topics.json` | 주제 후보(번호 없음)와 레퍼런스. `video-scout`가 조사해 쌓는다 |
 | `video/episodes.json` | 편(번호 있음)과 지금 상태 |
-| `video/metrics.json`, `video/hypotheses.json`, `video/reviews/` | 게시한 편의 수치 기록, 성과 가설, 회고 보고서. `video-analyst`가 쓴다(아래 「성과 회고」). 웹 상황판과는 맞추지 않는다(작업본만) |
+| `video/metrics.json`, `video/hypotheses.json`, `video/reviews/` | 게시한 편의 수치 기록, 성과 가설, 회고 보고서. `video-analyst`가 쓴다(아래 「성과 회고」). `board.mjs push`가 웹 상황판 「회고」 탭으로 올린다(한쪽으로만. 웹은 읽기만 하고 회고에 대한 글은 `requests`로 온다) |
 | `video/board/index.html` | 로컬 상황판 화면(작업본을 읽기만 한다). 저장소 루트에서 `npm run board` → `http://localhost:4330`. 5초마다 파일을 다시 읽는다 |
 | `video/studio/` | 웹 상황판: 화면 `web/`(홈 화면에 추가해 쓰는 웹앱. 매니페스트·서비스 워커 `sw.js`·아이콘 `icons/`), API `api/index.mjs`(Lambda `studio-api`), 비밀번호 도구 `set-password.mjs`, 배포 `deploy.sh`, 로컬 시험 서버 `dev.mjs`(`http://localhost:4331`, 메모리 DB라 실서버를 건드리지 않는다), 화면 검사 `web.test.mjs` |
-| `video/tools/board.mjs` | 작업본 ↔ 웹 DB 동기화: `pull`(웹에서 바뀐 것 받기), `push`(작업본과 편 파일 올리기), `status`(DB 상태와 웹 메모), `comments`(읽어 온 댓글 중 처음 보는 것만 올리기), `watch`(웹에서 새로 남긴 것이 생길 때까지 기다림), `say`(웹 「대화」에 답 남기기), `remove`(작업본에서 뺀 항목을 DB에서도 지우기) |
+| `video/tools/board.mjs` | 작업본 ↔ 웹 DB 동기화: `pull`(웹에서 바뀐 것 받기), `push`(작업본과 편 파일, 성과 회고 올리기), `status`(DB 상태와 웹 메모), `comments`(읽어 온 댓글 중 처음 보는 것만 올리기), `watch`(웹에서 새로 남긴 것이 생길 때까지 기다림), `say`(웹 「대화」에 답 남기기. 회고 글에 답하면 「회고」 탭에도 뜬다), `remove`(작업본에서 뺀 항목을 DB에서도 지우기) |
 
 편의 상태(`episodes.json`의 `status`)는 일곱 가지다(2026-12-12 사용자 결정: 주제 후보와 겹치던 「기획 대기」 `planned`를 없앴다. 만들기로 한 주제는 바로 `planning`인 편이 된다). 화면은 주제 → 기획 → 편집 → 업로드 → 게시됨 다섯 줄로 보여 주고, 사용자 차례인 편을 맨 위에 올린다.
 

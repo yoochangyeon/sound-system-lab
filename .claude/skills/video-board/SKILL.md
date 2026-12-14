@@ -42,7 +42,7 @@ description: 릴스 상황판(video/episodes.json 편 목록, video/topics.json 
 
 1. JSON을 읽거나 고치기 **전에** 받는다: `node video/tools/board.mjs pull`. 웹에서 바뀐 상태가 작업본에 들어온다. `!`로 시작하는 줄(양쪽에서 바뀜)이 나오면 고치지 말고 그 줄을 보고한다
 2. 아래 「지킬 것」대로 JSON을 고친다
-3. 고친 **뒤에** 올린다: `node video/tools/board.mjs push`. 편의 기획서·스토리보드(편 폴더)와 영상·커버·캡션(`video/out/`)도 같이 S3에 올라가 웹의 「파일」에 뜬다. 렌더나 커버를 다시 만들었으면 상태를 안 바꿨어도 push 한다
+3. 고친 **뒤에** 올린다: `node video/tools/board.mjs push`. 편의 기획서·스토리보드(편 폴더)와 영상·커버·캡션(`video/out/`)도 같이 S3에 올라가 웹의 「파일」에 뜬다. `metrics.json`·`hypotheses.json`·`reviews/*.md`도 웹 「회고」 탭으로 올라간다(바뀐 것만). 렌더나 커버를 다시 만들었으면 상태를 안 바꿨어도 push 한다
 4. 웹에서 사용자가 남긴 말(고쳐 달라·메모)은 `node video/tools/board.mjs status`의 「최근 이력」에 「」로 나온다. 웹에서 「고쳐 달라」를 누르면 상태는 이미 되돌아가 있다(`drafted` → `planning` 등). 그 메모가 고칠 점이다
 5. 웹 「기획 승인」·「영상 승인」은 사용자의 승인이다. pull 해서 `scripted`·`ready`가 들어오면 그대로 따른다. 웹 「게시 승인」은 그 편 항목의 `postApprovedAt`(날짜)으로 들어온다. 메인 세션은 이것을 그 편의 게시 승인(인스타그램·유튜브 둘 다)으로 보고 업로더를 부를 때 적어 준다. 업로더는 지금처럼 호출한 쪽이 적어 준 승인만 따른다
 6. 새 댓글 알림: 게시한 편(`instagramUrl`·`youtubeUrl`)의 댓글을 Aside로 읽어 JSON 배열(`episode`, `platform`, `id`, `author`, `text`, `at`)로 만들고 `node video/tools/board.mjs comments <파일|->`로 올린다. 처음 보는 것만 웹의 「새 댓글」 칸에 뜬다. 읽기만 한다
@@ -52,7 +52,7 @@ description: 릴스 상황판(video/episodes.json 편 목록, video/topics.json 
 
 ## 밖에서 휴대폰으로 시키기 (watch → 처리 → say)
 
-사용자는 밖에서 웹 상황판의 아래 입력창(「Claude에게 시키기」)으로 무엇이든 시키고, 편마다 승인·고쳐 줘·메모를 남긴다(2026-12-12 사용자 결정). Mac에서 메인 세션이 이것을 받아 처리한다. Mac이 켜져 있고 세션이 열려 있어야 한다.
+사용자는 밖에서 웹 상황판 「대화」 화면 아래 입력창으로 무엇이든 시키고(「회고」 화면 아래 입력창의 글은 watch가 「회고 명령」으로 알린다. 시험할 가설 고르기 등. `say --re <sk>`로 답하면 회고 탭에도 뜨고, 명령 없이 회고 탭에 남길 때는 `say "…" --review`), 편마다 승인·고쳐 줘·메모를 남긴다(2026-12-12 사용자 결정). Mac에서 메인 세션이 이것을 받아 처리한다. Mac이 켜져 있고 세션이 열려 있어야 한다.
 
 1. 기다리기: `node video/tools/board.mjs watch`를 **백그라운드로** 띄운다(Bash `run_in_background`). 60초마다 DB만 보므로 기다리는 동안 토큰이 들지 않는다. 웹에서 새로 남긴 것이 생기면 그것을 출력하고 끝나고, 세션이 깨어난다. 어디까지 봤는지 `video/.board-sync.json`의 `watchSince`에 남으므로 일하는 사이에 들어온 것도 다음 watch가 받는다
 2. 받았다고 알리기: 자유 명령(`명령 「…」 [sk …]`)이면 바로 `node video/tools/board.mjs say "받았습니다: <할 일 한 줄>" --re <sk>`. 휴대폰 「대화」에 「하는 중」으로 뜬다
@@ -67,6 +67,7 @@ description: 릴스 상황판(video/episodes.json 편 목록, video/topics.json 
 - **오케스트레이터**만 `node video/tools/board.mjs watch 60`(1분 간격, 2026-12-13 사용자 결정. 그 전에는 10초)을 켠다. 요청을 받으면 출력을 읽고 곧바로 watch를 다시 켠 뒤 배정한다. 오케스트레이터에게 일을 받은 **작업 세션은 watch를 켜지 않는다**(위 1·5단계를 하지 않는다)
 - 요청마다 서브에이전트를 백그라운드로 띄워 맡긴다(Agent 도구: `video-planner`·`video-editor`·`video-uploader`, 기획·편집은 모델 opus·effort high). 서브에이전트는 편 파일과 `episodes.json`의 자기 줄만 고치고, **pull·push·say·커밋은 오케스트레이터가 한다**. 같은 편에 「고쳐 달라」가 또 오면 새로 띄우지 않고 그 서브에이전트에 SendMessage로 이어서 준다(08편은 이렇게 네 번 고쳤다)
 - 새 세션(`start_session`)에 맡기는 방식은 사용자가 Remote Control로 접속해 있으면 쓸 수 없다: 감시가 깨운 턴은 사용자 메시지로 시작한 턴이 아니라 세션 시작이 거절된다(2026-12-12 확인). 사용자가 Mac 앞에서 직접 시킬 때만 쓰고(모델 `claude-opus-5-5`, effort high), 끝나면 확인하고 지운다(`delete_session`, 앱이 승인을 묻는다)
+- **성과 회고도 오케스트레이터가 부른다**(2026-12-14 사용자 결정: 매일 수집 + 주간 분석). 하루 첫 확인 때 `episodes.json`에서 게시 D+1(1~2일)·D+7(6~9일) 묶음에 들고 `metrics.json`에 스냅샷이 없는 편이 있으면 `video-analyst`를 「매일 수집」으로, 매주 월요일 첫 확인 때는 「주간 분석」으로 띄운다. 끝나면 커밋·`push`하고, 분석가가 물은 것과 다음 편 제안을 `say "…" --review`로 회고 탭에 남긴다(하는 법은 스킬 `video-performance-review`)
 - 사용자가 무엇을 승인·삭제하도록 기다리는 동안에도 감시 출력은 쌓인다. 승인 카드를 띄우는 일(세션 삭제 등)은 감시를 다시 켠 뒤에 한다
 - 웹 「기획 승인」(`scripted`)이 오면 편집자를, 「영상 승인」(`ready`)이 오면 업로더를 준비(확인서)로, 「게시 승인」(`postApprovedAt`)이 오면 업로더를 게시로 부른다. 업로더는 한 번에 한 곳만 올리므로 인스타그램 → 상황판 `posted` → 유튜브(썸네일 넣기까지 지시에 적는다) 순서로 세 번 부른다
 - 사용자가 「고쳐 달라」에 남긴 말이 다른 편에도 통하는 결정이면 그 자리에서 `video/CLAUDE.md` 화면 규칙에 한 줄로 적고(오케스트레이터가 직접), 새 기획 브리프에 그 결정들을 다시 적어 준다

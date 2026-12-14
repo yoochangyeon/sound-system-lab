@@ -86,8 +86,13 @@
       <div class="sec"><div class="rows" id="topics"></div></div>
     </section>
 
-    <section class="scr" id="v-talk" aria-label="대화" inert>
-      <ol class="talk" id="talk"></ol>
+    <section class="scr chat" id="v-review" aria-label="회고" inert>
+      <div class="chat-body" id="review"></div>
+    </section>
+
+    <!-- 대화·회고는 아래에 글 입력창이 붙는다(app.js 의 composer) -->
+    <section class="scr chat" id="v-talk" aria-label="대화" inert>
+      <ol class="talk chat-body" id="talk"></ol>
     </section>
   </main>
 
@@ -102,11 +107,10 @@
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9v6l5-3z"/></svg>
         <span>영상</span>
       </button>
-      <span class="fabwrap">
-        <button type="button" class="fab press press-deep" id="fab" aria-label="Claude에게 시키기">
-          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>
-        </button>
-      </span>
+      <button type="button" class="tab" data-view="review">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M8 16v-5M13 16V7M18 16v-3"/></svg>
+        <span>회고</span><b class="badge" id="b-review" hidden></b>
+      </button>
       <button type="button" class="tab" data-view="topics">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/></svg>
         <span>주제</span>
@@ -138,7 +142,7 @@
   </div>
 </dialog>
 
-<!-- 바텀 시트: 확인, 메모, Claude에게 시키기. 아래에서 올라온다 -->
+<!-- 바텀 시트: 확인, 메모, 예약. 아래에서 올라온다 -->
 <dialog class="ovl" id="sheet" aria-labelledby="sheet-t">
   <div class="sheet" tabindex="-1">
     <div class="sheet-grab" id="sheet-grab"><h2 class="sheet-t" id="sheet-t"></h2></div>

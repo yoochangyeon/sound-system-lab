@@ -4,7 +4,7 @@
 // 규칙은 video/CLAUDE.md 「상황판」. AWS 프로필 claude-admin(aws CLI)을 쓴다. 비밀번호는 쓰지 않는다.
 //
 //   node video/tools/board.mjs pull     DB → JSON. 웹에서 바뀐 것을 받는다(내가 고치고 아직 안 올린 항목은 건드리지 않는다)
-//   node video/tools/board.mjs push     JSON → DB, 편의 기획서·스토리보드·영상·커버·캡션 → S3. 끝나면 pull 한다
+//   node video/tools/board.mjs push     JSON → DB, 편의 기획서·스토리보드·영상·커버·캡션 → S3, 성과 회고(metrics.json·hypotheses.json·reviews/*.md) → DB(웹 「회고」 탭). 끝나면 pull 한다
 //   node video/tools/board.mjs status   DB 의 편·주제 상태와 최근 이력(웹에서 남긴 메모 포함)
 //   node video/tools/board.mjs comments <파일|->   읽어 온 댓글 목록(JSON 배열)에서 처음 보는 것만 DB 에 올린다. 웹의 「새 댓글」 칸에 뜬다
 //   node video/tools/board.mjs remove <episode|topic> <id>   작업본에서 이미 뺀 항목을 DB 에서도 지운다(rev 가 그대로일 때만)
@@ -12,14 +12,15 @@
 //       기본 60초마다 DB 를 본다(토큰을 쓰지 않는다). 어디까지 봤는지는 .board-sync.json 의 watchSince 에 남아, 다시 켜도 놓친 것을 받는다.
 //       여러 세션이 같이 띄워도 된다: 이력 항목에 claimedAt 을 먼저 쓴(조건부 쓰기) 세션 하나만 그 요청을 받는다
 //       예약 게시(웹에서 정한 postAt)의 시각이 된 편도 알린다(「<편> post-due」). 그 편에 postFiredAt 을 먼저 쓴 세션 하나만 받는다
-//   node video/tools/board.mjs say "<답>" [--re <명령 sk>] [--done]   웹 「대화」에 에이전트의 답을 남긴다(--done 이면 그 명령을 끝남으로 표시)
+//   node video/tools/board.mjs say "<답>" [--re <명령 sk>] [--done] [--review]   웹 「대화」에 에이전트의 답을 남긴다(--done 이면 그 명령을 끝남으로 표시).
+//       회고 글(watch 가 「회고 명령」이라고 알린 것)에 --re 로 답하면 「회고」 탭에도 뜬다. 명령 없이 회고 탭에 남길 때는 --review
 //       [{ "episode": "04-gain-before-fader", "platform": "instagram"|"youtube", "id": "<댓글 id>", "author": "…", "text": "…", "at": "<ISO 시각 또는 null>" }]
 //
 // 겹침 막기: 항목마다 rev(바뀔 때마다 +1)가 있고, 마지막 pull 때의 rev 와 내용 해시를 video/.board-sync.json(Git 밖)에 둔다.
 // push 는 DB 의 rev 가 그때와 같을 때만 쓴다. 그사이 웹에서 바뀌었으면 그 항목은 쓰지 않고 「pull 먼저」라고 알린다.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -175,6 +176,7 @@ function push() {
   }
   saveSnap(snap);
   pushFiles();
+  pushReview();
   if (conflicts) { console.log(`\n겹친 항목 ${conflicts}개는 쓰지 않았다. 나머지는 올렸다.`); process.exitCode = 1; return; }
   console.log('');
   pull();
@@ -204,6 +206,21 @@ function pushFiles() {
       aws(['dynamodb', 'update-item', '--table-name', TABLE, '--key', JSON.stringify({ pk: { S: KINDS.episode.pk }, sk: { S: ep.id } }),
         '--update-expression', 'SET files = :f', '--expression-attribute-values', JSON.stringify({ ':f': marshal(files) })]);
     }
+  }
+}
+
+// 성과 회고: metrics.json·hypotheses.json(통째로 studio#review 항목 하나씩)과 reviews/<날짜>.md(studio#report 날짜마다).
+// 웹은 읽기만 하므로 겹침이 없다. 내용이 다른 것만 덮어쓴다. 작업본에서 지운 보고서는 DB 에 남는다(지우지 않는다)
+export function pushReview() {
+  const db = new Map([...query('studio#review'), ...query('studio#report')].map((i) => [i.pk + '|' + i.sk, i]));
+  const items = ['metrics', 'hypotheses'].map((sk) => ({ pk: 'studio#review', sk, data: JSON.parse(readFileSync(join(ROOT, `video/${sk}.json`), 'utf8')) }));
+  const dir = join(ROOT, 'video/reviews');
+  if (existsSync(dir)) for (const f of readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.md$/.test(f))) items.push({ pk: 'studio#report', sk: f.slice(0, 10), text: readFileSync(join(dir, f), 'utf8') });
+  for (const item of items) {
+    const d = db.get(item.pk + '|' + item.sk);
+    if (d && hash(d.data ?? d.text) === hash(item.data ?? item.text)) continue;
+    aws(['dynamodb', 'put-item', '--table-name', TABLE, '--item', JSON.stringify(marshal(item).M)]);
+    console.log(`↑ 회고 ${item.sk}`);
   }
 }
 
@@ -265,7 +282,7 @@ function watch(sec = 60) {
     for (const d of due) console.log(`${now()}  ${d.sk} post-due  「예약 게시 시각이 됐다: ${d.data.postAt}」`);
     if (fresh.length || due.length) {
       for (const x of fresh) {
-        const what = x.kind === 'request' ? '명령' : `${x.id} ${x.action}${x.from !== x.to ? ` (${x.from} → ${x.to})` : ''}`;
+        const what = x.kind === 'request' ? (x.id === 'review' ? '회고 명령' : '명령') : `${x.id} ${x.action}${x.from !== x.to ? ` (${x.from} → ${x.to})` : ''}`;
         console.log(`${x.at}  ${what}${x.note ? `  「${x.note}」` : ''}  [sk ${x.sk}]`);
       }
       if (fresh.length) { const s = loadSnap(); s.watchSince = fresh[fresh.length - 1].sk; saveSnap(s); }
@@ -276,10 +293,10 @@ function watch(sec = 60) {
 }
 function say(args) {
   const text = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--re').join(' ').trim();
-  if (!text) { console.log('사용: node video/tools/board.mjs say "<답>" [--re <명령 sk>] [--done]'); process.exitCode = 2; return; }
+  if (!text) { console.log('사용: node video/tools/board.mjs say "<답>" [--re <명령 sk>] [--done] [--review]'); process.exitCode = 2; return; }
   const i = args.indexOf('--re');
   const at = now();
-  const item = { pk: 'studio#history', sk: `${at}#${rand()}`, at, kind: 'reply', id: 'board', action: 'reply', from: null, to: null,
+  const item = { pk: 'studio#history', sk: `${at}#${rand()}`, at, kind: 'reply', id: args.includes('--review') ? 'review' : 'board', action: 'reply', from: null, to: null,
     note: text.slice(0, 2000), by: 'agent', re: i >= 0 ? args[i + 1] : null, state: args.includes('--done') ? 'done' : 'working' };
   aws(['dynamodb', 'put-item', '--table-name', TABLE, '--item', JSON.stringify(marshal(item).M)]);
   console.log(`남겼다: ${item.state === 'done' ? '끝남' : '하는 중'} 「${item.note.slice(0, 60)}」`);

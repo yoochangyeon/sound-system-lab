@@ -1,9 +1,9 @@
 /* 18 화면. 규칙은 모두 편 뿌리 .e18(커버는 .e18-cover) 안에 둔다(한 번들에 모든 편의 CSS가 같이 실린다). 15편 episode.css를 옮겨 왔다.
-   시리즈 「실전 음향」: 바탕 #262b31 한 장. 바탕 위 글자 흰색·흰색 78%·노랑 #ffbe1a, 그림은 흰 판 위(스킬 video-screen-rules).
-   그림자 세 단: 판 0 14px 30px(검정 40%) / 부품(.s2: 마이크·스피커·북·문) 0 8px 16px / 단추·손잡이·딱지·번호·손가락(.s3) 0 6px 10px(누르는 동안 0 2px 4px).
+   시리즈 「기초 음향」: 바탕 #0b5e40 한 장. 바탕 위 글자 흰색·흰색 78%·노랑 #ffbe1a, 그림은 흰 판 위(스킬 video-screen-rules).
+   그림자 세 단: 판 0 14px 30px(짙은 초록 40%) / 부품(.s2: 마이크·스피커·북·문) 0 8px 16px / 단추·손잡이·딱지·번호·손가락(.s3) 0 6px 10px(누르는 동안 0 2px 4px).
    영역: 위 데드존 0~220 / 제목 240~360 / 흰 판 x 60~1020, y 400~1280 / 자막 1310~1450 / 아래 데드존 1480~ */
 .e18, .e18-cover {
-  & { background: #262b31; color: #15171a; }
+  & { background: #0b5e40; color: #15171a; }
   .abs { position: absolute; }
   svg { display: block; overflow: visible; }
   text { font-family: inherit; }
@@ -13,7 +13,7 @@
 
   .fold { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 540px 1280px; }
   .panel { position: absolute; left: 60px; top: 400px; width: 960px; height: 880px; background: #fff; border: 1px solid #e0e0e0; border-radius: 40px;
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4); }
+    box-shadow: 0 14px 30px rgba(3, 40, 24, 0.4); }
   .pclip { position: absolute; left: 60px; top: 400px; width: 960px; height: 880px; border-radius: 40px; overflow: hidden; }
   .pin { position: absolute; left: -60px; top: -400px; width: 1080px; height: 1920px; }
   .layer { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }

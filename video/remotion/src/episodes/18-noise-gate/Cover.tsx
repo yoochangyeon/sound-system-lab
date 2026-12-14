@@ -7,7 +7,7 @@ import './cover.css';
 import './episode.css';
 
 /**
- * 18편 커버(실전 음향): 영상 s1이 다 들어간 화면, 실제 믹서 채널의 GATE · DYNAMICS 칸을 판 없이 크게.
+ * 18편 커버(기초 음향): 영상 s1이 다 들어간 화면, 실제 믹서 채널의 GATE · DYNAMICS 칸을 판 없이 크게.
  * GATE 단추에 불, THRESHOLD LED 고리는 s7에서 맞춘 자리까지(15칸 중 8칸), GR 미터는 꺼짐
  */
 // 칸(D 단위 [252, 500, 464, 247])에 옆 둘레 12·위 2(윗줄 인쇄 글자를 자르지 않게)·아래 12를 더해 그림 칸 폭 960에 맞춘다
@@ -16,7 +16,7 @@ const K = 960 / R[2];
 const H = R[3] * K;
 const Y0 = 150;
 export const Cover: React.FC = () => (
-  <CoverFrame series="live" keyword="게이트" question="작은 소리를 닫는 문" className="e18-cover">
+  <CoverFrame series="basic" keyword="게이트" question="작은 소리를 닫는 문" className="e18-cover">
     <Defs />
     <svg width={960} height={1020} viewBox="0 0 960 1020">
       <defs>

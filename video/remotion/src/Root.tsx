@@ -28,6 +28,8 @@ import {Cover as Cover16} from './episodes/16-voice-eq-bands/Cover';
 import {Episode as Episode16, SCRIPT as SCRIPT16} from './episodes/16-voice-eq-bands/Episode';
 import {Cover as Cover17} from './episodes/17-camera-headroom-lookroom/Cover';
 import {Episode as Episode17, SCRIPT as SCRIPT17} from './episodes/17-camera-headroom-lookroom/Episode';
+import {Cover as Cover18} from './episodes/18-noise-gate/Cover';
+import {Episode as Episode18, SCRIPT as SCRIPT18} from './episodes/18-noise-gate/Episode';
 import {FPS, timeScenes} from './shared/timing';
 
 // 편마다 영상(<편 id>)과 커버(<편 id>-cover)를 한 줄씩 건다.
@@ -62,5 +64,7 @@ export const Root: React.FC = () => (
     <Still id="16-voice-eq-bands-cover" component={Cover16} width={1080} height={1920} />
     <Composition id="17-camera-headroom-lookroom" component={Episode17} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT17, scenes: []}} calculateMetadata={timeScenes} />
     <Still id="17-camera-headroom-lookroom-cover" component={Cover17} width={1080} height={1920} />
+    <Composition id="18-noise-gate" component={Episode18} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT18, scenes: []}} calculateMetadata={timeScenes} />
+    <Still id="18-noise-gate-cover" component={Cover18} width={1080} height={1920} />
   </>
 );

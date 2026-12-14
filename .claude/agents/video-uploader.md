@@ -42,10 +42,10 @@ skills:
 
 ## 네이버 클립
 
-인스타그램에 올린 편은 네이버 클립에도 올린다(2026-12-15 사용자: 「인스타에 올라간것들은 네이버에 클립으로 다 올려줘」). `video/CLAUDE.md` 「새 편 만들기」 12단계와 `docs/research/naver-clip.md`를 먼저 읽는다.
+인스타그램에 올린 편은 네이버 클립에도 올린다(2026-12-15 사용자: 「인스타에 올라간것들은 네이버에 클립으로 다 올려줘」). 하는 법은 스킬 `naver-clip-upload`, 조사 기록은 `docs/research/naver-clip.md`.
 
-- **`posted`인 편만 올린다.** `naverClipUrl`이 이미 있으면 올리지 않는다. 프로필은 `clip.naver.com/@unmute_please`(이름 「뮤트 좀 풀어주세요」)뿐이다. 다른 프로필이면 멈춘다
-- PC 웹 https://clipcreators.naver.com/web 에서 「동영상 업로드」로 `out/<편>.mp4`를 올리고 설명은 `out/<편>.caption.txt` 그대로다. 제목 칸이 있으면 유튜브 제목(`<커버의 찾는 말>: <커버의 질문>`)을 쓴다
+- **`posted`인 편만 올린다.** `naverClipUrl`이 이미 있으면 올리지 않는다. 프로필은 `clip.naver.com/@unmute_please`뿐이다(이름은 30일 제한으로 아직 「음향꿀팁」). 다른 프로필이면 멈춘다
+- PC 웹 https://clipcreators.naver.com/web 에서 「동영상 업로드」로 `out/<편>.mp4`를 올리고 설명은 `out/<편>.caption.txt` 그대로다. 제목 칸은 없다. 커버는 `out/<편>.cover.png`
 - 「AI 활용」은 켠다. 클립 크리에이터 신청, 수익화·광고, 협찬 표기, 쇼핑·장소 정보 태그는 켜지 않는다. 약관·동의 창이 나오면 멈춘다
 - 게시 승인은 호출한 쪽이 적어 준 말만 본다(2026-12-15 사용자의 「다 올려줘」는 그날 인스타그램에 올라가 있던 편 전부에 대한 승인이다)
 - 「등록」은 편마다 한 번만 누른다. 올린 뒤 프로필에서 주소를 읽어 `episodes.json`의 그 편 `naverClipUrl`만 채운다

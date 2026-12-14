@@ -212,22 +212,22 @@
     },
     {
       "id": "16-voice-eq-bands",
-      "status": "ready",
-      "updatedAt": "2026-12-14",
+      "status": "posted",
+      "updatedAt": "2026-12-15",
       "title": "보컬 EQ 가이드",
       "keyword": "보컬 EQ",
       "explains": "보컬 채널 EQ를 낮은 쪽부터 높은 쪽까지 훑으며 칸마다 목소리의 무엇을 맡는지(100 Hz 아래 잡음, 200~500 Hz 몸통, 2~4 kHz 또렷함, 6~9 kHz 언저리 치찰음)와, 들리는 말(웅웅·먹먹·쏜다·스 소리가 찌른다)이면 어디에 손대는지(HPF, 200~500, 2~4k, 디에서)",
       "action": "보컬이 먹먹하면 페이더를 올리기 전에 보컬 채널 EQ의 주파수 손잡이로 200~500 Hz를 고르고 게인을 조금 내려 깎아 본다(웅웅이면 HPF, 쏘면 2~4 kHz를 같은 방법으로, 스 소리가 찌르면 디에서)",
       "lessons": ["src/content/lessons/w5/01-eq.mdx", "src/content/lessons/w5/02-eq-controls.mdx", "src/content/lessons/advanced/05-sidechain-deesser.mdx"],
       "folder": "video/episodes/16-voice-eq-bands",
-      "postedAt": null,
-      "instagramUrl": null,
+      "postedAt": "2026-12-15",
+      "instagramUrl": "https://www.instagram.com/reel/Dg8e9lMB5Sf/",
       "youtubeUrl": null,
       "replaces": null,
       "notes": "2026-12-13 사용자가 웹 상황판에서 주제 후보 muffled-voice-eq를 「다음 영상으로 올려 기획해 줘」. 메모: 대역별로 목소리의 어떤 부분을 담당하는지, 어떤 상황에서 어떤 대역을 신경 쓰면 되는지 실용적으로, 예시 소리는 필요 없음. 추가 메모: 프리비젼스 김도헌 영상 설명을 자막까지 읽어 와 살릴 것. 2026-12-15 사용자: 예약 편을 파일럿 릴스로 올리려 했으나 인스타그램 웹에 파일럿 항목이 없어 「그냥 일반 릴스로 올려」",
       "postApprovedAt": "2026-12-15",
       "postAt": "2026-12-14T22:00:00.000Z",
-      "postFiredAt": null
+      "postFiredAt": "2026-12-14T22:00:00.000Z"
     },
     {
       "id": "17-camera-headroom-lookroom",

@@ -82,7 +82,8 @@
       "references": [
         { "url": "https://www.youtube.com/watch?v=_xybjiuD9K0", "platform": "youtube", "account": "Audio University", "note": "인사 없이 첫 문장에서 정의를 말하고 바로 쓰임으로 들어가는 7분 구성. 댓글이 「곧장 본론」을 칭찬한다", "checkedAt": "2026-12-12" },
         { "url": "https://www.youtube.com/watch?v=h_Yj1si44Ns", "platform": "youtube", "account": "소리곰", "note": "「건반에 XLR 단자가 있으면 안 써도 되나」라는 반문으로 시작해 까닭을 셋으로 세는 3분 40초 구성(조회 5,802)", "checkedAt": "2026-12-12" },
-        { "url": "https://www.instagram.com/reel/DguNROUyxiW/", "platform": "instagram", "account": "flo.d_proaudio", "note": "「건반을 콘솔에 바로 꽂으면 안 되나」로 시작해 DI 박스와 땅 끊기까지 51초에 다루는 릴스(조회 11.6만, 좋아요 1,756). 캡션·길이·수치만 봤고 화면은 확인 못 함", "checkedAt": "2026-12-12" }
+        { "url": "https://www.instagram.com/reel/DguNROUyxiW/", "platform": "instagram", "account": "flo.d_proaudio", "note": "「건반을 콘솔에 바로 꽂으면 안 되나」로 시작해 DI 박스와 땅 끊기까지 51초에 다루는 릴스(조회 11.6만, 좋아요 1,756). 캡션·길이·수치만 봤고 화면은 확인 못 함", "checkedAt": "2026-12-12" },
+        { "url": "https://www.instagram.com/reel/DgrEi98tbYo/", "platform": "instagram", "account": "stagereadyedu", "note": "DI 박스 그림 위에 정의 질문 한 줄을 제목 카드로 두고 정의 → 쓰임으로 가는 68초 설명(조회 92,923·좋아요 4,303, 팔로워 1,522 계정). 첫 화면과 수치만 봤고 소리는 확인 못 함", "checkedAt": "2026-12-14" }
       ],
       "episode": null,
       "notes": "레슨에 있는 것은 DI 박스가 하는 일(55 선 소리를 마이크 크기의 밸런스 신호로)과 「'웅' 하는 험이 나면 땅 끊기를 눌러 본다」 한 줄뿐이다. 험이 왜 나는지(접지 고리), 패드 스위치, 팬텀 전원으로부터 보호, 패시브·액티브 차이는 레슨에 없으므로 쓰려면 레슨을 먼저 고친다. flo.d 릴스는 `docs/research/flod-instagram-theory-posts.md`에 이미 있는 게시글이다"
@@ -204,6 +205,48 @@
       "references": [],
       "episode": "13-two-mics-comb-filter",
       "notes": "사용자가 직접 준 주제라 조사·레퍼런스 없이 바로 편으로 올렸다. 3:1 규칙은 레슨에 없어 쓰지 않는다. 08편(극성 반전)은 뒤집힘, 이 주제는 거리에서 오는 늦음이다"
+    },
+    {
+      "id": "reverb-pre-delay",
+      "status": "candidate",
+      "addedAt": "2026-12-14",
+      "title": "리버브를 켰더니 노래 가사가 뭉개져요",
+      "why": "찬양팀 보컬에 리버브를 걸면 예배당 울림과 겹쳐 가사가 흐려진다는 고민이다. 인스타그램에서 「리버브를 켜면 보컬이 멀어질까」를 묻는 연재 릴스가 좋아요 709를 받았고(팔로워 1,135 계정, 2026-12-14), 계정 스스로 잔향 길이와 시작 틈 가운데 무엇부터 볼지를 묻는 댓글을 달았다",
+      "action": "보컬 리버브는 잔향을 짧게 두고, 프리딜레이를 20~30 ms쯤 줘서 가사 첫머리가 잔향보다 먼저 들리게 한다",
+      "lessons": ["src/content/lessons/advanced/03-reverb-delay.mdx"],
+      "references": [
+        { "url": "https://www.instagram.com/p/DfJKWFvJQ1S/", "platform": "instagram", "account": "sorisomun.oddkick", "note": "예·아니오로 답할 질문 하나를 연재 회차와 함께 큰 제목 카드로 열고 잔향 파형 그림을 붙인 46초 설명(좋아요 709). 첫 화면만 봤고 뒤 구성은 확인 못 함", "checkedAt": "2026-12-14" }
+      ],
+      "episode": null,
+      "notes": "근거는 심화 레슨(과정 밖)이다. 레슨에 프리딜레이 20~30 ms 출발점과 「예배당이 이미 울리니 잔향은 짧게」가 출처와 함께 있다"
+    },
+    {
+      "id": "spl-meter-too-loud",
+      "status": "candidate",
+      "addedAt": "2026-12-14",
+      "title": "예배 소리가 너무 크대요, 얼마나 큰 건가요?",
+      "why": "성도에게서 「너무 크다」와 「안 들린다」를 같은 주일에 듣는 봉사자가 많다. 귀는 금방 지치니 소음계 숫자로 재라는 25초 릴스가 팔로워 452 계정에서 조회 122,290·좋아요 2,747이 나왔고, 「객석에서도 정말 작게 들리나, 귀 보호용인가」라는 질문이 달렸다(2026-12-14)",
+      "action": null,
+      "lessons": [],
+      "references": [
+        { "url": "https://www.instagram.com/reel/DglaMXXufJg/", "platform": "instagram", "account": "ozionproductions", "note": "믹서 옆에 소음계 숫자 하나만 크게 보이는 첫 화면, 글자 없이 25초. 이번 조사에서 조회가 가장 컸다. 첫 프레임만 봤다", "checkedAt": "2026-12-14" }
+      ],
+      "episode": null,
+      "notes": "레슨 없음. w1/01-sound에 dB의 뜻(폭이 2배면 약 6 dB)만 있고 소음계·dB SPL 기준값·가중(A/C)은 없다. 할 일(몇 dB에 맞추나)을 정하려면 출처를 갖춰 레슨을 먼저 쓴다"
+    },
+    {
+      "id": "speaker-parallel-ohm",
+      "status": "candidate",
+      "addedAt": "2026-12-14",
+      "title": "스피커 두 대를 앰프 한 채널에 같이 물려도 돼요?",
+      "why": "방송실 스피커를 늘리거나 바꿀 때 묻는 일이다. 앰프 뒷면 연결 그림으로 한 대씩 대 병렬을 견준 91초 릴스(장비 유통 계정, 좋아요 441)에 「데이지 체인으로 이어도 병렬인가」라는 질문이 달렸다(2026-12-14)",
+      "action": null,
+      "lessons": [],
+      "references": [
+        { "url": "https://www.instagram.com/reel/Dgm1tHqCj_j/", "platform": "instagram", "account": "daejinsound_official", "note": "앰프 뒷면에서 스피커 두 대로 가는 선 그림 하나로 결과 임피던스를 보여 주는 비교형, AI 음성(화면에 TTS 표기). 첫 화면만 봤다", "checkedAt": "2026-12-14" }
+      ],
+      "episode": null,
+      "notes": "레슨 없음. w1/03-speakers-amps에 임피던스(Ω)와 병렬·직렬 연결이 없다. 앰프의 최소 임피던스는 기종마다 달라 실제 기기 표기 규칙도 같이 본다"
     }
   ]
 }

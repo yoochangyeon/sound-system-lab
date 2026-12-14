@@ -61,7 +61,7 @@ raw 데이터는 `metrics.json`·`hypotheses.json` 두 JSON이 정본이다. 보
 4. 평균 시청 시간·건너뛰지 않은 비율은 웹 인사이트에 없다(`null`). 화면의 「좋아요 취소」·「저장」·「공유하기」 단추는 누르지 않는다
 5. 계정 인사이트 `https://www.instagram.com/accounts/insights/?timeframe=30` 「모두 보기」는 카드 목록이고, 카드는 같은 `/insights/media/<id>/`로 간다. 목록 날짜는 한국 날짜보다 하루 이를 수 있다
 
-유튜브: `youtube.getMetadata(<id>)`의 `viewCount`만 읽는다. 스튜디오는 Aside에서 선택된 채널이 `@unmute_please`가 아니면 「이 페이지를 볼 권한이 없습니다」로 막힌다(채널 전환은 사용자에게 묻는 중, 2026-12-14).
+유튜브: `youtube.getMetadata(<id>)`의 `viewCount`만 읽는다. 스튜디오는 Aside에서 선택된 채널이 `@unmute_please`가 아니면 「이 페이지를 볼 권한이 없습니다」로 막힌다. 그때는 분석가가 채널을 `@unmute_please`로 바꿔 스튜디오 수치를 읽어도 된다(사용자 허락 2026-12-14). 채널 전환 말고 다른 설정은 바꾸지 않는다. 스튜디오에서 읽은 방법은 이 절에 더한다.
 
 영상 길이 `lengthSec`: `video/out/<편>.mp4`를 ffprobe로 잰다.
 

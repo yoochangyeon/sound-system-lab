@@ -1,8 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 1000 2010" width="1000" height="2010" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 1000 2200" width="1000" height="2200" font-family="Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
   <title>릴스 제작 흐름: 에이전트와 스킬</title>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" fill="#1d1d1f"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2e9e5b"/>
     </marker>
     <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" fill="#d6453d"/>
@@ -19,7 +22,7 @@
     </style>
   </defs>
 
-  <rect width="1000" height="2010" fill="#f9f9f9"/>
+  <rect width="1000" height="2200" fill="#f9f9f9"/>
 
   <!-- 제목 -->
   <text x="40" y="58" class="t h1">릴스 제작 흐름 · 에이전트와 스킬</text>
@@ -49,8 +52,8 @@
 
   <path d="M312 208 H373" class="ln" marker-end="url(#a)" marker-start="url(#a)"/>
   <path d="M585 208 H646" class="ln" marker-end="url(#a)" marker-start="url(#a)"/>
-  <text x="62" y="310" class="s sm">작업본 video/topics.json · episodes.json ⇄ 웹 DB: 고치기 전 board.mjs pull, 고친 뒤 push. 서브에이전트 넷은 커밋하지 않고, 승인 상태(scripted·ready)로 바꾸지 않는다.</text>
-  <text x="62" y="328" class="s sm">사용자 승인은 세 번: ① 기획 ② 영상 ③ 게시 (유튜브는 따로). 사용자 차례인 칸은 노란색.</text>
+  <text x="62" y="310" class="s sm">작업본 video/topics.json · episodes.json ⇄ 웹 DB: 고치기 전 board.mjs pull, 고친 뒤 push. 서브에이전트 다섯은 커밋하지 않고, 승인 상태(scripted·ready)로 바꾸지 않는다.</text>
+  <text x="62" y="328" class="s sm">사용자 차례는 네 번: ① 기획 승인 ② 영상 승인 ③ 게시 승인 (유튜브는 따로) ④ 회고 뒤 시험할 가설·주제 고르기. 노란 칸이 사용자 차례.</text>
 
   <path d="M500 338 V368" class="ln" marker-end="url(#a)"/>
 
@@ -73,8 +76,11 @@
   <text x="590" y="434" class="t b">· 검색 순서대로 레퍼런스 모으기</text>
   <text x="590" y="458" class="t b">· 현장 질문 · 왜 · 근거 레슨 · 할 일</text>
   <text x="590" y="482" class="t b">· 참고할 게시글 주소와 메모</text>
+  <text x="232" y="540" class="s sm">회고에서 고른 가설이 있으면</text>
+  <text x="232" y="560" class="s sm">그 가설을 시험할 주제부터 찾는다</text>
   <text x="590" y="522" class="s sm">결과</text>
   <text x="590" y="544" class="t mono">video/topics.json (candidate)</text>
+  <text x="590" y="564" class="t mono">+ hypothesis 칸 (가설 id)</text>
 
   <path d="M500 582 V600" class="ln"/>
   <rect x="290" y="600" width="420" height="44" rx="22" class="gate"/>
@@ -96,6 +102,7 @@
   <rect x="232" y="782" width="112" height="26" rx="13" class="chip"/><text x="244" y="800" class="t mono">video-board</text>
   <text x="232" y="838" class="s sm">기준: video/planning.md</text>
   <text x="232" y="858" class="s sm">사실·수치는 레슨 원고 안에서만</text>
+  <text x="232" y="882" class="s sm">가설이 달린 주제: 바꾸는 축은 하나만</text>
 
   <text x="590" y="708" class="t h3">하는 일</text>
   <text x="590" y="734" class="t b">· 구성 정하기 (6막에 묶이지 않음)</text>
@@ -182,17 +189,48 @@
 
   <path d="M500 1698 V1724" class="ln" marker-end="url(#a)"/>
 
-  <!-- 5 게시 뒤 -->
-  <rect x="40" y="1726" width="920" height="110" rx="16" fill="#e6f4ec" stroke="#2e9e5b" stroke-width="2"/>
-  <text x="62" y="1760" class="h2" style="fill:#2e9e5b">게시됨 · 그 뒤</text>
-  <text x="62" y="1790" class="t b">· 댓글: Aside로 읽어 board.mjs comments → 웹 「새 댓글」 알림 (답글은 사용자가 승인한 글만)</text>
-  <text x="62" y="1814" class="t b">· 배운 것·사용자 결정: video-edit-rules로 video/CLAUDE.md · planning.md · 에이전트 파일에 적는다 → 메인 세션이 커밋·푸시</text>
+  <!-- 5 성과 회고 -->
+  <rect x="40" y="1726" width="920" height="300" rx="16" fill="#e6f4ec" stroke="#2e9e5b" stroke-width="2"/>
+  <rect x="40" y="1726" width="170" height="300" rx="16" fill="#2e9e5b"/>
+  <rect x="190" y="1726" width="20" height="300" fill="#2e9e5b"/>
+  <text x="60" y="1764" class="w sm">5단계 · 게시 뒤</text>
+  <text x="60" y="1792" class="w h2">성과 회고</text>
+  <text x="60" y="1826" class="w sm">D+1 · D+7 수집</text>
+  <text x="60" y="1846" class="w sm">주간 회고 (월요일)</text>
+  <text x="60" y="1880" class="w sm">가설: open</text>
+  <text x="60" y="1900" class="w sm">→ supported</text>
+  <text x="60" y="1920" class="w sm">/ rejected</text>
+
+  <text x="232" y="1764" class="t h3">video-analyst</text>
+  <text x="232" y="1786" class="s sm">게시한 편의 숫자로 가설을 세운다</text>
+  <rect x="232" y="1804" width="200" height="26" rx="13" class="chip"/><text x="244" y="1822" class="t mono">video-performance-review</text>
+  <rect x="232" y="1838" width="112" height="26" rx="13" class="chip"/><text x="244" y="1856" class="t mono">video-board</text>
+  <text x="232" y="1894" class="s sm">읽기만 한다. 상태·기획·영상은 안 고침</text>
+  <text x="232" y="1914" class="s sm">표본 10편 미만이면 가설은 모두 weak</text>
+  <text x="232" y="1944" class="s sm">댓글: board.mjs comments → 웹 알림</text>
+  <text x="232" y="1964" class="s sm">배운 것: video-edit-rules → 메인 커밋</text>
+
+  <text x="590" y="1764" class="t h3">하는 일</text>
+  <text x="590" y="1790" class="t b">① 수집: 인사이트·스튜디오 → metrics.json</text>
+  <text x="590" y="1814" class="t b">② 비교: 같은 날짜 중앙값 대비 배수</text>
+  <text x="590" y="1834" class="s sm">   저장률·공유율·3초 유지·시청 비율</text>
+  <text x="590" y="1858" class="t b">③ 가설: 주제·형식·바깥 축 2~3개 경쟁</text>
+  <text x="590" y="1878" class="s sm">   판정 기준을 미리 → hypotheses.json</text>
+  <text x="590" y="1902" class="t b">④ 다음 편 제안: 한 축만 바꾼다</text>
+  <rect x="580" y="1914" width="360" height="40" rx="14" class="gate"/>
+  <text x="596" y="1940" class="t h3">사용자 ④ 시험할 가설·주제 고르기</text>
+  <text x="590" y="1978" class="t b">⑤ 판정: 시험 편 D+7 → 규칙화는 사용자 결정</text>
+  <text x="590" y="2004" class="t mono">video/reviews/&lt;날짜&gt;.md</text>
+
+  <!-- 되먹임: 5단계 → 1단계 -->
+  <path d="M40 1876 H12 V476 H38" stroke="#2e9e5b" stroke-width="3" fill="none" marker-end="url(#g)"/>
+  <text x="31" y="1200" transform="rotate(-90 31 1200)" text-anchor="middle" class="h3" style="fill:#2e9e5b">가설이 달린 주제로 다시 1단계</text>
 
   <!-- 참고 스킬 -->
-  <rect x="40" y="1856" width="920" height="134" rx="16" fill="#efeff1"/>
-  <text x="62" y="1886" class="t h3">밖에서 들인 참고 스킬 (영어권 기준, 이 프로젝트 규칙이 먼저)</text>
-  <text x="62" y="1912" class="t sm">영상: remotion-* 14개 · ffmpeg-skill · animation-principles · motion-art-direction · explainer-video 등 모션 열</text>
-  <text x="62" y="1934" class="t sm">소리: text-to-speech · sound-effects · music · speech-to-text (일레븐랩스)</text>
-  <text x="62" y="1956" class="t sm">대본·후킹: social · video · copywriting · copy-editing · marketing-psychology</text>
-  <text x="62" y="1978" class="s sm">범례: 노란 칸 = 사용자 차례 · 빨간 점선 = 되돌림 · 회색 칩 = 에이전트에 붙여 둔 스킬</text>
+  <rect x="40" y="2046" width="920" height="134" rx="16" fill="#efeff1"/>
+  <text x="62" y="2076" class="t h3">밖에서 들인 참고 스킬 (영어권 기준, 이 프로젝트 규칙이 먼저)</text>
+  <text x="62" y="2102" class="t sm">영상: remotion-* 14개 · ffmpeg-skill · animation-principles · motion-art-direction · explainer-video 등 모션 열</text>
+  <text x="62" y="2124" class="t sm">소리: text-to-speech · sound-effects · music · speech-to-text (일레븐랩스)</text>
+  <text x="62" y="2146" class="t sm">대본·후킹: social · video · copywriting · copy-editing · marketing-psychology</text>
+  <text x="62" y="2168" class="s sm">범례: 노란 칸 = 사용자 차례 · 빨간 점선 = 되돌림 · 초록 선 = 회고에서 다음 주제로 · 회색 칩 = 에이전트에 붙여 둔 스킬</text>
 </svg>

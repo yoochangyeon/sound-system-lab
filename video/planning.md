@@ -8,7 +8,7 @@
 
 1. 이 문서(기획 쪽 규칙)
 2. `video/CLAUDE.md`(편집 쪽 규칙: 화면·소리·나레이션 수치, 상황판)
-3. 그 일을 하는 서브에이전트 파일의 「사용자가 정한 것」: `.claude/agents/`의 `video-scout.md`(주제 조사), `video-planner.md`(기획), `video-editor.md`(편집), `video-uploader.md`(업로드)
+3. 그 일을 하는 서브에이전트 파일의 「사용자가 정한 것」: `.claude/agents/`의 `video-scout.md`(주제 조사), `video-planner.md`(기획), `video-editor.md`(편집), `video-uploader.md`(업로드), `video-analyst.md`(성과 회고)
 4. 하는 법이 바뀌면 해당 스킬(`.claude/skills/`)
 
 규칙에는 날짜와 「사용자 결정」, 그리고 왜 그렇게 정했는지 한 줄을 붙인다. 옛 규칙과 부딪치면 덧붙이지 않고 옛 규칙을 고쳐 쓴다.

@@ -97,6 +97,72 @@ describe('video/topics.json', () => {
   }
 });
 
+// 성과 회고: 수치 기록과 가설. 규칙은 스킬 video-performance-review
+const snapshots = JSON.parse(text('metrics.json')).snapshots as Row[];
+const hypotheses = JSON.parse(text('hypotheses.json')).hypotheses as Row[];
+const hypothesisIds = hypotheses.map((h) => h.id);
+const METRICS = ['views', 'reach', 'likes', 'comments', 'saves', 'shares', 'follows', 'avgWatchSec', 'retention3s', 'lengthSec'];
+const H_STATUS = ['open', 'supported', 'rejected', 'dropped'];
+
+describe('video/metrics.json', () => {
+  for (const [i, s] of snapshots.entries()) {
+    it(`${i}: ${s.episode} ${s.platform} D+${s.daysAfter}`, () => {
+      const ep = episodes.find((e) => e.id === s.episode);
+      expect(ep?.status, 'posted인 편만 잰다').toBe('posted');
+      expect(['instagram', 'youtube']).toContain(s.platform);
+      expect(['aside', 'user-screenshot']).toContain(s.source);
+      expect(s.checkedAt).toMatch(DATE);
+      // daysAfter는 게시일부터 센 날 수다
+      const days = (Date.parse(s.checkedAt as string) - Date.parse(ep!.postedAt as string)) / 864e5;
+      expect(s.daysAfter).toBe(days);
+      // 못 본 수치는 null이다. 0으로 적지 않으므로 숫자면 0 이상이다
+      for (const k of METRICS) expect(s[k] === null || (typeof s[k] === 'number' && (s[k] as number) >= 0), k).toBe(true);
+      if (s.retention3s !== null) expect(s.retention3s as number).toBeLessThanOrEqual(100);
+    });
+  }
+
+  it('같은 편·플랫폼·날짜의 스냅샷은 하나다', () => {
+    const keys = snapshots.map((s) => `${s.episode}|${s.platform}|${s.checkedAt}`);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+});
+
+describe('video/hypotheses.json', () => {
+  it('id는 겹치지 않고 kebab-case다', () => {
+    expect(new Set(hypothesisIds).size).toBe(hypothesisIds.length);
+    for (const id of hypothesisIds) expect(id).toMatch(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/);
+  });
+
+  it('열린 가설은 세 개까지다', () => {
+    expect(hypotheses.filter((h) => h.status === 'open').length).toBeLessThanOrEqual(3);
+  });
+
+  for (const h of hypotheses) {
+    it(`${h.id}: 칸이 상태에 맞다`, () => {
+      expect(H_STATUS).toContain(h.status);
+      expect(['topic', 'format', 'external']).toContain(h.axis);
+      expect(['weak', 'ok']).toContain(h.strength);
+      expect(h.addedAt).toMatch(DATE);
+      expect(h.claim).toBeTruthy();
+      expect(h.predicts, '판정 기준은 미리 정한다').toBeTruthy();
+      for (const ev of h.evidence as Row[]) expect(episodeIds).toContain(ev.episode);
+      for (const r of h.rivals as string[]) expect(hypothesisIds).toContain(r);
+      for (const t of h.tests as string[])
+        expect([...episodeIds, ...topics.map((x) => x.id)]).toContain(t);
+      if (h.status === 'open') expect(h.decidedAt).toBeNull();
+      else {
+        expect(h.decidedAt).toMatch(DATE);
+        expect(h.verdict).toBeTruthy();
+      }
+      if (h.rule) expect(h.status).toBe('supported');
+    });
+  }
+
+  it('주제·편에 단 가설은 있는 가설이다', () => {
+    for (const x of [...topics, ...episodes]) if (x.hypothesis) expect(hypothesisIds, x.id as string).toContain(x.hypothesis);
+  });
+});
+
 describe('video/board/index.html', () => {
   // 상태를 더하거나 이름을 바꿀 때 화면만 빠뜨리면 그 편이 줄에서 사라진다
   const html = text('board/index.html');

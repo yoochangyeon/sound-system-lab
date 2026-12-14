@@ -48,6 +48,7 @@
 |---|---|
 | `video/topics.json` | 주제 후보(번호 없음)와 레퍼런스. `video-scout`가 조사해 쌓는다 |
 | `video/episodes.json` | 편(번호 있음)과 지금 상태 |
+| `video/metrics.json`, `video/hypotheses.json`, `video/reviews/` | 게시한 편의 수치 기록, 성과 가설, 회고 보고서. `video-analyst`가 쓴다(아래 「성과 회고」). 웹 상황판과는 맞추지 않는다(작업본만) |
 | `video/board/index.html` | 로컬 상황판 화면(작업본을 읽기만 한다). 저장소 루트에서 `npm run board` → `http://localhost:4330`. 5초마다 파일을 다시 읽는다 |
 | `video/studio/` | 웹 상황판: 화면 `web/`(홈 화면에 추가해 쓰는 웹앱. 매니페스트·서비스 워커 `sw.js`·아이콘 `icons/`), API `api/index.mjs`(Lambda `studio-api`), 비밀번호 도구 `set-password.mjs`, 배포 `deploy.sh`, 로컬 시험 서버 `dev.mjs`(`http://localhost:4331`, 메모리 DB라 실서버를 건드리지 않는다), 화면 검사 `web.test.mjs` |
 | `video/tools/board.mjs` | 작업본 ↔ 웹 DB 동기화: `pull`(웹에서 바뀐 것 받기), `push`(작업본과 편 파일 올리기), `status`(DB 상태와 웹 메모), `comments`(읽어 온 댓글 중 처음 보는 것만 올리기), `watch`(웹에서 새로 남긴 것이 생길 때까지 기다림), `say`(웹 「대화」에 답 남기기), `remove`(작업본에서 뺀 항목을 DB에서도 지우기) |
@@ -80,9 +81,10 @@
 | `postApprovedAt`, `postAt`, `postFiredAt` | 웹이 적는 칸: 게시 승인한 날, 예약 게시 시각(UTC ISO), 감시가 그 예약을 알린 표시(`postAt`과 같은 값). 없으면 칸이 없거나 `null` |
 | `youtubeUrl` | 유튜브 쇼츠 주소(`https://www.youtube.com/shorts/<id>`). 유튜브에 올리기 전에는 `null`. `posted`인 편에만 적는다 |
 | `replaces` | 다시 만든 편이면 앞 편의 `id` |
+| `hypothesis` | 이 편이 시험하는 성과 가설 id(`video/hypotheses.json`, 아래 「성과 회고」). 없으면 칸을 두지 않는다 |
 | `notes` | 그 밖에 적어 둘 것 |
 
-주제 후보의 칸은 `id`(번호 없는 kebab-case), `status`, `addedAt`, `title`(현장 질문), `why`(왜 이 주제인가), `action`, `lessons`(근거 레슨. 아직 없으면 빈 목록), `references`(주소 `url`, `platform`, `account`, 무엇을 참고할지 자기 말로 적은 `note`, 본 날짜 `checkedAt`), `episode`, `notes`다. 항목 틀과 고치는 순서는 스킬 `video-board`에 있다.
+주제 후보의 칸은 `id`(번호 없는 kebab-case), `status`, `addedAt`, `title`(현장 질문), `why`(왜 이 주제인가), `action`, `lessons`(근거 레슨. 아직 없으면 빈 목록), `references`(주소 `url`, `platform`, `account`, 무엇을 참고할지 자기 말로 적은 `note`, 본 날짜 `checkedAt`), `episode`, 선택 칸 `hypothesis`(이 주제로 시험할 성과 가설 id), `notes`다. 항목 틀과 고치는 순서는 스킬 `video-board`에 있다.
 
 - **JSON을 고치기 전에 `node video/tools/board.mjs pull`, 고친 뒤 `push` 한다.** 렌더·커버를 다시 만들었을 때도 push 해야 웹에 새 파일이 뜬다. 겹침(양쪽에서 바뀜)이 나오면 고치지 말고 보고한다. 자세한 순서는 스킬 `video-board` 「웹 상황판과 맞추기」
 - 웹에서 사용자가 누른 「기획 승인」·「영상 승인」은 사용자의 승인이다(pull 하면 `scripted`·`ready`가 들어온다). 「고쳐 달라」는 상태를 되돌리고 메모를 이력에 남긴다(`board.mjs status`). 「게시 승인」은 그 편의 `postApprovedAt`으로 들어오고, 메인 세션은 이를 게시 승인으로 보고 업로더를 부를 때 적어 준다
@@ -100,6 +102,20 @@
 - 웹 상황판 화면(`video/studio/web/`)을 고칠 때는 `docs/reels-board-plan.md` 「웹앱」의 디자인 규칙과 사용성 규칙을 따른다(2026-12-12 사용자 요청으로 앱처럼 다시 만들었다. 버튼을 더하면 누른 뒤 반응(보내는 중·결과 알림·되돌리기나 확인)을 같이 만든다). 인라인 스크립트·스타일을 쓰지 않고(CSP), 새 파일은 `deploy.sh`의 복사 목록과 `sw.js`의 `SHELL`에 같이 적는다. 고친 뒤 `node video/studio/dev.mjs`로 휴대폰 폭에서 눌러 보고 `npx vitest run --project unit video/studio`를 돌린 다음 `bash video/studio/deploy.sh web`으로 올린다
 - 화면 서버는 `127.0.0.1`에만 열리고 `video/` 폴더를 그대로 내준다. 업로더는 이 서버로 `out/`의 영상·커버·캡션을 Aside에 넘긴다(스킬 `instagram-upload`)
 
+## 성과 회고
+
+게시한 편의 숫자를 읽어 가설을 세우고, 다음 편으로 그 가설을 시험한다(2026-12-14 사용자 결정: 「업로드 결과를 분석하고, 다음 주제 조사로 이어지는 프로세스가 없네. '컴프레서' 릴스가 반응이 제일 좋다면 '가설'을 세우고 다음 주제를 결정해보는 의사결정 프로세스」). `video-analyst`가 맡고 하는 법은 스킬 `video-performance-review`다.
+
+1. 수집: 게시 D+1·D+7에 인스타그램·유튜브 수치를 Aside로 읽어 `video/metrics.json`에 쌓는다. D+7이 대표값이다. 못 본 수치는 `null`
+2. 비교: 같은 플랫폼·같은 날짜끼리 중앙값을 기준선으로, 조회로 나눈 비율(저장률·공유율·팔로우율)과 3초 유지·시청 비율을 본다. 1.5배 이상·0.67배 이하만 「튀었다」고 본다
+3. 가설: 튄 편마다 주제·형식·바깥 사정 축으로 경쟁 가설 2~3개를 `video/hypotheses.json`에 적는다. 판정 기준(`predicts`)을 미리 정한다. 열린 가설은 세 개까지, 게시 편 10편 미만이면 모두 `weak`
+4. 다음 편 제안: 가설마다 시험 편 하나. **한 번에 한 축만 바꾼다.** 무엇을 만들지는 사용자가 고른다. 고르면 메인 세션(또는 `video-scout`)이 그 주제와 편의 `hypothesis` 칸에 가설 id를 적고, 기획자는 기획서 머리에 「시험하는 가설: <id>. 바꾸는 것: … 그대로 두는 것: …」을 적는다
+5. 판정: 시험 편 D+7에 미리 정한 기준대로 `supported`·`rejected`. 규칙으로 올리는 것은 `supported`·`ok`에 사용자 결정까지 있어야 하고, 올리면 스킬 `video-edit-rules`대로 적는다
+
+- 주간 회고는 사용자가 시키거나, 메인 세션이 매주 월요일에 제안한다. 보고서는 `video/reviews/<YYYY-MM-DD>.md`
+- 분석가는 읽기만 한다. 인스타그램·유튜브에서 누르지 않고, 상황판 상태·기획서·영상을 고치지 않는다
+- `topics.json`·`episodes.json`의 `hypothesis`(선택 칸)는 `hypotheses.json`에 있는 id여야 한다(`video/episodes.test.ts`)
+
 ## 환경
 
 - Node 22.24.0(`video/.nvmrc`, nvm 기본값). 셸이 옛 버전을 쓰면 `nvm use`(Remotion 전환 작업은 v24.14.0에서 확인했다, 2026-12-12)
@@ -111,9 +127,9 @@
 
 ## 새 편 만들기
 
-**사용자가 영상에 대해 정한 것은 같은 작업 안에서 이 문서, `video/planning.md`, 그 일을 하는 서브에이전트 파일(`.claude/agents/`의 `video-scout.md`·`video-planner.md`·`video-editor.md`·`video-uploader.md`)에 함께 적는다**(2026-12-12 사용자 요청, `planning.md` 「결정을 남기는 법」). 적는 순서와 형식은 스킬 `video-edit-rules`에 있고, 편집 규칙은 `video-editor`가 관리한다.
+**사용자가 영상에 대해 정한 것은 같은 작업 안에서 이 문서, `video/planning.md`, 그 일을 하는 서브에이전트 파일(`.claude/agents/`의 `video-scout.md`·`video-planner.md`·`video-editor.md`·`video-uploader.md`·`video-analyst.md`)에 함께 적는다**(2026-12-12 사용자 요청, `planning.md` 「결정을 남기는 법」). 적는 순서와 형식은 스킬 `video-edit-rules`에 있고, 편집 규칙은 `video-editor`가 관리한다.
 
-릴스 일은 네 서브에이전트가 나눠 한다(2026-12-12 사용자 결정: 주제 조사, 기획, 편집, 업로드로 나누고 저마다 지킬 규칙과 스킬을 붙여 둔다). 에이전트는 `.claude/agents/`, 스킬은 `.claude/skills/`에 있다. 넷 다 커밋하지 않고, 사용자에게 직접 묻지 못하므로 물을 것은 마지막 답으로 돌려준다.
+릴스 일은 다섯 서브에이전트가 나눠 한다(2026-12-12 사용자 결정: 주제 조사, 기획, 편집, 업로드로 나누고 저마다 지킬 규칙과 스킬을 붙여 둔다. 2026-12-14 사용자 결정으로 성과 회고를 더해 업로드 뒤가 다시 주제 조사로 이어진다). 에이전트는 `.claude/agents/`, 스킬은 `.claude/skills/`에 있다. 다섯 다 커밋하지 않고, 사용자에게 직접 묻지 못하므로 물을 것은 마지막 답으로 돌려준다.
 
 | 단계 | 에이전트 | 붙여 둔 스킬 | 결과 | 다음으로 넘어가는 조건 |
 |---|---|---|---|---|
@@ -121,6 +137,7 @@
 | 기획(1~2단계) | `video-planner` | `video-storyboard`, `video-board` | 기획서 `script.md`, 스토리보드 `storyboard.html` | 사용자가 기획을 승인한다(`scripted`) |
 | 편집(3~9단계) | `video-editor` | `video-edit-rules`, `video-thumbnail`, `video-board` | `out/<편>.mp4`, 커버, 고친 편집 규칙 | 사용자가 영상을 승인한다(`ready`) |
 | 업로드(10~11단계) | `video-uploader` | `instagram-upload`, `youtube-upload`, `video-board` | 게시 확인서, 릴스 주소, 쇼츠 주소 | 사용자가 확인서를 보고 게시를 승인한다(인스타그램과 유튜브 따로) |
+| 성과 회고(게시 D+1·D+7, 주간) | `video-analyst` | `video-performance-review`, `video-board` | `metrics.json` 스냅샷, `hypotheses.json` 가설, `reviews/<날짜>.md`, 다음 편 제안 | 사용자가 시험할 가설과 주제를 고른다 → 주제 조사·기획으로 |
 
 기획(1~2단계)은 `video/planning.md`를 따른다. 구성 기본 틀, 화면·소리·캡션 규칙, 레퍼런스에서 배운 것, 승인 전 확인표가 있다.
 

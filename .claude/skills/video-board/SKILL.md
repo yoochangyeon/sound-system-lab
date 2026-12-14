@@ -148,7 +148,7 @@ description: 릴스 상황판(video/episodes.json 편 목록, video/topics.json 
 
 1. 번호를 정한다: `episodes.json`에서 가장 큰 번호 + 1(두 자리). 게시한 편을 다시 만드는 것이면 같은 번호에 `-v2`를 붙이고 `replaces`에 앞 편의 id를 적는다
 2. `episodes.json`에 위 틀로 더한다. `title`·`action`·`lessons`는 주제 후보에서 옮기고 `explains`를 쓴다. 편 폴더를 만들고 `planning`과 `folder`로 둔다
-3. `topics.json`의 그 주제를 `"status": "picked"`, `"episode": "<편 id>"`로 고친다
+3. `topics.json`의 그 주제를 `"status": "picked"`, `"episode": "<편 id>"`로 고친다. 주제에 `hypothesis`(시험하는 성과 가설)가 있으면 새 편에도 같은 값을 적는다
 4. 형식 검사를 돌린다
 
 ## 화면 띄우기

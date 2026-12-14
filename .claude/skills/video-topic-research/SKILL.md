@@ -7,7 +7,7 @@ description: 릴스 주제 후보를 인스타그램·유튜브에서 Aside로 �
 
 만들 만한 주제와 그 레퍼런스를 찾아 `video/topics.json`에 쌓는다. 기획은 하지 않는다. 고른 주제를 편으로 만드는 것은 `video-planner`의 일이다.
 
-좋은 주제의 조건은 `video/planning.md` 「한 편의 목표」에 있다: 교회 방송실 봉사자가 실제로 겪는 일이고, 다 보면 **주일에 콘솔 앞에서 할 일 하나**가 남고, 사실의 근거가 레슨 원고에 있다.
+좋은 주제의 조건은 `.claude/agents/video-planner.md` 「한 편의 목표」에 있다: 교회 방송실 봉사자가 실제로 겪는 일이고, 다 보면 **주일에 콘솔 앞에서 할 일 하나**가 남고, 사실의 근거가 레슨 원고에 있다.
 
 ## 1. 먼저 읽는다 (브라우저를 열기 전에)
 
@@ -18,7 +18,7 @@ description: 릴스 주제 후보를 인스타그램·유튜브에서 Aside로 �
 | `docs/research/flod-instagram-theory-posts.md` | 이미 조사한 계정의 이론 게시글 55개 목록. 다시 조사하지 않는다 |
 | `docs/research/reels-design-reference.md` | 이미 조사한 설명 계정 11곳과 조사 방법 |
 | `docs/research/reference-youtube-channels.md`, `docs/research/reference-instagram-accounts.md` | 벤치마킹 레퍼런스로 고른 음향 교육 채널 10곳·계정 10곳과 영상 43편 기록(2026-12-12). 「뺀 것」에 떨어뜨린 곳이 있다. 다시 조사하지 않는다 |
-| `video/planning.md` 「한 편의 목표」「레퍼런스에서 배운 것」 | 주제 조건과 레퍼런스를 보는 눈 |
+| `.claude/agents/video-planner.md` 「한 편의 목표」, `video/planning.md` 「레퍼런스에서 배운 것」 | 주제 조건과 레퍼런스를 보는 눈 |
 
 ## 2. Aside로 조사한다
 

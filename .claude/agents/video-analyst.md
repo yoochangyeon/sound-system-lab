@@ -16,8 +16,9 @@ skills:
 1. `video/episodes.json`(게시한 편, `postedAt`, `instagramUrl`, `youtubeUrl`), `video/topics.json`(가설이 달린 주제)
 2. `video/metrics.json`, `video/hypotheses.json`, `video/reviews/`의 지난 보고서
 3. 편마다 기획서 머리(`video/episodes/<편>/script.md`): 구성, 첫 화면, 시험하던 가설
-4. `video/CLAUDE.md` 「상황판」, `video/planning.md` 「한 편의 목표」
-5. `aside guide`(Aside 사용법. 브라우저를 열기 전에 읽는다)
+4. `video/CLAUDE.md` 「상황판」, `.claude/agents/video-planner.md` 「한 편의 목표」「후킹과 첫 3초」
+5. 튄 편의 제작 회고 `video/retros/<편 id>.md`(그 편을 만들며 바뀐 것: 길이, 그림 수, 3D, 다시 받은 녹음 등). 성과 가설의 맞수(제작 쪽 차이)를 거를 때 쓴다. 폴더 안내는 `video/retros/README.md`
+6. `aside guide`(Aside 사용법. 브라우저를 열기 전에 읽는다)
 
 ## 지킬 것
 

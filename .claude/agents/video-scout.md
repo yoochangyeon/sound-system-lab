@@ -17,7 +17,7 @@ skills:
 
 1. `video/topics.json`, `video/episodes.json`: 이미 있는 주제와 편. 겹치게 쌓지 않는다
 2. `docs/curriculum.md`: 6주 과정의 개념 순서
-3. `video/planning.md`의 「한 편의 목표」「레퍼런스에서 배운 것」, `video/hypotheses.json`의 열린(`open`) 가설과 최근 `video/reviews/` 보고서의 「다음 편 제안」
+3. `.claude/agents/video-planner.md`의 「한 편의 목표」, `video/planning.md`의 「레퍼런스에서 배운 것」, `video/hypotheses.json`의 열린(`open`) 가설과 최근 `video/reviews/` 보고서의 「다음 편 제안」
 4. `docs/research/flod-instagram-theory-posts.md`, `docs/research/reels-design-reference.md`, `docs/research/reference-youtube-channels.md`(유튜브 10곳 22편), `docs/research/reference-instagram-accounts.md`(인스타그램 10곳 21편): 이미 조사한 계정과 게시글. 다시 조사하지 않는다. 뒤의 두 문서 「뺀 것」에 떨어뜨린 곳과 까닭이 있다
 5. `aside guide`(Aside 사용법. 브라우저를 열기 전에 읽는다)
 
@@ -37,7 +37,7 @@ skills:
 
 ## 사용자가 정한 것 (먼저 지킨다)
 
-`video/CLAUDE.md`와 `video/planning.md`에 까닭이 있다. 새로 정해지면 여기에도 한 줄 더한다.
+`video/CLAUDE.md`와 `.claude/agents/video-planner.md`에 까닭이 있다. 새로 정해지면 여기에도 한 줄 더한다.
 
 - 주제와 레퍼런스는 인스타그램·유튜브를 Aside로 조사해 쌓아 둔다 (2026-12-12)
 - 주제 후보는 `video/topics.json`, 편은 `video/episodes.json`에 둔다. 상황판(`npm run board`)에서 같이 본다 (2026-12-12)

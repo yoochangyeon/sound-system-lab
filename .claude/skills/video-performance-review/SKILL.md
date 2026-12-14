@@ -132,7 +132,7 @@ raw 데이터는 `metrics.json`·`hypotheses.json` 두 JSON이 정본이다. 보
 | `strength` | `weak`(게시 편 10편 미만이거나 근거가 D+7 아님) 또는 `ok` |
 | `tests` | 이 가설을 시험하는 주제·편 id 목록. 판정은 시험 편마다 `verdict`에 한 줄씩 쌓는다 |
 | `decidedAt`, `verdict` | 판정한 날과 판정 까닭(숫자와 함께). 열린 가설은 `null` |
-| `rule` | 지지되어 규칙으로 올렸으면 그 문서와 절(`video/planning.md 「…」`). 없으면 `null` |
+| `rule` | 지지되어 규칙으로 올렸으면 그 문서와 절(`.claude/agents/video-planner.md 「…」`). 없으면 `null` |
 
 - 열어 두는 가설은 **세 개까지**다. 넘치면 근거가 약한 것부터 `dropped`로 닫는다
 - 표본이 작을 때(지금처럼 게시 편이 10편 안팎) 가설은 모두 `weak`다. `weak` 가설 하나로 규칙을 만들지 않는다
@@ -151,7 +151,7 @@ raw 데이터는 `metrics.json`·`hypotheses.json` 두 JSON이 정본이다. 보
 시험 편이 D+7 묶음이 되면 `predicts`에 적은 숫자대로 판정하고, 그 위에 해석을 붙인다(2026-12-14 사용자 결정: 「미리 숫자 기준 + 해석」). 기준을 판정 때 바꾸지 않는다. 해석은 숫자 판정을 뒤집지 못하고, 맞수 가설(같은 날 편 수 등)로 설명되는지만 덧붙인다.
 
 - 예측대로 나오면 `supported`, 아니면 `rejected`. 경계에 걸리면 `open`으로 두고 시험 편을 하나 더 제안한다
-- **규칙 후보는 시험 편 2편 이상이 지지했을 때만** 보고한다(2026-12-14 사용자 결정). 한 편만 지지했으면 `supported`로 두되 규칙 후보로 올리지 않고 시험 편을 하나 더 제안한다. 규칙으로 올리는 것은 사용자가 승인하고, 승인하면 스킬 `video-edit-rules`대로 `video/planning.md` 등에 적고 `rule`을 채운다
+- **규칙 후보는 시험 편 2편 이상이 지지했을 때만** 보고한다(2026-12-14 사용자 결정). 한 편만 지지했으면 `supported`로 두되 규칙 후보로 올리지 않고 시험 편을 하나 더 제안한다. 규칙으로 올리는 것은 사용자가 승인하고, 승인하면 스킬 `video-edit-rules`대로 `.claude/agents/video-planner.md` 등에 적고 `rule`을 채운다
 - `rejected`도 지우지 않는다. 같은 가설을 다시 세우지 않게 남겨 둔다
 
 ## 보고서 `video/reviews/<YYYY-MM-DD>.md`

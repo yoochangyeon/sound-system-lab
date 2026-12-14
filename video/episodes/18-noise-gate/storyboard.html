@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>스토리보드 · 18 게이트</title>
+<style>
+/* 릴스 스토리보드 틀. 원본은 .claude/skills/video-storyboard/storyboard-template.html이고,
+   편 폴더(video/episodes/<편>/storyboard.html)에 복사해 채운다. 이 <style>은 고치지 않는다.
+   화면 좌표는 영상과 같은 1080×1920이다. 틀이 1/4로 줄여 보여 준다. 영역은 스킬 video-screen-rules 1절 표와 같다. */
+@font-face {
+  font-family: 'Pretendard Variable';
+  src: url('../../shared/fonts/PretendardVariable.woff2') format('woff2-variations');
+  font-weight: 45 920;
+  font-display: swap;
+}
+:root { --green: #262b31; /* 바탕은 그 편 시리즈 색으로 바꾼다: 스킬 video-thumbnail 시리즈 표 */ --ink: #15171a; --yellow: #ffbe1a; --mint: rgba(255, 255, 255, 0.78); --red: #f0443c; --line: #e0e0e0; --bg: #f9f9f9; --muted: #555b64; --faint: #666c75; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink); font: 14px/1.55 'Pretendard Variable', Pretendard, -apple-system, system-ui, 'Apple SD Gothic Neo', sans-serif; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: break-word; }
+.doc h1 { margin: 0 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+.doc p { margin: 0; color: var(--muted); }
+.plan { margin: 14px 0 8px; border-collapse: collapse; background: #fff; }
+.plan th, .plan td { padding: 6px 10px; text-align: left; vertical-align: top; border: 1px solid var(--line); }
+.plan th { font-size: 12px; color: var(--faint); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 20px; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
+.key i { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: 3px; }
+
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.cut { display: grid; gap: 10px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; break-inside: avoid; }
+.cut > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cut > header b { font-size: 15px; font-weight: 800; }
+.cut > header span { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cut dl { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 4px 8px; margin: 0; font-size: 13px; }
+.cut dt { color: var(--faint); }
+.cut dd { margin: 0; }
+
+/* 화면 한 장: 1080×1920을 1/4(270×480)로 줄인다 */
+.frame { position: relative; width: 270px; height: 480px; margin: 0 auto; overflow: hidden; background: var(--green); border-radius: 8px; }
+.canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform: scale(0.25); transform-origin: 0 0; color: #fff; }
+.canvas > * { position: absolute; }
+/* 안내선: 빗금 = 위·아래 데드존(0~220, 1480~1920), 점선 = 오른쪽 버튼 기둥(960~1080) */
+.canvas::before { content: ''; position: absolute; z-index: 5; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.24) 0 14px, rgba(0, 0, 0, 0.1) 14px 28px) top / 100% 220px no-repeat,
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.24) 0 14px, rgba(0, 0, 0, 0.1) 14px 28px) bottom / 100% 440px no-repeat; }
+.canvas::after { content: ''; position: absolute; z-index: 5; left: 960px; top: 220px; width: 120px; height: 1260px; pointer-events: none; border-left: 4px dashed rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.06); }
+
+/* 제목: 편 내내 위에 남는 질문. 자리는 고정이다(라벨 y 240, 질문 y 284) */
+.t-label { left: 120px; top: 240px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; line-height: 1.2; color: var(--mint); }
+.t-label::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--yellow); }
+.t-label.problem::before { background: var(--red); }
+.t-q { left: 120px; top: 284px; font-size: 60px; font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; white-space: nowrap; }
+/* 자막: 두 줄. 자리는 고정이다(y 1310~1450) */
+.sub { left: 120px; width: 840px; top: 1310px; height: 140px; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 50px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; }
+.canvas mark { background: none; color: var(--yellow); }
+/* 그림 자리: style에 left·top·width·height를 1080×1920 좌표로 준다. 주 그림 영역은 x 60~1020, y 400~1280 */
+.panel, .dark, .obj, .note { display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: 40px; font-weight: 700; line-height: 1.3; }
+.panel { align-items: flex-start; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 40px; }
+.dark { align-items: flex-start; color: #fff; background: var(--ink); border-radius: 40px; }
+.obj { color: var(--ink); background: rgba(255, 255, 255, 0.75); border: 5px dashed #8a8a8a; border-radius: 28px; }
+.note { color: #fff; font-size: 34px; font-weight: 600; border: 4px dashed rgba(255, 255, 255, 0.65); border-radius: 24px; }
+.dot { border-radius: 50%; background: #14c476; }
+.dot.red { background: var(--red); }
+.dot.yellow { background: var(--yellow); }
+img.mue { object-fit: contain; }
+</style>
+</head>
+<body>
+
+<header class="doc">
+  <h1>18 작은 소리를 닫는 문, 게이트</h1>
+  <p>스토리보드 · 예상 길이 약 85~91초 · 컷 34개 · 시리즈 실전 음향(바탕 #262b31) · 기획서 <code>script.md</code> · 작성 2026-12-14 · 생성 <code>tools/gen.mjs</code></p>
+  <table class="plan">
+    <thead><tr><th>막</th><th>장면</th><th>시간(초)</th><th>이 막이 하는 일</th></tr></thead>
+    <tbody>
+      <tr><td>1 질문</td><td>s1</td><td>0~5.2</td><td>실제 믹서의 GATE 단추를 짚고 「켜면 무엇이 달라질까」를 묻는다</td></tr>
+      <tr><td>2 한 줄 답</td><td>s2</td><td>5.2~13.7</td><td>문 그림: 작은 소리면 닫아 줄이고, 큰 소리면 열어 보낸다</td></tr>
+      <tr><td>3 왜 필요한가</td><td>s3</td><td>13.7~23.9</td><td>탐 마이크에 스네어·심벌이 새어 든다 = 블리드</td></tr>
+      <tr><td>4 스레시홀드</td><td>s4</td><td>23.9~37.1</td><td>문턱 선 하나로 탐은 열고 블리드는 못 연다</td></tr>
+      <tr><td>5 레인지</td><td>s5</td><td>37.1~47.9</td><td>닫혔을 때 얼마나 줄일지: 끝까지 = 뚝, 조금 = 자연스러움</td></tr>
+      <tr><td>6 너무 낮게·높게</td><td>s6</td><td>47.9~55.4</td><td>낮으면 블리드에도 열리고, 높으면 작은 탐까지 잘린다</td></tr>
+      <tr><td>7 할 일</td><td>s7</td><td>55.4~68.4</td><td>맨 아래에서 천천히 올려 ① 사이 닫힘 ② 작은 탐 열림에서 멈춘다</td></tr>
+      <tr><td>8 조심</td><td>s8</td><td>68.4~75.5</td><td>목소리 마이크는 말끝이 잘린다</td></tr>
+      <tr><td>9 정리</td><td>s9</td><td>75.5~81.0</td><td>실물 패널로 돌아와 GATE = 문, THRESHOLD = 문턱</td></tr>
+      <tr><td>10 끝</td><td>s10</td><td>81.0~85.4</td><td>댓글을 청하는 말 → 뮤와 계정 이름</td></tr>
+    </tbody>
+  </table>
+  <ul class="key">
+    <li><i style="background: repeating-linear-gradient(135deg, #1d2126 0 3px, #262b31 3px 6px)"></i>빗금: 데드존. 비운다</li>
+    <li><i style="background: #262b31; border-right: 2px dashed #fff"></i>점선 오른쪽: 버튼 기둥. 글자와 뮤 얼굴을 두지 않는다</li>
+    <li><i style="background: #fff; border: 1px solid #cecece"></i>흰 판: 그림을 그리는 판</li>
+    <li><i style="background: #15171a"></i>먹색 판: 실물 패널(콘솔 윗면)</li>
+    <li><i style="background: #fff; border: 2px dashed #8a8a8a"></i>점선 상자: 부품·물건 그림 자리</li>
+    <li><i style="background: #f0443c"></i>빨간 줄: 문턱(스레시홀드) · 노란 줄: 재생 선</li>
+    <li><i style="background: #ffbe1a"></i>노란 글자: 핵심 단어</li>
+  </ul>
+</header>
+
+<main>
+  <section class="cut">
+    <header><b>컷 1</b><span>s1 · 0.0~1.8초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="dark" style="left: 60px; top: 430px; width: 960px; height: 820px;">콘솔 윗면 · 채널 줄</div><div class="note" style="left: 100px; top: 520px; width: 420px; height: 300px; font-size: 28px;">CONFIG / PREAMP<br>GAIN · LEVEL 미터 · FREQUENCY<br>48V · Ø · LOW CUT · VIEW</div><div class="note" style="left: 100px; top: 850px; width: 420px; height: 360px; font-size: 28px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">GATE · DYNAMICS<br>THRESHOLD · GR/dB · THRESHOLD<br>GATE · VIEW · COMPRESSOR · VIEW</div><div class="note" style="left: 560px; top: 520px; width: 380px; height: 690px; font-size: 28px;">EQUALIZER<br>Q · FREQ · GAIN<br>HIGH · HIGH MID<br>LOW MID · LOW<br>EQ · MODE · VIEW</div><div class="note" style="left: 560px; top: 1215px; width: 200px; height: 90px;">여기</div><div class="sub"><span>믹서 채널마다 있는</span><span>이 <mark>게이트</mark> 버튼</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>믹서 채널마다 있는 이 게이트 버튼, 켜면 무엇이 달라질까요?</dd>
+      <dt>움직임</dt><dd>0.0 제목과 채널 줄(CONFIG / PREAMP · GATE · DYNAMICS · EQUALIZER)이 이미 있다(첫 프레임 = 썸네일). 0.3 GATE · DYNAMICS 칸에 노란 점선 테두리, 0.6 바탕 위 딱지 「여기」. 움직이는 것은 테두리 하나</dd>
+      <dt>소리</dt><dd>톡(0.0, 제목)</dd>
+      <dt>근거</dt><dd>패널 배치: X32 Compact 설명서 12쪽 2.1 그림(②), X32 Quick Start Guide PDF 5쪽 Channel Strip 그림(15편 확인). 기획서 「확인할 것」 2</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 2</b><span>s1 · 1.8~3.4초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="dark" style="left: 60px; top: 430px; width: 960px; height: 820px;">GATE · DYNAMICS 칸(확대)</div><div class="obj" style="left: 110px; top: 560px; width: 330px; height: 330px;">GATE<br>THRESHOLD 손잡이<br>(LED 고리)</div><div class="obj" style="left: 470px; top: 560px; width: 140px; height: 330px; font-size: 30px;">GR/dB<br>미터<br>8칸</div><div class="obj" style="left: 640px; top: 560px; width: 300px; height: 330px; opacity: 0.4;">DYNAMICS<br>THRESHOLD</div><div class="obj" style="left: 110px; top: 960px; width: 250px; height: 200px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">GATE 단추</div><div class="obj" style="left: 390px; top: 1000px; width: 120px; height: 120px; font-size: 30px;">VIEW</div><div class="obj" style="left: 640px; top: 960px; width: 250px; height: 200px; opacity: 0.4;">COMP<br>단추</div><div class="obj" style="left: 250px; top: 1100px; width: 170px; height: 130px; font-size: 30px;">손가락</div><div class="sub"><span>믹서 채널마다 있는</span><span>이 <mark>게이트</mark> 버튼</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>1.8 그 칸이 제자리에서 커진다(테두리 그대로). 2.4 손가락이 GATE 단추 위로 내려온다(그림자 3단)</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>같음</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 3</b><span>s1 · 3.4~5.2초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="dark" style="left: 60px; top: 430px; width: 960px; height: 820px;">GATE · DYNAMICS 칸(확대)</div><div class="obj" style="left: 110px; top: 560px; width: 330px; height: 330px; border-color: #ffbe1a;">GATE<br>THRESHOLD 손잡이<br>(LED 고리 켜짐)</div><div class="obj" style="left: 470px; top: 560px; width: 140px; height: 330px; font-size: 30px;">GR/dB<br>미터<br>8칸</div><div class="obj" style="left: 640px; top: 560px; width: 300px; height: 330px; opacity: 0.4;">DYNAMICS<br>THRESHOLD</div><div class="obj" style="left: 110px; top: 960px; width: 250px; height: 200px; background: #ffbe1a; border-color: #15171a;">GATE 단추<br>(불 켜짐)</div><div class="obj" style="left: 390px; top: 1000px; width: 120px; height: 120px; font-size: 30px;">VIEW</div><div class="obj" style="left: 640px; top: 960px; width: 250px; height: 200px; opacity: 0.4;">COMP<br>단추</div><div class="obj" style="left: 250px; top: 1100px; width: 170px; height: 130px; font-size: 30px;">손가락</div><div class="note" style="left: 560px; top: 1215px; width: 330px; height: 90px;">켜면 무엇이?</div><div class="sub"><span>켜면 무엇이</span><span><mark>달라질까요?</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「켜면 무엇이 달라질까요?」)</dd>
+      <dt>움직임</dt><dd>3.4 손가락이 단추를 누른다(그림자 짧아짐) → 단추에 불이 들어오고 THRESHOLD 손잡이의 LED 고리가 켜진다(한 값). 4.2 바탕 위 딱지 「켜면 무엇이?」. GR/dB 미터는 켜지 않는다(맨 아래 「GATE」 칸의 뜻을 설명서에서 확인하지 못함)</dd>
+      <dt>소리</dt><dd>딸깍(3.5, 단추)</dd>
+      <dt>근거</dt><dd>단추는 켜면 불이 들어온다, 손잡이는 호박색 LED 고리로 값을 보인다: X32 Compact 설명서 6쪽</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 4</b><span>s2 · 5.2~7.4초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 740px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 730px; width: 260px; height: 220px;">문(게이트)<br>닫힘</div><div class="dot red" style="left: 690px; top: 750px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 740px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 290px; top: 790px; width: 110px; height: 110px; font-size: 28px; opacity: 0.7;">작은<br>소리</div><div class="sub"><span><mark>작은 소리</mark>가 들어오면</span><span>문을 닫아요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>게이트는 작은 소리가 들어오면 문을 닫아서 그 소리를 줄이고, 큰 소리가 들어오면 문을 열어 그대로 보내요.</dd>
+      <dt>움직임</dt><dd>5.2 휙: 켜진 GATE 단추 자리에서 문 그림이 커져 나와 B가 된다(노란 테두리가 문으로 옮겨 감). 6.0 회색 작은 덩어리 하나가 왼쪽 입구에서 문 앞으로 온다. 문은 닫혀 있고 문 옆 불이 빨강</dd>
+      <dt>소리</dt><dd>휙(5.2)</dd>
+      <dt>근거</dt><dd>게이트 = 작을 때 문을 닫는다: `advanced/02-gate.mdx` Key·「작은 소리일 때 문을 닫는다」. 이론 검토 1·2</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 5</b><span>s2 · 7.4~9.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 740px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 730px; width: 260px; height: 220px;">문(게이트)<br>닫힘</div><div class="dot red" style="left: 690px; top: 750px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 740px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 680px; top: 830px; width: 70px; height: 70px; opacity: 0.3;"></div><div class="sub"><span>문을 닫아서</span><span>그 소리를 <mark>줄여요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>7.4 덩어리가 닫힌 문을 지나며 작고 흐려진다(없어지지 않고 줄어든다: 레인지). 8.6 스피커 쪽 물결이 거의 없다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>닫힘 = 줄임(완전히 끊는 것이 아니다): `advanced/02-gate.mdx` 「레인지」. 이론 검토 1</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 6</b><span>s2 · 9.6~11.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 740px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 730px; width: 260px; height: 220px;">문(게이트)<br>열림</div><div class="dot" style="left: 690px; top: 750px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 740px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 250px; top: 770px; width: 150px; height: 150px; border-color: #14c476;">큰<br>소리</div><div class="sub"><span><mark>큰 소리</mark>가 들어오면</span><span>문을 열어요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「큰 소리가 들어오면 문을 열어」)</dd>
+      <dt>움직임</dt><dd>9.6 초록 큰 덩어리가 문 앞에 닿는 순간 문 두 짝이 열리고 불이 초록</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>같음</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 7</b><span>s2 · 11.6~13.7초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 740px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 730px; width: 260px; height: 220px;">문(게이트)<br>열림</div><div class="dot" style="left: 690px; top: 750px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 740px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="note" style="left: 280px; top: 1020px; width: 520px; height: 90px; color: #15171a; border-color: #15171a; background: #fff;">작으면 닫고 · 크면 열고</div><div class="sub"><span>큰 소리는</span><span><mark>그대로</mark> 보내요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「그대로 보내요」)</dd>
+      <dt>움직임</dt><dd>11.6 덩어리가 크기 그대로 문을 지나 스피커에 닿고 물결이 한 번 퍼진다. 12.6 판 안 딱지 「작으면 닫고 · 크면 열고」. 그다음 멈춘다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>같음</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 8</b><span>s3 · 13.7~16.2초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">위에서 본 드럼 세트</div><div class="note" style="left: 540px; top: 480px; width: 420px; height: 330px; color: #8a6d00; border-color: #ffbe1a; font-size: 28px; align-items: flex-end;">탐 마이크가<br>받는 범위</div><div class="obj" style="left: 110px; top: 510px; width: 250px; height: 200px;">심벌</div><div class="obj" style="left: 600px; top: 520px; width: 300px; height: 190px; background: #ffbe1a; border-color: #15171a;">탐(작은 북)<br>+ 탐 마이크 (침)</div><div class="obj" style="left: 110px; top: 790px; width: 260px; height: 220px;">스네어</div><div class="obj" style="left: 410px; top: 830px; width: 300px; height: 300px;">킥</div><div class="sub"><span><mark>탐 마이크</mark>에는</span><span>탐 소리가 들어오고</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>탐 마이크에는 옆에서 치는 스네어와 심벌 소리도 새어 들어와요. 이렇게 다른 악기 소리가 마이크에 섞여 드는 것을 블리드라고 해요.</dd>
+      <dt>움직임</dt><dd>13.7 휙: B의 「탐 채널로 들어오는 소리」 칸이 거슬러 올라가 A(위에서 본 드럼 세트)가 된다. 14.4 탐 마이크가 받는 범위(옅은 노란 부채꼴)가 펴진다. 15.2 탐이 한 번 울리고 초록 물결이 마이크로 들어간다</dd>
+      <dt>소리</dt><dd>휙(13.7)</dd>
+      <dt>근거</dt><dd>소스는 탐 마이크, 스네어와 심벌이 새어 든다: `advanced/02-gate.mdx` 「이제 모두 함께」. 마이크가 받는 범위: 09편 그림과 같은 뜻(`w2/02`). 이론 검토 3</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 9</b><span>s3 · 16.2~18.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">위에서 본 드럼 세트</div><div class="note" style="left: 540px; top: 480px; width: 420px; height: 330px; color: #8a6d00; border-color: #ffbe1a; font-size: 28px; align-items: flex-end;">탐 마이크가<br>받는 범위</div><div class="obj" style="left: 110px; top: 510px; width: 250px; height: 200px;">심벌</div><div class="obj" style="left: 600px; top: 520px; width: 300px; height: 190px;">탐(작은 북)<br>+ 탐 마이크</div><div class="obj" style="left: 110px; top: 790px; width: 260px; height: 220px; background: #ffbe1a; border-color: #15171a;">스네어<br>(침)</div><div class="obj" style="left: 410px; top: 830px; width: 300px; height: 300px;">킥</div><div class="note" style="left: 380px; top: 700px; width: 220px; height: 110px; color: #555b64; border-color: #8a8a8a; font-size: 30px;">회색 물결 →</div><div class="sub"><span>옆에서 치는 <mark>스네어</mark> 소리도</span><span>새어 들어와요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>16.2 스네어가 울리고 회색 물결 하나가 퍼져 부채꼴 안으로 들어간다(탐의 물결은 멈춤)</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>같음</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 10</b><span>s3 · 18.6~21.0초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">위에서 본 드럼 세트</div><div class="note" style="left: 540px; top: 480px; width: 420px; height: 330px; color: #8a6d00; border-color: #ffbe1a; font-size: 28px; align-items: flex-end;">탐 마이크가<br>받는 범위</div><div class="obj" style="left: 110px; top: 510px; width: 250px; height: 200px; background: #ffbe1a; border-color: #15171a;">심벌<br>(침)</div><div class="obj" style="left: 600px; top: 520px; width: 300px; height: 190px;">탐(작은 북)<br>+ 탐 마이크</div><div class="obj" style="left: 110px; top: 790px; width: 260px; height: 220px;">스네어</div><div class="obj" style="left: 410px; top: 830px; width: 300px; height: 300px;">킥</div><div class="note" style="left: 360px; top: 560px; width: 200px; height: 110px; color: #555b64; border-color: #8a8a8a; font-size: 30px;">회색 물결 →</div><div class="sub"><span><mark>심벌</mark> 소리도</span><span>같이 들어와요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>18.6 심벌이 울리고 회색 물결 하나가 부채꼴 안으로(스네어 물결은 멈춤). 한 번에 물결 하나</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>같음</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 11</b><span>s3 · 21.0~23.9초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">위에서 본 드럼 세트</div><div class="note" style="left: 540px; top: 480px; width: 420px; height: 330px; color: #8a6d00; border-color: #ffbe1a; font-size: 28px; align-items: flex-end;">탐 마이크가<br>받는 범위</div><div class="obj" style="left: 110px; top: 510px; width: 250px; height: 200px;">심벌</div><div class="obj" style="left: 600px; top: 520px; width: 300px; height: 190px;">탐(작은 북)<br>+ 탐 마이크</div><div class="obj" style="left: 110px; top: 790px; width: 260px; height: 220px;">스네어</div><div class="obj" style="left: 410px; top: 830px; width: 300px; height: 300px;">킥</div><div class="obj" style="left: 750px; top: 900px; width: 190px; height: 300px; font-size: 28px;">탐 채널<br>미터<br>(회색으로<br>깜빡)</div><div class="note" style="left: 560px; top: 1140px; width: 380px; height: 90px; color: #15171a; border-color: #15171a; background: #fff;">블리드 = 섞여 든 소리</div><div class="sub"><span>다른 악기 소리가 섞여 드는 것</span><span>= <mark>블리드</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「블리드라고 해요」)</dd>
+      <dt>움직임</dt><dd>21.0 탐은 가만히 있는데 탐 채널 미터가 회색으로 낮게 깜빡인다(레슨 첫 카드의 장면). 22.0 딱지 「블리드 = 섞여 든 소리」가 마이크 아래에 붙는다</dd>
+      <dt>소리</dt><dd>톡(22.0, 딱지)</dd>
+      <dt>근거</dt><dd>블리드의 뜻, 드럼은 쉬는데 미터가 움직인다: `advanced/02-gate.mdx` 첫 카드 Situation·Key</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 12</b><span>s4 · 23.9~26.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 510px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 500px; width: 260px; height: 220px;">문(게이트)<br>닫힘</div><div class="dot red" style="left: 690px; top: 520px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 510px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 100px; top: 750px; width: 840px; height: 440px; font-size: 30px; align-items: flex-start;">파형 칸(시간 →)<br>탐 봉우리 셋: 큰 · 큰 · 작은<br>사이마다 회색 블리드</div><div class="sub"><span>게이트는 <mark>문턱</mark> 하나로</span><span>문을 열지 닫을지 정해요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>게이트는 문턱 하나로 문을 열지 닫을지 정하는데, 이 문턱이 스레시홀드예요. 탐 소리는 문턱을 넘어서 문을 열고, 쉬는 사이의 블리드는 문턱보다 작아서 문을 열지 못해요.</dd>
+      <dt>움직임</dt><dd>23.9 휙: A의 탐 마이크 선이 B의 입구로 이어지며 B로 넘어간다. 24.6 길 아래에 파형 칸이 차오른다: 탐 봉우리 셋(큰 · 큰 · 작은)과 그 사이 회색 블리드</dd>
+      <dt>소리</dt><dd>휙(23.9)</dd>
+      <dt>근거</dt><dd>`advanced/02-gate.mdx` 「작은 소리일 때 문을 닫는다」·GateWidget(탐 마이크 블리드)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 13</b><span>s4 · 26.6~29.4초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 510px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 500px; width: 260px; height: 220px;">문(게이트)<br>닫힘</div><div class="dot red" style="left: 690px; top: 520px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 510px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 100px; top: 750px; width: 840px; height: 440px; font-size: 30px; align-items: flex-start;">파형 칸(시간 →)<br>탐 봉우리 셋: 큰 · 큰 · 작은<br>사이마다 회색 블리드</div><div class="dot red" style="left: 100px; top: 880px; width: 840px; height: 8px; border-radius: 0;"></div><div class="note" style="left: 560px; top: 1100px; width: 400px; height: 90px; color: #15171a; border-color: #15171a; background: #fff;">스레시홀드 = 문턱</div><div class="sub"><span>이 문턱이</span><span><mark>스레시홀드</mark>예요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>26.6 빨간 점선 하나가 파형 칸을 왼쪽에서 오른쪽으로 그어진다(블리드 위, 탐 봉우리 셋 아래). 27.6 딱지 「스레시홀드 = 문턱」</dd>
+      <dt>소리</dt><dd>톡(27.6, 딱지)</dd>
+      <dt>근거</dt><dd>스레시홀드 = 문이 열리는 기준: 이론 검토 4. 표기와 「문턱」: 기획서 「확인할 것」 4</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 14</b><span>s4 · 29.4~32.0초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 510px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 500px; width: 260px; height: 220px;">문(게이트)<br>열림</div><div class="dot" style="left: 690px; top: 520px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 510px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 100px; top: 750px; width: 840px; height: 440px; font-size: 30px; align-items: flex-start;">파형 칸(시간 →)<br>탐 봉우리 셋: 큰 · 큰 · 작은<br>사이마다 회색 블리드</div><div class="dot red" style="left: 100px; top: 880px; width: 840px; height: 8px; border-radius: 0;"></div><div class="dot yellow" style="left: 260px; top: 760px; width: 8px; height: 290px; border-radius: 0;"></div><div class="sub"><span>탐 소리는 문턱을 넘어서</span><span>문을 <mark>열고</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「탐 소리는 문턱을 넘어서 문을 열고」)</dd>
+      <dt>움직임</dt><dd>29.4 노란 재생 선이 파형을 훑기 시작한다. 첫 봉우리가 점선을 넘는 동안 그 봉우리가 초록, 위의 문이 열리고 불이 초록(재생 선과 문이 한 값)</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>이론 검토 1·5</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 15</b><span>s4 · 32.0~34.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 510px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 500px; width: 260px; height: 220px;">문(게이트)<br>닫힘</div><div class="dot red" style="left: 690px; top: 520px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 510px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 100px; top: 750px; width: 840px; height: 440px; font-size: 30px; align-items: flex-start;">파형 칸(시간 →)<br>사이의 블리드: 점선 아래<br>→ 회색으로 줄어든다</div><div class="dot red" style="left: 100px; top: 880px; width: 840px; height: 8px; border-radius: 0;"></div><div class="dot yellow" style="left: 430px; top: 760px; width: 8px; height: 290px; border-radius: 0;"></div><div class="sub"><span>쉬는 사이의 블리드는</span><span>문턱보다 <mark>작아서</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>32.0 재생 선이 봉우리 사이로 들어가면 문이 닫히고 불이 빨강. 지나간 블리드 덩어리가 회색으로 작아진다(원래 윤곽은 연한 점선으로 남김)</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>이론 검토 5</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 16</b><span>s4 · 34.6~37.1초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 510px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 500px; width: 260px; height: 220px;">문(게이트)<br>닫힘</div><div class="dot red" style="left: 690px; top: 520px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 510px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 100px; top: 750px; width: 840px; height: 440px; font-size: 30px; align-items: flex-start;">파형 칸(시간 →)<br>탐 봉우리만 남고<br>사이는 조용해졌다</div><div class="dot red" style="left: 100px; top: 880px; width: 840px; height: 8px; border-radius: 0;"></div><div class="sub"><span>블리드는</span><span>문을 <mark>열지 못해요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「문을 열지 못해요」)</dd>
+      <dt>움직임</dt><dd>34.6 재생 선이 끝까지 가며 봉우리마다 문이 열리고 사이마다 닫힌다(불도 같이). 36.6 재생 선이 사라지고 멈춘다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>이론 검토 1·5</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 17</b><span>s5 · 37.1~39.8초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 510px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 500px; width: 260px; height: 220px;">문(게이트)<br>닫힘</div><div class="dot red" style="left: 690px; top: 520px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 510px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 100px; top: 750px; width: 840px; height: 300px; font-size: 30px; align-items: flex-start;">파형 칸(시간 →)<br>탐 봉우리 셋: 큰 · 큰 · 작은<br>사이마다 회색 블리드</div><div class="dot red" style="left: 100px; top: 880px; width: 840px; height: 8px; border-radius: 0;"></div><div class="obj" style="left: 600px; top: 1080px; width: 320px; height: 160px; font-size: 30px;">레인지 손잡이<br>(노란 테두리)</div><div class="note" style="left: 140px; top: 1100px; width: 420px; height: 90px; color: #15171a; border-color: #15171a; background: #fff;">레인지 = 얼마나 줄일지</div><div class="sub"><span>문이 닫혔을 때 얼마나 줄일지</span><span>= <mark>레인지</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>문이 닫혔을 때 소리를 얼마나 줄일지는 레인지로 정해요. 끝까지 줄이면 소리가 뚝 끊기고, 조금만 줄이면 울림이 살짝 남아 자연스러워요.</dd>
+      <dt>움직임</dt><dd>37.1 판 아래에 레인지 손잡이가 올라온다(노란 테두리). 38.2 딱지 「레인지 = 얼마나 줄일지」. 닫힌 구간의 회색 덩어리는 앞 컷 크기</dd>
+      <dt>소리</dt><dd>톡(37.2)</dd>
+      <dt>근거</dt><dd>레인지의 뜻: `advanced/02-gate.mdx` 「더 자세히」 Term 레인지. 이론 검토 6</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 18</b><span>s5 · 39.8~42.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 510px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 500px; width: 260px; height: 220px;">문(게이트)<br>닫힘</div><div class="dot red" style="left: 690px; top: 520px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 510px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 100px; top: 750px; width: 840px; height: 300px; font-size: 30px; align-items: flex-start;">파형 칸(시간 →)<br>사이가 평평 · 탐 꼬리도<br>문 닫힐 때 뚝</div><div class="dot red" style="left: 100px; top: 880px; width: 840px; height: 8px; border-radius: 0;"></div><div class="obj" style="left: 600px; top: 1080px; width: 320px; height: 160px; font-size: 30px;">레인지 손잡이<br>끝까지</div><div class="note" style="left: 140px; top: 1100px; width: 300px; height: 90px; color: #ff8a84; border-color: #ff8a84;">뚝 끊김</div><div class="sub"><span>끝까지 줄이면</span><span>소리가 <mark>뚝</mark> 끊기고</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>39.8 손잡이가 끝까지 돌아간다 → 닫힌 구간의 덩어리가 납작하게 사라지고, 탐 봉우리 꼬리가 문이 닫히는 자리에서 뚝 잘린다(손잡이와 파형이 한 값). 41.0 빨간 딱지 「뚝 끊김」</dd>
+      <dt>소리</dt><dd>딸깍(39.9, 손잡이)</dd>
+      <dt>근거</dt><dd>크면 뚝 끊긴다: `advanced/02-gate.mdx` Term 레인지</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 19</b><span>s5 · 42.6~45.3초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 510px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 500px; width: 260px; height: 220px;">문(게이트)<br>닫힘</div><div class="dot red" style="left: 690px; top: 520px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 510px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 100px; top: 750px; width: 840px; height: 300px; font-size: 30px; align-items: flex-start;">파형 칸(시간 →)<br>사이에 울림이 조금 남고<br>꼬리가 이어진다</div><div class="dot red" style="left: 100px; top: 880px; width: 840px; height: 8px; border-radius: 0;"></div><div class="obj" style="left: 600px; top: 1080px; width: 320px; height: 160px; font-size: 30px;">레인지 손잡이<br>조금만</div><div class="note" style="left: 140px; top: 1100px; width: 360px; height: 90px; color: #7be0b0; border-color: #7be0b0;">자연스러움</div><div class="sub"><span>조금만 줄이면</span><span>울림이 <mark>살짝 남아요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>42.6 손잡이가 조금만 돌린 자리로 돌아온다 → 덩어리가 작게 남고 탐 꼬리가 이어진다. 44.0 초록 딱지 「자연스러움」(빨간 딱지는 걷힘)</dd>
+      <dt>소리</dt><dd>딸깍(42.7)</dd>
+      <dt>근거</dt><dd>작으면 울림이 살짝 남아 자연스럽다: `advanced/02-gate.mdx` Term 레인지. 숫자(10 dB 안팎)는 쓰지 않는다: 「확인할 것」 3</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 20</b><span>s5 · 45.3~47.9초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 510px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 500px; width: 260px; height: 220px;">문(게이트)<br>닫힘</div><div class="dot red" style="left: 690px; top: 520px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 510px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 100px; top: 750px; width: 840px; height: 300px; font-size: 30px; align-items: flex-start;">파형 칸(시간 →)<br>탐 봉우리 셋: 큰 · 큰 · 작은<br>사이마다 회색 블리드</div><div class="dot red" style="left: 100px; top: 880px; width: 840px; height: 8px; border-radius: 0;"></div><div class="obj" style="left: 600px; top: 1080px; width: 320px; height: 160px; font-size: 30px;">레인지 손잡이<br>조금만</div><div class="sub"><span>레인지는 조금만 줄여도</span><span><mark>자연스러워요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「자연스러워요」)</dd>
+      <dt>움직임</dt><dd>45.3 재생 선 하나가 한 번 훑어 줄어든 사이를 보여 준다(문과 불이 따라 바뀜). 47.0 멈춘다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>같음</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 21</b><span>s6 · 47.9~50.4초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 510px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 500px; width: 260px; height: 220px;">문(게이트)<br>열림</div><div class="dot" style="left: 690px; top: 520px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 510px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 100px; top: 750px; width: 840px; height: 300px; font-size: 30px; align-items: flex-start;">파형 칸(시간 →)<br>점선이 블리드 아래<br>→ 블리드에도 문이 열림</div><div class="dot red" style="left: 100px; top: 990px; width: 840px; height: 8px; border-radius: 0;"></div><div class="obj" style="left: 140px; top: 1080px; width: 320px; height: 160px; font-size: 30px;">THRESHOLD 손잡이<br>(내려감)</div><div class="note" style="left: 560px; top: 1100px; width: 400px; height: 90px; color: #ff8a84; border-color: #ff8a84;">블리드에도 열림</div><div class="sub"><span>스레시홀드가 <mark>너무 낮으면</mark></span><span>블리드에도 문이 열리고</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>스레시홀드가 너무 낮으면 블리드에도 문이 열리고, 너무 높으면 작게 친 탐 소리까지 잘려요.</dd>
+      <dt>움직임</dt><dd>47.9 레인지 손잡이가 내려가 사라지고 THRESHOLD 손잡이(S의 손잡이와 같은 모양, LED 고리)가 올라온다. 48.4 손잡이가 아래로 돌면 점선이 블리드 아래로 내려가고, 블리드가 지날 때도 문이 열린 채다(불 초록). 49.4 빨간 딱지 「블리드에도 열림」. 위 줄 점은 빨강</dd>
+      <dt>소리</dt><dd>딸깍(48.4)</dd>
+      <dt>근거</dt><dd>많이 내리면 문이 계속 열려 하는 일이 없다: `advanced/02-gate.mdx` 「이제 모두 함께」 StepList. 이론 검토 7</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 22</b><span>s6 · 50.4~53.0초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 510px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 500px; width: 260px; height: 220px;">문(게이트)<br>닫힘</div><div class="dot red" style="left: 690px; top: 520px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 510px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 100px; top: 750px; width: 840px; height: 300px; font-size: 30px; align-items: flex-start;">파형 칸(시간 →)<br>점선이 작은 탐 봉우리 위<br>→ 작은 탐이 빨강(잘림)</div><div class="dot red" style="left: 100px; top: 800px; width: 840px; height: 8px; border-radius: 0;"></div><div class="obj" style="left: 140px; top: 1080px; width: 320px; height: 160px; font-size: 30px;">THRESHOLD 손잡이<br>(많이 올라감)</div><div class="note" style="left: 560px; top: 1100px; width: 400px; height: 90px; color: #ff8a84; border-color: #ff8a84;">작은 탐까지 잘림</div><div class="sub"><span><mark>너무 높으면</mark></span><span>작게 친 탐까지 잘려요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>50.4 손잡이가 위로 많이 돌면 점선이 셋째(작은) 봉우리 위로 올라간다. 그 봉우리가 빨강이 되고 그동안 문이 열리지 않는다. 51.6 딱지가 「작은 탐까지 잘림」으로 바뀐다</dd>
+      <dt>소리</dt><dd>딸깍(50.5)</dd>
+      <dt>근거</dt><dd>0 쪽으로 올리면 작은 타격까지 잘린다: `advanced/02-gate.mdx` StepList. 이론 검토 7</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 23</b><span>s6 · 53.0~55.4초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 510px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 500px; width: 260px; height: 220px;">문(게이트)<br>닫힘</div><div class="dot red" style="left: 690px; top: 520px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 510px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 100px; top: 750px; width: 840px; height: 300px; font-size: 30px; align-items: flex-start;">파형 칸(시간 →)<br>탐 봉우리 셋: 큰 · 큰 · 작은<br>사이마다 회색 블리드</div><div class="dot red" style="left: 100px; top: 800px; width: 840px; height: 8px; border-radius: 0;"></div><div class="obj" style="left: 140px; top: 1080px; width: 320px; height: 160px; font-size: 30px;">THRESHOLD 손잡이</div><div class="note" style="left: 560px; top: 1100px; width: 400px; height: 90px; color: #15171a; border-color: #15171a; background: #fff;">낮음 ↔ 높음 사이</div><div class="sub"><span>너무 낮아도, 너무 높아도</span><span><mark>안 돼요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(문장 끝)</dd>
+      <dt>움직임</dt><dd>53.0 점선 자리 둘(낮은 자리 · 높은 자리)이 옅게 겹쳐 보이고 그 사이가 노랗게 칠해진다. 54.6 멈춘다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>이론 검토 7</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 24</b><span>s7 · 55.4~58.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 510px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 500px; width: 260px; height: 220px;">문(게이트)<br>열림</div><div class="dot" style="left: 690px; top: 520px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 510px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 100px; top: 750px; width: 840px; height: 300px; font-size: 30px; align-items: flex-start;">파형 칸(시간 →)<br>탐 봉우리 셋: 큰 · 큰 · 작은<br>사이마다 회색 블리드</div><div class="dot red" style="left: 100px; top: 1040px; width: 840px; height: 8px; border-radius: 0;"></div><div class="obj" style="left: 140px; top: 1080px; width: 320px; height: 160px; font-size: 30px;">THRESHOLD 손잡이<br>맨 아래 · 손가락</div><div class="note" style="left: 560px; top: 1100px; width: 400px; height: 90px; color: #15171a; border-color: #15171a; background: #fff;">주일 리허설</div><div class="sub"><span>리허설 때 탐 채널 <mark>게이트</mark>를 켜고</span><span>스레시홀드를 맨 아래에서</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>리허설 때 탐 채널의 게이트를 켜고, 스레시홀드를 맨 아래에서 천천히 올려 보세요. 탐을 쉬는 동안은 문이 닫히고, 가장 작게 친 탐에도 문이 열리는 자리에서 멈추면 돼요.</dd>
+      <dt>움직임</dt><dd>55.4 손잡이가 맨 아래로 돌아가고(LED 고리 한 칸) 점선이 파형 칸 바닥으로 내려간다. 문은 열린 채. 56.2 손가락이 손잡이에 닿는다. 판 안 딱지 「주일 리허설」</dd>
+      <dt>소리</dt><dd>휙(55.4, 할 일로)</dd>
+      <dt>근거</dt><dd>맨 아래(−80 dB)에서 시작해 천천히 올린다: `advanced/02-gate.mdx` 「하나씩 들어 보기 ①」. 이론 검토 8</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 25</b><span>s7 · 58.6~61.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 510px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 500px; width: 260px; height: 220px;">문(게이트)<br>닫힘</div><div class="dot red" style="left: 690px; top: 520px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 510px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 100px; top: 750px; width: 840px; height: 300px; font-size: 30px; align-items: flex-start;">파형 칸(시간 →)<br>점선이 오르며 블리드 구간이<br>하나씩 회색으로 닫힌다</div><div class="dot red" style="left: 100px; top: 930px; width: 840px; height: 8px; border-radius: 0;"></div><div class="obj" style="left: 140px; top: 1080px; width: 320px; height: 160px; font-size: 30px;">THRESHOLD 손잡이<br>천천히 오른쪽으로</div><div class="sub"><span>스레시홀드를</span><span><mark>천천히</mark> 올려요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>58.6 손가락이 손잡이를 천천히 돌리면 LED 고리가 한 칸씩 켜지고 점선이 따라 오른다(한 값). 점선이 블리드 위로 올라서는 순간 사이 구간이 왼쪽부터 하나씩 회색으로 닫힌다</dd>
+      <dt>소리</dt><dd>딸깍(58.7)</dd>
+      <dt>근거</dt><dd>같음</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 26</b><span>s7 · 61.6~64.8초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 510px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 500px; width: 260px; height: 220px;">문(게이트)<br>열림</div><div class="dot" style="left: 690px; top: 520px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 510px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 100px; top: 750px; width: 840px; height: 300px; font-size: 30px; align-items: flex-start;">파형 칸(시간 →)<br>사이 ✓ 닫힘<br>작은 탐 ✓ 열림</div><div class="dot red" style="left: 100px; top: 900px; width: 840px; height: 8px; border-radius: 0;"></div><div class="obj" style="left: 140px; top: 1080px; width: 320px; height: 160px; font-size: 30px;">THRESHOLD 손잡이<br>여기서 멈춤</div><div class="note" style="left: 560px; top: 1100px; width: 400px; height: 90px; color: #15171a; border-color: #15171a; background: #fff;">① 사이는 닫힘</div><div class="sub"><span>탐을 쉬는 동안은</span><span>문이 <mark>닫히고</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「탐을 쉬는 동안은 문이 닫히고」)</dd>
+      <dt>움직임</dt><dd>61.6 손가락이 멈춘다. 재생 선이 한 번 훑으며 사이마다 문이 닫힌다(불 빨강). 사이 구간 위에 번호 ①과 체크</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>치는 소리는 다 통과하고 사이에서만 닫히는 자리: `advanced/02-gate.mdx` StepList</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 27</b><span>s7 · 64.8~68.4초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">탐 채널 · 게이트</div><div class="obj" style="left: 100px; top: 510px; width: 240px; height: 190px; font-size: 32px;">탐 채널로<br>들어오는 소리</div><div class="obj" style="left: 400px; top: 500px; width: 260px; height: 220px;">문(게이트)<br>열림</div><div class="dot" style="left: 690px; top: 520px; width: 44px; height: 44px;"></div><div class="obj" style="left: 760px; top: 510px; width: 200px; height: 190px; font-size: 32px;">메인<br>스피커</div><div class="obj" style="left: 100px; top: 750px; width: 840px; height: 300px; font-size: 30px; align-items: flex-start;">파형 칸(시간 →)<br>① 사이 닫힘 · ② 작은 탐 열림</div><div class="dot red" style="left: 100px; top: 900px; width: 840px; height: 8px; border-radius: 0;"></div><div class="obj" style="left: 140px; top: 1080px; width: 320px; height: 160px; font-size: 30px;">THRESHOLD 손잡이<br>여기서 멈춤</div><div class="note" style="left: 560px; top: 1100px; width: 400px; height: 90px; color: #7be0b0; border-color: #7be0b0;">② 작은 탐도 열림</div><div class="sub"><span>가장 작게 친 탐에도</span><span>문이 열리는 <mark>자리에서 멈춰요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「가장 작게 친 탐에도 문이 열리는 자리에서 멈추면 돼요」)</dd>
+      <dt>움직임</dt><dd>64.8 재생 선이 셋째(작은) 봉우리에 닿자 문이 열리고 불이 초록, 그 봉우리 위에 번호 ②와 체크. 66.6 딩. 손잡이 위에 노란 테두리(이 자리)</dd>
+      <dt>소리</dt><dd>딩(66.6, 맞는 자리)</dd>
+      <dt>근거</dt><dd>가장 작게 치는 소리에도 열리는지 리허설 때 확인한다: `advanced/02-gate.mdx` 「현장에서는」. 이론 검토 9</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 28</b><span>s8 · 68.4~70.8초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">목소리 마이크 · 게이트</div><div class="obj" style="left: 100px; top: 520px; width: 200px; height: 600px;">마이크<br>스탠드</div><div class="obj" style="left: 330px; top: 620px; width: 610px; height: 320px; font-size: 30px;">말소리 파형<br>음절 다섯<br>마지막 음절이 작다</div><div class="dot red" style="left: 330px; top: 800px; width: 610px; height: 8px; border-radius: 0;"></div><div class="dot" style="left: 880px; top: 540px; width: 44px; height: 44px;"></div><div class="sub"><span><mark>목소리 마이크</mark>에</span><span>게이트를 걸면</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>목소리 마이크에 게이트를 걸면 작게 말한 말끝이 문턱을 넘지 못해서 잘리니 조심하세요.</dd>
+      <dt>움직임</dt><dd>68.4 휙: B의 입구 칸이 마이크 스탠드로 바뀌며 C가 된다(같은 점선 · 같은 불). 69.0 말소리 파형이 왼쪽부터 음절 다섯으로 차오른다. 마지막 음절은 작다</dd>
+      <dt>소리</dt><dd>휙(68.4)</dd>
+      <dt>근거</dt><dd>말소리 마이크: `advanced/02-gate.mdx` 「어디에 걸고, 어디서 조심할까」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 29</b><span>s8 · 70.8~73.2초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">목소리 마이크 · 게이트</div><div class="obj" style="left: 100px; top: 520px; width: 200px; height: 600px;">마이크<br>스탠드</div><div class="obj" style="left: 330px; top: 620px; width: 610px; height: 320px; font-size: 30px; border-color: #f0443c;">말소리 파형<br>음절 다섯 · 마지막 음절<br>(잘림, 빨강)</div><div class="dot red" style="left: 330px; top: 800px; width: 610px; height: 8px; border-radius: 0;"></div><div class="dot yellow" style="left: 860px; top: 620px; width: 8px; height: 320px; border-radius: 0;"></div><div class="dot red" style="left: 880px; top: 540px; width: 44px; height: 44px;"></div><div class="note" style="left: 560px; top: 1100px; width: 360px; height: 90px; color: #ff8a84; border-color: #ff8a84;">말끝 잘림</div><div class="sub"><span>작게 말한 말끝이</span><span>문턱을 못 넘어 <mark>잘려요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>70.8 노란 재생 선이 음절을 훑는다. 넷째까지는 문이 열려 있다가 마지막 작은 음절에서 문이 닫히고(불 빨강) 그 음절이 빨갛게 잘린다. 72.0 빨간 딱지 「말끝 잘림」</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>스레숄드가 높으면 작게 말한 끝음절이 잘린다: `advanced/02-gate.mdx`. 이론 검토 10</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 30</b><span>s8 · 73.2~75.5초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;">목소리 마이크 · 게이트</div><div class="obj" style="left: 100px; top: 520px; width: 200px; height: 600px;">마이크<br>스탠드</div><div class="obj" style="left: 330px; top: 620px; width: 610px; height: 320px; font-size: 30px; border-color: #f0443c;">말소리 파형<br>음절 다섯 · 마지막 음절<br>(잘림, 빨강)</div><div class="dot red" style="left: 330px; top: 800px; width: 610px; height: 8px; border-radius: 0;"></div><div class="dot red" style="left: 880px; top: 540px; width: 44px; height: 44px;"></div><div class="note" style="left: 560px; top: 1100px; width: 360px; height: 90px; color: #ff8a84; border-color: #ff8a84;">목소리는 조심</div><div class="sub"><span>목소리 마이크는</span><span><mark>조심하세요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「조심하세요」)</dd>
+      <dt>움직임</dt><dd>73.2 딱지가 「목소리는 조심」으로 바뀌고 멈춘다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>같음</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 31</b><span>s9 · 75.5~78.2초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="dark" style="left: 60px; top: 430px; width: 960px; height: 820px;">GATE · DYNAMICS 칸(확대)</div><div class="obj" style="left: 110px; top: 560px; width: 330px; height: 330px; border-color: #ffbe1a;">GATE<br>THRESHOLD 손잡이<br>(LED 고리 켜짐)</div><div class="obj" style="left: 470px; top: 560px; width: 140px; height: 330px; font-size: 30px;">GR/dB<br>미터<br>8칸</div><div class="obj" style="left: 640px; top: 560px; width: 300px; height: 330px; opacity: 0.4;">DYNAMICS<br>THRESHOLD</div><div class="obj" style="left: 110px; top: 960px; width: 250px; height: 200px; background: #ffbe1a; border-color: #15171a;">GATE 단추<br>(불 켜짐)</div><div class="obj" style="left: 390px; top: 1000px; width: 120px; height: 120px; font-size: 30px;">VIEW</div><div class="obj" style="left: 640px; top: 960px; width: 250px; height: 200px; opacity: 0.4;">COMP<br>단추</div><div class="note" style="left: 110px; top: 1180px; width: 330px; height: 90px;">GATE = 문</div><div class="sub"><span>게이트는 드럼을 쉬는 사이에</span><span><mark>문을 닫아서</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>게이트는 드럼을 쉬는 사이에 문을 닫아서 새어 든 소리를 줄여 줘요.</dd>
+      <dt>움직임</dt><dd>75.5 휙: C가 걷히고 처음의 S(GATE · DYNAMICS 칸 확대)로 돌아온다. GATE 단추는 켜진 채. 76.2 단추 아래 딱지 「GATE = 문」</dd>
+      <dt>소리</dt><dd>휙(75.5)</dd>
+      <dt>근거</dt><dd>`advanced/02-gate.mdx` Key</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 32</b><span>s9 · 78.2~81.0초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="dark" style="left: 60px; top: 430px; width: 960px; height: 820px;">GATE · DYNAMICS 칸(확대)</div><div class="obj" style="left: 110px; top: 560px; width: 330px; height: 330px; border-color: #ffbe1a;">GATE<br>THRESHOLD 손잡이<br>(LED 고리 켜짐)</div><div class="obj" style="left: 470px; top: 560px; width: 140px; height: 330px; font-size: 30px;">GR/dB<br>미터<br>8칸</div><div class="obj" style="left: 640px; top: 560px; width: 300px; height: 330px; opacity: 0.4;">DYNAMICS<br>THRESHOLD</div><div class="obj" style="left: 110px; top: 960px; width: 250px; height: 200px; background: #ffbe1a; border-color: #15171a;">GATE 단추<br>(불 켜짐)</div><div class="obj" style="left: 390px; top: 1000px; width: 120px; height: 120px; font-size: 30px;">VIEW</div><div class="obj" style="left: 640px; top: 960px; width: 250px; height: 200px; opacity: 0.4;">COMP<br>단추</div><div class="note" style="left: 110px; top: 1180px; width: 330px; height: 90px;">GATE = 문</div><div class="note" style="left: 560px; top: 1180px; width: 400px; height: 90px;">THRESHOLD = 문턱</div><div class="sub"><span>새어 든 소리를</span><span><mark>줄여 줘요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>78.2 THRESHOLD 손잡이 LED 고리가 맞춘 자리까지 켜지고 딱지 「THRESHOLD = 문턱」. 80.0 딩</dd>
+      <dt>소리</dt><dd>딩(80.0, 정리)</dd>
+      <dt>근거</dt><dd>같음</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 33</b><span>s10 · 81.0~83.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">믹서 채널 · GATE</div><div class="t-q">작은 소리를 닫는 문, <mark>게이트</mark></div><div class="dark" style="left: 60px; top: 430px; width: 960px; height: 820px;">GATE · DYNAMICS 칸(확대)</div><div class="obj" style="left: 110px; top: 560px; width: 330px; height: 330px; border-color: #ffbe1a;">GATE<br>THRESHOLD 손잡이<br>(LED 고리 켜짐)</div><div class="obj" style="left: 470px; top: 560px; width: 140px; height: 330px; font-size: 30px;">GR/dB<br>미터<br>8칸</div><div class="obj" style="left: 640px; top: 560px; width: 300px; height: 330px; opacity: 0.4;">DYNAMICS<br>THRESHOLD</div><div class="obj" style="left: 110px; top: 960px; width: 250px; height: 200px; background: #ffbe1a; border-color: #15171a;">GATE 단추<br>(불 켜짐)</div><div class="obj" style="left: 390px; top: 1000px; width: 120px; height: 120px; font-size: 30px;">VIEW</div><div class="obj" style="left: 640px; top: 960px; width: 250px; height: 200px; opacity: 0.4;">COMP<br>단추</div><div class="note" style="left: 300px; top: 1180px; width: 480px; height: 90px;">댓글로 알려 주세요</div><div class="sub"><span>궁금한 주제가 있으면</span><span><mark>댓글</mark>로 남겨 주세요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>궁금한 주제가 있으면 댓글로 남겨 주세요.</dd>
+      <dt>움직임</dt><dd>81.0 바탕 위 말풍선 딱지 「댓글로 알려 주세요」</dd>
+      <dt>소리</dt><dd>톡(81.2, 댓글)</dd>
+      <dt>근거</dt><dd>없음</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 34</b><span>s10 · 83.6~85.4초</span></header>
+    <div class="frame"><div class="canvas">
+      <img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본)" style="left: 390px; top: 700px; width: 300px; height: 283px"><div class="note" style="left: 240px; top: 1040px; width: 600px; height: 110px; border: none; font-size: 56px; font-weight: 800;">unmute_please_</div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>없음(앞 문장이 끝난 뒤)</dd>
+      <dt>움직임</dt><dd>83.6 제목과 판이 걷히고 뮤(기본)와 계정 이름 `unmute_please_`. 사이트 주소 없음</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>없음</dd>
+    </dl>
+  </section>
+</main>
+
+</body>
+</html>

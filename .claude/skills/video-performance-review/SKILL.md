@@ -63,6 +63,10 @@ raw 데이터는 `metrics.json`·`hypotheses.json` 두 JSON이 정본이다. 보
 
 유튜브: `youtube.getMetadata(<id>)`의 `viewCount`만 읽는다. 스튜디오는 Aside에서 선택된 채널이 `@unmute_please`가 아니면 「이 페이지를 볼 권한이 없습니다」로 막힌다. 그때는 분석가가 채널을 `@unmute_please`로 바꿔 스튜디오 수치를 읽어도 된다(사용자 허락 2026-12-14). 채널 전환 말고 다른 설정은 바꾸지 않는다. 스튜디오에서 읽은 방법은 이 절에 더한다.
 
+유튜브 스튜디오(2026-12-15 확인, 두 편 약 30초): `https://studio.youtube.com/video/<id>/analytics/tab-overview/period-default`를 연다(`/analytics/hub_overview`로 넘어간다). 7초 기다린 뒤 `main`의 innerText를 읽는다. 개요의 「조회수」「구독자 수」→`follows`, 「계속 시청함」→`retention3s`. 「참여도」 탭(화면 이동만)의 「유효 조회수」「평균 시청 지속 시간」→`avgWatchSec`, 「좋아요」「공유」. `views`는 지난 스냅샷과 맞추려고 공개 조회수(`viewCount`)를 넣고 스튜디오 조회수는 `notes`에 적는다. 댓글·저장 칸은 없고, 시청 지속 그래프는 게시 뒤 최대 2일 걸린다.
+
+인스타그램 웹 인사이트는 1만이 넘으면 조회·조회한 사람을 「1.3만」처럼 반올림해서만 보여 준다(페이지 HTML에도 없다, 2026-12-15 14편). 어림하지 않고 `null`로 두고 화면 값을 `notes`에 적은 뒤, 사용자에게 앱 인사이트 캡처를 부탁한다(`source: "user-screenshot"`).
+
 영상 길이 `lengthSec`: `video/out/<편>.mp4`를 ffprobe로 잰다.
 
 | 칸 | 뜻 | 어디서 |

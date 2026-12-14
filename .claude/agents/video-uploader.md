@@ -5,6 +5,7 @@ tools: Bash, Read, Grep, Glob, Edit, Skill
 skills:
   - instagram-upload
   - youtube-upload
+  - naver-clip-upload
   - video-board
 ---
 

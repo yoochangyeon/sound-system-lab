@@ -187,8 +187,10 @@ function pushFiles() {
   const db = new Map(query(KINDS.episode.pk, ['--consistent-read']).map((i) => [i.sk, i]));
   for (const ep of readDoc('episode').episodes) {
     const cands = [];
-    if (ep.folder) for (const f of ['script.md', 'storyboard.html']) cands.push([join(ep.folder, f), `episodes/${ep.id}/${f}`]);
-    for (const ext of ['mp4', 'cover.png', 'cover.grid.png', 'caption.txt']) cands.push([`video/out/${ep.id}.${ext}`, `out/${ep.id}.${ext}`]);
+    // 게시한 편은 최종 영상과 커버만 둔다(2026-12-14 사용자 결정). 기획서·스토리보드는 Git에 있다
+    const posted = ep.status === 'posted';
+    if (ep.folder && !posted) for (const f of ['script.md', 'storyboard.html']) cands.push([join(ep.folder, f), `episodes/${ep.id}/${f}`]);
+    for (const ext of posted ? ['mp4', 'cover.png', 'cover.grid.png'] : ['mp4', 'cover.png', 'cover.grid.png', 'caption.txt']) cands.push([`video/out/${ep.id}.${ext}`, `out/${ep.id}.${ext}`]);
     const files = [];
     for (const [local, key] of cands) {
       const path = join(ROOT, local);

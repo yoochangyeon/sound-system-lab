@@ -67,7 +67,7 @@ description: 릴스를 렌더하고 마무리하고 자체 검수하는 법. 144
 | `out/`, `remotion/node_modules/`, `.hyperframes/` | 넣지 않는다 | `out/` 약 60MB, `node_modules/` 약 1GB(한 벌) | 정본으로 다시 만들 수 있다 |
 
 - 한 편이 Git에 남기는 것은 2MB 안팎이다. 100편이어도 저장소가 200MB를 넘지 않으므로 Git LFS는 쓰지 않는다. 한 파일이 5MB를 넘으면(긴 음악, 영상 소스) 넣기 전에 사용자에게 묻는다
-- `out/`은 한 편에 약 60MB(렌더 원본 약 30MB + 올릴 파일 약 30MB, 2026-12-12 Remotion으로 옮긴 01-v2 기준. HyperFrames 렌더 원본은 38MB였다)다. `finish.sh`는 배경음악을 섞은 중간 파일(`.music.mov`)을 지운다. 게시하고 사용자 검수가 끝나면 `<편>.raw.mp4`도 지운다(`rm video/out/<편>.raw.mp4`). 올린 파일 `<편>.mp4`와 커버는 남긴다
+- `out/`은 한 편에 약 60MB(렌더 원본 약 30MB + 올릴 파일 약 30MB, 2026-12-12 Remotion으로 옮긴 01-v2 기준. HyperFrames 렌더 원본은 38MB였다)다. `finish.sh`는 배경음악을 섞은 중간 파일(`.music.mov`)을 지운다. 게시한 편(`posted`)은 `<편>.mp4`, `<편>.cover.png`, `<편>.cover.grid.png`(웹 상황판 목록 썸네일)만 남기고 나머지(`raw.mp4`·`bed.wav`·`sheet*.png`·`storyboard.png`·`compare*.png`·`caption.txt`)는 지운다(2026-12-14 사용자 결정). S3(`studio/reels/`)도 같다: `board.mjs push`는 게시한 편의 기획서·스토리보드·캡션을 올리지 않고, 이미 올라간 것은 메인 세션이 `aws s3 rm …/studio/reels/<경로> --profile claude-admin`으로 지운다(기획서·스토리보드·캡션 원문은 Git에 있다). 올릴 영상 파일 이름은 늘 `<편>.mp4`로 둔다(다른 이름이면 push가 찾지 못한다)
 - **게시한 편의 폴더는 고치지 않는다.** 올린 영상은 바꿀 수 없으므로 폴더가 그 영상의 기록이다. 커버(`Cover.tsx`, 옛 편은 `cover.html`)만 고칠 수 있다. 화면 코드 `remotion/src/episodes/<편>/`도 편 폴더와 같이 다룬다(01-v2의 것은 게시한 영상을 Remotion으로 옮긴 본보기다. 원본 렌더와 장면별 SSIM 중앙값 0.988~0.997). 다시 만들 때는 `<번호>-<주제>-v2`처럼 새 폴더를 만든다. 게시한 편은 `episodes.json`에서 `status`가 `posted`인 편이다
 - 같은 편 안에서 녹음을 다시 받으면 쓰는 것만 `assets/voice/`에 두고 버린 것은 `assets/_unused/`로 옮긴다(01-v2는 다시 받은 녹음이 `assets/voice/v3/`에 있다. 게시한 편이라 경로를 그대로 둔다)
 - 편 폴더 이름은 `<두 자리 번호>-<kebab-case 주제>`다. 한글 파일명은 쓰지 않는다

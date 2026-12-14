@@ -196,7 +196,7 @@ skills:
 13. 캡션을 「캡션 틀」대로 쓴다
 14. 자기 검토를 한다(아래)
 15. 「승인 전 확인표」를 하나씩 확인해 기획서 맨 아래에 체크 결과를 남긴다
-16. 상황판에서 그 편의 `title`·`explains`·`action`·`lessons`를 기획서에 맞추고 `drafted`로 고친 뒤 push. `npx vitest run --project unit video/`
+16. 상황판에서 그 편의 `title`·`keyword`(이 편이 설명한 개념 두세 낱말, 8자 안. 웹 회고 표에 뜬다)·`explains`·`action`·`lessons`를 기획서에 맞추고 `drafted`로 고친 뒤 push. `npx vitest run --project unit video/`
 
 고쳐 달라는 요청으로 다시 불렸으면: `planning`으로 돌리고, 기획서와 스토리보드를 같이 고치고(한쪽만 고치지 않는다), 고친 문장은 이론 검토를 다시 하고, 다시 `drafted`로 둔다. 기획서 맨 위에 「고침」 절을 두고 무엇을 왜 고쳤는지 적는다.
 

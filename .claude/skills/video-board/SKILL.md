@@ -110,6 +110,7 @@ description: 릴스 상황판(video/episodes.json 편 목록, video/topics.json 
   "status": "planning",
   "updatedAt": "YYYY-MM-DD",
   "title": "<첫 화면 질문>",
+  "keyword": "<이 편이 설명한 개념 두세 낱말, 8자 안>",
   "explains": "<이 편이 설명하는 것 한두 문장>",
   "action": "<다 본 사람이 주일에 할 일 하나>",
   "lessons": ["src/content/lessons/<주>/<레슨>.mdx"],

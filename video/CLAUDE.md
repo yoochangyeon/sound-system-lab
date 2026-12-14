@@ -76,6 +76,7 @@
 | `id` | 편 폴더 이름과 같다(`<두 자리 번호>-<kebab-case 주제>`) |
 | `status`, `updatedAt` | 위 표의 상태와, 상태를 마지막으로 바꾼 날(`YYYY-MM-DD`) |
 | `title`, `explains` | 첫 화면 질문과, 이 편이 설명하는 것 한두 문장. 자세한 것은 `script.md` |
+| `keyword` | 이 편이 설명한 개념을 두세 낱말로(「마스킹」「팬텀 48V」). 웹 회고 표의 편 칸에 번호 대신 뜬다. 기획할 때 기획자가 적는다 |
 | `action` | 다 본 사람이 주일에 할 일 하나(`.claude/agents/video-planner.md` 「한 편의 목표」). 없으면 `null` |
 | `lessons` | 근거 레슨 원고 경로(지금 있는 파일). 사이트 과정 밖의 특별 편은 `special: true`를 달고 빈 목록으로 둔다 |
 | `folder` | 편 폴더(`video/episodes/<id>`). 늘 있다 |

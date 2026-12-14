@@ -38,6 +38,8 @@ describe('video/episodes.json', () => {
       expect(STATUS).toContain(e.status);
       expect(e.updatedAt).toMatch(DATE);
       expect(e.title).toBeTruthy();
+      // 회고 표의 편 칸에 뜬다. 좁은 칸이라 짧게
+      expect(typeof e.keyword === 'string' && e.keyword.length > 0 && e.keyword.length <= 8, 'keyword').toBe(true);
       expect(e.explains).toBeTruthy();
       const lessons = e.lessons as string[];
       // 특별 편(special: true)은 사이트에 근거 레슨이 없는 주제다(17편 카메라). 출처는 기획서에 적는다

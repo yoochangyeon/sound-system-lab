@@ -610,9 +610,11 @@ function metricsTable(snaps) {
   const igR = ratios(ig), ytR = ratios(yt);
   const ids = [...new Set([...ig, ...yt].map((s) => s.episode))].sort();
   const title = (id) => state.episodes.find((e) => e.id === id)?.title || id;
+  // 편 칸에는 번호 대신 그 편이 설명한 키워드(episodes.json 의 keyword). 없으면 번호
+  const name = (id) => state.episodes.find((e) => e.id === id)?.keyword || `${id.slice(0, 2)}편`;
   const rows = ids.map((id) => {
     const a = ig.find((s) => s.episode === id), y = yt.find((s) => s.episode === id);
-    return h('tr', null, h('th', { scope: 'row', title: title(id) }, `${id.slice(0, 2)}편`),
+    return h('tr', null, h('th', { scope: 'row', title: title(id) }, name(id)),
       ...METRIC_COLS.map(([k]) => (a ? cell(a[k], igR.get(a)[k]) : h('td', { class: 'mv none' }, '-'))),
       y ? cell(y.views, ytR.get(y).views) : h('td', { class: 'mv none ref' }, '-'));
   });

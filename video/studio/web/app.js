@@ -579,7 +579,7 @@ const isReview = (x) => x.id === 'review' || (x.kind === 'reply' && !!x.re && st
 // 조회는 그 값, 저장·공유·팔로우는 조회로 나눈 비율을 같은 플랫폼·같은 D+N 묶음의 중앙값과 견준다. 1.5배 이상·0.67배 이하만 불빛을 켠다
 const METRIC_COLS = [['views', '조회'], ['saves', '저장'], ['shares', '공유'], ['follows', '팔로우']];
 const H_STATUS = { open: ['열림', 'yellow'], supported: ['지지', 'green'], rejected: ['기각', 'red'], dropped: ['버림', ''] };
-const H_AXIS = { topic: '주제', format: '형식', external: '바깥 사정' };
+const H_AXIS = { topic: '주제', content: '내용', format: '형식', hook: '후킹', external: '바깥 사정' };
 const H_STRENGTH = { weak: '근거 약함', ok: '근거 보통' };
 let dayFilter = null;
 function median(xs) {
@@ -647,8 +647,8 @@ function pickHypothesis(x) {
   });
 }
 // 회고 안의 하위 탭: 한 번에 한 묶음만 보여 준다. 고른 탭은 기억한다
-const REVIEW_TABS = [['metrics', '지표'], ['hyp', '가설'], ['reports', '보고서'], ['talk', '대화']];
-let reviewTab = REVIEW_TABS.some(([k]) => k === localStorage.getItem('reviewTab')) ? localStorage.getItem('reviewTab') : 'metrics';
+const REVIEW_TABS = [['home', '한눈에'], ['metrics', '지표'], ['hyp', '가설'], ['reports', '보고서'], ['talk', '대화']];
+let reviewTab = REVIEW_TABS.some(([k]) => k === localStorage.getItem('reviewTab')) ? localStorage.getItem('reviewTab') : 'home';
 function pickReviewTab(k) { reviewTab = k; localStorage.setItem('reviewTab', k); $('v-review').scrollTop = 0; renderReview(); }
 // 회고에 글을 보낸 뒤: 대화 탭으로 가서 맨 아래를 본다
 function reviewTalk() { reviewTab = 'talk'; localStorage.setItem('reviewTab', 'talk'); renderReview(); toEnd('review'); }
@@ -722,6 +722,72 @@ function md(text) {
   return out;
 }
 
+// ---- 회고 「한눈에」: 사용자의 대시보드. 핵심 수치 → 중요 가설 → 튄 지표 → 다음 수집 → 최근 보고서 ----
+const addDays = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+const pct = (x) => (x == null ? '-' : `${(x * 100).toFixed(x < 0.01 ? 2 : 1)}%`);
+const kw = (id) => state.episodes.find((e) => e.id === id)?.keyword || `${id.slice(0, 2)}편`;
+const METRIC_KO = { views: '조회', saves: '저장률', shares: '공유율', follows: '팔로우율', 'saves/views': '저장률', 'shares/views': '공유율', 'follows/views': '팔로우율' };
+// 편마다 가장 늦게 잰 스냅샷(플랫폼별)
+function latestSnaps(snaps, platform) {
+  const by = new Map();
+  for (const s of snaps) if (s.platform === platform) { const o = by.get(s.episode); if (!o || s.daysAfter > o.daysAfter || (s.daysAfter === o.daysAfter && String(s.checkedAt) > String(o.checkedAt))) by.set(s.episode, s); }
+  return [...by.values()];
+}
+function overview(r) {
+  const ig = latestSnaps(r.snapshots, 'instagram'), yt = latestSnaps(r.snapshots, 'youtube');
+  const sum = (xs, k) => xs.reduce((a, s) => a + (s[k] || 0), 0);
+  const views = sum(ig, 'views');
+  const posted = state.episodes.filter((e) => e.status === 'posted');
+  const tile = (label, value, sub) => h('div', { class: 'kpi' }, h('p', { class: 'kpi-l' }, label), h('p', { class: 'kpi-v' }, value), sub ? h('p', { class: 'kpi-s' }, sub) : null);
+  const kpis = h('div', { class: 'kpis' },
+    tile('게시한 편', `${posted.length}편`, `수치 있는 편 ${ig.length}`),
+    tile('인스타 조회', views.toLocaleString('ko-KR'), `유튜브 ${sum(yt, 'views').toLocaleString('ko-KR')}`),
+    tile('저장률', pct(views ? sum(ig, 'saves') / views : null), `저장 ${sum(ig, 'saves').toLocaleString('ko-KR')}`),
+    tile('팔로우', `+${sum(ig, 'follows').toLocaleString('ko-KR')}`, `조회 1천당 ${views ? ((sum(ig, 'follows') / views) * 1000).toFixed(1) : '-'}`));
+  // 중요 가설: 열린 것만, 근거 편과 판정 날을 붙여 짧게
+  const open = r.hypotheses.filter((x) => x.status === 'open');
+  const hypCard = (x) => {
+    const due = /\d{4}-\d{2}-\d{2}/.exec(x.predicts || '')?.[0];
+    const ev = (x.evidence || []).slice(0, 4).map((e) => {
+      const ratio = e.baseline ? e.value / e.baseline : null;
+      const v = e.metric === 'views' ? Number(e.value).toLocaleString('ko-KR') : pct(e.value);
+      return h('span', { class: `ev ${ratio == null ? '' : ratio >= 1.5 ? 'up' : ratio <= 0.67 ? 'down' : ''}` }, `${kw(e.episode)} ${METRIC_KO[e.metric] || e.metric} ${v}`, ratio == null ? null : h('b', null, ` ×${ratio.toFixed(1)}`));
+    });
+    return h('article', { class: 'hcard press press-soft', role: 'button', tabindex: '0', onclick: () => pickReviewTab('hyp'), onkeydown: (ev) => ev.key === 'Enter' && pickReviewTab('hyp') },
+      h('p', { class: 'st' }, h('span', { class: 'dot yellow', 'aria-hidden': 'true' }), [H_AXIS[x.axis] || x.axis, H_STRENGTH[x.strength] || x.strength].filter(Boolean).join(' · '), due ? h('span', { class: 'due' }, `판정 ${due.slice(5).replace('-', '/')}`) : null),
+      h('p', { class: 'hcard-x' }, x.claim),
+      ev.length ? h('div', { class: 'evs' }, ev) : null);
+  };
+  // 튄 지표: 편마다 마지막 스냅샷을 같은 D+N 묶음의 중앙값과 견준 배수 중 1.5배 이상·0.67배 이하
+  const hits = [];
+  for (const d of new Set(ig.map((s) => s.daysAfter))) {
+    const grp = r.snapshots.filter((s) => s.platform === 'instagram' && s.daysAfter === d);
+    const rr = ratios(grp);
+    for (const s of ig.filter((x) => x.daysAfter === d)) for (const [k] of METRIC_COLS) {
+      const x = rr.get(s)?.[k];
+      if (x != null && (x >= 1.5 || x <= 0.67)) hits.push({ id: s.episode, k, x, d });
+    }
+  }
+  hits.sort((a, b) => Math.abs(Math.log(b.x)) - Math.abs(Math.log(a.x)));
+  const hitRow = (x) => h('li', null, h('span', { class: `dot ${x.x >= 1.5 ? 'green' : 'red'}`, 'aria-hidden': 'true' }), h('b', null, kw(x.id)), h('span', null, METRIC_KO[x.k]), h('span', { class: 'sub' }, `D+${x.d}`), h('strong', null, `×${x.x.toFixed(1)}`));
+  // 다음 수집: D+7 이 아직 없는 편의 D+7 날짜
+  const has7 = new Set(r.snapshots.filter((s) => s.platform === 'instagram' && s.daysAfter >= 6).map((s) => s.episode));
+  const nexts = new Map();
+  for (const e of posted) if (e.postedAt && !has7.has(e.id)) { const d = addDays(e.postedAt, 7); nexts.set(d, [...(nexts.get(d) || []), e.keyword || e.id.slice(0, 2)]); }
+  const upcoming = [...nexts].sort(([a], [b]) => a.localeCompare(b)).slice(0, 3);
+  // 최근 보고서: 첫 문단만
+  const rep0 = r.reports[0];
+  const lead = rep0 ? String(rep0.text).split('\n').find((l) => l.trim() && !/^[#|>`-]/.test(l.trim())) : null;
+  const sec = (title, n, body, more) => h('div', { class: 'sec dsec' }, h('div', { class: 'dsec-h' }, h('h2', { class: 'label sec-h' }, title, n == null ? null : h('span', null, n)), more ? h('button', { type: 'button', class: 'more press', onclick: () => pickReviewTab(more) }, '전체 보기', icon(ICON.right, 'ic chev')) : null), body);
+  return [
+    sec('지금까지', null, kpis),
+    open.length ? sec('중요 가설', open.length, h('div', { class: 'hcards' }, open.map(hypCard)), 'hyp') : null,
+    hits.length ? sec('튄 지표', hits.length, h('ol', { class: 'hits' }, hits.slice(0, 5).map(hitRow)), 'metrics') : null,
+    upcoming.length ? sec('다음 수집', null, h('ul', { class: 'nexts' }, upcoming.map(([d, ks]) => h('li', null, h('b', null, `${d.slice(5).replace('-', '/')} D+7`), h('span', null, ks.join(' · ')))))) : null,
+    rep0 ? sec('최근 보고서', null, h('button', { type: 'button', class: 'rep0 press press-soft', onclick: () => pickReviewTab('reports') }, h('b', null, rep0.date), lead ? h('span', null, mdInline(lead.replace(/^\s*\d+\.\s*/, ''))) : null)) : null,
+  ].filter(Boolean).flatMap((s, i) => (i ? [h('div', { class: 'sec-line' }), s] : [s]));
+}
+
 function renderReview() {
   const r = state.review || { snapshots: [], hypotheses: [], reports: [] };
   const box = $('review');
@@ -731,11 +797,12 @@ function renderReview() {
   const first = !box.querySelector('.reports');
   const hs = [...r.hypotheses].sort((a, b) => (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1) || String(b.addedAt).localeCompare(String(a.addedAt)));
   const talk = state.history.filter((x) => ['request', 'reply'].includes(x.kind) && isReview(x)).reverse().map((x) => talkItem(x));
-  const count = { metrics: new Set(r.snapshots.map((s) => s.episode)).size, hyp: hs.filter((x) => x.status === 'open').length, reports: r.reports.length, talk: talk.length };
+  const count = { talk: talk.length };
   const tabs = h('div', { class: 'rtabs' }, h('div', { class: 'seg', role: 'group', 'aria-label': '회고 묶음' },
     REVIEW_TABS.map(([k, n]) => chip(k, n, count[k] || null, k === reviewTab, pickReviewTab))));
   let pane;
-  if (reviewTab === 'metrics') pane = r.snapshots.length ? metricsTable(r.snapshots) : empty('아직 모은 수치가 없습니다.');
+  if (reviewTab === 'home') pane = r.snapshots.length || r.hypotheses.length ? h('div', null, overview(r)) : empty('아직 회고가 없습니다.');
+  else if (reviewTab === 'metrics') pane = r.snapshots.length ? metricsTable(r.snapshots) : empty('아직 모은 수치가 없습니다.');
   else if (reviewTab === 'hyp') pane = hs.length ? h('div', { class: 'sec' }, h('p', { class: 'sub rlead' }, '열린 가설이 위에 옵니다. 고르면 그 가설을 시험할 다음 편을 Claude에게 부탁합니다.'), h('div', { class: 'cards flat' }, hs.map(hypothesisCard))) : empty('아직 세운 가설이 없습니다.');
   else if (reviewTab === 'reports') pane = r.reports.length ? h('div', { class: 'sec' }, h('div', { class: 'reports' }, r.reports.map((p, i) => h('details', { 'data-date': p.date, open: (first ? i === 0 : open.has(p.date)) || null },
     h('summary', { class: 'press press-soft' }, p.date, icon(ICON.right, 'ic chev')), h('div', { class: 'report md' }, md(p.text)))))) : empty('아직 회고 보고서가 없습니다.');

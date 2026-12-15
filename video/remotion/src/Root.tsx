@@ -37,6 +37,8 @@ import {Cover as Cover21} from './episodes/21-rehearsal-gain/Cover';
 import {Episode as Episode21, SCRIPT as SCRIPT21} from './episodes/21-rehearsal-gain/Episode';
 import {Cover as Cover22} from './episodes/22-jack-vs-xlr/Cover';
 import {Episode as Episode22, SCRIPT as SCRIPT22} from './episodes/22-jack-vs-xlr/Episode';
+import {Cover as Cover23} from './episodes/23-five-sunday-tips/Cover';
+import {Episode as Episode23, SCRIPT as SCRIPT23} from './episodes/23-five-sunday-tips/Episode';
 import {Episode as Episode18, SCRIPT as SCRIPT18} from './episodes/18-noise-gate/Episode';
 import {FPS, timeScenes} from './shared/timing';
 
@@ -82,5 +84,7 @@ export const Root: React.FC = () => (
     <Still id="21-rehearsal-gain-cover" component={Cover21} width={1080} height={1920} />
     <Composition id="22-jack-vs-xlr" component={Episode22} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT22, scenes: []}} calculateMetadata={timeScenes} />
     <Still id="22-jack-vs-xlr-cover" component={Cover22} width={1080} height={1920} />
+    <Composition id="23-five-sunday-tips" component={Episode23} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT23, scenes: []}} calculateMetadata={timeScenes} />
+    <Still id="23-five-sunday-tips-cover" component={Cover23} width={1080} height={1920} />
   </>
 );

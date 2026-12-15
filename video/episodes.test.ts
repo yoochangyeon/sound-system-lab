@@ -43,8 +43,7 @@ describe('video/episodes.json', () => {
       expect(typeof e.keyword === 'string' && e.keyword.length > 0 && e.keyword.length <= 8, 'keyword').toBe(true);
       expect(e.explains).toBeTruthy();
       const lessons = e.lessons as string[];
-      // 특별 편(special: true)은 사이트에 근거 레슨이 없는 주제다(17편 카메라). 출처는 기획서에 적는다
-      if (!e.special) expect(lessons.length).toBeGreaterThan(0);
+      // 레슨은 없어도 된다(2026-12-16). 있으면 지금 있는 파일이어야 한다
       for (const l of lessons) {
         expect(l).toMatch(LESSON);
         expect(at(l), l).toBe(true);
@@ -86,7 +85,7 @@ describe('video/topics.json', () => {
       expect(t.addedAt).toMatch(DATE);
       expect(t.title).toBeTruthy();
       expect(t.why).toBeTruthy();
-      // 근거 레슨이 아직 없는 주제는 빈 배열로 둔다(기획 전에 레슨이 먼저 있어야 한다)
+      // 근거 레슨이 없는 주제는 빈 배열로 둔다
       for (const l of t.lessons as string[]) {
         expect(l).toMatch(LESSON);
         expect(at(l), l).toBe(true);

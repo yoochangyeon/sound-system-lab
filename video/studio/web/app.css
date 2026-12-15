@@ -193,7 +193,41 @@ body:has(.chat:not([inert])) > .toast { bottom: calc(172px + var(--sab) + var(--
 .reports summary { display: flex; min-height: 52px; align-items: center; justify-content: space-between; font-size: 17px; line-height: 24px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; list-style: none; cursor: pointer; }
 .reports summary::-webkit-details-marker { display: none; }
 .reports details[open] summary .chev { transform: rotate(90deg); }
-.report { padding: 0 0 20px; white-space: pre-wrap; color: var(--text); -webkit-user-select: text; user-select: text; }
+.report { padding: 0 0 20px; color: var(--text); -webkit-user-select: text; user-select: text; }
+/* 회고 하위 탭: 화면 위에 붙어 있다 */
+.rtabs { position: sticky; top: 0; z-index: 2; padding: 8px 16px; background: var(--bg); }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 999px; background: var(--fill); }
+.seg .chip { height: 40px; justify-content: center; gap: 4px; padding: 0 8px; background: transparent; }
+.seg .chip[aria-pressed='true'] { background: var(--surface); color: var(--strong); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+.reports details { min-width: 0; }
+.rlead { margin-bottom: 12px; }
+/* 보고서 마크다운 */
+.md { font-size: 15px; line-height: 24px; overflow-wrap: break-word; }
+.md > * + * { margin-top: 12px; }
+.md h3 { font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--strong); }
+.md h4 { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 17px; line-height: 24px; font-weight: 700; color: var(--strong); }
+.md h3 + h4, .md > h4:first-child { margin-top: 12px; padding-top: 0; border-top: 0; }
+.md h5, .md h6 { margin-top: 20px; font-size: 15px; line-height: 22px; font-weight: 700; color: var(--strong); }
+.md ul, .md ol { padding-left: 20px; }
+.md ul { list-style: disc; }
+.md ol { list-style: decimal; }
+.md li > ul { list-style: circle; }
+.md li + li { margin-top: 6px; }
+.md li > ul, .md li > ol { margin-top: 6px; }
+.md li::marker { color: var(--weak); }
+.md strong { font-weight: 700; color: var(--strong); }
+.md code { padding: 1px 5px; border-radius: 6px; background: var(--fill); font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.md pre { padding: 12px; border-radius: 12px; background: var(--fill); font-size: 13px; line-height: 20px; overflow-x: auto; white-space: pre; }
+.md blockquote { padding-left: 12px; border-left: 3px solid var(--line-2); color: var(--sub); }
+.md hr { border: 0; height: 1px; background: var(--line); }
+.md a { color: var(--strong); text-decoration: underline; }
+.md .tbl { margin-left: 0; margin-right: 0; }
+.md-t { border-collapse: collapse; font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.md-t th, .md-t td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); min-width: 56px; }
+.md-t thead th { font-size: 12px; font-weight: 600; color: var(--sub); white-space: nowrap; background: var(--fill); }
+.md-t td code { white-space: nowrap; }
+.md-t td { max-width: 18em; }
+.md-t td:first-child { white-space: nowrap; font-weight: 600; color: var(--strong); }
 #review .talk { padding: 0; }
 
 /* 유리 탭 바: 다섯 칸 */

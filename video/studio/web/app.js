@@ -301,7 +301,7 @@ async function request(text, about) {
 // 보낸 말과 「받기 전 → 하는 중 → 끝남」이 입력창 바로 위에 보인다
 const toEnd = (v) => { const el = $('v-' + v); el.scrollTop = el.scrollHeight; };
 $('v-talk').append(writer('request', 'Claude에게 시키기', '예: 주제 후보 골라 줘', async (text) => (await request(text)) && (toEnd('talk'), true), 'composer'));
-$('v-review').append(writer('review', '회고에 대해 Claude에게', '예: 다음 편 가설 골라 줘', async (text) => (await request(text, 'review')) && (toEnd('review'), true), 'composer'));
+$('v-review').append(writer('review', '회고에 대해 Claude에게', '예: 다음 편 가설 골라 줘', async (text) => (await request(text, 'review')) && (reviewTalk(), true), 'composer'));
 
 // ---- 읽기 ----
 // own: 내가 방금 한 일 때문에 다시 읽는 것(알림을 띄우지 않는다)
@@ -643,27 +643,105 @@ function pickHypothesis(x) {
     busy.set(x.id, 'pick'); renderReview();
     const ok = await request(text, 'review');
     busy.delete(x.id); renderReview();
-    if (ok) { toast('Claude에게 보냈습니다. 답은 아래 회고 대화에 옵니다.'); toEnd('review'); }
+    if (ok) { toast('Claude에게 보냈습니다. 답은 회고 「대화」에 옵니다.'); reviewTalk(); }
   });
 }
+// 회고 안의 하위 탭: 한 번에 한 묶음만 보여 준다. 고른 탭은 기억한다
+const REVIEW_TABS = [['metrics', '지표'], ['hyp', '가설'], ['reports', '보고서'], ['talk', '대화']];
+let reviewTab = REVIEW_TABS.some(([k]) => k === localStorage.getItem('reviewTab')) ? localStorage.getItem('reviewTab') : 'metrics';
+function pickReviewTab(k) { reviewTab = k; localStorage.setItem('reviewTab', k); $('v-review').scrollTop = 0; renderReview(); }
+// 회고에 글을 보낸 뒤: 대화 탭으로 가서 맨 아래를 본다
+function reviewTalk() { reviewTab = 'talk'; localStorage.setItem('reviewTab', 'talk'); renderReview(); toEnd('review'); }
+
+// ---- 보고서 마크다운: 에이전트가 쓰는 만큼만(제목·문단·목록·표·인용·코드·굵게·링크). innerHTML 없이 노드로 만든다 ----
+function mdInline(text) {
+  return text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/).filter(Boolean).map((t) => {
+    if (t.startsWith('`') && t.endsWith('`') && t.length > 1) return h('code', null, t.slice(1, -1));
+    if (t.startsWith('**') && t.endsWith('**') && t.length > 4) return h('strong', null, mdInline(t.slice(2, -2)));
+    const m = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(t);
+    if (m) return /^https?:\/\//.test(m[2]) ? h('a', { href: m[2], target: '_blank', rel: 'noopener' }, m[1]) : m[1];
+    return t;
+  });
+}
+const MD_LI = /^(\s*)([-*]|\d+\.)\s+(.*)$/;
+const mdCells = (l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+function mdList(lines, i, ind) {
+  const first = MD_LI.exec(lines[i]);
+  const ordered = /\d/.test(first[2]);
+  const list = h(ordered ? 'ol' : 'ul', ordered ? { start: parseInt(first[2], 10) } : null);
+  let li = null;
+  while (i < lines.length) {
+    const m = MD_LI.exec(lines[i]);
+    if (!m) {
+      if (li && /^\s+\S/.test(lines[i])) { li.append(' ', ...mdInline(lines[i].trim())); i++; continue; } // 목록 안에서 이어지는 줄
+      break;
+    }
+    const d = m[1].length;
+    if (d < ind) break;
+    if (d > ind && li) { const [sub, j] = mdList(lines, i, d); li.append(sub); i = j; continue; }
+    li = h('li', null, mdInline(m[3])); list.append(li); i++;
+  }
+  return [list, i];
+}
+function md(text) {
+  const lines = String(text || '').replace(/\r/g, '').split('\n');
+  const out = [];
+  const isTable = (j) => lines[j]?.trim().startsWith('|') && /^\s*\|?\s*:?-{3,}/.test(lines[j + 1] || '');
+  const starts = (j) => /^(#{1,6}\s|```|>|\s*([-*]|\d+\.)\s|-{3,}\s*$)/.test(lines[j]) || isTable(j);
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    let m;
+    if (!l.trim()) { i++; continue; }
+    if (l.startsWith('```')) {
+      const buf = [];
+      for (i++; i < lines.length && !lines[i].startsWith('```'); i++) buf.push(lines[i]);
+      out.push(h('pre', null, buf.join('\n'))); i++; continue;
+    }
+    if ((m = /^(#{1,6})\s+(.*)$/.exec(l))) { out.push(h(`h${Math.min(m[1].length + 2, 6)}`, null, mdInline(m[2]))); i++; continue; }
+    if (/^-{3,}\s*$/.test(l)) { out.push(h('hr')); i++; continue; }
+    if (isTable(i)) {
+      const head = mdCells(l);
+      const body = [];
+      for (i += 2; i < lines.length && lines[i].trim().startsWith('|'); i++) body.push(mdCells(lines[i]));
+      out.push(h('div', { class: 'tbl' }, h('table', { class: 'md-t' },
+        h('thead', null, h('tr', null, head.map((c) => h('th', { scope: 'col' }, mdInline(c))))),
+        h('tbody', null, body.map((r) => h('tr', null, r.map((c) => h('td', null, mdInline(c)))))))));
+      continue;
+    }
+    if (MD_LI.test(l)) { const [list, j] = mdList(lines, i, MD_LI.exec(l)[1].length); out.push(list); i = j; continue; }
+    if (l.startsWith('>')) {
+      const buf = [];
+      for (; i < lines.length && lines[i].startsWith('>'); i++) buf.push(lines[i].replace(/^>\s?/, ''));
+      out.push(h('blockquote', null, md(buf.join('\n')))); continue;
+    }
+    const buf = [l.trim()];
+    for (i++; i < lines.length && lines[i].trim() && !starts(i); i++) buf.push(lines[i].trim());
+    out.push(h('p', null, mdInline(buf.join(' '))));
+  }
+  return out;
+}
+
 function renderReview() {
   const r = state.review || { snapshots: [], hypotheses: [], reports: [] };
   const box = $('review');
   const scr = $('v-review');
   const atEnd = scr.scrollHeight - scr.scrollTop - scr.clientHeight < 80;
   const open = new Set([...box.querySelectorAll('details[open]')].map((d) => d.dataset.date)); // 다시 그려도 펼친 보고서는 그대로
-  const first = !box.childElementCount;
-  const parts = [];
-  if (r.snapshots.length) parts.push(metricsTable(r.snapshots));
+  const first = !box.querySelector('.reports');
   const hs = [...r.hypotheses].sort((a, b) => (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1) || String(b.addedAt).localeCompare(String(a.addedAt)));
-  if (hs.length) parts.push(h('div', { class: 'sec' }, h('h2', { class: 'label sec-h' }, '가설', h('span', null, hs.length)), h('div', { class: 'cards flat' }, hs.map(hypothesisCard))));
-  if (r.reports.length) parts.push(h('div', { class: 'sec' }, h('h2', { class: 'label sec-h' }, '회고 보고서', h('span', null, r.reports.length)),
-    h('div', { class: 'reports' }, r.reports.map((p, i) => h('details', { 'data-date': p.date, open: (first ? i === 0 : open.has(p.date)) || null },
-      h('summary', { class: 'press press-soft' }, p.date, icon(ICON.right, 'ic chev')), h('div', { class: 'report' }, p.text))))));
   const talk = state.history.filter((x) => ['request', 'reply'].includes(x.kind) && isReview(x)).reverse().map((x) => talkItem(x));
-  if (talk.length) parts.push(h('div', { class: 'sec' }, h('h2', { class: 'label sec-h' }, '회고 대화'), h('ol', { class: 'talk' }, talk)));
-  box.replaceChildren(...(parts.length ? parts.flatMap((s, i) => (i ? [h('div', { class: 'sec-line' }), s] : [s])) : [empty('아직 회고가 없습니다.')]));
-  if (atEnd && talk.length && !first) scr.scrollTop = scr.scrollHeight;
+  const count = { metrics: new Set(r.snapshots.map((s) => s.episode)).size, hyp: hs.filter((x) => x.status === 'open').length, reports: r.reports.length, talk: talk.length };
+  const tabs = h('div', { class: 'rtabs' }, h('div', { class: 'seg', role: 'group', 'aria-label': '회고 묶음' },
+    REVIEW_TABS.map(([k, n]) => chip(k, n, count[k] || null, k === reviewTab, pickReviewTab))));
+  let pane;
+  if (reviewTab === 'metrics') pane = r.snapshots.length ? metricsTable(r.snapshots) : empty('아직 모은 수치가 없습니다.');
+  else if (reviewTab === 'hyp') pane = hs.length ? h('div', { class: 'sec' }, h('p', { class: 'sub rlead' }, '열린 가설이 위에 옵니다. 고르면 그 가설을 시험할 다음 편을 Claude에게 부탁합니다.'), h('div', { class: 'cards flat' }, hs.map(hypothesisCard))) : empty('아직 세운 가설이 없습니다.');
+  else if (reviewTab === 'reports') pane = r.reports.length ? h('div', { class: 'sec' }, h('div', { class: 'reports' }, r.reports.map((p, i) => h('details', { 'data-date': p.date, open: (first ? i === 0 : open.has(p.date)) || null },
+    h('summary', { class: 'press press-soft' }, p.date, icon(ICON.right, 'ic chev')), h('div', { class: 'report md' }, md(p.text)))))) : empty('아직 회고 보고서가 없습니다.');
+  else pane = talk.length ? h('div', { class: 'sec' }, h('ol', { class: 'talk' }, talk)) : empty('아래 칸에 회고에 대해 물어보세요.');
+  box.replaceChildren(tabs, pane);
+  if (reviewTab === 'talk' && atEnd && talk.length) scr.scrollTop = scr.scrollHeight;
 }
 
 // ---- 동작 ----

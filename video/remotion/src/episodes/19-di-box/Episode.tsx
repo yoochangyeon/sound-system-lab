@@ -174,9 +174,10 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S4 + 7.3, 0.5, 1.15, 940, 940], // 아래 줄 뒤집힘
     [S5, 0.4, 1],
     [S5 + 1.7, 0.5, 1.12, 380, 860], // 두 줄에 같은 잡음
-    [S5 + 3.3, 0.4, 1],
-    [S5 + 4.3, 0.5, 1.2, 940, 860], // 받는 쪽: 세워 합침
-    [S5 + 7.0, 0.5, 1],
+    [S5 + 3.3, 0.5, 1.2, 940, 860], // 받는 쪽 = 믹서 마이크 입력(「믹서의 마이크 입력에서」 4.45)
+    [S5 + 5.4, 0.4, 1], // 5.9~12.6 두 줄 견주기 칸(1배)
+    [S5 + 12.65, 0.5, 1.2, 940, 860], // 합침(「합치면」 13.13)
+    [S5 + 16.2, 0.45, 1],
     [S6 + 1.0, 0.5, 1.12, 280, 860], // 두 물결
     [S6 + 2.9, 0.4, 1],
     [S6 + 3.9, 0.5, 1.15, 940, 800], // 마이크 입력 칸
@@ -421,15 +422,44 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   // ══ 그림 C: 받는 쪽에서 합치면 ══
   const nC = [170, 240, 310, 380, 450, 520, 580];
   const nCu = tween(t, S5 + 2.0, 0.4, 0, 1);
-  const flipU = tween(t, S5 + 5.3, 0.45, 0, 1, 'power2.inOut');
-  const mergeU = tween(t, S5 + 5.95, 0.6, 0, 1, 'power1.inOut');
-  const cancelU = tween(t, S5 + 7.3, 0.5, 0, 1, 'power2.in');
+  // 고침 6 낱말 시각(장면 시작 기준, 앞 여백 0.25 포함): 믹서의 마이크 입력에서 4.45 · 뒤집힌 줄을 6.09 · 다시 뒤집으면 6.89 · 소리는 8.65 · 잡음만 10.25 · 합치면 13.13 · 잡음끼리 15.13
+  const flipU = tween(t, S5 + 7.0, 0.5, 0, 1, 'power2.inOut');
+  const mergeU = tween(t, S5 + 13.25, 0.6, 0, 1, 'power1.inOut');
+  const cancelU = tween(t, S5 + 15.15, 0.5, 0, 1, 'power2.in');
+  const cardOp = Math.min(tween(t, S5 + 5.9, 0.35, 0, 1), tween(t, S5 + 12.3, 0.3, 1, 0));
   const [bxL, byT, bw, bh] = CX.box;
   const inX0 = bxL + 4, inX1 = bxL + 60;
   const mX0 = bxL + 100, mX1 = bxL + 100 + 125 * mergeU;
-  const magU = Math.min(tween(t, S5 + 5.0, 0.3, 0, 1, 'power2.out'), tween(t, S5 + 5.85, 0.3, 1, 0, 'power2.in')); // 세우는 동안 크게
-  const MAGC: [number, number] = [(inX0 + inX1) / 2, CX.bot];
-  const mag = 1 + 1.5 * magU;
+  // 두 줄 견주기 칸: 위 줄 · 아래 줄을 위아래로 나란히, 소리(초록 물결)와 잡음(빨간 톱니, 위로 솟은 모양)을 따로 그어 방향을 맞대 본다
+  const CD = {x: 90, y: 600, w: 590, h: 500, wx0: 250, wx1: 650};
+  const rows = [
+    {name: '위 줄', sy: 690, ny: 772, sSign: 1, nDir: 1},
+    {name: '아래 줄', sy: 900, ny: 982, sSign: -1 + 2 * flipU, nDir: 1 - 2 * flipU},
+  ];
+  const teeth = (x0: number, x1: number, cy: number, h: number) => {
+    let d = `M${x0} ${cy}`;
+    for (let x = x0; x + 24 <= x1; x += 24) d += ` L${x + 8} ${cy - h} L${x + 16} ${cy} L${x + 24} ${cy}`;
+    return d;
+  };
+  const Card =
+    cardOp > 0 ? (
+      <g opacity={cardOp}>
+        <rect className="s2" x={CD.x} y={CD.y} width={CD.w} height={CD.h} rx={26} fill="#fff" stroke="#c3c9d0" strokeWidth={3} />
+        <line x1={CD.x + 24} y1={846} x2={CD.x + CD.w - 24} y2={846} stroke="#e0e3e6" strokeWidth={3} />
+        {/* 두 줄의 같은 자리를 잇는 점선: 위 줄 물결 꼭대기 자리 */}
+        <line x1={CD.wx0 + 100} y1={630} x2={CD.wx0 + 100} y2={1010} stroke="#b9bfc6" strokeWidth={3} strokeDasharray="10 9" />
+        {rows.map((r) => (
+          <g key={r.name}>
+            <Txt x={CD.x + 30} y={r.sy + 40} s={r.name} size={30} fill={LBL} />
+            <line x1={CD.wx0} y1={r.sy} x2={CD.wx1} y2={r.sy} stroke="#e0e3e6" strokeWidth={2} />
+            <Wave d={wave(CD.wx0, CD.wx1, r.sy, 44, {len: CD.wx1 - CD.wx0, flow: CD.wx0, sign: r.sSign})} />
+            <line x1={CD.wx0} y1={r.ny} x2={CD.wx1} y2={r.ny} stroke="#e0e3e6" strokeWidth={2} />
+            <path d={teeth(CD.wx0, CD.wx1, r.ny, 26 * r.nDir)} fill="none" stroke={RED} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        ))}
+        <Flip x={CD.x + 80} y={1030} sc={life(t, S5 + 6.9, S5 + 8.5)} rot={tween(t, S5 + 6.9, 0.5, -90, 0)} />
+      </g>
+    ) : null;
   const Cpic = (
     <g>
       <OpenCable x0={30} x1={CX.x1} y0={CX.y0} y1={CX.y1} wires={[CX.top, CX.bot]} />
@@ -452,7 +482,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       ) : null}
       {/* 받는 쪽 */}
       <rect x={bxL} y={byT} width={bw} height={bh} rx={26} fill="#eef0f2" stroke="#c3c9d0" strokeWidth={3} />
-      <Label x={820} y={622} s="받는 쪽" cam={cam} />
+      <Label x={820} y={584} s="받는 쪽" cam={cam} size={26} fill={LBL} />
+      <Label x={820} y={622} s="믹서 마이크 입력" cam={cam} size={28} />
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
         {[CX.top, CX.bot].map((y) => (
           <path key={y} d={`M${bxL - 30} ${y} H${inX1} C${inX1 + 25} ${y}, ${mX0 - 20} ${CX.mid}, ${mX0} ${CX.mid} H${bxL + bw - 16}`} stroke="#a3a9b0" strokeWidth={8} />
@@ -461,15 +492,10 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       {/* 받는 쪽 안의 줄 끝: 위는 그대로, 아래는 세운다(소리는 바로 서고 잡음은 거꾸로 선다) */}
       <Wave d={wave(inX0, inX1, CX.top, 30, {flow})} />
       {nCu > 0 ? <path d={wave(inX0, inX1, CX.top, 30, {flow, nz: 1})} fill="none" stroke={RED} strokeWidth={6} strokeLinecap="round" opacity={nCu} /> : null}
-      <g transform={at(MAGC, mag)}>
-        {magU > 0 ? <rect x={inX0 - 14} y={CX.bot - 44} width={inX1 - inX0 + 28} height={88} rx={14} fill="#fff" stroke="#c3c9d0" strokeWidth={3 / mag} opacity={magU} /> : null}
-        {/* 크게 볼 때는 물결 한 마디를 멈춰 보인다: 거꾸로 선 마디가 바로 서는 것이 보이게 */}
-        <Wave d={magU > 0.02 ? wave(inX0 + 4, inX1 - 4, CX.bot, 22, {len: inX1 - inX0 - 8, flow: inX0 + 4, sign: -1 + 2 * flipU}) : wave(inX0, inX1, CX.bot, 30, {flow, sign: -1 + 2 * flipU})} />
-        {nCu > 0 ? (
-          <path d={wave(inX0, inX1, CX.bot, 30, {flow, sign: -1 + 2 * flipU, nz: 1, nsign: 1 - 2 * flipU})} fill="none" stroke={RED} strokeWidth={6} strokeLinecap="round" opacity={nCu * (1 - 0.8 * magU)} />
-        ) : null}
-      </g>
-      <Flip x={bxL + 30} y={CX.bot + 135} sc={life(t, S5 + 5.3, S5 + 7.4)} rot={tween(t, S5 + 5.3, 0.45, -90, 0)} />
+      <Wave d={wave(inX0, inX1, CX.bot, 30, {flow, sign: -1 + 2 * flipU})} />
+      {nCu > 0 ? (
+        <path d={wave(inX0, inX1, CX.bot, 30, {flow, sign: -1 + 2 * flipU, nz: 1, nsign: 1 - 2 * flipU})} fill="none" stroke={RED} strokeWidth={6} strokeLinecap="round" opacity={nCu} />
+      ) : null}
       {mergeU > 0 ? (
         <g>
           <Wave d={wave(mX0, mX1, CX.mid, 60, {flow})} w={11} />
@@ -481,8 +507,11 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
           ) : null}
         </g>
       ) : null}
-      {t >= S5 + 8.25 ? <Check x={880} y={700} r={30} sc={pop(t, S5 + 8.25)} /> : null}
-      <Tag x={610} y={1105} s="잡음은 지워져요" kind="green" sc={life(t, S5 + 7.45, S6)} />
+      {Card}
+      <Tag x={96} y={1124} s="소리: 같은 방향" kind="green" sc={life(t, S5 + 8.6, S5 + 12.6)} />
+      <Tag x={412} y={1124} s="잡음: 반대 방향" kind="red" sc={life(t, S5 + 10.25, S5 + 12.6)} />
+      {t >= S5 + 15.9 ? <Check x={880} y={700} r={30} sc={pop(t, S5 + 15.9)} /> : null}
+      <Tag x={610} y={1105} s="잡음은 지워져요" kind="green" sc={life(t, S5 + 15.3, S6)} />
     </g>
   );
 
@@ -653,8 +682,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S4 + 3.8, cap('같은 소리를', <>마이크 선의 <M>두 줄</M>에 싣고</>)],
     [S4 + 6.6, cap('한 줄의 소리는', <><M>뒤집어</M> 보내요</>)],
     [S5, cap('오는 길에 탄 잡음은', <>두 줄에 <M>똑같이</M> 묻어요</>)],
-    [S5 + 3.5, cap('받는 쪽에서 뒤집힌 줄을', <><M>바로 세워</M> 합치면</>)],
-    [S5 + 6.75, cap(<><M>잡음</M>은 지워지고</>, '소리는 남아요')],
+    [S5 + 3.5, cap('받는 쪽 믹서 마이크 입력에서', <>뒤집힌 줄을 <M>다시 뒤집으면</M></>)],
+    [S5 + 8.4, cap(<>그 줄의 <M>소리</M>는 바로 서고</>, <><M>잡음</M>만 거꾸로 뒤집혀요</>)],
+    [S5 + 12.0, cap('그래서 두 줄을 합치면', <>소리는 남고 <M>잡음</M>끼리 지워져요</>)],
     [S6, cap('건반 신호는', <>마이크 신호보다 <M>훨씬 커요</M></>)],
     [S6 + 3.2, cap('건반 선을 마이크 입력에', <><M>바로</M> 꽂으면</>)],
     [S6 + 5.1, cap('소리가 지글지글', <><M>찢어지기</M> 쉬워요</>)],

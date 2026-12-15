@@ -736,14 +736,15 @@ function latestSnaps(snaps, platform) {
 function overview(r) {
   const ig = latestSnaps(r.snapshots, 'instagram'), yt = latestSnaps(r.snapshots, 'youtube');
   const sum = (xs, k) => xs.reduce((a, s) => a + (s[k] || 0), 0);
-  const views = sum(ig, 'views');
+  const counted = ig.filter((s) => s.views != null); // 조회가 빈 편(반올림만 보인 편)은 비율에서 뺀다
+  const views = sum(counted, 'views');
   const posted = state.episodes.filter((e) => e.status === 'posted');
   const tile = (label, value, sub) => h('div', { class: 'kpi' }, h('p', { class: 'kpi-l' }, label), h('p', { class: 'kpi-v' }, value), sub ? h('p', { class: 'kpi-s' }, sub) : null);
   const kpis = h('div', { class: 'kpis' },
     tile('게시한 편', `${posted.length}편`, `수치 있는 편 ${ig.length}`),
     tile('인스타 조회', views.toLocaleString('ko-KR'), `유튜브 ${sum(yt, 'views').toLocaleString('ko-KR')}`),
-    tile('저장률', pct(views ? sum(ig, 'saves') / views : null), `저장 ${sum(ig, 'saves').toLocaleString('ko-KR')}`),
-    tile('팔로우', `+${sum(ig, 'follows').toLocaleString('ko-KR')}`, `조회 1천당 ${views ? ((sum(ig, 'follows') / views) * 1000).toFixed(1) : '-'}`));
+    tile('저장률', pct(views ? sum(counted, 'saves') / views : null), `저장 ${sum(ig, 'saves').toLocaleString('ko-KR')}`),
+    tile('팔로우', `+${sum(ig, 'follows').toLocaleString('ko-KR')}`, `조회 1천당 ${views ? ((sum(counted, 'follows') / views) * 1000).toFixed(1) : '-'}`));
   // 중요 가설: 열린 것만, 근거 편과 판정 날을 붙여 짧게
   const open = r.hypotheses.filter((x) => x.status === 'open');
   const hypCard = (x) => {

@@ -32,7 +32,7 @@ export const Cover: React.FC = () => {
   const tip = pol(kc[0], kc[1], R, 50);
   const sp = [600, gBox.y + gH / 2];
   return (
-    <CoverFrame series="live" keyword="리허설 게인" question="리허설 뒤에 돌리면 모니터까지?" className="e21-cover">
+    <CoverFrame series="live" keyword="Gain은 리허설에서만" question="왜 모니터 소리까지 바뀔까요?" keySize={98} className="e21-cover">
       <Defs icons={ICONS} />
       <svg width={960} height={1020} fontFamily="Pretendard, sans-serif">
         <Lead sx={sx} sy={sy} k={k} uy={g.uy} uh={g.uh} bx={gBox.x} by={gBox.y} bh={gH} side="right" />

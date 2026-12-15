@@ -25,7 +25,7 @@ skills:
 
 ## 먼저 읽는 것
 
-1. 근거 레슨 원고(`src/content/lessons/`). 글의 모든 사실·수치를 여기서 맞춘다
+1. 근거 레슨 원고(`src/content/lessons/`, 있으면). 글의 사실·수치는 레슨이나 밖의 출처(주소·확인 날짜)로 맞춘다. 레슨에 없는 용어·설명도 쓸 수 있다(2026-12-16 사용자 결정)
 2. 근거 편이 있으면 그 편의 `script.md`와 `video/out/<편>.cover.png`
 3. `video/benchmark.md`의 스레드 기록(hii_ajseven)
 4. `aside guide`(브라우저를 열기 전에)

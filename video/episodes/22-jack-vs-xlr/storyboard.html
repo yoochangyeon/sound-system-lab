@@ -70,7 +70,7 @@ img.mue { object-fit: contain; }
 
 <header class="doc">
   <h1>22 55라인, 캐논라인 뭐가 달라요?</h1>
-  <p>스토리보드 · 예상 길이 약 165~176초(그린 시각 170.6초) · 컷 41개 · 기획서 <code>script.md</code> · 작성 2026-12-16 · 생성기 <code>tools/gen.mjs</code></p>
+  <p>스토리보드 · 예상 길이 약 155~165초(그린 시각 156.5초) · 컷 37개 · 기획서 <code>script.md</code> · 작성 2026-12-16(고침: 정답은 댓글로) · 생성기 <code>tools/gen.mjs</code></p>
   <table class="plan">
     <thead><tr><th>막</th><th>장면</th><th>시간</th><th>이 막이 하는 일</th></tr></thead>
     <tbody>
@@ -79,13 +79,12 @@ img.mue { object-fit: contain; }
       <tr><td>3 이름</td><td>s3~s4</td><td>9.8~34.1초</td><td>55라인 = 6.35mm 폰 잭(TS·TRS), 캐논라인 = XLR</td></tr>
       <tr><td>4 속</td><td>s5</td><td>34.1~44.9초</td><td>소리 줄 수 → 언밸런스·밸런스</td></tr>
       <tr><td>5 언밸런스의 약점</td><td>s6</td><td>44.9~55.3초</td><td>긴 55라인: 잡음이 소리에 붙는다</td></tr>
-      <tr><td>6 밸런스 보내기</td><td>s7</td><td>55.3~62.6초</td><td>한 줄은 뒤집어 보낸다</td></tr>
-      <tr><td>7 퀴즈 ①</td><td>s8~s9</td><td>62.6~87.3초</td><td>합치면 소리는? → 남는다, 다시 뒤집어 더한다</td></tr>
-      <tr><td>8 잡음이 지워지는 원리</td><td>s10~s12</td><td>87.3~110.9초</td><td>똑같이 묻은 잡음 → 통째로 뒤집혀 거의 지워짐, 지우는 것은 받는 쪽</td></tr>
-      <tr><td>9 퀴즈 ②</td><td>s13~s14</td><td>110.9~136.4초</td><td>들어오기 전 잡음은? → 못 지운다</td></tr>
-      <tr><td>10 할 일</td><td>s15</td><td>136.4~154.6초</td><td>길게 가는 선 끝 보기, 악기는 DI 박스</td></tr>
-      <tr><td>11 정리</td><td>s16</td><td>154.6~163.6초</td><td>번호 셋</td></tr>
-      <tr><td>12 끝 화면</td><td>s17</td><td>163.6~170.6초</td><td>댓글 + 계정 이름</td></tr>
+      <tr><td>6 밸런스로 보내고 받기</td><td>s7~s8</td><td>55.3~70.2초</td><td>한 줄은 뒤집어 보내고, 받는 쪽이 다시 뒤집어 더해 소리가 커진다</td></tr>
+      <tr><td>7 잡음이 지워지는 원리</td><td>s9~s11</td><td>70.2~93.8초</td><td>똑같이 묻은 잡음 → 통째로 뒤집혀 거의 지워짐, 지우는 것은 받는 쪽</td></tr>
+      <tr><td>8 할 일</td><td>s12</td><td>93.8~112.0초</td><td>길게 가는 선 끝 보기, 악기는 DI 박스</td></tr>
+      <tr><td>9 정리</td><td>s13</td><td>112.0~121.0초</td><td>번호 셋</td></tr>
+      <tr><td>10 퀴즈 둘</td><td>s14~s15</td><td>121.0~149.5초</td><td>문제와 A·B만 낸다. 정답은 말하지 않는다</td></tr>
+      <tr><td>11 끝 화면</td><td>s16</td><td>149.5~156.5초</td><td>두 답을 댓글로 + 계정 이름</td></tr>
     </tbody>
   </table>
   <ul class="key">
@@ -345,84 +344,28 @@ img.mue { object-fit: contain; }
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>한 줄은 위아래를 뒤집어서 보내요.</dd>
-      <dt>움직임</dt><dd>0.2 아래 줄 물결이 위아래로 뒤집힘(0.5초) → 딱지 「위아래 뒤집힘」. 받는 쪽은 그대로 회색(답을 흘리지 않는다)</dd>
+      <dt>움직임</dt><dd>0.2 아래 줄 물결이 위아래로 뒤집힘(0.5초) → 딱지 「위아래 뒤집힘」. 받는 쪽은 아직 회색(s8에서 켠다)</dd>
       <dt>카메라</dt><dd>아래 줄 1.2배(0.1) → 1배(2.8)</dd>
       <dt>소리</dt><dd>없음</dd>
       <dt>근거</dt><dd><code>w2/01</code> 「밸런스 선은 잡음을 지운다」, <code>advanced/07</code> Term 「극성」(위아래로 뒤집는다)</dd>
     </dl>
   </section>
   <section class="cut">
-    <header><b>컷 19</b><span>s8 · 62.6~67.1초 (장면 안 0.0~4.5)</span></header>
-    <div class="frame"><div class="canvas">
-      <div class="t-label">퀴즈 ①</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 450px; width: 850px; height: 130px; background: transparent; border: 0; color: #15171a; font-size: 44px; font-weight: 800; justify-content: flex-start; text-align: left;">한 줄을 뒤집어 보냈어요. 받는 쪽에서 두 줄을 합치면 소리는?</div><div class="obj" style="left: 90px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">A</b><br>같이 지워진다<br>(그림: 평평한 줄)</div><div class="obj" style="left: 540px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">B</b><br>남는다<br>(그림: 물결 한 줄)</div>
-      <div class="sub"><span>합치면 소리는</span><span><mark>어떻게</mark> 될까요?</span></div>
-    </div></div>
-    <dl>
-      <dt>나레이션</dt><dd>퀴즈예요. 한 줄을 뒤집어 보냈는데 받는 쪽에서 두 줄을 합치면, 소리는 어떻게 될까요?</dd>
-      <dt>움직임</dt><dd>0.0 칸이 카드 판으로 넘어감 → 0.3 문제 줄 → 1.5 카드 A·B가 같은 모양·같은 색으로 나란히(어느 쪽도 먼저 커지지 않는다)</dd>
-      <dt>카메라</dt><dd>1배</dd>
-      <dt>소리</dt><dd>톡(0.0)</dd>
-      <dt>근거</dt><dd>사용자 질문(2026-12-16)</dd>
-    </dl>
-  </section>
-  <section class="cut">
-    <header><b>컷 20</b><span>s8 · 67.1~71.6초 (장면 안 4.5~9.0)</span></header>
-    <div class="frame"><div class="canvas">
-      <div class="t-label">퀴즈 ①</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 450px; width: 850px; height: 130px; background: transparent; border: 0; color: #15171a; font-size: 44px; font-weight: 800; justify-content: flex-start; text-align: left;">한 줄을 뒤집어 보냈어요. 받는 쪽에서 두 줄을 합치면 소리는?</div><div class="obj" style="left: 90px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">A</b><br>같이 지워진다<br>(그림: 평평한 줄)</div><div class="obj" style="left: 540px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">B</b><br>남는다<br>(그림: 물결 한 줄)</div>
-      <div class="sub"><span>A 같이 지워진다</span><span>B 남는다</span></div>
-    </div></div>
-    <dl>
-      <dt>나레이션</dt><dd>에이, 같이 지워진다. 비, 남는다. 골라 보세요.</dd>
-      <dt>움직임</dt><dd>0.2 「에이」에 A 카드 글자만 굵게 한 번, 1.6 「비」에 B 카드 글자만 굵게 한 번(같은 크기·같은 시간)</dd>
-      <dt>카메라</dt><dd>1배</dd>
-      <dt>소리</dt><dd>없음</dd>
-      <dt>근거</dt><dd>없음</dd>
-    </dl>
-  </section>
-  <section class="cut">
-    <header><b>컷 21</b><span>s8 · 71.6~76.9초 (장면 안 9.0~14.3)</span></header>
-    <div class="frame"><div class="canvas">
-      <div class="t-label">퀴즈 ①</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 450px; width: 850px; height: 130px; background: transparent; border: 0; color: #15171a; font-size: 44px; font-weight: 800; justify-content: flex-start; text-align: left;">한 줄을 뒤집어 보냈어요. 받는 쪽에서 두 줄을 합치면 소리는?</div><div class="obj" style="left: 90px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">A</b><br>같이 지워진다<br>(그림: 평평한 줄)</div><div class="obj" style="left: 540px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">B</b><br>남는다<br>(그림: 물결 한 줄)</div><div class="note" style="left: 90px; top: 1150px; width: 880px; height: 40px; border: 0; background: #15171a; border-radius: 20px;"></div><div class="note" style="left: 90px; top: 1150px; width: 560px; height: 40px; border: 0; background: #ffbe1a; border-radius: 20px;"></div>
-      <div class="sub"><span>A일까요, B일까요?</span><span><mark>3초</mark> 동안 골라 보세요</span></div>
-    </div></div>
-    <dl>
-      <dt>나레이션</dt><dd>(나레이션 없음, 3초 쉼)</dd>
-      <dt>움직임</dt><dd>1.2~4.2 판 아래 노란 막대가 왼쪽으로 줄어듦(움직이는 것은 이것 하나). 배경음악만</dd>
-      <dt>카메라</dt><dd>1배</dd>
-      <dt>소리</dt><dd>없음(배경음악만)</dd>
-      <dt>근거</dt><dd>없음</dd>
-    </dl>
-  </section>
-  <section class="cut">
-    <header><b>컷 22</b><span>s9 · 76.9~79.7초 (장면 안 0.0~2.8)</span></header>
-    <div class="frame"><div class="canvas">
-      <div class="t-label">퀴즈 ① 정답</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 450px; width: 850px; height: 130px; background: transparent; border: 0; color: #15171a; font-size: 44px; font-weight: 800; justify-content: flex-start; text-align: left;">한 줄을 뒤집어 보냈어요. 받는 쪽에서 두 줄을 합치면 소리는?</div><div class="obj" style="left: 90px; top: 620px; width: 410px; height: 480px; font-size: 40px; opacity: 0.35;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">A</b><br>같이 지워진다<br>(그림: 평평한 줄)</div><div class="obj" style="left: 540px; top: 620px; width: 410px; height: 480px; font-size: 40px; outline: 10px solid #14c476; outline-offset: 4px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">B</b><br>남는다<br>(그림: 물결 한 줄)</div><div class="dot" style="left: 870px; top: 640px; width: 70px; height: 70px; display: flex; align-items: center; justify-content: center;"><b style="color:#fff; font-size: 44px;">✓</b></div><div class="note" style="left: 140px; top: 1130px; width: 320px; height: 80px; background: #fff; font-size: 32px; color: #c62f28; border-color: #f0443c;">✕ 오답</div>
-      <div class="sub"><span>정답은</span><span>B <mark>남는다</mark></span></div>
-    </div></div>
-    <dl>
-      <dt>나레이션</dt><dd>정답은 비, 남는다예요.</dd>
-      <dt>움직임</dt><dd>0.0 B 카드 초록 테두리 + 체크(1.05배), A는 흐려지고 「✕」</dd>
-      <dt>카메라</dt><dd>B 카드 1.1배(0.4) → 1배(2.4)</dd>
-      <dt>소리</dt><dd>딩(0.0)</dd>
-      <dt>근거</dt><dd><code>w2/01</code> 「밸런스 선은 잡음을 지운다」 + L5(Whitlock 1995 456쪽)</dd>
-    </dl>
-  </section>
-  <section class="cut">
-    <header><b>컷 23</b><span>s9 · 79.7~83.5초 (장면 안 2.8~6.6)</span></header>
+    <header><b>컷 19</b><span>s8 · 62.6~66.4초 (장면 안 0.0~3.8)</span></header>
     <div class="frame"><div class="canvas">
       <div class="t-label">선 이름 · 밸런스</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 700px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">캐논라인 두 줄</div><div class="obj" style="left: 80px; top: 600px; width: 200px; height: 400px; font-size: 26px;">보내는 쪽<br>(마이크)</div><div class="note" style="left: 300px; top: 640px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 840px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 560px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">위 줄</div><div class="note" style="left: 300px; top: 965px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">아래 줄</div><div class="dot" style="left: 330px; top: 680px; width: 160px; height: 40px; border-radius: 6px;"></div><div class="dot" style="left: 330px; top: 880px; width: 160px; height: 40px; border-radius: 6px; transform: scaleY(-1); opacity: 0.85;"></div><div class="note" style="left: 500px; top: 965px; width: 220px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #15171a;">위아래 뒤집힘</div><div class="obj" style="left: 730px; top: 600px; width: 220px; height: 400px; font-size: 26px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">받는 쪽<br>마이크 입력</div><div class="note" style="left: 730px; top: 1010px; width: 220px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #ffbe1a; background: #fff6d9;">한 번 더 뒤집기</div>
       <div class="sub"><span>받는 쪽은 뒤집힌 줄을</span><span>한 번 더 <mark>뒤집어서</mark> 더해요</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>받는 쪽은 뒤집힌 줄을 한 번 더 뒤집어서 더해요.</dd>
-      <dt>움직임</dt><dd>0.0 B 카드 그림이 커지며 두 줄 견주기 칸으로 돌아옴, 받는 쪽이 회색에서 흰색으로 → 1.0 아래 줄 물결이 받는 쪽에 들어가 다시 위아래로 바로 섬(0.5초)</dd>
+      <dt>움직임</dt><dd>0.0 받는 쪽이 회색에서 흰색으로 켜짐 → 1.0 아래 줄 물결이 받는 쪽에 들어가 다시 위아래로 바로 섬(0.5초) → 딱지 「한 번 더 뒤집기」</dd>
       <dt>카메라</dt><dd>받는 쪽 1.2배(0.8) → 1배(3.4)</dd>
       <dt>소리</dt><dd>없음</dd>
       <dt>근거</dt><dd>L5(Whitlock 1995 456쪽: 두 줄의 차이를 빼면 소리 둘이 더해진다)</dd>
     </dl>
   </section>
   <section class="cut">
-    <header><b>컷 24</b><span>s9 · 83.5~87.3초 (장면 안 6.6~10.4)</span></header>
+    <header><b>컷 20</b><span>s8 · 66.4~70.2초 (장면 안 3.8~7.6)</span></header>
     <div class="frame"><div class="canvas">
       <div class="t-label">선 이름 · 밸런스</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 700px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">캐논라인 두 줄</div><div class="obj" style="left: 80px; top: 600px; width: 200px; height: 400px; font-size: 26px;">보내는 쪽<br>(마이크)</div><div class="note" style="left: 300px; top: 640px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 840px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 560px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">위 줄</div><div class="note" style="left: 300px; top: 965px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">아래 줄</div><div class="dot" style="left: 330px; top: 680px; width: 160px; height: 40px; border-radius: 6px;"></div><div class="dot" style="left: 330px; top: 880px; width: 160px; height: 40px; border-radius: 6px; transform: scaleY(-1); opacity: 0.85;"></div><div class="note" style="left: 500px; top: 965px; width: 220px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #15171a;">위아래 뒤집힘</div><div class="obj" style="left: 730px; top: 600px; width: 220px; height: 400px; font-size: 26px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">받는 쪽<br>마이크 입력</div><div class="note" style="left: 280px; top: 1080px; width: 670px; height: 140px; background: #fff; color: #15171a; border-color: #15171a; font-size: 30px; display: block; text-align: center; padding-top: 28px;">두 줄 소리가 같은 방향 → 더하면 물결이 <b>두 배</b>로 커짐(초록)</div>
       <div class="sub"><span>두 줄의 소리가 같은 방향,</span><span><mark>오히려 커져요</mark></span></div>
@@ -436,7 +379,7 @@ img.mue { object-fit: contain; }
     </dl>
   </section>
   <section class="cut">
-    <header><b>컷 25</b><span>s10 · 87.3~92.8초 (장면 안 0.0~5.5)</span></header>
+    <header><b>컷 21</b><span>s9 · 70.2~75.7초 (장면 안 0.0~5.5)</span></header>
     <div class="frame"><div class="canvas">
       <div class="t-label">선 이름 · 밸런스</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 700px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">캐논라인 두 줄</div><div class="obj" style="left: 80px; top: 600px; width: 200px; height: 400px; font-size: 26px;">보내는 쪽<br>(마이크)</div><div class="note" style="left: 300px; top: 640px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 840px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 560px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">위 줄</div><div class="note" style="left: 300px; top: 965px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">아래 줄</div><div class="dot" style="left: 330px; top: 680px; width: 160px; height: 40px; border-radius: 6px;"></div><div class="dot" style="left: 330px; top: 880px; width: 160px; height: 40px; border-radius: 6px; transform: scaleY(-1); opacity: 0.85;"></div><div class="note" style="left: 500px; top: 965px; width: 220px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #15171a;">위아래 뒤집힘</div><div class="dot red" style="left: 560px; top: 660px; width: 100px; height: 26px; border-radius: 4px; opacity: 0.9;"></div><div class="dot red" style="left: 560px; top: 860px; width: 100px; height: 26px; border-radius: 4px; opacity: 0.9;"></div><div class="obj" style="left: 730px; top: 600px; width: 220px; height: 400px; font-size: 26px;">받는 쪽<br>마이크 입력</div>
       <div class="sub"><span>오는 길의 잡음은</span><span>두 줄에 <mark>거의 똑같이</mark></span></div>
@@ -450,7 +393,7 @@ img.mue { object-fit: contain; }
     </dl>
   </section>
   <section class="cut">
-    <header><b>컷 26</b><span>s11 · 92.8~97.6초 (장면 안 0.0~4.8)</span></header>
+    <header><b>컷 22</b><span>s10 · 75.7~80.5초 (장면 안 0.0~4.8)</span></header>
     <div class="frame"><div class="canvas">
       <div class="t-label">선 이름 · 밸런스</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 700px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">캐논라인 두 줄</div><div class="obj" style="left: 80px; top: 600px; width: 200px; height: 400px; font-size: 26px;">보내는 쪽<br>(마이크)</div><div class="note" style="left: 300px; top: 640px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 840px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 560px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">위 줄</div><div class="note" style="left: 300px; top: 965px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">아래 줄</div><div class="dot" style="left: 330px; top: 680px; width: 160px; height: 40px; border-radius: 6px;"></div><div class="dot" style="left: 330px; top: 880px; width: 160px; height: 40px; border-radius: 6px; transform: scaleY(-1); opacity: 0.85;"></div><div class="note" style="left: 500px; top: 965px; width: 220px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #15171a;">위아래 뒤집힘</div><div class="dot red" style="left: 560px; top: 660px; width: 100px; height: 26px; border-radius: 4px; opacity: 0.9;"></div><div class="dot red" style="left: 560px; top: 860px; width: 100px; height: 26px; border-radius: 4px; opacity: 0.9;"></div><div class="obj" style="left: 730px; top: 600px; width: 220px; height: 400px; font-size: 26px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">받는 쪽<br>마이크 입력</div><div class="note" style="left: 280px; top: 1080px; width: 670px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #ffbe1a; background: #fff6d9;">아래 줄이 <b>통째로</b> 뒤집힘: 소리도 잡음도</div>
       <div class="sub"><span>아래 줄을 다시 뒤집으면</span><span>소리와 잡음이 <mark>통째로</mark> 뒤집혀요</span></div>
@@ -464,7 +407,7 @@ img.mue { object-fit: contain; }
     </dl>
   </section>
   <section class="cut">
-    <header><b>컷 27</b><span>s11 · 97.6~103.6초 (장면 안 4.8~10.8)</span></header>
+    <header><b>컷 23</b><span>s10 · 80.5~86.5초 (장면 안 4.8~10.8)</span></header>
     <div class="frame"><div class="canvas">
       <div class="t-label">선 이름 · 밸런스</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 700px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">캐논라인 두 줄</div><div class="obj" style="left: 80px; top: 600px; width: 200px; height: 400px; font-size: 26px;">보내는 쪽<br>(마이크)</div><div class="note" style="left: 300px; top: 640px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 840px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 560px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">위 줄</div><div class="note" style="left: 300px; top: 965px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">아래 줄</div><div class="dot" style="left: 330px; top: 680px; width: 160px; height: 40px; border-radius: 6px;"></div><div class="dot" style="left: 330px; top: 880px; width: 160px; height: 40px; border-radius: 6px; transform: scaleY(-1); opacity: 0.85;"></div><div class="note" style="left: 500px; top: 965px; width: 220px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #15171a;">위아래 뒤집힘</div><div class="dot red" style="left: 560px; top: 660px; width: 100px; height: 26px; border-radius: 4px; opacity: 0.9;"></div><div class="dot red" style="left: 560px; top: 860px; width: 100px; height: 26px; border-radius: 4px; opacity: 0.9;"></div><div class="obj" style="left: 730px; top: 600px; width: 220px; height: 400px; font-size: 26px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">받는 쪽<br>마이크 입력</div><div class="note" style="left: 280px; top: 1080px; width: 670px; height: 140px; background: #fff; color: #15171a; border-color: #15171a; font-size: 30px; display: block; text-align: center; padding-top: 28px;">더하면: 소리 물결 커짐(초록) · 잡음 톱니 <b>거의</b> 사라짐(아주 작은 빨간 점 하나 남김)</div>
       <div class="sub"><span>더하면 소리는 커지고,</span><span>잡음끼리는 <mark>거의</mark> 지워져요</span></div>
@@ -478,7 +421,7 @@ img.mue { object-fit: contain; }
     </dl>
   </section>
   <section class="cut">
-    <header><b>컷 28</b><span>s12 · 103.6~107.6초 (장면 안 0.0~4.0)</span></header>
+    <header><b>컷 24</b><span>s11 · 86.5~90.5초 (장면 안 0.0~4.0)</span></header>
     <div class="frame"><div class="canvas">
       <div class="t-label">선 이름 · 밸런스</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 700px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">캐논라인 두 줄</div><div class="obj" style="left: 80px; top: 600px; width: 200px; height: 400px; font-size: 26px;">보내는 쪽<br>(마이크)</div><div class="note" style="left: 300px; top: 640px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 840px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 560px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">위 줄</div><div class="note" style="left: 300px; top: 965px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">아래 줄</div><div class="dot" style="left: 330px; top: 680px; width: 160px; height: 40px; border-radius: 6px;"></div><div class="dot" style="left: 330px; top: 880px; width: 160px; height: 40px; border-radius: 6px; transform: scaleY(-1); opacity: 0.85;"></div><div class="note" style="left: 500px; top: 965px; width: 220px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #15171a;">위아래 뒤집힘</div><div class="obj" style="left: 730px; top: 600px; width: 220px; height: 400px; font-size: 26px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">받는 쪽<br>마이크 입력</div><div class="note" style="left: 720px; top: 1010px; width: 230px; height: 80px; background: #fff; font-size: 32px; color: #0d7a4a; border-color: #14c476;">지우는 곳</div>
       <div class="sub"><span>잡음을 지우는 것은</span><span>받는 쪽 <mark>마이크 입력</mark></span></div>
@@ -492,7 +435,7 @@ img.mue { object-fit: contain; }
     </dl>
   </section>
   <section class="cut">
-    <header><b>컷 29</b><span>s12 · 107.6~110.9초 (장면 안 4.0~7.3)</span></header>
+    <header><b>컷 25</b><span>s11 · 90.5~93.8초 (장면 안 4.0~7.3)</span></header>
     <div class="frame"><div class="canvas">
       <div class="t-label">선 이름 · 밸런스</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 700px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">캐논라인 두 줄</div><div class="obj" style="left: 80px; top: 600px; width: 200px; height: 400px; font-size: 26px;">보내는 쪽<br>(마이크)</div><div class="note" style="left: 300px; top: 640px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 840px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 560px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">위 줄</div><div class="note" style="left: 300px; top: 965px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">아래 줄</div><div class="dot" style="left: 330px; top: 680px; width: 160px; height: 40px; border-radius: 6px;"></div><div class="dot" style="left: 330px; top: 880px; width: 160px; height: 40px; border-radius: 6px; transform: scaleY(-1); opacity: 0.85;"></div><div class="note" style="left: 500px; top: 965px; width: 220px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #15171a;">위아래 뒤집힘</div><div class="obj" style="left: 730px; top: 600px; width: 220px; height: 400px; font-size: 26px;">받는 쪽<br>마이크 입력</div><div class="note" style="left: 300px; top: 1080px; width: 440px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #15171a;">캐논라인: 두 줄을 꼬아 데려옴</div>
       <div class="sub"><span>캐논라인은 두 줄을 꼬아</span><span><mark>함께 데려와요</mark></span></div>
@@ -506,105 +449,21 @@ img.mue { object-fit: contain; }
     </dl>
   </section>
   <section class="cut">
-    <header><b>컷 30</b><span>s13 · 110.9~115.5초 (장면 안 0.0~4.6)</span></header>
-    <div class="frame"><div class="canvas">
-      <div class="t-label">퀴즈 ②</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 450px; width: 850px; height: 130px; background: transparent; border: 0; color: #15171a; font-size: 44px; font-weight: 800; justify-content: flex-start; text-align: left;">캐논라인에 들어오기 전부터 소리에 섞인 잡음도 받는 쪽이 지울까요?</div><div class="obj" style="left: 90px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">A</b><br>못 지운다<br>(그림: 톱니가 남은 줄)</div><div class="obj" style="left: 540px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">B</b><br>지운다<br>(그림: 깨끗한 줄)</div>
-      <div class="sub"><span>들어오기 <mark>전부터</mark> 섞인 잡음도</span><span>받는 쪽이 지울 수 있을까요?</span></div>
-    </div></div>
-    <dl>
-      <dt>나레이션</dt><dd>두 번째 퀴즈예요. 캐논 라인에 들어오기 전부터 소리에 섞인 잡음도 받는 쪽이 지울 수 있을까요?</dd>
-      <dt>움직임</dt><dd>0.0 칸이 카드 판으로 넘어감 → 0.3 문제 줄 → 1.5 카드 A·B(같은 모양·같은 색)</dd>
-      <dt>카메라</dt><dd>1배</dd>
-      <dt>소리</dt><dd>톡(0.0)</dd>
-      <dt>근거</dt><dd>사용자 질문(2026-12-16)</dd>
-    </dl>
-  </section>
-  <section class="cut">
-    <header><b>컷 31</b><span>s13 · 115.5~120.1초 (장면 안 4.6~9.2)</span></header>
-    <div class="frame"><div class="canvas">
-      <div class="t-label">퀴즈 ②</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 450px; width: 850px; height: 130px; background: transparent; border: 0; color: #15171a; font-size: 44px; font-weight: 800; justify-content: flex-start; text-align: left;">캐논라인에 들어오기 전부터 소리에 섞인 잡음도 받는 쪽이 지울까요?</div><div class="obj" style="left: 90px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">A</b><br>못 지운다<br>(그림: 톱니가 남은 줄)</div><div class="obj" style="left: 540px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">B</b><br>지운다<br>(그림: 깨끗한 줄)</div>
-      <div class="sub"><span>A 못 지운다</span><span>B 지운다</span></div>
-    </div></div>
-    <dl>
-      <dt>나레이션</dt><dd>에이, 못 지운다. 비, 지운다. 골라 보세요.</dd>
-      <dt>움직임</dt><dd>0.2 A 글자 굵게 한 번, 1.4 B 글자 굵게 한 번</dd>
-      <dt>카메라</dt><dd>1배</dd>
-      <dt>소리</dt><dd>없음</dd>
-      <dt>근거</dt><dd>없음</dd>
-    </dl>
-  </section>
-  <section class="cut">
-    <header><b>컷 32</b><span>s13 · 120.1~125.4초 (장면 안 9.2~14.5)</span></header>
-    <div class="frame"><div class="canvas">
-      <div class="t-label">퀴즈 ②</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 450px; width: 850px; height: 130px; background: transparent; border: 0; color: #15171a; font-size: 44px; font-weight: 800; justify-content: flex-start; text-align: left;">캐논라인에 들어오기 전부터 소리에 섞인 잡음도 받는 쪽이 지울까요?</div><div class="obj" style="left: 90px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">A</b><br>못 지운다<br>(그림: 톱니가 남은 줄)</div><div class="obj" style="left: 540px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">B</b><br>지운다<br>(그림: 깨끗한 줄)</div><div class="note" style="left: 90px; top: 1150px; width: 880px; height: 40px; border: 0; background: #15171a; border-radius: 20px;"></div><div class="note" style="left: 90px; top: 1150px; width: 560px; height: 40px; border: 0; background: #ffbe1a; border-radius: 20px;"></div>
-      <div class="sub"><span>A일까요, B일까요?</span><span><mark>3초</mark> 동안 골라 보세요</span></div>
-    </div></div>
-    <dl>
-      <dt>나레이션</dt><dd>(나레이션 없음, 3초 쉼)</dd>
-      <dt>움직임</dt><dd>1.2~4.2 노란 막대가 줄어듦. 배경음악만</dd>
-      <dt>카메라</dt><dd>1배</dd>
-      <dt>소리</dt><dd>없음(배경음악만)</dd>
-      <dt>근거</dt><dd>없음</dd>
-    </dl>
-  </section>
-  <section class="cut">
-    <header><b>컷 33</b><span>s14 · 125.4~128.0초 (장면 안 0.0~2.6)</span></header>
-    <div class="frame"><div class="canvas">
-      <div class="t-label">퀴즈 ② 정답</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 450px; width: 850px; height: 130px; background: transparent; border: 0; color: #15171a; font-size: 44px; font-weight: 800; justify-content: flex-start; text-align: left;">캐논라인에 들어오기 전부터 소리에 섞인 잡음도 받는 쪽이 지울까요?</div><div class="obj" style="left: 90px; top: 620px; width: 410px; height: 480px; font-size: 40px; outline: 10px solid #14c476; outline-offset: 4px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">A</b><br>못 지운다<br>(그림: 톱니가 남은 줄)</div><div class="obj" style="left: 540px; top: 620px; width: 410px; height: 480px; font-size: 40px; opacity: 0.35;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">B</b><br>지운다<br>(그림: 깨끗한 줄)</div><div class="dot" style="left: 410px; top: 640px; width: 70px; height: 70px; display: flex; align-items: center; justify-content: center;"><b style="color:#fff; font-size: 44px;">✓</b></div><div class="note" style="left: 600px; top: 1130px; width: 320px; height: 80px; background: #fff; font-size: 32px; color: #c62f28; border-color: #f0443c;">✕ 오답</div>
-      <div class="sub"><span>정답은</span><span>A <mark>못 지운다</mark></span></div>
-    </div></div>
-    <dl>
-      <dt>나레이션</dt><dd>정답은 에이, 못 지운다예요.</dd>
-      <dt>움직임</dt><dd>0.0 A 카드 초록 테두리 + 체크, B 흐려지고 「✕」</dd>
-      <dt>카메라</dt><dd>A 카드 1.1배(0.4) → 1배(2.2)</dd>
-      <dt>소리</dt><dd>딩(0.0)</dd>
-      <dt>근거</dt><dd>L7</dd>
-    </dl>
-  </section>
-  <section class="cut">
-    <header><b>컷 34</b><span>s14 · 128.0~132.2초 (장면 안 2.6~6.8)</span></header>
-    <div class="frame"><div class="canvas">
-      <div class="t-label">선 이름 · 밸런스</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 700px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">캐논라인 두 줄</div><div class="obj" style="left: 80px; top: 600px; width: 200px; height: 400px; font-size: 26px;">보내는 쪽<br>(마이크)<br><b style="color:#c62f28">이미 섞인 잡음</b></div><div class="note" style="left: 300px; top: 640px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 840px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 560px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">위 줄</div><div class="note" style="left: 300px; top: 965px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">아래 줄</div><div class="dot" style="left: 330px; top: 680px; width: 160px; height: 40px; border-radius: 6px;"></div><div class="dot" style="left: 330px; top: 880px; width: 160px; height: 40px; border-radius: 6px; transform: scaleY(-1); opacity: 0.85;"></div><div class="note" style="left: 500px; top: 965px; width: 220px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #15171a;">위아래 뒤집힘</div><div class="dot red" style="left: 400px; top: 676px; width: 40px; height: 26px; border-radius: 4px; opacity: 0.9;"></div><div class="dot red" style="left: 400px; top: 896px; width: 40px; height: 26px; border-radius: 4px; opacity: 0.9;"></div><div class="obj" style="left: 730px; top: 600px; width: 220px; height: 400px; font-size: 26px;">받는 쪽<br>마이크 입력</div>
-      <div class="sub"><span>그 잡음은 소리와 함께</span><span>두 줄에 실려 <mark>같이 뒤집혀요</mark></span></div>
-    </div></div>
-    <dl>
-      <dt>나레이션</dt><dd>그 잡음은 소리와 함께 두 줄에 실려 한 줄에서 같이 뒤집히니까,</dd>
-      <dt>움직임</dt><dd>0.0 두 줄 견주기 칸으로 돌아옴, 보내는 쪽 안에 빨간 「이미 섞인 잡음」 → 0.8 그 톱니가 소리 물결에 붙은 채 위 줄·아래 줄로 나감 → 2.0 아래 줄에서는 물결과 같이 뒤집혀 있음(아래로)</dd>
-      <dt>카메라</dt><dd>보내는 쪽 1.2배(0.6) → 두 줄 1.15배(2.0) → 1배(3.8)</dd>
-      <dt>소리</dt><dd>없음</dd>
-      <dt>근거</dt><dd>L7(L5에서 따라 나옴)</dd>
-    </dl>
-  </section>
-  <section class="cut">
-    <header><b>컷 35</b><span>s14 · 132.2~136.4초 (장면 안 6.8~11.0)</span></header>
-    <div class="frame"><div class="canvas">
-      <div class="t-label">선 이름 · 밸런스</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 700px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">캐논라인 두 줄</div><div class="obj" style="left: 80px; top: 600px; width: 200px; height: 400px; font-size: 26px;">보내는 쪽<br>(마이크)<br><b style="color:#c62f28">이미 섞인 잡음</b></div><div class="note" style="left: 300px; top: 640px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 840px; width: 410px; height: 120px; border: 0; background: #f3f4f2;"></div><div class="note" style="left: 300px; top: 560px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">위 줄</div><div class="note" style="left: 300px; top: 965px; width: 180px; height: 80px; background: #fff; font-size: 32px; color: #666c75; border-color: #b8bcc2;">아래 줄</div><div class="dot" style="left: 330px; top: 680px; width: 160px; height: 40px; border-radius: 6px;"></div><div class="dot" style="left: 330px; top: 880px; width: 160px; height: 40px; border-radius: 6px; transform: scaleY(-1); opacity: 0.85;"></div><div class="note" style="left: 500px; top: 965px; width: 220px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #15171a;">위아래 뒤집힘</div><div class="dot red" style="left: 400px; top: 676px; width: 40px; height: 26px; border-radius: 4px; opacity: 0.9;"></div><div class="dot red" style="left: 400px; top: 896px; width: 40px; height: 26px; border-radius: 4px; opacity: 0.9;"></div><div class="obj" style="left: 730px; top: 600px; width: 220px; height: 400px; font-size: 26px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">받는 쪽<br>마이크 입력</div><div class="note" style="left: 280px; top: 1080px; width: 670px; height: 140px; background: #fff; color: #15171a; border-color: #15171a; font-size: 30px; display: block; text-align: center; padding-top: 28px;">받는 쪽에서 다시 뒤집어 더하면: 소리와 붙은 톱니도 <b>같이 커져서 남음</b>(빨강)</div>
-      <div class="sub"><span>받는 쪽에는 <mark>소리</mark>로 보여서</span><span>그대로 남아요</span></div>
-    </div></div>
-    <dl>
-      <dt>나레이션</dt><dd>받는 쪽에는 소리로 보여서 그대로 남아요.</dd>
-      <dt>움직임</dt><dd>0.3 받는 쪽에서 아래 줄을 다시 뒤집으면 톱니도 위 줄과 같은 방향 → 1.0 합친 줄에서 물결과 톱니가 함께 커짐, 빨간 딱지 「남음」</dd>
-      <dt>카메라</dt><dd>합친 줄 1.15배(0.6) → 1배(3.6)</dd>
-      <dt>소리</dt><dd>없음</dd>
-      <dt>근거</dt><dd>L7</dd>
-    </dl>
-  </section>
-  <section class="cut">
-    <header><b>컷 36</b><span>s15 · 136.4~140.4초 (장면 안 0.0~4.0)</span></header>
+    <header><b>컷 26</b><span>s12 · 93.8~97.8초 (장면 안 0.0~4.0)</span></header>
     <div class="frame"><div class="canvas">
       <div class="t-label">주일 아침 선 깔기</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 700px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">무대에서 방송실 쪽으로 가는 선</div><div class="obj" style="left: 90px; top: 560px; width: 200px; height: 260px; font-size: 28px;">무대<br>건반 · 마이크</div><div class="obj" style="left: 750px; top: 560px; width: 200px; height: 260px; font-size: 24px;">받는 쪽<br>무대 박스·믹서<br>마이크 입력</div><div class="note" style="left: 300px; top: 640px; width: 440px; height: 36px; border: 0; background: #15171a; color: #fff; font-size: 24px; border-radius: 18px;">55라인(TS) 길게</div><div class="obj" style="left: 300px; top: 900px; width: 480px; height: 280px; font-size: 28px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">선 끝 확대 원: 검은 줄 1개 = TS</div>
       <div class="sub"><span>방송실 쪽으로 <mark>길게</mark> 가는 선은</span><span>끝을 보세요</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>그래서 무대에서 방송실 쪽으로 길게 가는 선은 끝을 보세요.</dd>
-      <dt>움직임</dt><dd>0.0 무대에서 받는 쪽까지 한 길 그림 → 1.2 길게 늘어진 선 끝에 확대 원이 열림</dd>
+      <dt>움직임</dt><dd>0.0 먹색 띠가 쓸고 지나가며 무대에서 받는 쪽까지 한 길 그림 → 1.2 길게 늘어진 선 끝에 확대 원이 열림</dd>
       <dt>카메라</dt><dd>선 끝 1.2배(1.2) → 1배(3.6)</dd>
-      <dt>소리</dt><dd>없음</dd>
+      <dt>소리</dt><dd>휙(0.0)</dd>
       <dt>근거</dt><dd><code>w2/01</code> 정리 Key</dd>
     </dl>
   </section>
   <section class="cut">
-    <header><b>컷 37</b><span>s15 · 140.4~144.4초 (장면 안 4.0~8.0)</span></header>
+    <header><b>컷 27</b><span>s12 · 97.8~101.8초 (장면 안 4.0~8.0)</span></header>
     <div class="frame"><div class="canvas">
       <div class="t-label problem">주일 아침 선 깔기</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 700px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">무대에서 방송실 쪽으로 가는 선</div><div class="obj" style="left: 90px; top: 560px; width: 200px; height: 260px; font-size: 28px;">무대<br>건반 · 마이크</div><div class="obj" style="left: 750px; top: 560px; width: 200px; height: 260px; font-size: 24px;">받는 쪽<br>무대 박스·믹서<br>마이크 입력</div><div class="note" style="left: 300px; top: 640px; width: 440px; height: 36px; border: 0; background: #15171a; color: #fff; font-size: 24px; border-radius: 18px;">55라인(TS) 길게</div><div class="obj" style="left: 300px; top: 900px; width: 480px; height: 280px; font-size: 28px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">선 끝 확대 원: 검은 줄 1개 = TS</div><div class="note" style="left: 300px; top: 1190px; width: 480px; height: 80px; background: #fff; font-size: 32px; color: #c62f28; border-color: #f0443c;">검은 줄 1개 = TS 55라인</div>
       <div class="sub"><span>검은 줄 하나인 55라인이</span><span>길게 가 있으면 <mark>짧게</mark></span></div>
@@ -618,7 +477,7 @@ img.mue { object-fit: contain; }
     </dl>
   </section>
   <section class="cut">
-    <header><b>컷 38</b><span>s15 · 144.4~148.1초 (장면 안 8.0~11.7)</span></header>
+    <header><b>컷 28</b><span>s12 · 101.8~105.5초 (장면 안 8.0~11.7)</span></header>
     <div class="frame"><div class="canvas">
       <div class="t-label">주일 아침 선 깔기</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 700px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">무대에서 방송실 쪽으로 가는 선</div><div class="obj" style="left: 90px; top: 560px; width: 200px; height: 260px; font-size: 28px;">무대<br>건반 · 마이크</div><div class="obj" style="left: 750px; top: 560px; width: 200px; height: 260px; font-size: 24px;">받는 쪽<br>무대 박스·믹서<br>마이크 입력</div><div class="note" style="left: 300px; top: 640px; width: 440px; height: 36px; border: 0; background: #15171a; color: #fff; font-size: 24px; border-radius: 18px; opacity: 0.35;"></div><div class="note" style="left: 300px; top: 640px; width: 90px; height: 36px; border: 0; background: #15171a; border-radius: 18px;"></div><div class="note" style="left: 400px; top: 640px; width: 340px; height: 36px; border: 0; background: #8a6d00; color: #fff; font-size: 24px; border-radius: 18px;">캐논라인 길게</div><div class="obj" style="left: 300px; top: 900px; width: 480px; height: 280px; font-size: 28px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">끝 확인: XLR → 길게 OK</div>
       <div class="sub"><span>긴 길은</span><span><mark>캐논라인</mark>으로 보내요</span></div>
@@ -632,21 +491,21 @@ img.mue { object-fit: contain; }
     </dl>
   </section>
   <section class="cut">
-    <header><b>컷 39</b><span>s15 · 148.1~154.6초 (장면 안 11.7~18.2)</span></header>
+    <header><b>컷 29</b><span>s12 · 105.5~112.0초 (장면 안 11.7~18.2)</span></header>
     <div class="frame"><div class="canvas">
       <div class="t-label">주일 아침 선 깔기</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 700px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">무대에서 방송실 쪽으로 가는 선</div><div class="obj" style="left: 90px; top: 560px; width: 200px; height: 260px; font-size: 28px;">무대<br>건반 · 마이크</div><div class="obj" style="left: 750px; top: 560px; width: 200px; height: 260px; font-size: 24px;">받는 쪽<br>무대 박스·믹서<br>마이크 입력</div><div class="note" style="left: 300px; top: 640px; width: 440px; height: 36px; border: 0; background: #15171a; color: #fff; font-size: 24px; border-radius: 18px; opacity: 0.35;"></div><div class="note" style="left: 300px; top: 640px; width: 90px; height: 36px; border: 0; background: #15171a; border-radius: 18px;"></div><div class="note" style="left: 400px; top: 640px; width: 340px; height: 36px; border: 0; background: #8a6d00; color: #fff; font-size: 24px; border-radius: 18px;">캐논라인 길게</div><div class="obj" style="left: 300px; top: 900px; width: 480px; height: 280px; font-size: 28px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">끝 확인: XLR → 길게 OK</div><div class="obj" style="left: 90px; top: 860px; width: 200px; height: 200px; font-size: 26px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">DI 박스<br>(작은 상자)</div><div class="note" style="left: 90px; top: 1184px; width: 420px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #ffbe1a; background: #fff6d9;">악기는 DI 박스를 거쳐</div>
       <div class="sub"><span>건반·기타의 55라인은 <mark>DI 박스</mark>라는</span><span>작은 상자를 거쳐 캐논라인으로</span></div>
     </div></div>
     <dl>
       <dt>나레이션</dt><dd>건반이나 기타의 오오 라인은 디아이 박스라는 작은 상자를 거쳐 캐논 라인으로 보내요.</dd>
-      <dt>움직임</dt><dd>0.2 무대 쪽 건반 옆에 작은 상자(DI 박스)가 끼어들고 건반 → 짧은 55라인 → DI 박스 → 캐논라인으로 이어짐(상자 속은 그리지 않는다. 19편 몫)</dd>
+      <dt>움직임</dt><dd>0.2 무대 쪽 건반 옆에 작은 상자(DI 박스)가 끼어들고 건반 → 짧은 55라인 → DI 박스 → 캐논라인으로 이어짐(상자 속은 그리지 않는다. 19편 몫. 왜 DI를 거치는지는 말하지 않는다: 퀴즈 ②의 답이 된다)</dd>
       <dt>카메라</dt><dd>무대 쪽 1.2배(0.2) → 1배(3.2)</dd>
       <dt>소리</dt><dd>없음</dd>
       <dt>근거</dt><dd><code>w2/03</code> 「무엇을 어디에 꽂나」(기타·건반 55 선 → DI → XLR → 무대 박스)</dd>
     </dl>
   </section>
   <section class="cut">
-    <header><b>컷 40</b><span>s16 · 154.6~163.6초 (장면 안 0.0~9.0)</span></header>
+    <header><b>컷 30</b><span>s13 · 112.0~121.0초 (장면 안 0.0~9.0)</span></header>
     <div class="frame"><div class="canvas">
       <div class="t-label">정리</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 700px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">무대에서 자주 보는 두 선</div><div class="obj" style="left: 110px; top: 560px; width: 400px; height: 520px; font-size: 28px;">55 플러그 옆모습<br>(F6-3: 가는 끝 · 검은 줄 · 금속 몸통 · 손잡이 · 선)</div><div class="obj" style="left: 550px; top: 560px; width: 400px; height: 520px; font-size: 28px;">캐논(XLR) 수 플러그 3/4<br>(F6-1: 둥근 머리 · 핀 셋 · 걸쇠 단추 · 선)</div><div class="note" style="left: 170px; top: 1110px; width: 280px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #ffbe1a; background: #fff6d9;">55라인</div><div class="note" style="left: 610px; top: 1110px; width: 280px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #ffbe1a; background: #fff6d9;">캐논라인</div><div class="note" style="left: 100px; top: 1196px; width: 850px; height: 62px; background: #fff; color: #15171a; border-color: #15171a; font-size: 26px;">① 55라인은 짧게 · ② 길게는 캐논라인 · ③ 잡음은 받는 쪽</div>
       <div class="sub"><span>길게 보낼 소리는 <mark>캐논라인</mark>에,</span><span>잡음은 받는 쪽에서 거의 지워져요</span></div>
@@ -660,17 +519,101 @@ img.mue { object-fit: contain; }
     </dl>
   </section>
   <section class="cut">
-    <header><b>컷 41</b><span>s17 · 163.6~170.6초 (장면 안 0.0~7.0)</span></header>
+    <header><b>컷 31</b><span>s14 · 121.0~125.8초 (장면 안 0.0~4.8)</span></header>
     <div class="frame"><div class="canvas">
-      <div class="note" style="left: 140px; top: 760px; width: 800px; height: 200px; background: transparent; border: 0; font-size: 72px; font-weight: 800;">unmute_please_</div><div class="note" style="left: 140px; top: 980px; width: 800px; height: 90px; background: transparent; border: 0; font-size: 44px; color: #ffbe1a;">퀴즈 몇 개 맞혔나요?</div>
-      <div class="sub"><span>퀴즈 몇 개 맞혔는지,</span><span>궁금한 주제와 함께 <mark>댓글</mark>로</span></div>
+      <div class="t-label">퀴즈 ①</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 450px; width: 850px; height: 130px; background: transparent; border: 0; color: #15171a; font-size: 44px; font-weight: 800; justify-content: flex-start; text-align: left;">한 줄을 뒤집어 보냈어요. 받는 쪽에서 두 줄을 합치면 소리는?</div><div class="obj" style="left: 90px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">A</b><br>같이 지워진다<br>(그림: 평평한 줄)</div><div class="obj" style="left: 540px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">B</b><br>남는다<br>(그림: 물결 한 줄)</div>
+      <div class="sub"><span>합치면 소리는</span><span><mark>어떻게</mark> 될까요?</span></div>
     </div></div>
     <dl>
-      <dt>나레이션</dt><dd>퀴즈 몇 개를 맞혔는지, 궁금한 주제와 함께 댓글로 남겨 주세요.</dd>
-      <dt>움직임</dt><dd>0.0 먹색 띠가 쓸고 지나가며 끝 화면 → 계정 이름, 노란 줄 「퀴즈 몇 개 맞혔나요?」(뮤 없음)</dd>
+      <dt>나레이션</dt><dd>이제 퀴즈 두 문제예요. 첫 번째, 한 줄을 뒤집어 보냈는데 받는 쪽에서 두 줄을 합치면 소리는 어떻게 될까요?</dd>
+      <dt>움직임</dt><dd>0.0 먹색 띠가 쓸고 지나가며 카드 판 → 0.3 문제 줄 → 1.5 카드 A·B가 같은 모양·같은 색으로 나란히(어느 쪽도 먼저 커지지 않는다)</dd>
+      <dt>카메라</dt><dd>1배</dd>
+      <dt>소리</dt><dd>톡(0.0)</dd>
+      <dt>근거</dt><dd>사용자 질문(2026-12-16). 답할 거리는 s8</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 32</b><span>s14 · 125.8~130.3초 (장면 안 4.8~9.3)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">퀴즈 ①</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 450px; width: 850px; height: 130px; background: transparent; border: 0; color: #15171a; font-size: 44px; font-weight: 800; justify-content: flex-start; text-align: left;">한 줄을 뒤집어 보냈어요. 받는 쪽에서 두 줄을 합치면 소리는?</div><div class="obj" style="left: 90px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">A</b><br>같이 지워진다<br>(그림: 평평한 줄)</div><div class="obj" style="left: 540px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">B</b><br>남는다<br>(그림: 물결 한 줄)</div>
+      <div class="sub"><span>A 같이 지워진다</span><span>B 남는다</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>에이, 같이 지워진다. 비, 남는다. 골라 보세요.</dd>
+      <dt>움직임</dt><dd>0.2 「에이」에 A 카드 글자만 굵게 한 번, 1.6 「비」에 B 카드 글자만 굵게 한 번(같은 크기·같은 시간)</dd>
+      <dt>카메라</dt><dd>1배</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>없음</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 33</b><span>s14 · 130.3~135.5초 (장면 안 9.3~14.5)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">퀴즈 ①</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 450px; width: 850px; height: 130px; background: transparent; border: 0; color: #15171a; font-size: 44px; font-weight: 800; justify-content: flex-start; text-align: left;">한 줄을 뒤집어 보냈어요. 받는 쪽에서 두 줄을 합치면 소리는?</div><div class="obj" style="left: 90px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">A</b><br>같이 지워진다<br>(그림: 평평한 줄)</div><div class="obj" style="left: 540px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">B</b><br>남는다<br>(그림: 물결 한 줄)</div><div class="note" style="left: 90px; top: 1150px; width: 880px; height: 40px; border: 0; background: #15171a; border-radius: 20px;"></div><div class="note" style="left: 90px; top: 1150px; width: 560px; height: 40px; border: 0; background: #ffbe1a; border-radius: 20px;"></div>
+      <div class="sub"><span>A일까요, B일까요?</span><span><mark>3초</mark> 동안 골라 보세요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>(나레이션 없음, 3초 쉼)</dd>
+      <dt>움직임</dt><dd>1.0~4.0 판 아래 노란 막대가 왼쪽으로 줄어듦(움직이는 것은 이것 하나). 다 줄어도 두 카드는 그대로(정답 표시 없음)</dd>
+      <dt>카메라</dt><dd>1배</dd>
+      <dt>소리</dt><dd>없음(배경음악만)</dd>
+      <dt>근거</dt><dd>없음</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 34</b><span>s15 · 135.5~139.9초 (장면 안 0.0~4.4)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">퀴즈 ②</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 450px; width: 850px; height: 130px; background: transparent; border: 0; color: #15171a; font-size: 44px; font-weight: 800; justify-content: flex-start; text-align: left;">캐논라인에 들어오기 전부터 소리에 섞인 잡음도 받는 쪽이 지울까요?</div><div class="obj" style="left: 90px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">A</b><br>못 지운다<br>(그림: 톱니가 남은 줄)</div><div class="obj" style="left: 540px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">B</b><br>지운다<br>(그림: 깨끗한 줄)</div>
+      <div class="sub"><span>들어오기 <mark>전부터</mark> 섞인 잡음도</span><span>받는 쪽이 지울 수 있을까요?</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>두 번째, 캐논 라인에 들어오기 전부터 소리에 섞인 잡음도 받는 쪽이 지울 수 있을까요?</dd>
+      <dt>움직임</dt><dd>0.0 카드 판이 옆으로 밀려 두 번째 판(같은 틀) → 0.3 문제 줄 → 1.5 카드 A·B(같은 모양·같은 색)</dd>
+      <dt>카메라</dt><dd>1배</dd>
+      <dt>소리</dt><dd>톡(0.0)</dd>
+      <dt>근거</dt><dd>사용자 질문(2026-12-16). 답할 거리는 s9~s10</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 35</b><span>s15 · 139.9~144.5초 (장면 안 4.4~9.0)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">퀴즈 ②</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 450px; width: 850px; height: 130px; background: transparent; border: 0; color: #15171a; font-size: 44px; font-weight: 800; justify-content: flex-start; text-align: left;">캐논라인에 들어오기 전부터 소리에 섞인 잡음도 받는 쪽이 지울까요?</div><div class="obj" style="left: 90px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">A</b><br>못 지운다<br>(그림: 톱니가 남은 줄)</div><div class="obj" style="left: 540px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">B</b><br>지운다<br>(그림: 깨끗한 줄)</div>
+      <div class="sub"><span>A 못 지운다</span><span>B 지운다</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>에이, 못 지운다. 비, 지운다. 골라 보세요.</dd>
+      <dt>움직임</dt><dd>0.2 A 글자 굵게 한 번, 1.4 B 글자 굵게 한 번</dd>
+      <dt>카메라</dt><dd>1배</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd>없음</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 36</b><span>s15 · 144.5~149.5초 (장면 안 9.0~14.0)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">퀴즈 ②</div><div class="t-q">55라인, 캐논라인 <mark>뭐가</mark> 달라요?</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 450px; width: 850px; height: 130px; background: transparent; border: 0; color: #15171a; font-size: 44px; font-weight: 800; justify-content: flex-start; text-align: left;">캐논라인에 들어오기 전부터 소리에 섞인 잡음도 받는 쪽이 지울까요?</div><div class="obj" style="left: 90px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">A</b><br>못 지운다<br>(그림: 톱니가 남은 줄)</div><div class="obj" style="left: 540px; top: 620px; width: 410px; height: 480px; font-size: 40px;"><b style="font-size:64px; background:#ffbe1a; border-radius:50%; padding: 0 26px">B</b><br>지운다<br>(그림: 깨끗한 줄)</div><div class="note" style="left: 90px; top: 1150px; width: 880px; height: 40px; border: 0; background: #15171a; border-radius: 20px;"></div><div class="note" style="left: 90px; top: 1150px; width: 560px; height: 40px; border: 0; background: #ffbe1a; border-radius: 20px;"></div>
+      <div class="sub"><span>A일까요, B일까요?</span><span><mark>3초</mark> 동안 골라 보세요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>(나레이션 없음, 3초 쉼)</dd>
+      <dt>움직임</dt><dd>1.0~4.0 노란 막대가 줄어듦. 배경음악만. 정답 표시 없음</dd>
+      <dt>카메라</dt><dd>1배</dd>
+      <dt>소리</dt><dd>없음(배경음악만)</dd>
+      <dt>근거</dt><dd>없음</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 37</b><span>s16 · 149.5~156.5초 (장면 안 0.0~7.0)</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="note" style="left: 140px; top: 700px; width: 800px; height: 200px; background: transparent; border: 0; font-size: 72px; font-weight: 800;">unmute_please_</div><div class="note" style="left: 190px; top: 930px; width: 320px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #15171a;">① A / B ?</div><div class="note" style="left: 570px; top: 930px; width: 320px; height: 80px; background: #fff; font-size: 32px; color: #15171a; border-color: #15171a;">② A / B ?</div><div class="note" style="left: 140px; top: 1060px; width: 800px; height: 90px; background: transparent; border: 0; font-size: 44px; color: #ffbe1a;">정답은 댓글에서</div>
+      <div class="sub"><span>두 문제의 답을</span><span><mark>댓글</mark>로 남겨 주세요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>두 문제의 답을 에이, 비로 댓글에 남겨 주세요. 정답은 댓글에서 알려 드릴게요.</dd>
+      <dt>움직임</dt><dd>0.0 먹색 띠가 쓸고 지나가며 끝 화면 → 계정 이름, 답 칸 둘 「① A / B ?」「② A / B ?」(같은 모양·같은 색, 어느 글자도 켜지지 않는다) → 2.4 노란 줄 「정답은 댓글에서」(뮤 없음)</dd>
       <dt>카메라</dt><dd>없음</dd>
       <dt>소리</dt><dd>휙(0.0), 배경음악 끝</dd>
-      <dt>근거</dt><dd>없음(2026-12-12 사용자 결정)</dd>
+      <dt>근거</dt><dd>2026-12-16 사용자 결정(정답은 댓글에만), 2026-12-12 사용자 결정(댓글 줄·끝 화면)</dd>
     </dl>
   </section>
 </main>

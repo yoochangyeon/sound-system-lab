@@ -282,7 +282,7 @@
     },
     {
       "id": "19-di-box",
-      "status": "rendered",
+      "status": "editing",
       "updatedAt": "2026-12-15",
       "title": "55 선을 길게 끌고 있었다면",
       "keyword": "DI 박스",
@@ -300,7 +300,7 @@
       "id": "21-rehearsal-gain",
       "status": "rendered",
       "updatedAt": "2026-12-15",
-      "title": "모니터는 두고 메인만 키우는 법",
+      "title": "Gain은 리허설 때만 건드려주세요",
       "keyword": "리허설 게인",
       "explains": "게인은 채널 맨 앞에 있어서, 그 뒤에서 나뉘는 메인 스피커 길(페이더를 지난다)과 모니터 길(페이더 앞에서 갈라진다)을 함께 바꾼다. 페이더는 메인만 바꾼다. 그래서 리허설 뒤에 게인을 돌리면 맞춰 둔 메인 균형과 모니터가 모두 흔들린다",
       "action": "게인은 리허설 맨 처음에 한 사람씩 맞춰 두고, 모니터까지 맞춘 뒤 메인 스피커 소리만 작으면 게인은 두고 페이더를 올린다",
@@ -314,7 +314,7 @@
     },
     {
       "id": "20-reverb-pre-delay",
-      "status": "rendered",
+      "status": "ready",
       "updatedAt": "2026-12-15",
       "title": "프리딜레이, 무엇을 늦출까",
       "keyword": "프리딜레이",

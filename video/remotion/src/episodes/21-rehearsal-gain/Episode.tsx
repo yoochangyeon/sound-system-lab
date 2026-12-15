@@ -10,7 +10,7 @@ import {VocalMic} from '../20-reverb-pre-delay/Draw';
 import {Bar, Bead, Burst, Fader, GRN, ICONS, INK, Knob, LBL, Label, Mixer, RED, Seat, Singer, Wedge, YEL, ptsStr, walk} from './Draw';
 import './episode.css';
 
-// 21 모니터는 두고 메인만 키우는 법. 기획서 · 스토리보드: video/episodes/21-rehearsal-gain/
+// 21 Gain은 리허설 때만 건드려주세요(2026-12-15 제목 고침, 옛 제목 「모니터는 두고 메인만 키우는 법」). 기획서 · 스토리보드: video/episodes/21-rehearsal-gain/
 // 그림 둘: A 채널 길(마이크 → 「믹서 안」의 맨 앞 게인 → 갈림 점 → 위 갈래: 페이더 · 메인 막대 · 메인 스피커 / 아래 갈래: 모니터 막대 · 무대 모니터, s8에만 AUX 샌드),
 // B 무대와 방송실(s2). A의 「믹서 안」 칸과 B의 방송실 믹서가 같은 자리에서 작아지고 커지며 잇는다.
 // 막대의 굵은 점선 = 리허설에서 맞춰 둔 자리(편 내내 같은 뜻). 막대 색: 초록 = 맞음, 노랑 = 벗어남, 빨강 = 바뀌어서 문제.
@@ -433,7 +433,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
           리허설 뒤 · 게인과 페이더
         </div>
         <div className="q">
-          모니터는 두고 <span className="u">메인만</span> 키우는 법
+          Gain은 <span className="u">리허설</span> 때만 건드려주세요
           {done > 0 ? (
             <svg className="done" viewBox="-30 -30 60 60" style={{transform: `scale(${done})`}}>
               <circle r={26} fill={YEL} />

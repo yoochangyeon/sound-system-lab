@@ -24,6 +24,7 @@
 | `tools/cover.sh` | 커버(썸네일)를 찍고 프로필 격자 미리보기를 만든다 |
 | `tools/channel-art.sh` | 유튜브 채널(@unmute_please)의 프로필 사진과 배너를 찍는다(`out/channel-avatar.png`, `out/channel-banner.png`) |
 | `tools/phone-overlay.py` | 렌더 프레임에 휴대폰 인스타 UI 자리(머리줄·버튼 기둥·캡션)를 겹쳐 검수 이미지를 만든다 |
+| `posts/<날짜>-<형식>-<주제>/` | 릴스가 아닌 게시글(인스타그램 캐러셀·스레드 글) 한 건: `post.md`(형식·근거·글·사진 목록·게시 기록), `img-NN.png`. `post-uploader`가 쓴다(스킬 `post-upload`) |
 | `out/` | 렌더 결과(Git에 넣지 않는다): `<편>.raw.mp4`(렌더 원본), `<편>.mp4`(올릴 것), `<편>.sheet.png`(검수), `<편>.cover.png`(커버), `<편>.cover.grid.png`(커버의 격자 미리보기), `<편>.caption.txt`(올릴 캡션, 업로더가 기획서에서 뽑는다) |
 
 ## 상황판
@@ -109,9 +110,9 @@
 
 ## 새 편 만들기
 
-**사용자가 영상에 대해 정한 것은 같은 작업 안에서 그 규칙의 정본(아래 「규칙이 사는 곳」)과 그 일을 하는 서브에이전트 파일(`.claude/agents/`의 `video-scout.md`·`video-planner.md`·`video-editor.md`·`video-reviewer.md`·`video-uploader.md`·`video-analyst.md`)에 함께 적는다**(기획 규칙은 `video-planner.md` 한 곳, 편집 규칙은 이 문서가 아니라 스킬 `video-screen-rules`·`video-remotion`·`video-narration`·`video-render`·`video-thumbnail`에 있다). 적는 순서와 형식은 스킬 `video-edit-rules`에 있고, 편집 규칙은 `video-editor`가 관리한다.
+**사용자가 영상에 대해 정한 것은 같은 작업 안에서 그 규칙의 정본(아래 「규칙이 사는 곳」)과 그 일을 하는 서브에이전트 파일(`.claude/agents/`의 `video-scout.md`·`video-planner.md`·`video-editor.md`·`video-reviewer.md`·`video-uploader.md`·`video-analyst.md`·`post-uploader.md`)에 함께 적는다**(기획 규칙은 `video-planner.md` 한 곳, 편집 규칙은 이 문서가 아니라 스킬 `video-screen-rules`·`video-remotion`·`video-narration`·`video-render`·`video-thumbnail`에 있다). 적는 순서와 형식은 스킬 `video-edit-rules`에 있고, 편집 규칙은 `video-editor`가 관리한다.
 
-릴스 일은 여섯 서브에이전트가 나눠 한다: 주제 조사, 기획, 편집, 렌더 뒤 검수(편집자와 따로), 업로드, 성과 회고(다시 주제 조사로 이어진다). 저마다 지킬 규칙과 스킬을 붙여 두었다. 에이전트는 `.claude/agents/`, 스킬은 `.claude/skills/`에 있다. 여섯 다 커밋하지 않고, 사용자에게 직접 묻지 못하므로 물을 것은 마지막 답으로 돌려준다.
+릴스 일은 여섯 서브에이전트가 나눠 한다: 주제 조사, 기획, 편집, 렌더 뒤 검수(편집자와 따로), 업로드, 성과 회고(다시 주제 조사로 이어진다). 릴스가 아닌 게시글(인스타그램 캐러셀·스레드 글)은 일곱째 서브에이전트 `post-uploader`가 맡는다. 저마다 지킬 규칙과 스킬을 붙여 두었다. 에이전트는 `.claude/agents/`, 스킬은 `.claude/skills/`에 있다. 모두 커밋하지 않고, 사용자에게 직접 묻지 못하므로 물을 것은 마지막 답으로 돌려준다.
 
 | 단계 | 에이전트 | 붙여 둔 스킬 | 결과 | 다음으로 넘어가는 조건 |
 |---|---|---|---|---|
@@ -120,6 +121,7 @@
 | 편집(3~9단계) | `video-editor` | `video-screen-rules`, `video-remotion`, `video-narration`, `video-render`, `video-thumbnail`, `video-edit-rules`, `video-board` | `out/<편>.mp4`, 커버, 자체 검수 결과, 바꾼 배치와 까닭 | 자체 검수를 마친다 → 검수 |
 | 검수(렌더 뒤) | `video-reviewer` | 없음(읽기만) | 걸린 것 목록(시각·근거): 나레이션·자막 한국어, 사실·수치, 기획 의도 | 걸린 것을 편집자가 고치고 `rendered` → 사용자가 영상을 승인한다(`ready`) |
 | 업로드(10~12단계) | `video-uploader` | `instagram-upload`, `youtube-upload`, `naver-clip-upload`, `video-board` | 게시 확인서, 릴스·쇼츠·클립 주소 | 사용자가 확인서를 보고 게시를 승인한다(인스타그램과 유튜브 따로) |
+| 게시글(릴스와 따로) | `post-uploader` | `post-upload` | `posts/<폴더>/`의 글·사진, 게시글 확인서, 게시글 주소 | 사용자가 확인서를 보고 게시를 승인한다(인스타그램과 스레드 따로) |
 | 성과 회고(게시 D+1·D+7, 주간) | `video-analyst` | `video-performance-review`, `video-board` | `metrics.json` 스냅샷, `hypotheses.json` 가설, `reviews/<날짜>.md`, 다음 편 제안 | 사용자가 시험할 가설과 주제를 고른다 → 주제 조사·기획으로 |
 
 기획(1~2단계)의 규칙·순서는 `.claude/agents/video-planner.md`(정본), 두 파일 쓰는 법은 스킬 `video-storyboard`에 있다. 편집(3~9단계)은 아래 표의 스킬, 업로드(10~12단계)는 스킬 `instagram-upload`·`youtube-upload`·`naver-clip-upload`에 있다.
@@ -173,6 +175,7 @@
 | 상황판 | 이 문서 「상황판」, 스킬 `video-board` |
 | 성과 회고 | 스킬 `video-performance-review` |
 | 업로드 | 이 문서 10~12단계, 스킬 `instagram-upload`·`youtube-upload`·`naver-clip-upload` |
+| 게시글(캐러셀·스레드)과 릴스·글을 가르는 기준 | 스킬 `post-upload` 1절, `.claude/agents/post-uploader.md` |
 | 주제 조사 | 스킬 `video-topic-research` |
 | 규칙을 적고 고치는 법 | 스킬 `video-edit-rules` |
 | 편마다 배운 것 | `video/retros/<편 id>.md`(쓰는 법 `retros/README.md`, 옛 「NN편에서 배운 것」도 여기). 다음 편에도 쓸 기술 요령은 편집자가 스킬 `video-remotion`·`video-narration`·`video-render`의 「기술 요령」에 올리고, 화면에 보이는 규칙은 제안만 한다(스킬 `video-edit-rules`) |

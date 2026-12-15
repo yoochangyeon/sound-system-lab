@@ -177,10 +177,12 @@ export function ride(t: number, tr: Track, a: number, dur: number, hold: number,
 /** 손가락: 끝이 (x, y), ang = 뻗은 방향(도). 누르는 동안 그림자가 짧다 */
 export const Finger: React.FC<{x: number; y: number; ang?: number; press?: boolean; op?: number}> = ({x, y, ang = -90, press, op = 1}) =>
   op <= 0 ? null : (
-    <g className={press ? 's3 down' : 's3'} transform={`translate(${x} ${y}) rotate(${ang + 90})`} opacity={op}>
-      <path d="M-26 0 Q-26 -30 0 -30 Q26 -30 26 0 L26 150 L-26 150 Z" fill={SK.base} stroke={SK.line} strokeWidth={4} />
-      <path d="M-14 -18 Q0 -26 14 -18" fill="none" stroke={SK.shade} strokeWidth={4} />
-      <path d="M-40 150 L-40 240 Q-40 270 -10 270 L40 270 Q60 270 60 240 L60 160 Q60 140 40 140 L26 140" fill={SK.base} stroke={SK.line} strokeWidth={4} />
+    <g className={press ? 's3 down' : 's3'} opacity={op}>
+      <g transform={`translate(${x} ${y}) rotate(${ang + 90})`}>
+        <path d="M-26 0 Q-26 -30 0 -30 Q26 -30 26 0 L26 150 L-26 150 Z" fill={SK.base} stroke={SK.line} strokeWidth={4} />
+        <path d="M-14 -18 Q0 -26 14 -18" fill="none" stroke={SK.shade} strokeWidth={4} />
+        <path d="M-40 150 L-40 240 Q-40 270 -10 270 L40 270 Q60 270 60 240 L60 160 Q60 140 40 140 L26 140" fill={SK.base} stroke={SK.line} strokeWidth={4} />
+      </g>
     </g>
   );
 
@@ -189,21 +191,30 @@ export const Finger: React.FC<{x: number; y: number; ang?: number; press?: boole
 /** 연필처럼 가는 콘덴서 마이크(끝이 위). 지역 좌표: 그릴 끝 y −260, 커넥터 끝 y +130, 몸통 폭 64.
  *  cut이면 오른쪽 반을 잘라 속(진동판·고정판·회로·출력 단자)을 보인다. vib = 진동판이 떠는 양(지역 px) */
 export const PencilMic: React.FC<{tr: string; sc?: number; lamp?: boolean; cut?: boolean; power?: number; vib?: number}> = ({tr, sc = 1, lamp, cut, power = 0, vib = 0}) => (
-  <g transform={`${tr} scale(${sc})`}>
-    <g className="s2">
+  <g>
+  {/* 그림자는 돌리기 전 층에 건다(돌린 층에 걸면 그늘 방향도 돈다) */}
+  <g className="s2">
+    <g transform={`${tr} scale(${sc})`}>
       <rect x={-36} y={-260} width={72} height={104} rx={18} fill={M2} stroke={INK} strokeWidth={3} />
       <rect x={-26} y={-256} width={14} height={96} fill={M1} />
       <rect x={16} y={-256} width={14} height={96} fill={M3} />
+      <rect x={-22} y={-254} width={5} height={92} fill="#fff" opacity={0.8} />
       {[0, 1, 2, 3, 4, 5, 6].map((i) => (
         <line key={i} x1={-30} y1={-246 + i * 13} x2={30} y2={-246 + i * 13} stroke={INK} strokeWidth={2} opacity={0.55} />
       ))}
       <rect x={-36} y={-260} width={72} height={104} rx={18} fill="none" stroke={INK} strokeWidth={3} />
       <rect x={-34} y={-158} width={68} height={14} fill={M3} stroke={INK} strokeWidth={3} />
+      {/* 원통 몸통: 밝은 쪽 · 본그늘 · 되비친 빛 세 띠 + 세로 빛줄기(빛은 왼쪽 위) */}
       <rect x={-32} y={-144} width={64} height={234} fill={M2} stroke={INK} strokeWidth={3} />
       <rect x={-24} y={-142} width={12} height={230} fill={M1} />
-      <rect x={14} y={-142} width={14} height={230} fill={M3} />
+      <rect x={10} y={-142} width={20} height={230} fill={M3} />
+      <rect x={24} y={-142} width={5} height={230} fill="#b4bac2" />
+      <rect x={-20} y={-142} width={5} height={230} fill="#fff" opacity={0.85} />
       <rect x={-28} y={90} width={56} height={40} rx={6} fill={M3} stroke={INK} strokeWidth={3} />
+      <rect x={-24} y={93} width={10} height={34} fill={M1} opacity={0.8} />
     </g>
+  </g>
+  <g transform={`${tr} scale(${sc})`}>
     {cut ? (
       <g>
         <path d="M0 -256 L32 -256 Q36 -256 36 -250 L36 -158 L32 -158 L32 90 L28 90 L28 128 L0 128 Z" fill="#fbfcfd" stroke={INK} strokeWidth={2.5} />
@@ -227,38 +238,63 @@ export const PencilMic: React.FC<{tr: string; sc?: number; lamp?: boolean; cut?:
     ) : null}
     {power > 0 && !cut ? <rect x={-40} y={-150} width={80} height={250} rx={12} fill="none" stroke={YEL} strokeWidth={6} opacity={0.9 * power} /> : null}
   </g>
+  </g>
+);
+
+/** 바닥 그늘 두 겹(스킬 video-screen-rules 5절 3): 빛이 왼쪽 위라 닿는 곳 (x, y)에서 오른쪽 아래로. 짙고 좁은 그늘 + 옅고 넓은 그늘 */
+export const Floor: React.FC<{x: number; y: number; w: number; h?: number}> = ({x, y, w, h = 14}) => (
+  <g fill={INK}>
+    <ellipse cx={x + w * 0.08} cy={y + h * 0.9} rx={w * 0.62} ry={h * 1.6} opacity={0.17} filter="url(#sh-soft)" />
+    <ellipse cx={x + w * 0.04} cy={y + h * 0.3} rx={w * 0.52} ry={h * 0.7} opacity={0.36} filter="url(#sh-contact)" />
+  </g>
 );
 
 /** 마이크 스탠드: 기둥 + 다리 셋 */
 export const Stand: React.FC<{x: number; top: number; bot: number}> = ({x, top, bot}) => (
+  <g>
+  <Floor x={x + 10} y={bot + 34} w={200} h={10} />
   <g className="s2">
     <rect x={x - 9} y={top} width={18} height={bot - top} rx={6} fill={M3} stroke={INK} strokeWidth={3} />
+    <rect x={x - 5} y={top + 4} width={4} height={bot - top - 8} rx={2} fill="#fff" opacity={0.7} />
     <rect x={x - 14} y={top + (bot - top) * 0.45} width={28} height={22} rx={4} fill={INK} />
     <path d={`M${x} ${bot - 6} L${x - 90} ${bot + 34} M${x} ${bot - 6} L${x + 90} ${bot + 34} M${x} ${bot - 6} L${x + 16} ${bot + 40}`} stroke={INK} strokeWidth={10} strokeLinecap="round" />
     <path d={`M${x - 26} ${top} L${x + 26} ${top - 24}`} stroke={INK} strokeWidth={12} strokeLinecap="round" />
+  </g>
   </g>
 );
 
 /** XLR 수 플러그(핀 셋). (x, y)는 선이 들어오는 쪽, ang 방향으로 핀이 나온다 */
 export const XlrMale: React.FC<{x: number; y: number; ang?: number; sc?: number}> = ({x, y, ang = 0, sc = 1}) => (
-  <g className="s2" transform={`translate(${x} ${y}) rotate(${ang}) scale(${sc})`}>
-    <rect x={0} y={-22} width={70} height={44} rx={10} fill={INK} />
-    <rect x={58} y={-26} width={54} height={52} rx={6} fill={M2} stroke={INK} strokeWidth={3} />
-    <rect x={64} y={-22} width={12} height={44} fill={M1} />
-    <path d="M112 -12 h18 M112 0 h18 M112 12 h18" stroke={INK} strokeWidth={5} strokeLinecap="round" />
+  <g className="s2">
+    <g transform={`translate(${x} ${y}) rotate(${ang}) scale(${sc})`}>
+      <rect x={0} y={-22} width={70} height={44} rx={10} fill={INK} />
+      <rect x={6} y={-18} width={56} height={6} rx={3} fill="#5b626b" />
+      {/* 원통 끝: 밝은 띠 · 본그늘 · 빛줄기 */}
+      <rect x={58} y={-26} width={54} height={52} rx={6} fill={M2} stroke={INK} strokeWidth={3} />
+      <rect x={60} y={-22} width={50} height={14} fill={M1} />
+      <rect x={60} y={10} width={50} height={13} fill={M3} />
+      <rect x={60} y={-18} width={50} height={4} fill="#fff" opacity={0.85} />
+      <path d="M112 -12 h18 M112 0 h18 M112 12 h18" stroke={INK} strokeWidth={5} strokeLinecap="round" />
+    </g>
   </g>
 );
 
 /** XLR 암 플러그(구멍 셋 + 걸쇠 단추). ang 방향이 구멍 쪽 */
 export const XlrFemale: React.FC<{x: number; y: number; ang?: number; sc?: number}> = ({x, y, ang = 0, sc = 1}) => (
-  <g className="s2" transform={`translate(${x} ${y}) rotate(${ang}) scale(${sc})`}>
-    <rect x={0} y={-22} width={64} height={44} rx={10} fill={INK} />
-    <rect x={52} y={-28} width={70} height={56} rx={8} fill={M2} stroke={INK} strokeWidth={3} />
-    <rect x={60} y={-24} width={12} height={48} fill={M1} />
-    <rect x={84} y={-38} width={22} height={12} rx={3} fill={M3} stroke={INK} strokeWidth={2.5} />
-    <circle cx={122} cy={-10} r={4} fill={INK} />
-    <circle cx={122} cy={10} r={4} fill={INK} />
-    <circle cx={122} cy={0} r={4} fill={INK} />
+  <g className="s2">
+    <g transform={`translate(${x} ${y}) rotate(${ang}) scale(${sc})`}>
+      <rect x={0} y={-22} width={64} height={44} rx={10} fill={INK} />
+      <rect x={6} y={-18} width={50} height={6} rx={3} fill="#5b626b" />
+      <rect x={52} y={-28} width={70} height={56} rx={8} fill={M2} stroke={INK} strokeWidth={3} />
+      {/* 원통 끝: 밝은 띠 · 본그늘 · 빛줄기(돌린 뒤에도 원통의 명암으로 읽힌다) */}
+      <rect x={54} y={-24} width={66} height={15} fill={M1} />
+      <rect x={54} y={11} width={66} height={14} fill={M3} />
+      <rect x={54} y={-20} width={66} height={4} fill="#fff" opacity={0.85} />
+      <rect x={84} y={-38} width={22} height={12} rx={3} fill={M3} stroke={INK} strokeWidth={2.5} />
+      <circle cx={122} cy={-10} r={4} fill={INK} />
+      <circle cx={122} cy={10} r={4} fill={INK} />
+      <circle cx={122} cy={0} r={4} fill={INK} />
+    </g>
   </g>
 );
 
@@ -274,11 +310,24 @@ export const Speaker: React.FC<{x: number; y: number; w?: number; h?: number; bu
   return (
     <g>
       {jag > 0 ? <polygon points={pts} fill="none" stroke={RED} strokeWidth={8} strokeLinejoin="round" opacity={jag} /> : null}
+      <Floor x={cx} y={y + h} w={w} />
       <g className="s2">
-        <rect x={x} y={y} width={w} height={h} rx={16} fill="#e4e8ec" stroke={INK} strokeWidth={3} />
+        {/* 상자: 윗면 밝게 · 앞면 · 아랫단 어둡게(셀 그늘) + 윗 테두리 안쪽 흰 빛줄 */}
+        <rect x={x} y={y} width={w} height={h} rx={16} fill="#e4e8ec" />
+        <rect x={x + 3} y={y + 3} width={w - 6} height={h * 0.14} rx={13} fill="#f6f8fa" />
+        <rect x={x + 3} y={y + h * 0.86} width={w - 6} height={h * 0.14 - 3} rx={13} fill="#c3cad1" />
+        <rect x={x + w - 14} y={y + 12} width={11} height={h - 24} fill="#cfd5db" />
+        <rect x={x + 10} y={y + 6} width={w - 20} height={5} rx={2.5} fill="#fff" />
+        <rect x={x} y={y} width={w} height={h} rx={16} fill="none" stroke={INK} strokeWidth={3} />
+        {/* 작은 진동판: 파인 원(안쪽 위가 어둡고 아래 테두리가 밝다) */}
         <circle cx={cx} cy={y + h * 0.27} r={w * 0.15} fill={M3} stroke={INK} strokeWidth={3} />
-        <circle cx={cx} cy={y + h * 0.68} r={r} fill={M2} stroke={INK} strokeWidth={3} />
+        <path d={`M${cx - w * 0.11} ${y + h * 0.25} A${w * 0.11} ${w * 0.11} 0 0 1 ${cx + w * 0.11} ${y + h * 0.25}`} fill="none" stroke="#5e656e" strokeWidth={5} />
+        {/* 큰 진동판: 두 톤 + 빛 맺힘 */}
+        <circle cx={cx} cy={y + h * 0.68} r={r} fill={M3} stroke={INK} strokeWidth={3} />
+        <circle cx={cx - r * 0.12} cy={y + h * 0.68 - r * 0.12} r={r * 0.86} fill={M2} />
         <circle cx={cx} cy={y + h * 0.68} r={r * 0.35} fill={M3} stroke={INK} strokeWidth={2.5} />
+        <ellipse cx={cx - r * 0.5} cy={y + h * 0.68 - r * 0.52} rx={r * 0.22} ry={r * 0.12} fill="#fff" opacity={0.5} transform={`rotate(-35 ${cx - r * 0.5} ${y + h * 0.68 - r * 0.52})`} />
+        <circle cx={cx} cy={y + h * 0.68} r={r} fill="none" stroke={INK} strokeWidth={3} />
       </g>
     </g>
   );
@@ -301,24 +350,39 @@ export const Strip: React.FC<{x: number; y: number; w: number; h: number; on: nu
   const ky = g.knobY(fader);
   return (
     <g>
+      <Floor x={x + w / 2} y={y + h} w={w} />
       <g className="s2">
         <rect x={x} y={y} width={w} height={h} rx={26 * k} fill={INK} />
+        {/* 먹색 몸통도 빛을 받는다: 윗 테두리 안쪽 빛줄 + 오른쪽 면 더 어둡게 */}
+        <rect x={x + 14 * k} y={y + 5 * k} width={w - 28 * k} height={4 * k} rx={2 * k} fill="#fff" opacity={0.22} />
+        <rect x={x + w - 12 * k} y={y + 26 * k} width={8 * k} height={h - 52 * k} rx={4 * k} fill="#000" opacity={0.35} />
       </g>
+      {/* +48V 단추: 떠 있는 것(두 겹 그림자). 윗면 밝은 띠 + 아랫단 어두운 띠로 두께가 보이게. 누르면 아랫단이 얇아진다 */}
       <g className={down > 0.5 ? 's3 down' : 's3'} transform={`translate(0 ${dy})`}>
-        <rect x={bx} y={by} width={bw} height={bh} rx={14 * k} fill="#e4e8ec" stroke="#4b5058" strokeWidth={3} />
+        <rect x={bx} y={by} width={bw} height={bh} rx={14 * k} fill="#c4cad1" />
+        <rect x={bx} y={by} width={bw} height={bh * (0.78 + 0.1 * down)} rx={14 * k} fill="#e4e8ec" />
+        <rect x={bx + 12 * k} y={by + 4 * k} width={bw - 24 * k} height={5 * k} rx={2.5 * k} fill="#fff" />
+        <rect x={bx} y={by} width={bw} height={bh} rx={14 * k} fill="none" stroke="#4b5058" strokeWidth={3} />
       </g>
       <g transform={`translate(0 ${dy})`}>
         <Txt x={bx + bw * 0.42} y={by + bh * 0.66} s="+48V" size={36 * k} w={900} anchor="middle" />
         <circle cx={g.lamp[0]} cy={g.lamp[1]} r={10 * k} fill={on > 0.5 ? YEL : '#4b5058'} stroke={INK} strokeWidth={2} />
         {on > 0 ? <circle cx={g.lamp[0]} cy={g.lamp[1]} r={18 * k} fill="none" stroke={YEL} strokeWidth={4 * k} opacity={on} /> : null}
       </g>
+      {/* 페이더 홈: 파인 것(안쪽 위·왼쪽이 어둡고 오른쪽 테두리가 밝다) */}
       <rect x={fx - 6 * k} y={f1} width={12 * k} height={f0 - f1} rx={6 * k} fill="#4b5058" />
+      <rect x={fx - 6 * k} y={f1} width={5 * k} height={f0 - f1} rx={2.5 * k} fill="#000" opacity={0.45} />
+      <rect x={fx + 3 * k} y={f1 + 6 * k} width={2 * k} height={f0 - f1 - 12 * k} fill="#fff" opacity={0.3} />
       {Array.from({length: 9}, (_, i) => {
         const ty = f1 + ((f0 - f1) * i) / 8;
         return <line key={i} x1={x + w * 0.2} y1={ty} x2={x + w * 0.34} y2={ty} stroke="#4b5058" strokeWidth={3 * k} />;
       })}
+      {/* 페이더 캡: 위 밝고 아래 어두운 두 톤 + 가운데 빛줄 */}
       <g className={grab ? 's3 down' : 's3'}>
-        <rect x={fx - kw / 2} y={ky - kh / 2} width={kw} height={kh} rx={8 * k} fill="#e4e8ec" stroke="#4b5058" strokeWidth={3} />
+        <rect x={fx - kw / 2} y={ky - kh / 2} width={kw} height={kh} rx={8 * k} fill="#bfc6cd" />
+        <rect x={fx - kw / 2} y={ky - kh / 2} width={kw} height={kh * 0.5} rx={8 * k} fill="#eef1f4" />
+        <rect x={fx - kw / 2 + 6 * k} y={ky - kh / 2 + 3 * k} width={kw - 12 * k} height={3.5 * k} rx={1.5 * k} fill="#fff" />
+        <rect x={fx - kw / 2} y={ky - kh / 2} width={kw} height={kh} rx={8 * k} fill="none" stroke="#4b5058" strokeWidth={3} />
         <line x1={fx - kw / 2 + 8} y1={ky} x2={fx + kw / 2 - 8} y2={ky} stroke={INK} strokeWidth={3 * k} />
       </g>
       <Txt x={x + w / 2} y={y + h - 26 * k} s="채널 1" size={26 * k} fill="#cfeadd" anchor="middle" />
@@ -327,8 +391,12 @@ export const Strip: React.FC<{x: number; y: number; w: number; h: number; on: nu
 };
 
 export const Piano: React.FC<{x: number; y: number}> = ({x, y}) => (
+  <g>
+  <Floor x={x + 85} y={y + 170} w={170} h={8} />
   <g className="s2">
     <rect x={x} y={y} width={170} height={130} rx={10} fill="#3a3f45" stroke={INK} strokeWidth={3} />
+    <rect x={x + 8} y={y + 5} width={154} height={5} rx={2.5} fill="#fff" opacity={0.3} />
+    <rect x={x + 150} y={y + 14} width={14} height={50} fill="#000" opacity={0.3} />
     <rect x={x + 10} y={y + 70} width={150} height={40} fill="#fff" stroke={INK} strokeWidth={2} />
     {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
       <line key={i} x1={x + 10 + i * 15} y1={y + 70} x2={x + 10 + i * 15} y2={y + 110} stroke={INK} strokeWidth={1.5} />
@@ -338,6 +406,7 @@ export const Piano: React.FC<{x: number; y: number}> = ({x, y}) => (
     ))}
     <rect x={x + 6} y={y + 130} width={12} height={40} fill={INK} />
     <rect x={x + 152} y={y + 130} width={12} height={40} fill={INK} />
+  </g>
   </g>
 );
 
@@ -356,9 +425,15 @@ export const DynMic: React.FC<{cx: number; top: number; sc?: number}> = ({cx, to
           <path d="M-62 210 L-40 540 L40 540 L62 210 Z" fill={M2} stroke={INK} strokeWidth={3} />
           <path d="M-50 220 L-34 536 L-20 536 L-34 220 Z" fill={M1} />
           <path d="M34 220 L22 536 L34 536 L50 220 Z" fill={M3} />
+          <path d="M-40 222 L-28 534 L-22 534 L-33 222 Z" fill="#fff" opacity={0.85} />
+          <path d="M46 222 L32 534 L36 534 L52 222 Z" fill="#b4bac2" />
           <rect x={-36} y={540} width={72} height={50} rx={8} fill={M3} stroke={INK} strokeWidth={3} />
           <circle cx={0} cy={110} r={110} fill="url(#e15-mesh)" stroke={INK} strokeWidth={3} />
+          {/* 공 모양 망: 오른쪽 아래 본그늘 + 왼쪽 위 빛 맺힘 */}
+          <path d="M78 32 A110 110 0 0 1 -78 188 A170 170 0 0 0 78 32 Z" fill={INK} opacity={0.22} />
+          <ellipse cx={-52} cy={46} rx={30} ry={15} fill="#fff" opacity={0.5} transform="rotate(-38 -52 46)" />
           <rect x={-74} y={196} width={148} height={26} rx={6} fill={M3} stroke={INK} strokeWidth={3} />
+          <rect x={-70} y={199} width={140} height={4} fill="#fff" opacity={0.6} />
         </g>
         <path d="M0 6 A104 104 0 0 1 104 110 L104 120 L70 196 L0 196 Z" fill="#fbfcfd" stroke={INK} strokeWidth={2.5} />
         <path d="M0 40 A70 70 0 0 1 70 110" fill="none" stroke="#c9ced5" strokeWidth={16} />
@@ -393,6 +468,9 @@ export const RibbonMic: React.FC<{cx: number; top: number; label?: number}> = ({
         <rect x={cx - 44} y={top + 300} width={88} height={280} rx={10} fill={M2} stroke={INK} strokeWidth={3} />
         <rect x={cx - 34} y={top + 300} width={14} height={280} fill={M1} />
         <rect x={cx + 18} y={top + 300} width={16} height={280} fill={M3} />
+        <rect x={cx - 30} y={top + 302} width={5} height={276} fill="#fff" opacity={0.85} />
+        <rect x={cx + 30} y={top + 302} width={5} height={276} fill="#b4bac2" />
+        <ellipse cx={cx - 46} cy={top + 46} rx={24} ry={12} fill="#fff" opacity={0.5} transform={`rotate(-38 ${cx - 46} ${top + 46})`} />
         <rect x={cx - 36} y={top + 580} width={72} height={50} rx={8} fill={M3} stroke={INK} strokeWidth={3} />
       </g>
       <rect x={cx - 52} y={top + 50} width={104} height={200} rx={12} fill="#fbfcfd" stroke={INK} strokeWidth={2.5} />
@@ -418,66 +496,6 @@ export const Booklet: React.FC<{x: number; y: number}> = ({x, y}) => (
         <line x1={x + 82} y1={y + 38 + i * 18} x2={x + 128} y2={y + 30 + i * 18} stroke={M3} strokeWidth={4} />
       </g>
     ))}
-  </g>
-);
-
-// ---- DI 줄(고침 2). 좌표는 gen.py의 pic_e(1.15배로 키우기 전 좌표) ----
-export const DI = {x0: 330, x1: 680, y0: 760, y1: 960};
-export const DI_XLR = 'M800 860 L870 860 Q900 860 900 890 L900 1050 Q900 1080 870 1080 L840 1080 Q820 1080 820 1100 L820 1112';
-
-/** DI 박스(로고 없음): 금속 몸통 + 양쪽 끝 마개(나사 넷). active면 앞면에 전원 불빛 자리(lit = 켜진 정도) */
-export const DiBox: React.FC<{active: number; lit: number}> = ({active, lit}) => {
-  const {x0, x1, y0, y1} = DI;
-  return (
-    <g>
-      <g className="s2">
-        <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx={18} fill={M2} stroke={INK} strokeWidth={3} />
-        <rect x={x0 + 48} y={y0 + 6} width={x1 - x0 - 96} height={34} fill={M1} />
-        <rect x={x0 + 48} y={y1 - 40} width={x1 - x0 - 96} height={34} fill={M3} />
-        {[x0, x1 - 44].map((ex) => (
-          <g key={ex}>
-            <rect x={ex} y={y0} width={44} height={y1 - y0} rx={14} fill={M3} stroke={INK} strokeWidth={3} />
-            {[y0 + 22, y1 - 22].map((sy) => (
-              <circle key={sy} cx={ex + 22} cy={sy} r={6} fill={M1} stroke={INK} strokeWidth={2} />
-            ))}
-          </g>
-        ))}
-        <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx={18} fill="none" stroke={INK} strokeWidth={3} />
-      </g>
-      {active > 0 ? (
-        <g opacity={active}>
-          <circle cx={x1 - 90} cy={y0 + 70} r={13} fill={lit > 0.5 ? YEL : M3} stroke={INK} strokeWidth={2.5} />
-          {lit > 0 ? <circle cx={x1 - 90} cy={y0 + 70} r={24} fill="none" stroke={YEL} strokeWidth={5} opacity={lit} /> : null}
-        </g>
-      ) : null}
-    </g>
-  );
-};
-
-/** 기타·건반 쪽 55(TS) 선과 플러그. 상자 왼쪽 끝(입력)에 꽂혀 있다 */
-export const TsPlug: React.FC = () => (
-  <g>
-    <path d="M130 860 L240 860" stroke={CABLE} strokeWidth={14} strokeLinecap="round" />
-    <g className="s2">
-      <rect x={230} y={838} width={72} height={44} rx={10} fill={INK} />
-      <rect x={300} y={846} width={30} height={28} fill={M2} stroke={INK} strokeWidth={3} />
-      <rect x={304} y={850} width={8} height={20} fill={M1} />
-    </g>
-  </g>
-);
-
-/** 믹서 채널 한 칸(먹색, +48V 단추와 불빛). XLR 선이 위로 들어온다 */
-export const MixerStub: React.FC<{on: number}> = ({on}) => (
-  <g>
-    <g className="s2">
-      <rect x={690} y={1112} width={250} height={118} rx={20} fill={INK} />
-    </g>
-    <g className="s3">
-      <rect x={710} y={1132} width={150} height={78} rx={12} fill="#e4e8ec" stroke="#4b5058" strokeWidth={3} />
-    </g>
-    <Txt x={785} y={1185} s="+48V" size={36} w={900} anchor="middle" />
-    <circle cx={900} cy={1171} r={11} fill={on > 0.5 ? YEL : '#4b5058'} stroke={INK} strokeWidth={2} />
-    {on > 0 ? <circle cx={900} cy={1171} r={20} fill="none" stroke={YEL} strokeWidth={4} opacity={on} /> : null}
   </g>
 );
 

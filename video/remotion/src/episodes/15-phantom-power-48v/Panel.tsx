@@ -35,8 +35,12 @@ const Knob: React.FC<{x: number; y: number; r?: number; lit?: number}> = ({x, y,
       const c = Math.cos(a), s = Math.sin(a);
       return <line key={i} x1={x + c * r * 0.74} y1={y + s * r * 0.74} x2={x + c * r * 0.96} y2={y + s * r * 0.96} stroke={i < lit ? YEL : LED_OFF} strokeWidth={r * 0.09} strokeLinecap="round" />;
     })}
+    {/* 머리: 오른쪽 아래 바닥 그늘, 위 밝고 아래 어두운 두 톤, 왼쪽 위 빛 맺힘(빛은 왼쪽 위 하나) */}
+    <circle cx={x + r * 0.1} cy={y + r * 0.14} r={r * 0.6} fill="#000" opacity={0.4} />
     <circle cx={x} cy={y} r={r * 0.58} fill={DARK} stroke="#000" strokeWidth={1.5} />
-    <circle cx={x} cy={y} r={r * 0.46} fill="#242629" />
+    <circle cx={x - r * 0.1} cy={y - r * 0.12} r={r * 0.44} fill="#34373b" />
+    <circle cx={x} cy={y} r={r * 0.46} fill="none" stroke="#000" strokeWidth={r * 0.04} opacity={0.5} />
+    <ellipse cx={x - r * 0.24} cy={y - r * 0.28} rx={r * 0.15} ry={r * 0.08} fill="#fff" opacity={0.5} transform={`rotate(-35 ${x - r * 0.24} ${y - r * 0.28})`} />
     {(() => {
       const a = ((120 + (300 * Math.max(0, lit - 1)) / 14) * Math.PI) / 180;
       return <line x1={x + Math.cos(a) * r * 0.2} y1={y + Math.sin(a) * r * 0.2} x2={x + Math.cos(a) * r * 0.5} y2={y + Math.sin(a) * r * 0.5} stroke="#9aa0a6" strokeWidth={r * 0.06} strokeLinecap="round" />;
@@ -47,8 +51,17 @@ const Knob: React.FC<{x: number; y: number; r?: number; lit?: number}> = ({x, y,
 /** 네모 단추(반투명 고무, 켜지면 노랑) */
 const Btn: React.FC<{x: number; y: number; w?: number; h?: number; on?: number}> = ({x, y, w = 50, h = 43, on = 0}) => (
   <g>
-    <rect x={x} y={y} width={w} height={h} rx={5} fill={BTN} stroke={BTN_LINE} strokeWidth={1.5} />
-    {on > 0 ? <rect x={x} y={y} width={w} height={h} rx={5} fill={YEL} opacity={on} /> : null}
+    {/* 단추 두께: 아랫단 어두운 띠 + 윗면 흰 빛줄. 켜지면 노랑도 같은 두 톤 */}
+    <rect x={x} y={y} width={w} height={h} rx={5} fill="#8c9298" />
+    <rect x={x} y={y} width={w} height={h * 0.76} rx={5} fill={BTN} />
+    {on > 0 ? (
+      <g opacity={on}>
+        <rect x={x} y={y} width={w} height={h} rx={5} fill="#d99a00" />
+        <rect x={x} y={y} width={w} height={h * 0.76} rx={5} fill={YEL} />
+      </g>
+    ) : null}
+    <rect x={x + 4} y={y + 2.5} width={w - 8} height={Math.max(2, h * 0.07)} rx={1} fill="#fff" opacity={0.75} />
+    <rect x={x} y={y} width={w} height={h} rx={5} fill="none" stroke={BTN_LINE} strokeWidth={1.5} />
   </g>
 );
 const View: React.FC<{x: number; y: number}> = ({x, y}) => (
@@ -276,5 +289,7 @@ export const PanelX: React.FC<{u: number; on: number; down: number; here?: numbe
   );
 };
 
-/** s1의 카메라 값(장면 시작 s1부터). 0.95초에 들어가기 시작해 0.8초 */
-export const xU = (t: number, s1: number) => tween(t, s1 + 0.95, 0.8, 0, 1, 'power2.inOut');
+/** s1에서 CONFIG / PREAMP로 다가가기 시작하는 때(장면 시작부터 초). 고침 4: 「잘못」(1.29)에 맞춰 1.25 */
+export const X_ZOOM = 1.25;
+/** s1의 카메라 값(장면 시작 s1부터). X_ZOOM에 들어가기 시작해 0.8초 */
+export const xU = (t: number, s1: number) => tween(t, s1 + X_ZOOM, 0.8, 0, 1, 'power2.inOut');

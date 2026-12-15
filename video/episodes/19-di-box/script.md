@@ -81,12 +81,72 @@
 
 ## 확인할 것
 
-1. **레슨에 더할 문안**(22편 「확인할 것」 1의 L1~L9에 이어서. 승인된 것만 영상 사실로 쓴다. 레슨은 기획자가 고치지 않는다)
-   - L10 `w2/03` 「DI 박스」 카드 한 줄 + Term: 「기타 픽업처럼 임피던스가 높은 신호는 긴 선에서 잡음을 잘 탄다. 그래서 악기 선(55)은 짧게 두고, DI 박스가 낮은 임피던스의 밸런스 신호로 바꿔 길게 보낸다.」 / Term 「**임피던스** (impedance): 전기가 흐르기 어려운 정도. 옴(Ω)으로 잰다. 악기 픽업은 높고 마이크 선 신호는 낮다.」 출처: Radial Engineering 「What is a DI?」 https://www.radialeng.com/?p=16986 (2026-12-16 확인)
-   - L11 `w2/03` 같은 카드, 땅 끊기 문장 고침: 「'웅' 하는 험이 악기 쪽과 믹서 쪽의 땅이 두 길로 이어진 고리(땅 고리, ground loop) 때문이면, 땅 끊기(ground lift)가 DI 박스 입력 쪽과 출력 쪽의 땅(차폐) 연결을 떼어 고리를 끊는다. 전원 플러그의 접지는 떼지 않는다.」 출처: Radial 「What is a DI?」, Radial 「ProDI and ProD2 User Guide」 R870 1095 00 / 02-2026, RaneNote 110(2015-11)
-   - L12 `w2/03` 같은 카드 한 줄: 「DI 박스는 55 선에서 이미 탄 잡음을 지우지 못한다. 들어온 것을 모두 소리로 보고 밸런스 신호로 바꾸기 때문이다. 그래서 DI 박스는 악기 가까이 두고 55 선을 짧게 쓴다.」 출처: 22편 L5·L7과 같은 원리(Whitlock 1995)
-   - L13 `w2/03` Term 「DI 박스」 고침: 「… 다이렉트 박스(direct box)라고도 한다. 앰프 앞에 마이크를 대지 않고 악기 소리를 곧바로 믹서 쪽으로 보낸다는 뜻이다.」 출처: Radial 「What is a DI?」(2단계에서 문장 확인)
-   - L14 `w2/03` 「무엇을 어디에 꽂나」 한 줄: 「건반이 왼쪽·오른쪽 두 줄로 나오면 DI 박스도 두 칸(DI 둘 또는 두 칸짜리 DI)을 쓰고 믹서 두 채널로 받는다.」 출처: 같은 레슨 「스테레오는 두 줄이다」에서 따라 나옴(외부 출처 필요 없음)
+1. **레슨에 더할 문안 L10~L14**(사용자 결정 「출처 확인된 것만 더하기」, 2026-12-16. 22편 「확인할 것」 1의 L1~L9에 이어진다. 메인 세션이 넣는다. 기획자는 레슨을 고치지 않는다). 출처는 모두 2026-12-16에 원문을 직접 읽었다. 넣을 자리는 `src/content/lessons/w2/03-wireless-instruments.mdx`
+
+   | L | 판정 | 출처 한 줄 |
+   |---|---|---|
+   | L10 임피던스, 악기 선은 짧게 | 확인 | Radial 「What is a DI?」(임피던스 정의, 언밸런스 고임피던스 → 밸런스 저임피던스 마이크 레벨, 악기 선은 짧게), Radial 「ProDI and ProD2 User Guide」 R870 1095 00 / 02-2026 1·4·5쪽, Radial 블로그 「Direct Boxes: A Brief Overview」(2018-02-15) |
+   | L11 땅 끊기 = XLR 출력 1번 핀을 뗀다, 전원 접지는 그대로 | 확인 | ProDI 설명서 2쪽(GROUND LIFT disconnects pin-1 at the XLR output), Radial 블로그(lifting the audio ground (pin-1)), RaneNote 110(땅 고리, 안전 접지는 그대로 둔다) |
+   | L12 DI 박스는 이미 탄 잡음을 지우지 못한다 | 따라 나옴 | 22편 L5·L7(받는 쪽은 두 줄의 차이만 듣는다, 들어오기 전 잡음은 못 지운다) + ProDI 설명서 1쪽(DI는 들어온 악기 신호를 바꿔 보낸다) |
+   | L13 다이렉트 박스 | 확인(줄인 꼴) | ProDI 설명서 1쪽(connecting electronic instruments ... directly to a PA), Radial 블로그(direct box, DI). 옛 문안의 「앰프 앞에 마이크를 대지 않고」는 원문에 없어 뺐다 |
+   | L14 스테레오 건반은 DI 두 칸 | 따라 나옴 | 같은 레슨 「스테레오는 두 줄이다」(왼쪽·오른쪽을 따로, 믹서 두 채널) + ProDI·ProD2 설명서(ProD2는 왼쪽·오른쪽 두 칸 Passive Stereo Direct Box) |
+
+   - 영상에서 악기 선 길이 숫자는 쓰지 않는다. 제조사 자료끼리 다르다(ProDI 설명서 20피트, Radial 블로그·「What is a DI?」 25피트·약 8m)
+
+   - **L10** 「DI 박스: 악기 소리를 마이크 선에 싣는다」 카드 바로 뒤에 새 카드(`---` 앞뒤 빈 줄)
+
+     ```mdx
+     ## 55 선은 DI 박스까지만 짧게
+
+     기타·건반의 55 선 신호는 임피던스가 높아 긴 선에서 잡음을 잘 탄다. DI 박스는 이 신호를 임피던스가 낮은 마이크 크기의 밸런스 신호로 바꾼다. 그래서 55 선은 DI 박스까지 짧게 쓰고, 그 뒤는 XLR 선으로 길게 보낸다.
+
+     <Term name="임피던스" en="impedance">전기가 흐르기 어려운 정도. 옴(Ω)으로 잰다. 기타 픽업 신호는 높고, DI 박스가 내보내는 마이크 크기 신호는 낮다.</Term>
+
+     {/* 출처: Radial Engineering "What is a DI?" https://www.radialeng.com/?p=16986 (임피던스 = total opposition to electrical flow, measured in ohms, 언밸런스 고임피던스를 밸런스 저임피던스 마이크 레벨로 바꾼다, 악기 선은 짧게), Radial "ProDI and ProD2 User Guide" R870 1095 00 / 02-2026 https://www.radialeng.com/wp-content/uploads/2026/02/ProDI-ProD2-Manual-WEB-02-2026.pdf p.1 (high impedance instrument signal → low impedance balanced mic-level signal, long cables without introducing noise), p.5 (입력 140K ohms, 출력 150 ohms), Radial blog "Direct Boxes: A Brief Overview"(2018-02-15) (¼" 동축 악기 선은 잡음을 잘 탄다), 확인 2026-12-16 */}
+     ```
+
+   - **L11** 「DI 박스: 악기 소리를 …」 카드 본문 끝 문장 「'웅' 하는 험이 나면 땅 끊기(ground lift)를 눌러 본다.」는 그대로 두고, L10 카드 뒤에 새 카드
+
+     ```mdx
+     ## 땅 끊기는 땅 고리를 끊는다
+
+     악기 쪽과 믹서 쪽의 땅이 두 길로 이어지면 고리(땅 고리)가 생겨 '웅' 하는 험이 난다. 땅 끊기는 DI 박스의 XLR 출력에서 1번 핀(땅) 연결을 떼어 이 고리를 끊는다. 전원 플러그의 접지는 떼지 않는다.
+
+     <Term name="땅 고리" en="ground loop">기기 사이의 땅이 두 길 이상으로 이어져 생긴 고리. '웅' 하는 험의 흔한 까닭이다.</Term>
+
+     {/* 출처: Radial "ProDI and ProD2 User Guide" R870 1095 00 / 02-2026 p.2 (GROUND LIFT: Disconnects pin-1 at the XLR output to reduce ground loops), p.4 (트랜스포머가 입력과 출력을 떼어 땅 고리 험을 없앤다), Radial blog "Direct Boxes: A Brief Overview"(2018-02-15) (A ground-lift switch ... lifting the audio ground (pin-1)), RaneNote 110 "Sound System Interconnection"(1985, rev. 2015-11) https://www.ranecommercial.com/legacy/note110.html (땅을 다른 곳에서 한 번 더 이으면 땅 고리, Safety regulations require that all original grounding means ... be left intact), 확인 2026-12-16 */}
+     ```
+
+   - **L12** L11 카드 뒤에 새 카드
+
+     ```mdx
+     ## DI 박스는 잡음을 지우지 않는다
+
+     DI 박스는 55 선에서 이미 탄 잡음을 지우지 못한다. 들어온 것을 모두 소리로 보고 밸런스 신호로 바꿔 보내기 때문이다. 그래서 DI 박스는 무대 위 악기 가까이 둔다.
+
+     {/* w2/01 "들어오기 전 잡음은 못 지운다" 카드(22편 L7)와 위 L10 카드에서 따라 나온다, 2026-12-16 */}
+     ```
+
+   - **L13** 같은 카드의 Term 「DI 박스」를 아래로 바꾼다
+
+     ```mdx
+     <Term name="DI 박스" en="direct box">악기 신호를 마이크 크기의 밸런스 신호로 바꿔 주는 작은 상자. 다이렉트 박스라고도 하며, 악기를 공연 음향 장비에 곧바로 잇는 데 쓴다.</Term>
+
+     {/* 출처: Radial "ProDI and ProD2 User Guide" R870 1095 00 / 02-2026 p.1 (A direct box is primarily used to convert ..., connecting electronic instruments like guitar, bass, keyboard ... directly to a PA), Radial blog "Direct Boxes: A Brief Overview"(2018-02-15) ("direct box" 또는 "DI"), 확인 2026-12-16 */}
+     ```
+
+   - **L14** 「무엇을 어디에 꽂나」 StepList의 `'**기타·건반**: 55 선 → DI 박스 → XLR 선 → 무대 박스',` 바로 뒤에 한 줄
+
+     ```mdx
+         '**두 줄로 나오는 건반**: 왼쪽·오른쪽 55 선 → DI 박스 두 칸 → XLR 선 두 줄 → 무대 박스 두 채널',
+     ```
+
+     `{/* 같은 레슨 "스테레오는 두 줄이다"에서 따라 나온다. 두 칸짜리 DI: Radial "ProDI and ProD2 User Guide" R870 1095 00 / 02-2026 (ProD2 = Passive Stereo Direct Box, 왼쪽·오른쪽), 확인 2026-12-16 */}`는 StepList 아래에 둔다
+
+   - **어긋나는 곳**
+     - `w2/03` 「DI 박스」 카드 「'웅' 하는 험이 나면 땅 끊기를 눌러 본다」: L11과 맞는다(까닭을 L11 카드가 더한다)
+     - `src/quiz/w2.ts` 99·103·148~149·172~178줄(DI 박스가 마이크 크기 밸런스 신호로 바꿔 XLR로 길게 보낸다): 맞는다. 178줄 「DI 박스가 밸런스 신호로 바꾸면 XLR 선으로 길게 보내도 된다」에 L12를 붙이면 더 정확하다(제안: 「… 다만 DI 박스까지의 55 선은 짧게 둔다」)
+     - L12 카드는 `w2/01`의 새 카드 「들어오기 전 잡음은 못 지운다」(22편 L7)를 전제로 한다. 22편 L7을 넣지 않으면 L12도 뺀다
 2. 땅 끊기 장면에서 「전원 접지는 떼지 않는다」를 영상에 넣을지. 기본값: 자막 없이 캡션 현장 팁 첫 줄로 둔다(영상은 「눌러 보세요」까지)
 3. 22편보다 먼저 올라가면 되짚기 컷만으로는 원리가 약하다. 기본값: 22편 → 19편 순서로 올리고, 19편 캡션 첫머리에 「22편(55라인, 캐논라인)을 먼저 보면 좋아요」 한 줄
 4. 길이 약 2분~2분 10초. 기본값: 줄이지 않는다(사용자가 길어져도 된다고 했다)

@@ -283,11 +283,11 @@
     },
     {
       "id": "19-di-box",
-      "status": "editing",
+      "status": "rendered",
       "updatedAt": "2026-12-15",
       "title": "55라인을 길게 끌고 있었다면",
       "keyword": "DI 박스",
-      "explains": "DI 박스는 기타·건반의 55라인(소리 줄 하나) 소리를 마이크 크기의 밸런스 신호(줄 둘, 한 줄은 뒤집어)로 바꾼다. 55라인은 길게 끌수록 탄 잡음이 소리에 붙지만, 밸런스 신호는 두 줄에 똑같이 묻은 잡음을 받는 쪽이 합쳐 지운다. 건반 신호는 마이크 입력에 너무 커서 찢어지기 쉬워 DI가 마이크 크기로 줄인다. '웅' 험이 나면 출력 쪽 땅 끊기(GROUND LIFT)를 눌러 본다",
+      "explains": "DI 박스는 기타·건반의 55라인(소리 줄 하나) 소리를 마이크 크기의 밸런스 신호(줄 둘, 한 줄은 뒤집어)로 바꾼다. 55라인은 길게 끌수록 탄 잡음이 소리에 붙지만, 밸런스 신호는 두 줄에 똑같이 묻은 잡음을 받는 쪽이 합쳐 지운다. 건반 신호는 마이크 입력에 너무 커서 찢어지기 쉬워 DI가 마이크 크기로 줄인다. '웅' 험이 나면 DI 박스의 땅 끊기(GROUND LIFT)를 눌러 본다",
       "action": "기타·건반은 55라인을 무대 위 DI 박스에 꽂고, DI 박스에서 무대 박스까지는 XLR 선으로 보낸다",
       "lessons": ["src/content/lessons/w2/03-wireless-instruments.mdx", "src/content/lessons/w2/01-cables.mdx", "src/content/lessons/w6/03-scenes-check.mdx"],
       "folder": "video/episodes/19-di-box",

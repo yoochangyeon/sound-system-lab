@@ -302,7 +302,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       {aFinger > 0 ? <g transform={at([aTip - 76, A_IN[1]], 0.4)}><Finger x={aTip - 76} y={A_IN[1]} ang={0} press={inW(S7 + 4.2, S7 + 4.5)} op={aFinger} /></g> : null}
       {uOp(aBeadU) ? <Bead x={aBead.p[0]} y={aBead.p[1]} r={16} /> : null}
       {bare ? null : aBadges.map(([n, x, y, a, b]) => (t >= a && t < b ? <Badge key={`${n}${a}`} x={x} y={y} n={n} r={28} sc={pop(t, a)} /> : null))}
-      {!bare && t >= S9 ? <Tag x={560} y={880} s="웅 하면 땅 끊기" kind="yellow" size={30} sc={life(t, S9 + 3.0, S10)} /> : null}
+      {!bare && t >= S9 ? <Tag x={470} y={760} s="웅 하면 땅 끊기" kind="yellow" size={30} sc={life(t, S9 + 3.0, S10)} /> : null}
       {t >= S7 + 8.2 && t < S8 && !bare ? <Check x={870} y={1000} r={30} sc={pop(t, S7 + 8.2)} /> : null}
       {q > 0 && !bare ? (
         <g className="s3" transform={`translate(600 720) scale(${q})`}>

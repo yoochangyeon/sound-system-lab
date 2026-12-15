@@ -23,7 +23,9 @@ import {
   RED,
   S2,
   StageBox,
+  TS1,
   TsPlug,
+  tsTip,
   Wave,
   XlrSide,
   YEL,
@@ -34,7 +36,7 @@ import {
 } from './Draw';
 import './episode.css';
 
-// 19 55 선을 길게 끌고 있었다면(DI 박스). 기획서 · 스토리보드: video/episodes/19-di-box/
+// 19 55라인을 길게 끌고 있었다면(DI 박스). 기획서 · 스토리보드: video/episodes/19-di-box/
 // 그림 일곱: S1 DI 입력 끝(3/4) · A 무대(건반 → 무대 박스) · P 55 플러그 옆모습 + 확대 원 · B 선 속(55 줄 하나 → DI → XLR 줄 둘)
 // · C 받는 쪽(뒤집힌 줄을 세워 합침) · D 소리의 크기(건반 신호 → 마이크 입력) · S2 DI 출력 끝 정면(GROUND LIFT) + 스피커.
 // S1 ↔ A ↔ S2는 같은 DI가 그 자리에서 커지고 작아지며 잇는다. 나머지 넘김은 옛 그림이 먼저 빠지고 새 그림이 들어온다(0.5초 안에 겹치지 않게).
@@ -58,13 +60,13 @@ export const SCRIPT: SceneSpec[] = [
 const SFX: [string, number, number, number?][] = [
   ['pop', 0, 0.0],
   ['whoosh', 0, 1.0],
-  ['click', 1, 2.45], // 55 플러그가 INPUT에
+  ['click', 1, 2.85], // 55 플러그가 INPUT에
   ['whoosh', 2, 0.1],
   ['whoosh', 4, 0.1],
   ['whoosh', 5, 0.1],
   ['click', 6, 4.35], // 55 선을 DI에 「꽂고」
   ['click', 6, 6.15], // XLR이 무대 박스에
-  ['click', 7, 8.5], // GROUND LIFT 「눌러」
+  ['click', 7, 7.95], // GROUND LIFT 「눌러」
   ['ding', 8, 4.75],
 ];
 
@@ -72,11 +74,11 @@ const SFX: [string, number, number, number?][] = [
 const FLOOR = 1170;
 const KB = {x: 90, y: 900};
 const KJ: [number, number] = [385, 962]; // 건반 출력
-const AK = 0.227; // 작은 DI 배율(폭 150)
+const AK = 150 / (DI.x1 - DI.x0); // 작은 DI 배율(폭 150)
 const ADX = 430; // 작은 DI 왼쪽
 const A_IN = diPt(DI.input, ADX, FLOOR, AK);
-const A_XO = diPt([700, DI.xlrY], ADX, FLOOR, AK); // XLR 플러그 앞
-const A_DC: [number, number] = [ADX + 75, FLOOR - 46]; // 작은 DI 가운데
+const A_XO = diPt([DI.x1 - 70, DI.xlrY], ADX, FLOOR, AK); // XLR 플러그 앞
+const A_DC: [number, number] = [ADX + 75, FLOOR - ((DI.bot - DI.top) * AK) / 2]; // 작은 DI 가운데
 const SB = {x: 790, y: 960, w: 160, h: 210};
 const P_SC = 0.22; // A의 55 플러그 배율
 // 긴 55 선: 무대 박스에 꽂지 않고 그 왼쪽으로 올라가 박스 위를 지나 「믹서로 →」(판 밖)로 나간다
@@ -84,8 +86,10 @@ const LONG55 = `M${KJ[0]} ${KJ[1]} C${KJ[0]} 1060, 400 1158, 460 1158 L700 1158 
 const XLR_A = `M${A_XO[0] + 43} ${A_XO[1]} C640 ${A_XO[1]}, 640 1158, 680 1158 L700 1158 C722 1158, 722 1130, ${SB.x - 57} 1130`;
 const short55 = (tipX: number) => `M${KJ[0]} ${KJ[1]} C${KJ[0]} 1060, ${tipX - 82 - 50} ${A_IN[1]}, ${tipX - 82} ${A_IN[1]}`;
 // ── S1 · P ──
-const S1DX = 60; // S1 물건을 오른쪽으로 60 옮겨 왼쪽에 「55 선」 이름 자리를 둔다
-const S1C: [number, number] = [440 + S1DX, 900];
+const XLR_X = DI.x1 - 25; // S1 XLR 플러그 앞(상자 먼 끝 뒤에 숨는다)
+const XLR_S1 = `M${XLR_X + 148} ${DI.xlrY} C${XLR_X + 185} ${DI.xlrY}, ${XLR_X + 185} 1060, ${XLR_X + 175} 1300`;
+const S1DX = 80; // S1 물건을 오른쪽으로 80 옮겨 왼쪽에 「55라인」 이름 자리를 둔다
+const S1C: [number, number] = [(DI.x0 + DI.x1) / 2 + S1DX, (DI.top + DI.bot) / 2];
 const P_TIP: [number, number] = [700, 900];
 const P_SCALE = 1.6;
 const LP = {x: 835, y: 690, r: 125}; // 확대 원
@@ -142,10 +146,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const cam = camAt(t, [
     [S1 + 3.4, 0.5, 1.15, 700, 1080], // 긴 55 선 · 잡음
     [S1 + 5.9, 0.5, 1],
-    [S2s + 2.0, 0.5, 1.18, 250, 860], // INPUT 잭에 꽂힘
+    [S2s + 0.95, 0.5, 1.1, 480, 880], // 「디아이 박스」(낱말 시각 1.45)
+    [S2s + 2.1, 0.5, 1.18, 250, 860], // INPUT 잭에 꽂힘(「기타나 건반 소리를」 2.65~4.1)
     [S2s + 3.8, 0.5, 1],
-    [S2s + 5.3, 0.5, 1.1, 480, 900], // DI 박스 이름
-    [S2s + 6.6, 0.4, 1],
     [S3 + 2.0, 0.5, 1.2, 820, 840], // 플러그 끝 · 확대 원
     [S3 + 3.0, 0.4, 1],
     [S3 + 5.0, 0.5, 1.15, 300, 885], // 줄 하나
@@ -171,10 +174,10 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S7 + 4.8, 0.5, 1],
     [S7 + 5.4, 0.5, 1.12, 940, 1060], // 무대 박스
     [S7 + 7.4, 0.5, 1],
-    [S8 + 1.1, 0.5, 1.2, 520, 760], // GROUND LIFT
-    [S8 + 3.8, 0.5, 1],
-    [S8 + 5.6, 0.5, 1.12, 940, 780], // 스피커 웅
-    [S8 + 7.5, 0.5, 1.15, 700, 800], // 누르기
+    [S8 + 0.75, 0.5, 1.2, 520, 760], // GROUND LIFT(「그라운드 리프트는」 0.25)
+    [S8 + 3.2, 0.5, 1],
+    [S8 + 4.9, 0.5, 1.12, 940, 780], // 스피커 웅(「웅」 5.53)
+    [S8 + 6.9, 0.5, 1.15, 700, 800], // 누르기(「눌러」 7.85)
     [S9, 0.5, 1],
     [S9 + 1.9, 0.5, 1.1, 540, 1060], // 정리 번호
     [S9 + 4.1, 0.5, 1],
@@ -182,10 +185,10 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const nameOp = clamp((1.06 - cam.k) / 0.05);
   // 판 이름: 그림 넘김에 같이 커지거나 줄지 않게 그림 층 밖에 한 번만 그린다
   const names: [number, string][] = [
-    [0, '무대 위 그 상자'],
+    [0, '무대 위 DI 박스'],
     [S1 + 1.25, '건반에서 믹서까지'],
-    [S2s + 0.65, '무대 위 그 상자'],
-    [S3 + 0.85, '55 선은 이렇게 생겼어요'],
+    [S2s + 0.65, '무대 위 DI 박스'],
+    [S3 + 0.85, '55라인은 이렇게 생겼어요'],
     [S3 + 4.55, '선 속을 열어 보면'],
     [S5 + 0.25, '받는 쪽에서 합치면'],
     [S6 + 0.25, '소리의 크기'],
@@ -196,30 +199,30 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const inW = (a: number, b: number) => t >= a && t < b;
 
   // ══ 그림 S1: DI 입력 끝(3/4) ══
-  const s1Ins = t < S2s ? 1 : tween(t, S2s + 2.3, 0.15, 0, 1, 'power2.in'); // s1에는 꽂혀 있고 s2에 다시 꽂는다
+  const s1Ins = t < S2s ? 1 : tween(t, S2s + 2.7, 0.15, 0, 1, 'power2.in'); // s1에는 꽂혀 있고 s2에 다시 꽂는다
   const pullU = tween(t, S3, 0.25, 0, 1, 'power2.out');
-  const s1Tip = t < S3 ? DI.input[0] - 70 * (1 - s1Ins) : DI.input[0] - 80 * pullU;
+  const s1In = t < S3 ? s1Ins : 1 - pullU; // 꽂힌 정도
   const plugGrow = t >= S3 + 0.25;
-  const xlrLbl = t >= S2s + 4.0 ? Math.min(1, tween(t, S2s + 4.0, 0.3, 0, 1)) : 0;
-  const b1 = tween(t, S2s + 3.4, 0.5, 0, 1, 'power1.in');
-  const b2 = tween(t, S2s + 4.9, 0.7, 0, 1, 'power1.out');
-  const b2W = walk([[893, DI.xlrY], [928, 980], [928, 1120], [920, 1280]], b2);
+  const xlrLbl = t >= S2s + 4.25 ? Math.min(1, tween(t, S2s + 4.25, 0.3, 0, 1)) : 0;
+  const b1 = tween(t, S2s + 3.15, 0.5, 0, 1, 'power1.in');
+  const b2 = tween(t, S2s + 4.45, 0.7, 0, 1, 'power1.out');
+  const b2W = walk([[XLR_X + 148, DI.xlrY], [XLR_X + 183, 980], [XLR_X + 183, 1120], [XLR_X + 175, 1280]], b2);
   const S1p = (bare = false) => (
     <g>
       <g transform={`translate(${S1DX} 0)`}>
       {/* XLR(마이크 선): 먼 끝에서 나와 아래로 */}
-      <path d={`M893 ${DI.xlrY} C930 ${DI.xlrY}, 930 1060, 920 1300`} fill="none" stroke={INK} strokeWidth={27} strokeLinecap="round" />
-      <path d={`M893 ${DI.xlrY} C930 ${DI.xlrY}, 930 1060, 920 1300`} fill="none" stroke="#2a2e33" strokeWidth={21} strokeLinecap="round" />
+      <path d={XLR_S1} fill="none" stroke={INK} strokeWidth={27} strokeLinecap="round" />
+      <path d={XLR_S1} fill="none" stroke="#2a2e33" strokeWidth={21} strokeLinecap="round" />
       <g className="s2">
-        <XlrSide x={745} y={DI.xlrY} sc={0.8} ang={180} /> {/* 걸쇠 단추가 상자 밖에 보이게 조금 빼 둔다 */}
+        <XlrSide x={XLR_X} y={DI.xlrY} sc={0.8} ang={180} /> {/* 걸쇠 단추가 상자 밖에 보이게 조금 빼 둔다 */}
       </g>
-      <DiBox plug={plugGrow ? null : <TsPlug x={s1Tip} y={DI.input[1]} sc={0.42} cable={160} />} />
-      {uOp(b1) ? <Bead x={60 + (DI.input[0] - 60) * b1} y={DI.input[1]} r={18} /> : null}
+      <DiBox plugged={s1In > 0.95} plug={plugGrow ? null : <TsPlug x={tsTip(s1In)} y={DI.input[1]} sc={TS1} cable={160} />} />
+      {uOp(b1) ? <Bead x={-40 + (DI.input[0] + 40) * b1} y={DI.input[1]} r={18} /> : null}
       {uOp(b2) ? <Bead x={b2W.p[0]} y={b2W.p[1]} r={18} /> : null}
       </g>
-      {bare ? null : <Label x={130} y={800} s="55 선" size={28} cam={cam} op={t < S1 + 0.3 ? 0 : Math.min(1, tween(t, S1 + 0.3, 0.25, 0, 1))} />}
-      {xlrLbl > 0 && !bare ? <Label x={790} y={1175} size={28} s="XLR 선 = 마이크 선" cam={cam} op={xlrLbl} /> : null}
-      {t < S3 && !bare ? <Tag x={420} y={610} s="DI 박스" kind="yellow" sc={t < S2s + 5.6 ? 0 : pop(t, S2s + 5.6)} /> : null}
+      {bare ? null : <Label x={148} y={805} s="55라인" size={26} cam={cam} op={t < S1 + 0.3 ? 0 : Math.min(1, tween(t, S1 + 0.3, 0.25, 0, 1))} />}
+      {xlrLbl > 0 && !bare ? <Label x={815} y={1085} size={28} s="XLR 선 = 마이크 선" cam={cam} op={xlrLbl} /> : null}
+      {t < S3 && !bare ? <Tag x={420} y={640} s="DI 박스" kind="yellow" sc={t < S2s + 1.5 ? 0 : pop(t, S2s + 1.5)} /> : null}
     </g>
   );
 
@@ -235,7 +238,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const longOp = t < S2s ? 1 : t < S2s + 0.3 ? 1 - landU : 0;
   // 55 플러그(짧은 선): s1에는 꽂혀 있고, s7에 다시 꽂는다
   const aIns = t < S7 ? 1 : tween(t, S7 + 4.2, 0.15, 0, 1, 'power2.in');
-  const aTip = A_IN[0] - 26 * (1 - aIns);
+  const aTip = diPt([tsTip(aIns, P_SC / AK), 0], ADX, FLOOR, AK)[0]; // 팁의 화면 x
   const xlrDraw = t < S7 ? 1 : tween(t, S7 + 5.0, 0.9, 0, 1, 'power1.inOut');
   const sbIns = t < S7 ? 1 : tween(t, S7 + 6.0, 0.15, 0, 1, 'power2.in');
   const shortOp = t < S2s ? 1 - liftU : t < S7 ? 0 : s7In;
@@ -290,7 +293,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
           ) : null}
           <XlrSide x={A_XO[0]} y={A_XO[1]} sc={AK} ang={180} />
           <g transform={diXf(ADX, FLOOR, AK)}>
-            <DiBox k={AK} detail={false} plug={shortOp > 0 ? <TsPlug x={DI.input[0] - (A_IN[0] - aTip) / AK} y={DI.input[1]} sc={P_SC / AK} /> : null} />
+            <DiBox k={AK} detail={false} plugged={aIns > 0.95} plug={shortOp > 0 ? <TsPlug x={tsTip(aIns, P_SC / AK)} y={DI.input[1]} sc={P_SC / AK} /> : null} />
           </g>
         </g>
       ) : null}
@@ -314,12 +317,12 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
 
   // ══ 그림 P: 55 플러그 옆모습 + 확대 원 ══
   const gu = tween(t, S3 + 0.25, 0.6, 0, 1, 'power2.inOut');
-  const plugX = DI.input[0] + S1DX - 80 + (P_TIP[0] - (DI.input[0] + S1DX - 80)) * gu;
+  const plugX = tsTip(0) + S1DX + (P_TIP[0] - (tsTip(0) + S1DX)) * gu;
   const plugY = DI.input[1] + (P_TIP[1] - DI.input[1]) * gu;
-  const plugSc = 0.42 + (P_SCALE - 0.42) * gu;
+  const plugSc = TS1 + (P_SCALE - TS1) * gu;
   const loupe = t < S3 + 4.1 ? (t < S3 + 2.45 ? 0 : tween(t, S3 + 2.45, 0.35, 0, 1, 'back.out(1.6)')) : tween(t, S3 + 4.1, 0.2, 1, 0);
   const bandRing = fade(t, S3 + 2.75, S3 + 4.1, 0.2);
-  const ringX = P_TIP[0] - 24 * P_SCALE;
+  const ringX = P_TIP[0] - 28 * P_SCALE;
   const Ppic = (
     <g>
       <TsPlug x={plugX} y={plugY} sc={plugSc} cable={160 / plugSc} />
@@ -336,7 +339,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
             <g clipPath="url(#e19-lp)">
               <rect x={LP.x - LP.r} y={LP.y - LP.r} width={LP.r * 2} height={LP.r * 2} fill="#f6f7f8" />
               <TsPlug x={LP.x + 30 * 3.6} y={LP.y - 14} sc={3.6} />
-              {bandRing > 0 ? <rect x={LP.x + 108 - 26 * 3.6 - 12} y={LP.y - 14 - 50} width={4 * 3.6 + 24} height={100} rx={16} fill="none" stroke={YEL} strokeWidth={8} opacity={bandRing} /> : null}
+              {bandRing > 0 ? <rect x={LP.x + (30 - 32) * 3.6 - 12} y={LP.y - 14 - 50} width={7 * 3.6 + 24} height={100} rx={16} fill="none" stroke={YEL} strokeWidth={8} opacity={bandRing} /> : null}
               {bandRing > 0 ? (
                 <text x={LP.x} y={LP.y + 82} fontSize={28} fontWeight={800} fill={INK} textAnchor="middle" opacity={bandRing}>
                   검은 줄 1개
@@ -346,7 +349,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
           </g>
         </g>
       ) : null}
-      {t >= S3 + 3.45 ? <Txt x={100} y={560} s="55 선(TS) = 악기 선" size={42} w={800} op={Math.min(1, tween(t, S3 + 3.45, 0.3, 0, 1)) * nameOp} /> : null}
+      {t >= S3 + 3.45 ? <Txt x={100} y={560} s="55라인(TS) = 악기 선" size={42} w={800} op={Math.min(1, tween(t, S3 + 3.45, 0.3, 0, 1)) * nameOp} /> : null}
       {t >= S3 + 3.8 ? <Txt x={100} y={625} s="55 = 지름 6.35mm 잭" size={34} fill={LBL} op={Math.min(1, tween(t, S3 + 3.8, 0.3, 0, 1)) * nameOp} /> : null}
     </g>
   );
@@ -375,7 +378,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
         ? nB.map((x, i) => (x < b55x1 - 30 ? <NoiseBit key={x} x={x} y={B55.w - 30} u={tween(t, S3 + 10.45 + i * 0.06, 0.32, 0, 1)} /> : null))
         : null}
       {nBu > 0 && b55x1 > 650 ? <path d={wave(630, b55x1 - 26, B55.w, 26, {flow, nz: 1})} fill="none" stroke={RED} strokeWidth={6} strokeLinecap="round" opacity={nBu} /> : null}
-      <Label x={260} y={805} s="55 선 속: 줄 하나" cam={cam} />
+      <Label x={260} y={805} s="55라인 속: 줄 하나" cam={cam} />
       {bDi > 0 ? (
         <g opacity={Math.min(1, bDi)} transform={`translate(0 ${-50 * (1 - Math.min(1, bDi))})`}>
           <g transform={diXf(BDI.x, BDI.yb, BDI.k)}>
@@ -394,7 +397,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       ) : null}
       {t >= S4 + 7.6 ? <Flip x={575} y={990} sc={pop(t, S4 + 7.6)} rot={tween(t, S4 + 7.6, 0.5, -90, 0)} /> : null}
       <Tag x={560} y={735} s="잡음이 붙어요" kind="red" sc={life(t, S3 + 11.6, S4 + 0.05)} />
-      <Tag x={300} y={690} s="55 선은 짧게 둬요" kind="green" sc={life(t, S4 + 0.2, S4 + 1.6)} />
+      <Tag x={300} y={690} s="55라인은 짧게 둬요" kind="green" sc={life(t, S4 + 0.2, S4 + 1.6)} />
       <Tag x={330} y={700} s="밸런스 신호로 바꿔요" kind="yellow" sc={life(t, S4 + 2.05, S4 + 3.75)} />
     </g>
   );
@@ -503,18 +506,18 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   );
 
   // ══ 그림 S2: 출력 끝 정면 + 스피커 ══
-  const ring2 = fade(t, S8 + 1.15, S8 + 3.8, 0.25);
-  const down = tween(t, S8 + 8.4, 0.15, 0, 1);
-  const spkIn = t >= S8 + 5.1 ? Math.min(1, pop(t, S8 + 5.1)) : 0;
-  const hum = inW(S8 + 6.0, S8 + 8.6);
-  const humU = hum ? ((t - (S8 + 6.0)) % 0.6) / 0.6 : 0;
-  const finger2 = fade(t, S8 + 7.9, S8 + 9.3, 0.25);
-  const press2 = tween(t, S8 + 8.35, 0.2, 0, 1);
+  const ring2 = fade(t, S8 + 0.75, S8 + 3.2, 0.25);
+  const down = tween(t, S8 + 7.85, 0.15, 0, 1);
+  const spkIn = t >= S8 + 4.5 ? Math.min(1, pop(t, S8 + 4.5)) : 0;
+  const hum = inW(S8 + 5.45, S8 + 8.05);
+  const humU = hum ? ((t - (S8 + 5.45)) % 0.6) / 0.6 : 0;
+  const finger2 = fade(t, S8 + 7.3, S8 + 8.75, 0.25);
+  const press2 = tween(t, S8 + 7.8, 0.2, 0, 1);
   const S2pic = (
     <g>
       <DiOut down={down} ring={ring2} />
-      <Tag x={300} y={505} s="DI 박스" kind="yellow" size={30} sc={life(t, S8 + 0.45, S8 + 4.3)} />
-      <Tag x={380} y={895} s="땅 끊기 단추예요" kind="yellow" sc={life(t, S8 + 2.45, S8 + 4.1)} />
+      <Tag x={300} y={505} s="DI 박스" kind="yellow" size={30} sc={life(t, S8 + 0.45, S8 + 3.4)} />
+      <Tag x={380} y={895} s="땅 끊기 단추예요" kind="yellow" sc={life(t, S8 + 1.6, S8 + 3.4)} />
       {spkIn > 0 ? (
         <g opacity={Math.min(1, spkIn)} transform={at([830, 890], Math.min(1, spkIn))}>
           <Speaker x={720} y={560} w={220} h={330} bump={hum ? 0.5 + 0.5 * Math.sin(2 * Math.PI * 6 * t) : 0} />
@@ -529,9 +532,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
         </g>
       ) : null}
       {spkIn > 0 ? <Label x={830} y={540} s="스피커" cam={cam} op={Math.min(1, spkIn)} /> : null}
-      <Tag x={830} y={1050} s="웅~" kind="red" sc={life(t, S8 + 6.2, S8 + 8.6)} />
-      {finger2 > 0 ? <Finger x={S2.lift[0]} y={S2.lift[1] + 70 - 22 * press2} ang={-90} press={press2 > 0 && t < S8 + 8.75} op={finger2} /> : null}
-      {t >= S8 + 8.9 && t < S9 + 0.6 ? <Check x={900} y={610} r={32} sc={pop(t, S8 + 8.9)} /> : null}
+      <Tag x={830} y={1050} s="웅~" kind="red" sc={life(t, S8 + 5.6, S8 + 8.05)} />
+      {finger2 > 0 ? <Finger x={S2.lift[0]} y={S2.lift[1] + 70 - 22 * press2} ang={-90} press={press2 > 0 && t < S8 + 8.2} op={finger2} /> : null}
+      {t >= S8 + 8.35 && t < S9 + 0.6 ? <Check x={900} y={610} r={32} sc={pop(t, S8 + 8.35)} /> : null}
     </g>
   );
 
@@ -610,21 +613,20 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const panelOut = tween(t, S10, 0.4, 0, 1, 'power2.in');
   const endIn = tween(t, S10 + 2.9, 0.5, 0, 1, 'power2.out');
   const titleOp = 1 - endIn;
-  const red = inW(S1 + 2.95, S2s) || inW(S3 + 10.65, S4 + 0.5) || inW(S6 + 5.4, S6 + 10.0) || inW(S8 + 6.0, S8 + 8.6);
+  const red = inW(S1 + 2.95, S2s) || inW(S3 + 10.65, S4 + 0.5) || inW(S6 + 5.4, S6 + 10.0) || inW(S8 + 5.45, S8 + 8.05);
   const done = t >= S9 + 4.75 ? pop(t, S9 + 4.75) : 0;
   const chip = life(t, S10 + 0.3, S10 + 3.0);
 
   // ── 자막: 기획서 그대로. 벌을 바꾸는 시각은 낱말 시각에 맞췄다 ──
   const caps: [number, React.ReactNode][] = [
-    [S1, cap('건반 55 선을 이 상자 없이', <>믹서까지 <M>길게</M> 끌어서 꽂으면?</>)],
+    [S1, cap('건반 55라인을 DI 박스 없이', <>믹서까지 <M>길게</M> 끌어서 꽂으면?</>)],
     [S1 + 5.65, cap('소리가', <><M>어떻게</M> 될까요?</>)],
-    [S2s, cap('무대 위 이 작은 상자는', '…')],
-    [S2s + 2.4, cap('기타나 건반 소리를', <><M>마이크 선</M>에 실어 보내는</>)],
-    [S2s + 5.4, cap('악기 소리를 마이크 선에 싣는', <><M>DI 박스</M>예요</>)],
-    [S3, cap('55 선은 플러그 끝이', <><M>이렇게</M> 생긴</>)],
-    [S3 + 3.05, cap('55 선은 플러그 끝이 이렇게 생긴', <><M>악기 선</M>이에요</>)],
+    [S2s, cap('무대 위에 놓인', <>이 <M>DI 박스</M>는</>)],
+    [S2s + 2.6, cap('기타나 건반 소리를', <><M>마이크 선</M>에 실어 보내요</>)],
+    [S3, cap('55라인은 플러그 끝이', <><M>이렇게</M> 생긴</>)],
+    [S3 + 3.05, cap('55라인은 플러그 끝이 이렇게 생긴', <><M>악기 선</M>이에요</>)],
     [S3 + 4.4, cap('이 선 안의 소리 줄은', <><M>하나뿐</M>이에요</>)],
-    [S3 + 7.15, cap('55 선을', <><M>길게</M> 끌수록</>)],
+    [S3 + 7.15, cap('55라인을', <><M>길게</M> 끌수록</>)],
     [S3 + 9.5, cap(<>오는 길에 탄 <M>잡음</M>이</>, '소리에 그대로 붙어요')],
     [S4, cap('DI 박스는 이 소리를', <><M>밸런스</M> 신호로 바꿔요</>)],
     [S4 + 3.8, cap('같은 소리를', <>마이크 선의 <M>두 줄</M>에 싣고</>)],
@@ -636,11 +638,11 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S6 + 3.2, cap('건반 선을 마이크 입력에', <><M>바로</M> 꽂으면</>)],
     [S6 + 5.1, cap('소리가 지글지글', <><M>찢어지기</M> 쉬워요</>)],
     [S6 + 7.5, cap('그래서 DI 박스가 건반 신호를', <><M>마이크 크기</M>로 줄여 줘요</>)],
-    [S7, cap('기타·건반 55 선은', <>DI 박스에 <M>짧게</M> 꽂고</>)],
+    [S7, cap('기타·건반 55라인은', <>DI 박스에 <M>짧게</M> 꽂고</>)],
     [S7 + 5.05, cap('DI 박스에서 무대 박스까지는', <><M>XLR</M> 선으로 길게 보내요</>)],
-    [S8, cap('DI 박스의 GROUND LIFT는', <><M>땅 끊기</M> 단추예요</>)],
-    [S8 + 3.95, cap('이 상자를 써도 스피커에서', <><M>웅</M> 하는 잡음이 나면</>)],
-    [S8 + 7.85, cap('이 단추를', <><M>눌러</M> 보세요</>)],
+    [S8, cap('GROUND LIFT는', <><M>땅 끊기</M> 단추예요</>)],
+    [S8 + 3.25, cap('DI 박스를 써도 스피커에서', <><M>웅</M> 하는 잡음이 나면</>)],
+    [S8 + 7.25, cap('이 단추를', <><M>눌러</M> 보세요</>)],
     [S9, cap('멀리 보낼 기타·건반 소리는', <><M>DI 박스</M>를 거쳐요</>)],
     [S10, cap('궁금한 주제가 있으면', <><M>댓글</M>로 남겨 주세요</>)],
   ];
@@ -656,7 +658,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
           기타·건반 선 · DI 박스
         </div>
         <div className="q">
-          55 선을 <span className="u">길게</span> 끌고 있었다면
+          55라인을 <span className="u">길게</span> 끌고 있었다면
           {done > 0 ? (
             <svg className="done" viewBox="-30 -30 60 60" style={{transform: `scale(${done})`}}>
               <circle r={26} fill="#fff" />

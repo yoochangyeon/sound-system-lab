@@ -61,6 +61,12 @@ raw 데이터는 `metrics.json`·`hypotheses.json` 두 JSON이 정본이다. 보
 4. 평균 시청 시간·건너뛰지 않은 비율은 웹 인사이트에 없다(`null`). 화면의 「좋아요 취소」·「저장」·「공유하기」 단추는 누르지 않는다
 5. 계정 인사이트 `https://www.instagram.com/accounts/insights/?timeframe=30` 「모두 보기」는 카드 목록이고, 카드는 같은 `/insights/media/<id>/`로 간다. 목록 날짜는 한국 날짜보다 하루 이를 수 있다
 
+계정 전체와 편 순위(2026-12-15 확인, 사용자 지정. 두 페이지 약 20초): 편마다 읽기 전에 아래 두 페이지를 먼저 읽는다. 같은 `repl` 한 번에 `openTab` → 7초 → `snapshot` → `closeTab` → 3초로 차례로 연다.
+- 계정 인사이트 `https://www.instagram.com/accounts/insights/?timeframe=30`(최근 30일): 「조회수」(팔로워·팔로워가 아닌 사람 %, 「조회한 사람」), 「반응」(%, 「참여한 계정」), 「프로필」(「프로필 방문」「외부 링크 누름」), 「팔로워」(총 팔로워). 조회수 기준·반응 기준 인기 콘텐츠 다섯 개(숫자와 날짜)가 같이 보인다
+- 콘텐츠 인사이트 `https://www.instagram.com/accounts/insights/content/?media_type=all&metric=accounts_engaged&sort_by=highest&timeframe=30&view_type=card`: 30일 안의 모든 편을 「참여한 계정」 높은순 카드로 보인다. 카드에는 숫자만 있고 주소가 없다. 카드를 누르면(화면 이동만) `/insights/media/<id>/`로 가므로, 짧은 코드를 모를 때 미디어 id를 여기서 얻는다
+- 이 두 페이지 값은 `metrics.json`에 넣지 않고(편 단위 기록이다) 회고 보고서 `video/reviews/<날짜>.md` 첫 표 「계정 전체(최근 30일)」에 읽은 시각과 같이 적는다. 1만이 넘는 「1.3만」 같은 값은 화면 그대로 적는다
+- 편 인사이트 화면에도 「반응」「참여한 계정」이 있다. 스냅샷 칸에는 옮기지 않고(3번), 편 순위를 말할 때 콘텐츠 인사이트 숫자와 맞는지만 본다
+
 유튜브: `youtube.getMetadata(<id>)`의 `viewCount`만 읽는다. 스튜디오는 Aside에서 선택된 채널이 `@unmute_please`가 아니면 「이 페이지를 볼 권한이 없습니다」로 막힌다. 그때는 분석가가 채널을 `@unmute_please`로 바꿔 스튜디오 수치를 읽어도 된다(사용자 허락 2026-12-14). 채널 전환 말고 다른 설정은 바꾸지 않는다. 스튜디오에서 읽은 방법은 이 절에 더한다.
 
 유튜브 스튜디오(2026-12-15 확인, 두 편 약 30초): `https://studio.youtube.com/video/<id>/analytics/tab-overview/period-default`를 연다(`/analytics/hub_overview`로 넘어간다). 7초 기다린 뒤 `main`의 innerText를 읽는다. 개요의 「조회수」「구독자 수」→`follows`, 「계속 시청함」→`retention3s`. 「참여도」 탭(화면 이동만)의 「유효 조회수」「평균 시청 지속 시간」→`avgWatchSec`, 「좋아요」「공유」. `views`는 지난 스냅샷과 맞추려고 공개 조회수(`viewCount`)를 넣고 스튜디오 조회수는 `notes`에 적는다. 댓글·저장 칸은 없고, 시청 지속 그래프는 게시 뒤 최대 2일 걸린다.

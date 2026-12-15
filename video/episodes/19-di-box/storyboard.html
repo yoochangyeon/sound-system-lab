@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>스토리보드 · 19 DI 박스</title>
+<style>
+/* 릴스 스토리보드 틀. 원본은 .claude/skills/video-storyboard/storyboard-template.html이고,
+   편 폴더(video/episodes/<편>/storyboard.html)에 복사해 채운다. 이 <style>은 고치지 않는다.
+   화면 좌표는 영상과 같은 1080×1920이다. 틀이 1/4로 줄여 보여 준다. 영역은 스킬 video-screen-rules 1절 표와 같다. */
+@font-face {
+  font-family: 'Pretendard Variable';
+  src: url('../../shared/fonts/PretendardVariable.woff2') format('woff2-variations');
+  font-weight: 45 920;
+  font-display: swap;
+}
+:root { --green: #0b5e40; /* 바탕은 그 편 시리즈 색으로 바꾼다: 스킬 video-thumbnail 시리즈 표 */ --ink: #15171a; --yellow: #ffbe1a; --mint: rgba(255, 255, 255, 0.78); --red: #f0443c; --line: #e0e0e0; --bg: #f9f9f9; --muted: #555b64; --faint: #666c75; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink); font: 14px/1.55 'Pretendard Variable', Pretendard, -apple-system, system-ui, 'Apple SD Gothic Neo', sans-serif; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: break-word; }
+.doc h1 { margin: 0 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+.doc p { margin: 0; color: var(--muted); }
+.plan { margin: 14px 0 8px; border-collapse: collapse; background: #fff; }
+.plan th, .plan td { padding: 6px 10px; text-align: left; vertical-align: top; border: 1px solid var(--line); }
+.plan th { font-size: 12px; color: var(--faint); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 20px; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
+.key i { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: 3px; }
+
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.cut { display: grid; gap: 10px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; break-inside: avoid; }
+.cut > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cut > header b { font-size: 15px; font-weight: 800; }
+.cut > header span { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cut dl { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 4px 8px; margin: 0; font-size: 13px; }
+.cut dt { color: var(--faint); }
+.cut dd { margin: 0; }
+
+/* 화면 한 장: 1080×1920을 1/4(270×480)로 줄인다 */
+.frame { position: relative; width: 270px; height: 480px; margin: 0 auto; overflow: hidden; background: var(--green); border-radius: 8px; }
+.canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform: scale(0.25); transform-origin: 0 0; color: #fff; }
+.canvas > * { position: absolute; }
+/* 안내선: 빗금 = 위·아래 데드존(0~220, 1480~1920), 점선 = 오른쪽 버튼 기둥(960~1080) */
+.canvas::before { content: ''; position: absolute; z-index: 5; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.24) 0 14px, rgba(0, 0, 0, 0.1) 14px 28px) top / 100% 220px no-repeat,
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.24) 0 14px, rgba(0, 0, 0, 0.1) 14px 28px) bottom / 100% 440px no-repeat; }
+.canvas::after { content: ''; position: absolute; z-index: 5; left: 960px; top: 220px; width: 120px; height: 1260px; pointer-events: none; border-left: 4px dashed rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.06); }
+
+/* 제목: 편 내내 위에 남는 질문. 자리는 고정이다(라벨 y 240, 질문 y 284) */
+.t-label { left: 120px; top: 240px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; line-height: 1.2; color: var(--mint); }
+.t-label::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--yellow); }
+.t-label.problem::before { background: var(--red); }
+.t-q { left: 120px; top: 284px; font-size: 60px; font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; white-space: nowrap; }
+/* 자막: 두 줄. 자리는 고정이다(y 1310~1450) */
+.sub { left: 120px; width: 840px; top: 1310px; height: 140px; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 50px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; }
+.canvas mark { background: none; color: var(--yellow); }
+/* 그림 자리: style에 left·top·width·height를 1080×1920 좌표로 준다. 주 그림 영역은 x 60~1020, y 400~1280 */
+.panel, .dark, .obj, .note { display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: 40px; font-weight: 700; line-height: 1.3; }
+.panel { align-items: flex-start; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 40px; }
+.dark { align-items: flex-start; color: #fff; background: var(--ink); border-radius: 40px; }
+.obj { color: var(--ink); background: rgba(255, 255, 255, 0.75); border: 5px dashed #8a8a8a; border-radius: 28px; }
+.note { color: #fff; font-size: 34px; font-weight: 600; border: 4px dashed rgba(255, 255, 255, 0.65); border-radius: 24px; }
+.dot { border-radius: 50%; background: #14c476; }
+.dot.red { background: var(--red); }
+.dot.yellow { background: var(--yellow); }
+img.mue { object-fit: contain; }
+</style>
+</head>
+<body>
+
+<header class="doc">
+  <h1>19 55 선을 길게 끌고 있었다면 (DI 박스)</h1>
+  <p>스토리보드 · 예상 길이 약 78~84초(이 판의 시각은 약 81초로 잡음) · 컷 29개 · 기획서 <code>script.md</code> · 작성 2026-12-15 · 생성기 <code>tools/gen.mjs</code> · 컷 머리의 시각은 영상 전체 기준, 「움직임」의 시각은 장면 시작부터</p>
+  <table class="plan">
+    <thead><tr><th>막</th><th>장면</th><th>시간(초)</th><th>이 막이 하는 일</th></tr></thead>
+    <tbody>
+      <tr><td>1 질문</td><td>s1</td><td>0~6.2</td><td>실물 DI → 상자를 빼고 55 선을 길게. 2.6초에 긴 선 위로 잡음</td></tr>
+      <tr><td>2 정체</td><td>s2</td><td>6.2~13.2</td><td>이 상자가 DI 박스: 악기 소리를 마이크 선에 싣는다</td></tr>
+      <tr><td>3 왜 ① 줄 하나</td><td>s3</td><td>13.2~21.6</td><td>55 선은 소리 줄이 하나, 길게 끌면 잡음이 소리에 붙는다</td></tr>
+      <tr><td>4 원리: 밸런스</td><td>s4</td><td>21.6~31.3</td><td>DI가 소리를 두 줄(한 줄은 뒤집어)에 싣는다</td></tr>
+      <tr><td>5 원리: 지워짐</td><td>s5</td><td>31.3~41.0</td><td>같은 잡음이 두 줄에, 받는 쪽이 바로 세워 합치면 잡음만 지워진다</td></tr>
+      <tr><td>6 왜 ② 크기</td><td>s6</td><td>41.0~52.9</td><td>건반 신호는 마이크 입력에 너무 커서 찢어진다 → DI가 마이크 크기로</td></tr>
+      <tr><td>7 할 일</td><td>s7</td><td>52.9~61.7</td><td>55 선은 DI에 짧게, 무대 박스까지 XLR로 길게</td></tr>
+      <tr><td>8 땅 끊기</td><td>s8</td><td>61.7~71.8</td><td>출력 끝 GROUND LIFT, 웅 하면 눌러 본다</td></tr>
+      <tr><td>9 정리</td><td>s9</td><td>71.8~77.1</td><td>그림 A 위 번호 셋 + 웅 → 땅 끊기</td></tr>
+      <tr><td>10 끝 화면</td><td>s10</td><td>77.1~81.0</td><td>댓글을 청하고 계정 이름</td></tr>
+    </tbody>
+  </table>
+  <ul class="key">
+    <li><i style="background: repeating-linear-gradient(135deg, #084a33 0 3px, #0b5e40 3px 6px)"></i>빗금: 데드존. 비운다</li>
+    <li><i style="background: #0b5e40; border-right: 2px dashed #fff"></i>점선 오른쪽: 버튼 기둥. 글자와 뮤 얼굴을 두지 않는다</li>
+    <li><i style="background: #fff; border: 1px solid #cecece"></i>흰 판: 그림을 그리는 판</li>
+    <li><i style="background: #15171a"></i>먹색: 실물 DI의 끝 덮개(BOOKEND)</li>
+    <li><i style="background: #fff; border: 2px dashed #8a8a8a"></i>점선 상자: 부품·물건 그림 자리</li>
+    <li><i style="background: #14c476"></i>초록 띠: 소리 물결 · <span style="color:#f0443c">빨간 띠</span>: 잡음 잔물결 · 노란 원: 번호</li>
+    <li><i style="background: #ffbe1a"></i>노란 글자: 핵심 단어</li>
+  </ul>
+</header>
+
+<main>
+  <section class="cut">
+    <header><b>컷 1</b><span>s1 · 0.0~1.1초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">무대 위 그 상자</div><div class="obj" style="left: 380px; top: 720px; width: 540px; height: 330px; font-size: 28px;">몸통: 강철 I자 상자<br>윗면 밝게 · 옆면 어둡게<br>바닥 폼 패드 · 로고 자리 비움</div><div class="dark" style="left: 150px; top: 680px; width: 330px; height: 420px; font-size: 26px; align-items: flex-end;">입력 끝 덮개<br>(BOOKEND)</div><div class="obj" style="left: 175px; top: 740px; width: 130px; height: 130px; font-size: 28px;">INPUT<br>잭</div><div class="obj" style="left: 325px; top: 740px; width: 130px; height: 130px; font-size: 28px;">THRU<br>잭</div><div class="obj" style="left: 270px; top: 900px; width: 80px; height: 80px; font-size: 24px; border-radius: 50%; padding: 0;">PAD</div><div class="obj" style="left: 64px; top: 770px; width: 110px; height: 70px; font-size: 22px; padding: 0;">55 플러그</div><div class="note" style="left: 64px; top: 850px; width: 110px; height: 200px; color: #15171a; border-color: #15171a; font-size: 24px;">55 선<br>↙ 건반</div><div class="note" style="left: 800px; top: 1070px; width: 190px; height: 110px; color: #15171a; border-color: #15171a; font-size: 26px;">XLR 선 →<br>(먼 끝에서)</div><div class="sub"><span>건반 55 선을 이 상자 없이</span><span><mark>길게</mark> 끌어서 꽂으면?</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>건반 오오 선을 이 상자 없이 그냥 길게 끌어서 꽂으면 소리가 어떻게 될까요?</dd>
+      <dt>움직임</dt><dd>0.0 제목과 실물 DI(입력 끝을 비스듬히: INPUT·THRU 잭, 사이 아래 PAD 단추, 끝 덮개, 길쭉한 몸통)가 이미 있다. 55 플러그가 INPUT에 꽂혀 있고 먼 끝에서 XLR 선이 나간다(첫 프레임 = 썸네일). 움직임 없음. 카메라: 1배</dd>
+      <dt>소리</dt><dd>톡(0.0, 제목)</dd>
+      <dt>근거</dt><dd>배치: Radial 「ProDI and ProD2 User Guide」 02-2026 2쪽 사진 1~4·8(입력 끝, 덮개, 몸통). 로고·모델명 없음</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 2</b><span>s1 · 1.1~3.0초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">무대에서 무대 박스까지</div><div class="obj" style="left: 90px; top: 540px; width: 300px; height: 200px; font-size: 32px;">건반<br>(스탠드 위)</div><div class="obj" style="left: 170px; top: 1010px; width: 180px; height: 110px; font-size: 26px; opacity: 0.35;">DI 자리<br>(점선)</div><div class="dot" style="left: 230px; top: 740px; width: 12px; height: 420px; background: #3a3f45; border-radius: 0;"></div><div class="dot" style="left: 230px; top: 1150px; width: 500px; height: 12px; background: #3a3f45; border-radius: 0;"></div><div class="note" style="left: 300px; top: 1180px; width: 300px; height: 60px; color: #555b64; border: 0; font-size: 28px;">55 선(길게)</div><div class="obj" style="left: 730px; top: 960px; width: 220px; height: 250px; font-size: 28px;">무대 박스<br>(XLR 구멍 줄)</div><div class="note" style="left: 760px; top: 880px; width: 180px; height: 64px; color: #555b64; border-color: #8a8a8a; font-size: 26px;">믹서로 →</div><div class="sub"><span>건반 55 선을 이 상자 없이</span><span><mark>길게</mark> 끌어서 꽂으면?</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「이 상자 없이」 1.15)</dd>
+      <dt>움직임</dt><dd>1.1 DI 박스가 위로 들려 사라지고 그 자리에 점선 윤곽만 남는다(0.4초). 판이 1배로 물러나며 그림 A(왼쪽 건반, 오른쪽 무대 박스)가 보인다. 1.7~2.4 55 선이 건반에서 바닥을 따라 무대 박스까지 그려지며 뻗는다(「길게 끌어서」). 2.4 라벨 점이 빨강으로. 움직이는 것은 선 하나</dd>
+      <dt>소리</dt><dd>휙(1.1, DI가 빠짐)</dd>
+      <dt>근거</dt><dd><code>w2/01</code> 「언밸런스 선은 짧게 쓴다」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 3</b><span>s1 · 3.0~6.2초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">무대에서 무대 박스까지</div><div class="obj" style="left: 90px; top: 540px; width: 300px; height: 200px; font-size: 32px;">건반<br>(스탠드 위)</div><div class="obj" style="left: 170px; top: 1010px; width: 180px; height: 110px; font-size: 26px; opacity: 0.35;">DI 자리<br>(점선)</div><div class="dot" style="left: 230px; top: 740px; width: 12px; height: 420px; background: #3a3f45; border-radius: 0;"></div><div class="dot" style="left: 230px; top: 1150px; width: 500px; height: 12px; background: #3a3f45; border-radius: 0;"></div><div class="note" style="left: 300px; top: 1180px; width: 300px; height: 60px; color: #555b64; border: 0; font-size: 28px;">55 선(길게)</div><div class="obj" style="left: 730px; top: 960px; width: 220px; height: 250px; font-size: 28px;">무대 박스<br>(XLR 구멍 줄)</div><div class="note" style="left: 760px; top: 880px; width: 180px; height: 64px; color: #555b64; border-color: #8a8a8a; font-size: 26px;">믹서로 →</div><div class="dot red" style="left: 330px; top: 1120px; width: 380px; height: 26px; border-radius: 6px; opacity: 0.85;"></div><div class="note" style="left: 740px; top: 790px; width: 200px; height: 84px; background: #fff; font-size: 32px; color: #c62f28; border-color: #f0443c;">?</div><div class="sub"><span>소리가</span><span><mark>어떻게</mark> 될까요?</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「소리가 어떻게 될까요?」 3.6)</dd>
+      <dt>움직임</dt><dd>2.6 긴 55 선 위에 빨간 잔물결(잡음)이 한 번 내려앉는다(위험이 3초 안에 보인다). 카메라: 3.1 긴 선 가운데로 1.15배 → 5.0 1배. 4.6 무대 박스 위에 빨간 「?」</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>w2/01</code> 「언밸런스 선은 짧게 쓴다」(길게 끌수록 잡음이 탄다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 4</b><span>s2 · 6.2~8.4초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">무대 위 그 상자</div><div class="obj" style="left: 380px; top: 720px; width: 540px; height: 330px; font-size: 28px;">몸통: 강철 I자 상자<br>윗면 밝게 · 옆면 어둡게<br>바닥 폼 패드 · 로고 자리 비움</div><div class="dark" style="left: 150px; top: 680px; width: 330px; height: 420px; font-size: 26px; align-items: flex-end;">입력 끝 덮개<br>(BOOKEND)</div><div class="obj" style="left: 175px; top: 740px; width: 130px; height: 130px; font-size: 28px;">INPUT<br>잭</div><div class="obj" style="left: 325px; top: 740px; width: 130px; height: 130px; font-size: 28px;">THRU<br>잭</div><div class="obj" style="left: 270px; top: 900px; width: 80px; height: 80px; font-size: 24px; border-radius: 50%; padding: 0;">PAD</div><div class="note" style="left: 800px; top: 1070px; width: 190px; height: 110px; color: #15171a; border-color: #15171a; font-size: 26px;">XLR 선 →<br>(먼 끝에서)</div><div class="sub"><span>무대 위 이 작은 상자는</span><span>…</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>무대 위 이 작은 상자는 기타나 건반 소리를 마이크 선에 실어 보내는 디아이 박스예요.</dd>
+      <dt>움직임</dt><dd>0.0 A의 점선 자리에서 DI 박스가 다시 내려앉으며 커져 S1이 된다(0.6초, 같은 색·같은 몸통). 55 플러그는 아직 빠진 채. 라벨 점 노랑으로. 카메라: 1배</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>w2/03</code> 「DI 박스: 악기 소리를 마이크 선에 싣는다」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 5</b><span>s2 · 8.4~11.0초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">무대 위 그 상자</div><div class="obj" style="left: 380px; top: 720px; width: 540px; height: 330px; font-size: 28px;">몸통: 강철 I자 상자<br>윗면 밝게 · 옆면 어둡게<br>바닥 폼 패드 · 로고 자리 비움</div><div class="dark" style="left: 150px; top: 680px; width: 330px; height: 420px; font-size: 26px; align-items: flex-end;">입력 끝 덮개<br>(BOOKEND)</div><div class="obj" style="left: 175px; top: 740px; width: 130px; height: 130px; font-size: 28px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">INPUT<br>잭</div><div class="obj" style="left: 325px; top: 740px; width: 130px; height: 130px; font-size: 28px;">THRU<br>잭</div><div class="obj" style="left: 270px; top: 900px; width: 80px; height: 80px; font-size: 24px; border-radius: 50%; padding: 0;">PAD</div><div class="obj" style="left: 64px; top: 770px; width: 110px; height: 70px; font-size: 22px; padding: 0;">55 플러그</div><div class="note" style="left: 64px; top: 850px; width: 110px; height: 200px; color: #15171a; border-color: #15171a; font-size: 24px;">55 선<br>↙ 건반</div><div class="sub"><span>기타나 건반 소리를</span><span><mark>마이크 선</mark>에 실어 보내는</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「기타나 건반 소리를」 3.4)</dd>
+      <dt>움직임</dt><dd>2.2 카메라 INPUT 잭으로 1.18배. 2.4 55 플러그가 INPUT에 꽂힌다(딸깍, 플러그 그림자 3단). 3.6 초록 구슬 하나가 55 선을 타고 INPUT으로 들어간다</dd>
+      <dt>소리</dt><dd>딸깍(2.4, 플러그)</dd>
+      <dt>근거</dt><dd><code>w2/03</code> 「DI 박스: 악기 소리를 마이크 선에 싣는다」, <code>w2/03</code> 「무엇을 어디에 꽂나」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 6</b><span>s2 · 11.0~13.2초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">무대 위 그 상자</div><div class="obj" style="left: 380px; top: 720px; width: 540px; height: 330px; font-size: 28px;">몸통: 강철 I자 상자<br>윗면 밝게 · 옆면 어둡게<br>바닥 폼 패드 · 로고 자리 비움</div><div class="dark" style="left: 150px; top: 680px; width: 330px; height: 420px; font-size: 26px; align-items: flex-end;">입력 끝 덮개<br>(BOOKEND)</div><div class="obj" style="left: 175px; top: 740px; width: 130px; height: 130px; font-size: 28px;">INPUT<br>잭</div><div class="obj" style="left: 325px; top: 740px; width: 130px; height: 130px; font-size: 28px;">THRU<br>잭</div><div class="obj" style="left: 270px; top: 900px; width: 80px; height: 80px; font-size: 24px; border-radius: 50%; padding: 0;">PAD</div><div class="obj" style="left: 64px; top: 770px; width: 110px; height: 70px; font-size: 22px; padding: 0;">55 플러그</div><div class="note" style="left: 64px; top: 850px; width: 110px; height: 200px; color: #15171a; border-color: #15171a; font-size: 24px;">55 선<br>↙ 건반</div><div class="note" style="left: 800px; top: 1070px; width: 190px; height: 110px; color: #15171a; border-color: #15171a; font-size: 26px;">XLR 선 →<br>(먼 끝에서)</div><div class="note" style="left: 560px; top: 1110px; width: 320px; height: 84px; background: #fff; font-size: 32px; color: #15171a; border-color: #ffbe1a; background: #fff6d9;">DI 박스</div><div class="sub"><span>악기 소리를 마이크 선에 싣는</span><span><mark>DI 박스</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「디아이 박스예요」 6.3)</dd>
+      <dt>움직임</dt><dd>4.8 카메라 1배. 5.0 초록 구슬이 먼 끝 XLR 선으로 나간다(한 번 가고 사라진다). 6.3 이름 딱지 「DI 박스」가 톡 튀어나온다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>w2/03</code> 「DI 박스: 악기 소리를 마이크 선에 싣는다」, Term 「DI 박스」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 7</b><span>s3 · 13.2~16.0초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">선 속을 열어 보면</div><div class="obj" style="left: 90px; top: 760px; width: 520px; height: 230px; font-size: 28px;">55 선 속: 소리 줄 하나<br>초록 물결(소리)</div><div class="dot" style="left: 130px; top: 940px; width: 440px; height: 28px; border-radius: 6px;"></div><div class="sub"><span>55 선 안의 소리 줄은</span><span><mark>하나뿐</mark>이에요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>오오 선 안에는 소리 줄이 하나뿐이에요. 그래서 길게 끌수록 오는 길에 탄 잡음이 소리에 그대로 붙어요.</dd>
+      <dt>움직임</dt><dd>0.0~0.6 창 넘어가기: S1의 55 선 자리가 커지며 선 속이 열린다(같은 먹색 선). 1.3 속에 줄 하나와 초록 물결(소리)이 흐른다. 2.0 줄 옆에 「줄 1」 딱지. 카메라: 0.8 줄로 1.15배 → 2.6 1배</dd>
+      <dt>소리</dt><dd>휙(0.1, 선 속으로)</dd>
+      <dt>근거</dt><dd><code>w2/01</code> 「언밸런스 선은 짧게 쓴다」(TS는 소리 줄이 하나라 잡음을 지우지 못한다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 8</b><span>s3 · 16.0~18.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">선 속을 열어 보면</div><div class="obj" style="left: 90px; top: 760px; width: 840px; height: 230px; font-size: 28px;">55 선 속: 소리 줄 하나<br>초록 물결(소리)</div><div class="dot" style="left: 130px; top: 940px; width: 760px; height: 28px; border-radius: 6px;"></div><div class="sub"><span>55 선을</span><span><mark>길게</mark> 끌수록</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「그래서 길게 끌수록」 4.4)</dd>
+      <dt>움직임</dt><dd>3.4~4.6 열린 선이 오른쪽으로 길게 늘어난다(줄과 물결이 같이 늘어남). 초록 물결의 반복 흐름은 4.6에 멈춘다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>w2/01</code> 「언밸런스 선은 짧게 쓴다」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 9</b><span>s3 · 18.6~21.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">선 속을 열어 보면</div><div class="obj" style="left: 90px; top: 760px; width: 840px; height: 230px; font-size: 28px;">55 선 속: 소리 줄 하나<br>초록 물결에 빨간 잔물결이 붙었다</div><div class="dot" style="left: 130px; top: 940px; width: 760px; height: 28px; border-radius: 6px;"></div><div class="dot red" style="left: 260px; top: 900px; width: 520px; height: 26px; border-radius: 6px; opacity: 0.85;"></div><div class="note" style="left: 620px; top: 1120px; width: 320px; height: 84px; background: #fff; font-size: 32px; color: #c62f28; border-color: #f0443c;">잡음이 붙어요</div><div class="sub"><span>오는 길에 탄 <mark>잡음</mark>이</span><span>소리에 그대로 붙어요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「오는 길에 탄 잡음이」 5.9)</dd>
+      <dt>움직임</dt><dd>5.6 카메라 물결 가운데로 1.15배. 5.9 빨간 잔물결이 위에서 내려와 초록 물결에 붙는다(물결이 지글지글한 모양으로 바뀐다). 7.5 빨간 딱지 「잡음이 붙어요」, 라벨 점 빨강. 8.0 1배</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>w2/01</code> 「언밸런스 선은 짧게 쓴다」. 이론 검토 1</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 10</b><span>s4 · 21.6~24.8초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">선 속을 열어 보면</div><div class="obj" style="left: 90px; top: 760px; width: 340px; height: 230px; font-size: 28px;">55 선 속: 소리 줄 하나<br>초록 물결(소리)</div><div class="dot" style="left: 130px; top: 940px; width: 260px; height: 28px; border-radius: 6px;"></div><div class="obj" style="left: 450px; top: 740px; width: 150px; height: 270px; font-size: 32px;">DI<br>박스</div><div class="note" style="left: 560px; top: 1110px; width: 360px; height: 84px; background: #fff; font-size: 32px; color: #15171a; border-color: #ffbe1a; background: #fff6d9;">밸런스 신호로</div><div class="sub"><span>DI 박스는 이 소리를</span><span><mark>밸런스</mark> 신호로 바꿔요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>디아이 박스는 이 소리를 밸런스 신호로 바꿔요. 마이크 선 안의 두 줄 가운데 한 줄은 그대로, 다른 한 줄은 뒤집어 보내요.</dd>
+      <dt>움직임</dt><dd>0.0 잡음이 걷힌 짧은 55 선으로 돌아온다(0.4초). 0.5 가운데에 DI 박스가 내려앉는다(실물과 같은 색, 속은 그리지 않는다). 3.0 딱지 「밸런스 신호로」. 카메라: 1배</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>w2/03</code> 「DI 박스: 악기 소리를 마이크 선에 싣는다」(55 선 소리를 마이크 크기의 밸런스 신호로 바꾼다). 이론 검토 2</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 11</b><span>s4 · 24.8~28.0초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">선 속을 열어 보면</div><div class="obj" style="left: 90px; top: 760px; width: 340px; height: 230px; font-size: 28px;">55 선 속: 소리 줄 하나<br>초록 물결(소리)</div><div class="dot" style="left: 130px; top: 940px; width: 260px; height: 28px; border-radius: 6px;"></div><div class="obj" style="left: 450px; top: 740px; width: 150px; height: 270px; font-size: 32px;">DI<br>박스</div><div class="obj" style="left: 620px; top: 700px; width: 320px; height: 400px; font-size: 28px; align-items: flex-start;">XLR 선 속: 줄 둘</div><div class="dot" style="left: 650px; top: 800px; width: 260px; height: 28px; border-radius: 6px;"></div><div class="note" style="left: 650px; top: 840px; width: 260px; height: 60px; color: #0d7a4a; border: 0; font-size: 26px;">위: 그대로</div><div class="sub"><span>마이크 선 안의 <mark>두 줄</mark> 가운데</span><span>한 줄은 그대로</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「마이크 선 안의 두 줄 가운데」 5.4)</dd>
+      <dt>움직임</dt><dd>3.3 카메라 XLR 쪽으로 1.15배. 3.5 DI 오른쪽에 XLR 선 속이 열리며 줄 둘이 보인다. 5.4~6.3 위 줄에 초록 물결이 그대로 흐른다(「위: 그대로」)</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>w2/01</code> 「밸런스 선은 잡음을 지운다」, Term 「밸런스」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 12</b><span>s4 · 28.0~31.3초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">선 속을 열어 보면</div><div class="obj" style="left: 90px; top: 760px; width: 340px; height: 230px; font-size: 28px;">55 선 속: 소리 줄 하나<br>초록 물결(소리)</div><div class="dot" style="left: 130px; top: 940px; width: 260px; height: 28px; border-radius: 6px;"></div><div class="obj" style="left: 450px; top: 740px; width: 150px; height: 270px; font-size: 32px;">DI<br>박스</div><div class="obj" style="left: 620px; top: 700px; width: 320px; height: 400px; font-size: 28px; align-items: flex-start;">XLR 선 속: 줄 둘</div><div class="dot" style="left: 650px; top: 800px; width: 260px; height: 28px; border-radius: 6px;"></div><div class="note" style="left: 650px; top: 840px; width: 260px; height: 60px; color: #0d7a4a; border: 0; font-size: 26px;">위: 그대로</div><div class="dot" style="left: 650px; top: 960px; width: 260px; height: 28px; background: #14c476; border-radius: 6px; transform: scaleY(-1); outline: 3px dashed #15171a;"></div><div class="note" style="left: 650px; top: 1000px; width: 260px; height: 60px; color: #15171a; border: 0; font-size: 26px;">아래: 뒤집힘</div><div class="note" style="left: 560px; top: 1130px; width: 360px; height: 84px; color: #8a6d00; border-color: #ffbe1a; font-size: 30px;">↻ 위아래 뒤집기</div><div class="sub"><span>다른 한 줄은</span><span><mark>뒤집어</mark> 보내요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「다른 한 줄은 뒤집어 보내요」 7.4)</dd>
+      <dt>움직임</dt><dd>7.4 아래 줄에 같은 물결이 위아래가 뒤집혀 흐른다. 노란 「↻ 위아래 뒤집기」 화살표가 한 번 돈다(0.5초). 위 줄의 흐름은 멈춘다(한 번에 하나). 9.0 카메라 1배</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>w2/01</code> 「밸런스 선은 잡음을 지운다」, Term 「밸런스」. 이론 검토 3</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 13</b><span>s5 · 31.3~34.7초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">받는 쪽에서 합치면</div><div class="note" style="left: 90px; top: 700px; width: 600px; height: 60px; color: #555b64; border: 0; font-size: 26px; justify-content: flex-start;">위 줄: 소리 그대로</div><div class="dot" style="left: 100px; top: 760px; width: 600px; height: 28px; border-radius: 6px;"></div><div class="note" style="left: 90px; top: 900px; width: 600px; height: 60px; color: #555b64; border: 0; font-size: 26px; justify-content: flex-start;">아래 줄: 소리 뒤집힘</div><div class="dot" style="left: 100px; top: 960px; width: 600px; height: 28px; background: #14c476; border-radius: 6px; outline: 3px dashed #15171a;"></div><div class="dot red" style="left: 160px; top: 730px; width: 420px; height: 22px; border-radius: 6px; opacity: 0.85;"></div><div class="dot red" style="left: 160px; top: 930px; width: 420px; height: 22px; border-radius: 6px; opacity: 0.85;"></div><div class="note" style="left: 200px; top: 1010px; width: 380px; height: 60px; color: #c62f28; border: 0; font-size: 26px;">같은 잡음이 두 줄에</div><div class="obj" style="left: 720px; top: 660px; width: 220px; height: 420px; font-size: 28px;">받는 쪽<br>(무대 박스<br>마이크 입력)</div><div class="sub"><span>오는 길에 탄 잡음은</span><span>두 줄에 <mark>똑같이</mark> 묻어요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>오는 길에 탄 잡음은 두 줄에 똑같이 묻어요. 받는 쪽에서 뒤집힌 줄을 바로 세워 합치면 잡음은 지워지고 소리는 남아요.</dd>
+      <dt>움직임</dt><dd>0.0~0.6 B의 XLR 두 줄이 그대로 오른쪽으로 길게 늘어나 그림 C가 된다(옆으로 밀려 넘어가기). 오른쪽 끝에 「받는 쪽」 칸. 1.7 같은 모양의 빨간 잔물결이 두 줄에 동시에 내려앉는다(둘이 같은 모양인 것이 요점이라 한 번에 둘)</dd>
+      <dt>소리</dt><dd>휙(0.1)</dd>
+      <dt>근거</dt><dd><code>w2/01</code> 「밸런스 선은 잡음을 지운다」, Term 「밸런스」(오는 길에 탄 잡음은 두 줄에 똑같이 탄다). 이론 검토 4</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 14</b><span>s5 · 34.7~37.9초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">받는 쪽에서 합치면</div><div class="note" style="left: 90px; top: 700px; width: 600px; height: 60px; color: #555b64; border: 0; font-size: 26px; justify-content: flex-start;">위 줄: 소리 그대로</div><div class="dot" style="left: 100px; top: 760px; width: 600px; height: 28px; border-radius: 6px;"></div><div class="note" style="left: 90px; top: 900px; width: 600px; height: 60px; color: #555b64; border: 0; font-size: 26px; justify-content: flex-start;">아래 줄: 바로 세움</div><div class="dot" style="left: 100px; top: 960px; width: 600px; height: 28px; background: #14c476; border-radius: 6px;"></div><div class="dot red" style="left: 160px; top: 730px; width: 420px; height: 22px; border-radius: 6px; opacity: 0.85;"></div><div class="dot red" style="left: 160px; top: 930px; width: 420px; height: 22px; border-radius: 6px; opacity: 0.85;"></div><div class="note" style="left: 200px; top: 1010px; width: 380px; height: 60px; color: #c62f28; border: 0; font-size: 26px;">같은 잡음이 두 줄에</div><div class="obj" style="left: 720px; top: 660px; width: 220px; height: 420px; font-size: 28px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">받는 쪽<br>(무대 박스<br>마이크 입력)</div><div class="note" style="left: 560px; top: 1100px; width: 380px; height: 84px; color: #8a6d00; border-color: #ffbe1a; font-size: 30px;">↻ 바로 세워 합치기</div><div class="sub"><span>받는 쪽에서 뒤집힌 줄을</span><span><mark>바로 세워</mark> 합치면</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「받는 쪽에서 뒤집힌 줄을」 5.1)</dd>
+      <dt>움직임</dt><dd>3.5 카메라 받는 쪽 칸으로 1.2배(두 줄 끝이 칸 안에 다 들어온다). 5.4~6.0 아래 줄이 칸 안에서 위아래로 바로 세워진다(노란 「↻」 한 번): 소리 물결은 바로 서고, 붙어 있던 빨간 잔물결은 거꾸로 선다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>w2/01</code> 「밸런스 선은 잡음을 지운다」, Term 「밸런스」(받는 쪽이 다시 뒤집어 합치면 지워진다). 이론 검토 4</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 15</b><span>s5 · 37.9~41.0초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">받는 쪽에서 합치면</div><div class="obj" style="left: 720px; top: 660px; width: 220px; height: 420px; font-size: 28px;">받는 쪽<br>(무대 박스<br>마이크 입력)</div><div class="dot" style="left: 100px; top: 840px; width: 600px; height: 48px; border-radius: 6px;"></div><div class="note" style="left: 100px; top: 910px; width: 600px; height: 70px; color: #0d7a4a; border: 0; font-size: 28px;">합친 소리: 굵어지고 잡음은 없다</div><div class="dot" style="left: 800px; top: 1080px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;"><b style="color:#fff; font-size: 40px;">✓</b></div><div class="note" style="left: 120px; top: 1100px; width: 420px; height: 84px; background: #fff; font-size: 32px; color: #0d7a4a; border-color: #14c476;">잡음은 지워지고</div><div class="sub"><span><mark>잡음</mark>은 지워지고</span><span>소리는 남아요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「잡음은 지워지고 소리는 남아요」 8.6)</dd>
+      <dt>움직임</dt><dd>6.6 두 줄이 받는 쪽에서 한 줄로 합쳐진다. 7.4 빨간 잔물결 둘이 맞부딪쳐 사라지고, 초록 물결은 굵어진다. 8.6 초록 체크, 딱지 「잡음은 지워지고」. 9.0 카메라 1배</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>w2/01</code> 「밸런스 선은 잡음을 지운다」, Term 「밸런스」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 16</b><span>s6 · 41.0~44.4초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">소리의 크기</div><div class="obj" style="left: 90px; top: 580px; width: 380px; height: 260px; font-size: 28px;">건반 신호<br>큰 물결(키 큼)</div><div class="obj" style="left: 90px; top: 890px; width: 380px; height: 170px; font-size: 28px;">마이크 신호<br>작은 물결</div><div class="obj" style="left: 600px; top: 640px; width: 340px; height: 360px; font-size: 28px;">마이크 입력 칸<br>(높이 띠 하나)</div><div class="sub"><span>건반 신호는</span><span>마이크 신호보다 <mark>훨씬 커요</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>건반 신호는 마이크 신호보다 훨씬 커서 마이크 입력에 바로 꽂으면 소리가 지글지글 찢어지기 쉬워요. 그래서 디아이 박스가 크기도 마이크만큼 줄여 줘요.</dd>
+      <dt>움직임</dt><dd>0.0~0.6 창 넘어가기: 판이 그림 D로. 1.2 「건반 신호」 큰 물결이 키가 커지며 그려진다. 2.4 그 아래 「마이크 신호」 작은 물결(같은 너비, 키만 작다). 카메라: 1배</dd>
+      <dt>소리</dt><dd>휙(0.1)</dd>
+      <dt>근거</dt><dd><code>w2/03</code> 「마이크 레벨과 라인 레벨」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 17</b><span>s6 · 44.4~47.0초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">소리의 크기</div><div class="obj" style="left: 90px; top: 580px; width: 380px; height: 260px; font-size: 28px;">건반 신호<br>큰 물결(키 큼)</div><div class="obj" style="left: 90px; top: 890px; width: 380px; height: 170px; font-size: 28px;">마이크 신호<br>작은 물결</div><div class="obj" style="left: 600px; top: 640px; width: 340px; height: 360px; font-size: 28px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">마이크 입력 칸<br>(높이 띠 하나)</div><div class="sub"><span>마이크 입력에</span><span><mark>바로</mark> 꽂으면</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「마이크 입력에 바로 꽂으면」 5.2)</dd>
+      <dt>움직임</dt><dd>3.6 카메라 마이크 입력 칸으로 1.15배. 4.4~5.4 큰 물결이 오른쪽으로 옮겨 가 마이크 입력 칸(높이 띠)에 들어간다. 칸보다 키가 크다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>w2/03</code> 「마이크 레벨과 라인 레벨」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 18</b><span>s6 · 47.0~49.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">소리의 크기</div><div class="obj" style="left: 90px; top: 580px; width: 380px; height: 260px; font-size: 28px;">건반 신호<br>큰 물결(키 큼)</div><div class="obj" style="left: 90px; top: 890px; width: 380px; height: 170px; font-size: 28px;">마이크 신호<br>작은 물결</div><div class="obj" style="left: 600px; top: 640px; width: 340px; height: 360px; font-size: 28px; outline: 8px dashed #ffbe1a; outline-offset: 6px;">마이크 입력 칸<br>(높이 띠 하나)</div><div class="dot red" style="left: 620px; top: 640px; width: 300px; height: 36px; border-radius: 6px;"></div><div class="dot red" style="left: 620px; top: 880px; width: 300px; height: 36px; border-radius: 6px;"></div><div class="note" style="left: 620px; top: 730px; width: 300px; height: 160px; color: #c62f28; border: 0; font-size: 28px;">물결 위아래가<br>평평하게 잘림</div><div class="note" style="left: 120px; top: 1100px; width: 360px; height: 84px; background: #fff; font-size: 32px; color: #c62f28; border-color: #f0443c;">소리가 찢어져요</div><div class="sub"><span>소리가 지글지글</span><span><mark>찢어지기</mark> 쉬워요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「소리가 지글지글 찢어지기 쉬워요」 7.7)</dd>
+      <dt>움직임</dt><dd>6.2 칸을 넘친 물결의 위아래가 빨갛게 평평히 잘린다. 7.5 라벨 점 빨강, 딱지 「소리가 찢어져요」. 톱니 표시는 쓰지 않는다(소리 나는 물건이 아니라 물결이라서)</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>w2/03</code> 「마이크 레벨과 라인 레벨」(라인 신호를 마이크 입력에 그대로 꽂으면 너무 커서 찢어지기 쉽다). 이론 검토 5</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 19</b><span>s6 · 49.6~52.9초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">소리의 크기</div><div class="obj" style="left: 600px; top: 640px; width: 340px; height: 360px; font-size: 28px;">마이크 입력 칸<br>(높이 띠 하나)</div><div class="obj" style="left: 480px; top: 1100px; width: 160px; height: 160px; font-size: 32px;">DI<br>박스</div><div class="dot" style="left: 640px; top: 880px; width: 260px; height: 40px; border-radius: 6px;"></div><div class="note" style="left: 620px; top: 930px; width: 300px; height: 80px; color: #0d7a4a; border: 0; font-size: 28px;">칸 안에 쏙</div><div class="dot" style="left: 860px; top: 1000px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;"><b style="color:#fff; font-size: 40px;">✓</b></div><div class="note" style="left: 110px; top: 560px; width: 380px; height: 84px; background: #fff; font-size: 32px; color: #15171a; border-color: #ffbe1a; background: #fff6d9;">마이크만큼</div><div class="sub"><span>그래서 DI 박스가</span><span><mark>마이크 크기</mark>로 줄여 줘요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「그래서 디아이 박스가」 9.2)</dd>
+      <dt>움직임</dt><dd>8.7 카메라 1배. 9.2 물결과 칸 사이에 DI 박스가 끼어든다. 10.2~10.8 DI를 지난 물결의 키가 마이크 신호만큼 줄어 칸 안에 들어간다(빨간 잘림이 사라짐). 11.3 초록 체크, 딱지 「마이크만큼」</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>w2/03</code> 「DI 박스: 악기 소리를 마이크 선에 싣는다」(마이크 크기의 밸런스 신호). 이론 검토 6</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 20</b><span>s7 · 52.9~55.9초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">무대에서 무대 박스까지</div><div class="obj" style="left: 90px; top: 540px; width: 300px; height: 200px; font-size: 32px;">건반<br>(스탠드 위)</div><div class="obj" style="left: 170px; top: 1010px; width: 180px; height: 110px; font-size: 26px;">DI 박스<br>(작게, 같은 색)</div><div class="dot" style="left: 230px; top: 740px; width: 12px; height: 270px; background: #3a3f45; border-radius: 0;"></div><div class="note" style="left: 250px; top: 820px; width: 170px; height: 60px; color: #555b64; border: 0; font-size: 26px;">55 짧게</div><div class="obj" style="left: 730px; top: 960px; width: 220px; height: 250px; font-size: 28px;">무대 박스<br>(XLR 구멍 줄)</div><div class="note" style="left: 760px; top: 880px; width: 180px; height: 64px; color: #555b64; border-color: #8a8a8a; font-size: 26px;">믹서로 →</div><div class="dot yellow" style="left: 260px; top: 900px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;"><b style="color:#15171a; font-size: 40px;">①</b></div><div class="obj" style="left: 120px; top: 930px; width: 120px; height: 90px; font-size: 26px;">손가락</div><div class="sub"><span>55 선은 가까이 둔</span><span>DI 박스에 <mark>짧게</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>기타와 건반은 오오 선을 가까이 둔 디아이 박스에 짧게 꽂고, 무대 박스까지는 엑스엘알 선으로 길게 보내요.</dd>
+      <dt>움직임</dt><dd>0.0~0.6 그림 A로 옆으로 밀려 넘어간다(같은 DI 박스가 작아져 건반 옆 바닥에 놓인다). 0.6 카메라 건반·DI 쪽으로 1.2배. 2.4 손가락이 짧은 55 선의 플러그를 DI 입력에 꽂는다(딸깍 2.6, 누르는 동안 그림자 짧아짐). 2.9 번호 ① 「짧게」</dd>
+      <dt>소리</dt><dd>딸깍(2.6)</dd>
+      <dt>근거</dt><dd><code>w2/03</code> 「무엇을 어디에 꽂나」, <code>w2/01</code> 「언밸런스 선은 짧게 쓴다」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 21</b><span>s7 · 55.9~58.9초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">무대에서 무대 박스까지</div><div class="obj" style="left: 90px; top: 540px; width: 300px; height: 200px; font-size: 32px;">건반<br>(스탠드 위)</div><div class="obj" style="left: 170px; top: 1010px; width: 180px; height: 110px; font-size: 26px;">DI 박스<br>(작게, 같은 색)</div><div class="dot" style="left: 230px; top: 740px; width: 12px; height: 270px; background: #3a3f45; border-radius: 0;"></div><div class="note" style="left: 250px; top: 820px; width: 170px; height: 60px; color: #555b64; border: 0; font-size: 26px;">55 짧게</div><div class="dot" style="left: 350px; top: 1060px; width: 266px; height: 14px; background: #15171a; border-radius: 0;"></div><div class="note" style="left: 400px; top: 1090px; width: 260px; height: 60px; color: #555b64; border: 0; font-size: 28px;">XLR 선(길게)</div><div class="obj" style="left: 730px; top: 960px; width: 220px; height: 250px; font-size: 28px;">무대 박스<br>(XLR 구멍 줄)</div><div class="note" style="left: 760px; top: 880px; width: 180px; height: 64px; color: #555b64; border-color: #8a8a8a; font-size: 26px;">믹서로 →</div><div class="dot yellow" style="left: 260px; top: 900px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;"><b style="color:#15171a; font-size: 40px;">①</b></div><div class="sub"><span>무대 박스까지는</span><span><mark>XLR</mark> 선으로 길게</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「무대 박스까지는」 5.9)</dd>
+      <dt>움직임</dt><dd>3.2 카메라 1배(긴 길 전체). 4.8~5.9 XLR 선이 DI 출력에서 바닥을 따라 무대 박스 쪽으로 그려지며 뻗는다</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>w2/03</code> 「무엇을 어디에 꽂나」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 22</b><span>s7 · 58.9~61.7초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">무대에서 무대 박스까지</div><div class="obj" style="left: 90px; top: 540px; width: 300px; height: 200px; font-size: 32px;">건반<br>(스탠드 위)</div><div class="obj" style="left: 170px; top: 1010px; width: 180px; height: 110px; font-size: 26px;">DI 박스<br>(작게, 같은 색)</div><div class="dot" style="left: 230px; top: 740px; width: 12px; height: 270px; background: #3a3f45; border-radius: 0;"></div><div class="note" style="left: 250px; top: 820px; width: 170px; height: 60px; color: #555b64; border: 0; font-size: 26px;">55 짧게</div><div class="dot" style="left: 350px; top: 1060px; width: 380px; height: 14px; background: #15171a; border-radius: 0;"></div><div class="note" style="left: 400px; top: 1090px; width: 260px; height: 60px; color: #555b64; border: 0; font-size: 28px;">XLR 선(길게)</div><div class="obj" style="left: 730px; top: 960px; width: 220px; height: 250px; font-size: 28px;">무대 박스<br>(XLR 구멍 줄)</div><div class="note" style="left: 760px; top: 880px; width: 180px; height: 64px; color: #555b64; border-color: #8a8a8a; font-size: 26px;">믹서로 →</div><div class="dot" style="left: 690px; top: 1045px; width: 44px; height: 44px;"></div><div class="dot yellow" style="left: 260px; top: 900px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;"><b style="color:#15171a; font-size: 40px;">①</b></div><div class="dot yellow" style="left: 560px; top: 980px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;"><b style="color:#15171a; font-size: 40px;">②</b></div><div class="dot" style="left: 860px; top: 1000px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;"><b style="color:#fff; font-size: 40px;">✓</b></div><div class="sub"><span>무대 박스까지는</span><span><mark>XLR</mark> 선으로 길게</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「엑스엘알 선으로 길게 보내요」 8.1)</dd>
+      <dt>움직임</dt><dd>6.0 XLR 플러그가 무대 박스 구멍에 꽂힌다(딸깍 6.2). 6.6 번호 ② 「길게」. 6.8~8.2 초록 구슬 하나가 건반 → DI → 무대 박스로 한 번 간다(잡음 없이). 8.3 무대 박스에 초록 체크. 카메라: 6.1 무대 박스로 1.12배 → 8.4 1배</dd>
+      <dt>소리</dt><dd>딸깍(6.2)</dd>
+      <dt>근거</dt><dd><code>w2/03</code> 「무엇을 어디에 꽂나」(기타·건반: 55 선 → DI 박스 → XLR 선 → 무대 박스)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 23</b><span>s8 · 61.7~64.5초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">출력 쪽 끝</div><div class="dark" style="left: 100px; top: 560px; width: 560px; height: 480px; font-size: 26px; align-items: flex-end;">출력 끝 덮개(BOOKEND)</div><div class="obj" style="left: 140px; top: 610px; width: 250px; height: 250px; font-size: 28px;">XLR OUT<br>(수 단자, 핀 셋)<br>+ 꽂힌 암 플러그</div><div class="obj" style="left: 460px; top: 660px; width: 130px; height: 130px; font-size: 28px; border-radius: 50%; padding: 0; outline: 8px dashed #ffbe1a; outline-offset: 6px;">단추</div><div class="note" style="left: 420px; top: 810px; width: 220px; height: 70px; color: #fff; border: 0; font-size: 26px;">GROUND LIFT</div><div class="note" style="left: 150px; top: 1060px; width: 300px; height: 160px; color: #15171a; border-color: #15171a; font-size: 26px;">XLR 선 ↓<br>(무대 박스로)</div><div class="sub"><span>출력 쪽 끝의 GROUND LIFT는</span><span>…</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>출력 쪽 끝의 그라운드 리프트는 땅 끊기 단추예요. 디아이 박스를 써도 스피커에서 웅 하는 잡음이 나면 이 단추를 눌러 보세요.</dd>
+      <dt>움직임</dt><dd>0.0~0.7 A의 작은 DI가 제자리에서 커지며 돌아 출력 끝 정면(S2)이 된다(같은 색·같은 덮개). XLR OUT(왼쪽, 수 단자에 암 플러그가 꽂힘)과 GROUND LIFT 단추(오른쪽). 1.3 카메라 GROUND LIFT로 1.2배. 2.0 단추와 인쇄 글자에 노란 점선 테두리</dd>
+      <dt>소리</dt><dd>없음(넘어가기는 소리 없이)</dd>
+      <dt>근거</dt><dd>배치: Radial 「ProDI and ProD2 User Guide」 02-2026 2쪽 사진 5·6(XLR OUT 왼쪽, GROUND LIFT 오른쪽). <code>w2/03</code> 「DI 박스…」('웅' 험 → 땅 끊기), <code>w6/03</code> 「'웅' 잡음」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 24</b><span>s8 · 64.5~67.3초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">출력 쪽 끝</div><div class="dark" style="left: 100px; top: 560px; width: 560px; height: 480px; font-size: 26px; align-items: flex-end;">출력 끝 덮개(BOOKEND)</div><div class="obj" style="left: 140px; top: 610px; width: 250px; height: 250px; font-size: 28px;">XLR OUT<br>(수 단자, 핀 셋)<br>+ 꽂힌 암 플러그</div><div class="obj" style="left: 460px; top: 660px; width: 130px; height: 130px; font-size: 28px; border-radius: 50%; padding: 0; outline: 8px dashed #ffbe1a; outline-offset: 6px;">단추</div><div class="note" style="left: 420px; top: 810px; width: 220px; height: 70px; color: #fff; border: 0; font-size: 26px;">GROUND LIFT</div><div class="note" style="left: 150px; top: 1060px; width: 300px; height: 160px; color: #15171a; border-color: #15171a; font-size: 26px;">XLR 선 ↓<br>(무대 박스로)</div><div class="obj" style="left: 720px; top: 560px; width: 220px; height: 330px; font-size: 32px;">메인<br>스피커</div><div class="note" style="left: 120px; top: 1110px; width: 300px; height: 84px; background: #fff; font-size: 32px; color: #15171a; border-color: #ffbe1a; background: #fff6d9;">땅 끊기</div><div class="sub"><span>GROUND LIFT는</span><span><mark>땅 끊기</mark> 단추예요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「땅 끊기 단추예요」 4.0)</dd>
+      <dt>움직임</dt><dd>3.4 딱지 「땅 끊기」. 4.4 카메라 1배. 4.8 오른쪽에 메인 스피커가 들어온다(조작과 결과를 한 화면에)</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>w2/03</code> 「DI 박스: 악기 소리를 마이크 선에 싣는다」(땅 끊기, ground lift)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 25</b><span>s8 · 67.3~70.1초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">출력 쪽 끝</div><div class="dark" style="left: 100px; top: 560px; width: 560px; height: 480px; font-size: 26px; align-items: flex-end;">출력 끝 덮개(BOOKEND)</div><div class="obj" style="left: 140px; top: 610px; width: 250px; height: 250px; font-size: 28px;">XLR OUT<br>(수 단자, 핀 셋)<br>+ 꽂힌 암 플러그</div><div class="obj" style="left: 460px; top: 660px; width: 130px; height: 130px; font-size: 28px; border-radius: 50%; padding: 0;">단추</div><div class="note" style="left: 420px; top: 810px; width: 220px; height: 70px; color: #fff; border: 0; font-size: 26px;">GROUND LIFT</div><div class="note" style="left: 150px; top: 1060px; width: 300px; height: 160px; color: #15171a; border-color: #15171a; font-size: 26px;">XLR 선 ↓<br>(무대 박스로)</div><div class="obj" style="left: 720px; top: 560px; width: 220px; height: 330px; font-size: 32px;">메인<br>스피커</div><div class="dot red" style="left: 720px; top: 920px; width: 220px; height: 30px; border-radius: 6px; opacity: 0.85;"></div><div class="dot red" style="left: 740px; top: 970px; width: 180px; height: 30px; border-radius: 6px; opacity: 0.85;"></div><div class="note" style="left: 720px; top: 1000px; width: 220px; height: 84px; background: #fff; font-size: 32px; color: #c62f28; border-color: #f0443c;">웅~</div><div class="sub"><span>스피커에서 <mark>웅</mark> 하는</span><span>잡음이 나면</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「스피커에서 웅 하는 잡음이 나면」 7.8)</dd>
+      <dt>움직임</dt><dd>6.2 스피커 진동판이 천천히 떨고 빨간 물결 둘이 나온다(웅). 6.4 빨간 딱지 「웅~」은 스피커 옆에만 단다(소리가 나는 물건. 단추에는 표시를 달지 않는다). 라벨 점 빨강</dd>
+      <dt>소리</dt><dd>없음(웅 소리는 기본값으로 들려주지 않는다, 「확인할 것」 2)</dd>
+      <dt>근거</dt><dd><code>w2/03</code> 「DI 박스…」('웅' 험 → 땅 끊기), <code>w6/03</code> 「'웅' 잡음」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 26</b><span>s8 · 70.1~71.8초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">출력 쪽 끝</div><div class="dark" style="left: 100px; top: 560px; width: 560px; height: 480px; font-size: 26px; align-items: flex-end;">출력 끝 덮개(BOOKEND)</div><div class="obj" style="left: 140px; top: 610px; width: 250px; height: 250px; font-size: 28px;">XLR OUT<br>(수 단자, 핀 셋)<br>+ 꽂힌 암 플러그</div><div class="obj" style="left: 460px; top: 660px; width: 130px; height: 130px; font-size: 28px; border-radius: 50%; padding: 0; background: #e8e8e8;">눌림</div><div class="note" style="left: 420px; top: 810px; width: 220px; height: 70px; color: #fff; border: 0; font-size: 26px;">GROUND LIFT</div><div class="note" style="left: 150px; top: 1060px; width: 300px; height: 160px; color: #15171a; border-color: #15171a; font-size: 26px;">XLR 선 ↓<br>(무대 박스로)</div><div class="obj" style="left: 520px; top: 760px; width: 150px; height: 130px; font-size: 28px;">손가락</div><div class="obj" style="left: 720px; top: 560px; width: 220px; height: 330px; font-size: 32px;">메인<br>스피커</div><div class="dot" style="left: 800px; top: 930px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;"><b style="color:#fff; font-size: 40px;">✓</b></div><div class="sub"><span>이 단추를</span><span><mark>눌러</mark> 보세요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「이 단추를 눌러 보세요」 9.4)</dd>
+      <dt>움직임</dt><dd>8.6 손가락이 들어와 9.0~9.5 GROUND LIFT를 누른다(단추가 4px 들어가고 그림자 짧아짐). 9.6 스피커의 빨간 물결이 멈추고 진동판이 선다. 9.8 스피커에 초록 체크, 라벨 점 노랑</dd>
+      <dt>소리</dt><dd>딸깍(9.1)</dd>
+      <dt>근거</dt><dd><code>w2/03</code> 「DI 박스…」('웅' 험 → 땅 끊기), <code>w6/03</code> 「'웅' 잡음」, Radial 「ProDI and ProD2 User Guide」 02-2026 3쪽 「Making connections」(buzz·hum이면 땅 끊기를 올려 본다)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 27</b><span>s9 · 71.8~74.4초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면</div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">무대에서 무대 박스까지</div><div class="obj" style="left: 90px; top: 540px; width: 300px; height: 200px; font-size: 32px;">건반<br>(스탠드 위)</div><div class="obj" style="left: 170px; top: 1010px; width: 180px; height: 110px; font-size: 26px;">DI 박스<br>(작게, 같은 색)</div><div class="dot" style="left: 230px; top: 740px; width: 12px; height: 270px; background: #3a3f45; border-radius: 0;"></div><div class="note" style="left: 250px; top: 820px; width: 170px; height: 60px; color: #555b64; border: 0; font-size: 26px;">55 짧게</div><div class="dot" style="left: 350px; top: 1060px; width: 380px; height: 14px; background: #15171a; border-radius: 0;"></div><div class="note" style="left: 400px; top: 1090px; width: 260px; height: 60px; color: #555b64; border: 0; font-size: 28px;">XLR 선(길게)</div><div class="obj" style="left: 730px; top: 960px; width: 220px; height: 250px; font-size: 28px;">무대 박스<br>(XLR 구멍 줄)</div><div class="note" style="left: 760px; top: 880px; width: 180px; height: 64px; color: #555b64; border-color: #8a8a8a; font-size: 26px;">믹서로 →</div><div class="dot yellow" style="left: 260px; top: 900px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;"><b style="color:#15171a; font-size: 40px;">①</b></div><div class="dot yellow" style="left: 370px; top: 950px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;"><b style="color:#15171a; font-size: 40px;">②</b></div><div class="dot yellow" style="left: 560px; top: 980px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;"><b style="color:#15171a; font-size: 40px;">③</b></div><div class="sub"><span>멀리 보낼 기타·건반 소리는</span><span><mark>DI 박스</mark>를 거쳐요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>정리하면, 멀리 보낼 기타와 건반 소리는 디아이 박스를 거쳐요.</dd>
+      <dt>움직임</dt><dd>0.0~0.6 S2가 작아지며 그림 A의 DI 자리로 돌아간다. 0.9 ① 55 선 짧게, 1.3 ② DI 박스, 1.7 ③ XLR 선 길게(0.4초 간격으로 차례로 톡). 카메라 없음(정리는 전체)</dd>
+      <dt>소리</dt><dd>없음</dd>
+      <dt>근거</dt><dd><code>w2/03</code> 「무엇을 어디에 꽂나」, <code>w2/03</code> 정리(큰 라인 신호는 라인 입력이나 DI 박스로)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 28</b><span>s9 · 74.4~77.1초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">기타·건반 선 · DI 박스</div><div class="t-q">55 선을 <mark>길게</mark> 끌고 있었다면 <span style="display:inline-block; width: 54px; height: 54px; border-radius: 50%; background: #fff; color: #0b5e40; font-size: 40px; text-align: center; line-height: 54px; vertical-align: 4px;">✓</span></div><div class="panel" style="left: 60px; top: 420px; width: 960px; height: 850px;"></div><div class="note" style="left: 96px; top: 440px; width: 520px; height: 60px; color: #666c75; border: 0; font-size: 30px; justify-content: flex-start; padding: 0;">무대에서 무대 박스까지</div><div class="obj" style="left: 90px; top: 540px; width: 300px; height: 200px; font-size: 32px;">건반<br>(스탠드 위)</div><div class="obj" style="left: 170px; top: 1010px; width: 180px; height: 110px; font-size: 26px;">DI 박스<br>(작게, 같은 색)</div><div class="dot" style="left: 230px; top: 740px; width: 12px; height: 270px; background: #3a3f45; border-radius: 0;"></div><div class="note" style="left: 250px; top: 820px; width: 170px; height: 60px; color: #555b64; border: 0; font-size: 26px;">55 짧게</div><div class="dot" style="left: 350px; top: 1060px; width: 380px; height: 14px; background: #15171a; border-radius: 0;"></div><div class="note" style="left: 400px; top: 1090px; width: 260px; height: 60px; color: #555b64; border: 0; font-size: 28px;">XLR 선(길게)</div><div class="obj" style="left: 730px; top: 960px; width: 220px; height: 250px; font-size: 28px;">무대 박스<br>(XLR 구멍 줄)</div><div class="note" style="left: 760px; top: 880px; width: 180px; height: 64px; color: #555b64; border-color: #8a8a8a; font-size: 26px;">믹서로 →</div><div class="dot yellow" style="left: 260px; top: 900px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;"><b style="color:#15171a; font-size: 40px;">①</b></div><div class="dot yellow" style="left: 370px; top: 950px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;"><b style="color:#15171a; font-size: 40px;">②</b></div><div class="dot yellow" style="left: 560px; top: 980px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;"><b style="color:#15171a; font-size: 40px;">③</b></div><div class="note" style="left: 120px; top: 1150px; width: 330px; height: 84px; background: #fff; font-size: 32px; color: #15171a; border-color: #ffbe1a; background: #fff6d9;">웅 → 땅 끊기</div><div class="sub"><span>멀리 보낼 기타·건반 소리는</span><span><mark>DI 박스</mark>를 거쳐요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐(「디아이 박스를 거쳐요」 4.7)</dd>
+      <dt>움직임</dt><dd>3.0 DI 박스 아래 작은 딱지 「웅 → 땅 끊기」(앞 장면을 한 장에 남긴다). 4.7 제목 끝에 흰 원 체크(제목 끝 x 약 865, 버튼 기둥 960 앞)</dd>
+      <dt>소리</dt><dd>딩(4.7)</dd>
+      <dt>근거</dt><dd><code>w2/03</code> 「DI 박스…」('웅' 험 → 땅 끊기), <code>w6/03</code> 「'웅' 잡음」</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 29</b><span>s10 · 77.1~81.0초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-q" style="top: 760px; left: 120px;">unmute_please_</div><div class="note" style="left: 120px; top: 860px; width: 760px; height: 90px; border: 0; justify-content: flex-start; color: rgba(255,255,255,0.78);">뮤트 좀 풀어주세요</div><img class="mue" src="../../shared/character/mue-joy.svg" alt="뮤(웃음)" style="left: 600px; top: 980px; width: 280px; height: 264px"><div class="sub"><span>궁금한 주제가 있으면</span><span><mark>댓글</mark>로 남겨 주세요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>궁금한 주제가 있으면 댓글로 남겨 주세요.</dd>
+      <dt>움직임</dt><dd>0.0 먹색 띠가 쓸고 지나가며 제목·판이 걷힌다. 0.3 계정 이름, 0.6 뮤가 톡(선택)</dd>
+      <dt>소리</dt><dd>배경음악 끝</dd>
+      <dt>근거</dt><dd>없음(2026-12-12 사용자 결정)</dd>
+    </dl>
+  </section>
+</main>
+
+</body>
+</html>

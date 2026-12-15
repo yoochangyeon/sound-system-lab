@@ -92,7 +92,8 @@ describe('video/topics.json', () => {
         expect(at(l), l).toBe(true);
       }
       for (const r of t.references as Row[]) {
-        expect(r.url).toMatch(/^https:\/\//);
+        // 예배음악매거진은 https 인증서가 자체 서명이라 http로만 열린다
+        expect(r.url).toMatch(/^(https:\/\/|http:\/\/www\.worshipmusic\.co\.kr\/)/);
         expect(PLATFORM).toContain(r.platform);
         expect(r.note).toBeTruthy();
         expect(r.checkedAt).toMatch(DATE);

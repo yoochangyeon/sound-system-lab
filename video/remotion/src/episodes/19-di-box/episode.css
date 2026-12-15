@@ -18,6 +18,8 @@
   .pin { position: absolute; left: -60px; top: -400px; width: 1080px; height: 1920px; }
   .layer { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
   .cam { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+  /* 퀴즈로 넘어갈 때 판 안을 쓸고 가는 먹색 띠 */
+  .band { position: absolute; left: 0; top: -100px; width: 1400px; height: 1100px; background: #15171a; z-index: 5; }
 
 }
 
@@ -34,8 +36,8 @@
   .caption mark { background: none; color: #ffbe1a; font-weight: 800; }
 
   .end { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
-  .end .acct { position: absolute; left: 120px; top: 860px; width: 840px; text-align: center; color: #fff; font-size: 60px; font-weight: 800; }
-  .end .acct2 { position: absolute; left: 120px; top: 780px; width: 840px; text-align: center; color: rgba(255, 255, 255, 0.78); font-size: 40px; font-weight: 700; }
+  .end .acct { position: absolute; left: 120px; top: 1110px; width: 840px; text-align: center; color: #fff; font-size: 60px; font-weight: 800; }
+  .end .acct2 { position: absolute; left: 120px; top: 1040px; width: 840px; text-align: center; color: rgba(255, 255, 255, 0.78); font-size: 40px; font-weight: 700; }
 }
 
 .e19-cover {

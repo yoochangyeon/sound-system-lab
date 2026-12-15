@@ -19,6 +19,7 @@ const JACK_FRONT = PANEL_IN - 16; // 잭 너트 앞면 x
 export const JACK = {input: [0, 84, 80] as P3, thru: [0, 84, 190] as P3, pad: [0, 50, W / 2] as P3};
 export const OUT = {xlr: [0, 80, 186] as P3, lift: [0, 80, 78] as P3};
 const XLR_NOSE = PANEL_OUT + 3.5; // XLR 플러그 앞코 x(겉테 속 9)
+const XLR_OUT_LEN = 120; // xlrIns 0일 때 XLR 플러그가 빠져 있는 길이
 
 // ── 시점 ──
 // az: 카메라가 +x축에서 +z 쪽으로 돈 각, el: 내려다보는 각. S: 3D 1 → 화면 px. T(3D) → C(화면). box: 캔버스 칸(화면)
@@ -286,6 +287,8 @@ const G = (() => {
     xlrBoot: lathe([[25, 150], [24, 152], [14.5, 214], [13, 218], [0, 218]]),
     latch: new RoundedBoxGeometry(24, 7, 13, 2, 3),
     screw: new THREE.CylinderGeometry(4.5, 4.5, 2, 16),
+    // XLR OUT은 수 단자: 겉테 속 금속 핀 셋(검수 12-16: 핀이 없는 구멍으로 보였다)
+    pin: new THREE.CylinderGeometry(3.2, 3.2, 11, 16),
     // 땅 끊기 단추: 테 · 누름 머리
     bezel: new THREE.CylinderGeometry(28, 28, 4, 40),
     button: new THREE.CylinderGeometry(20, 20, 12, 40),
@@ -307,10 +310,11 @@ const RX: P3 = [0, 0, -Math.PI / 2]; // 기둥(y축) → x축(+y가 +x로)
 const RXN: P3 = [0, 0, Math.PI / 2]; // +y가 −x로
 
 /** 3D DI 박스. ins: 55 플러그 꽂힌 정도(null이면 없음). xlr: 출력 XLR 플러그. lift: 땅 끊기 눌린 정도. res: 캔버스 해상도 배수 */
-export const Di3D: React.FC<{v: View; ins?: number | null; xlr?: boolean; lift?: number; res?: number; cable55?: boolean; cableXlr?: boolean; labels?: boolean; shadow?: boolean}> = ({
+export const Di3D: React.FC<{v: View; ins?: number | null; xlr?: boolean; xlrIns?: number; lift?: number; res?: number; cable55?: boolean; cableXlr?: boolean; labels?: boolean; shadow?: boolean}> = ({
   v,
   ins = null,
   xlr = false,
+  xlrIns = 1,
   lift = 0,
   res = 1.5,
   cable55 = true,
@@ -345,6 +349,9 @@ export const Di3D: React.FC<{v: View; ins?: number | null; xlr?: boolean; lift?:
   const [, oy, oz] = OUT.xlr;
   const [, ly, lz] = OUT.lift;
   const press = 6 * Math.min(1, Math.max(0, lift));
+  // XLR 플러그가 빠진 만큼(축 +x로, 선도 같이 옮긴다). 1 = 끝까지 꽂혀 걸쇠가 걸린 자리
+  const xOut = XLR_OUT_LEN * (1 - Math.min(1, Math.max(0, xlrIns)));
+  const outEnd = v.az < 90; // 출력 끝을 보는 시점(시점을 돌리는 중에도 같은 식으로 가른다)
 
   const jack = (z: number, y: number, key: string) => (
     <group key={key} position={[PANEL_IN, y, z]}>
@@ -411,7 +418,18 @@ export const Di3D: React.FC<{v: View; ins?: number | null; xlr?: boolean; lift?:
               <Part key={dy} geo={G.screw} color={METAL} rotation={RX} position={[3.5, dy, dz]} w={1} />
             ))}
             <Part geo={G.shell} color={METAL} rotation={RX} position={[3, 0, 0]} w={1.4} />
-            {!xlr ? <Part geo={G.hole} color={HOLE} rotation={RX} position={[4, 0, 0]} scale={[2.75, 1, 2.75]} w={null} /> : null}
+            {!xlr || xOut > 1 ? (
+              <>
+                <Part geo={G.hole} color={HOLE} rotation={RX} position={[4, 0, 0]} scale={[2.75, 1, 2.75]} w={null} />
+                {[
+                  [9, -11],
+                  [9, 11],
+                  [-12, 0],
+                ].map(([dy, dz]) => (
+                  <Part key={dy * 100 + dz} geo={G.pin} color={METAL} rotation={RX} position={[9.5, dy, dz]} w={0.8} />
+                ))}
+              </>
+            ) : null}
           </group>
           <group position={[PANEL_OUT, ly, lz]}>
             <Part geo={G.bezel} color={RUBBER} rotation={RX} position={[2, 0, 0]} w={1.4} />
@@ -432,26 +450,26 @@ export const Di3D: React.FC<{v: View; ins?: number | null; xlr?: boolean; lift?:
           {geo55 ? <Part geo={geo55} color={RUBBER} w={1.8} /> : null}
           {/* XLR 암 플러그: 앞코가 겉테 속으로 들어가 있다. 걸쇠 단추는 위 */}
           {xlr ? (
-            <group position={[XLR_NOSE, oy, oz]} rotation={RX}>
+            <group position={[XLR_NOSE + xOut, oy, oz]} rotation={RX}>
               <Part geo={G.xlrBody} color={METAL} w={1.8} />
               <Part geo={G.xlrBoot} color={RUBBER} w={1.8} />
               <Part geo={G.latch} color={RUBBER} position={[-28.5, 46, 0]} rotation={[0, 0, Math.PI / 2]} w={1.2} />
             </group>
           ) : null}
-          {geoX ? <Part geo={geoX} color={RUBBER} w={1.8} /> : null}
+          {geoX ? <Part geo={geoX} color={RUBBER} position={[xOut, 0, 0]} w={1.8} /> : null}
         </ThreeCanvas>
       </foreignObject>
       {labels ? (
         <g fill="#fff" fontWeight={800} textAnchor="middle" opacity={0.88}>
           {/* 입력 끝판 글자(끝판 면에 붙어 원근을 따른다) */}
-          {v === VIEW_OUT ? null : (
+          {outEnd ? null : (
             <g transform={faceM(v, [PANEL_IN - 0.5, 0, 0], [0, 0, 1], [0, -1, 0])} fontSize={17}>
               {box(JACK.input[2], -122, 17, 'INPUT')}
               {box(JACK.thru[2], -122, 17, 'THRU')}
               {box(JACK.pad[2], -69, 13, 'PAD')}
             </g>
           )}
-          {v === VIEW_OUT ? (
+          {outEnd ? (
             <g transform={faceM(v, [PANEL_OUT + 0.5, 0, W], [0, 0, -1], [0, -1, 0])} fontSize={15}>
               {box(W - OUT.xlr[2], -124, 15, 'XLR OUT')}
               {box(W - OUT.lift[2], -122, 15, 'GROUND LIFT')}

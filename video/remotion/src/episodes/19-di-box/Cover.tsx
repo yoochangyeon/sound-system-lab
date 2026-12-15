@@ -15,7 +15,7 @@ import './episode.css';
 const K = 1.15;
 const VC = {...VIEW_IN, box: [-120, 400, 1300, 1700] as [number, number, number, number]}; // 두 선이 화면 끝 밖으로 나가게 캔버스를 키운다(그림 칸 밖으로 넘친다)
 export const Cover: React.FC = () => (
-  <CoverFrame series="basic" keyword="DI 박스" question="55라인을 길게 끌고 있었다면" className="e19-cover">
+  <CoverFrame series="basic" keyword="DI 박스" question="DI 박스가 뭔가요?" className="e19-cover">
     <Defs icons={ICONS} />
     <svg width={960} height={1020} fontFamily="Pretendard, sans-serif" style={{overflow: 'visible'}}>
       <g transform={`translate(${480 - 554 * K} ${480 - 900 * K}) scale(${K})`}>

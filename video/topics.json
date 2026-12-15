@@ -9,7 +9,11 @@
       "why": "기획 대기에 줄 세워 뒀던 편이다",
       "action": null,
       "lessons": ["src/content/lessons/w2/02-microphones.mdx"],
-      "references": [],
+      "references": [
+        { "url": "https://www.instagram.com/p/Dg4iSkGOfsX/", "platform": "instagram", "account": "kimsungbin1119", "note": "「48V를 켠 채 다이내믹 마이크를 꽂아도 되나」 한 질문만 정면으로 답하는 구성(조회 3,497)", "checkedAt": "2026-12-15" },
+        { "url": "https://www.instagram.com/p/Dexifb_CG-U/", "platform": "instagram", "account": "onecut.lab", "note": "48V를 소리가 아닌 콘덴서 마이크를 깨우는 전기로 비유 한 줄에 잡는 첫 화면(조회 9,383)", "checkedAt": "2026-12-15" },
+        { "url": "https://www.youtube.com/shorts/O4yianMOjEw", "platform": "youtube", "account": "@seongpilmoontech", "note": "교회 초보 대상 강의에서 +48V 버튼의 뜻과 주의점만 잘라 낸 쇼츠(72초, 조회 582)", "checkedAt": "2026-12-15" }
+      ],
       "episode": "15-phantom-power-48v",
       "notes": "2026-12-12 사용자가 폐지했다(기획 대기 편 02-phantom-power). 다시 후보로 올리지 않는다. 2026-12-13 사용자가 웹 상황판에서 다시 청함(15-phantom-power-48v로 올림)"
     },

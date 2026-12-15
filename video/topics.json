@@ -229,7 +229,9 @@
       "action": null,
       "lessons": [],
       "references": [
-        { "url": "https://www.instagram.com/reel/DglaMXXufJg/", "platform": "instagram", "account": "ozionproductions", "note": "믹서 옆에 소음계 숫자 하나만 크게 보이는 첫 화면, 글자 없이 25초. 이번 조사에서 조회가 가장 컸다. 첫 프레임만 봤다", "checkedAt": "2026-12-14" }
+        { "url": "https://www.instagram.com/reel/DglaMXXufJg/", "platform": "instagram", "account": "ozionproductions", "note": "믹서 옆에 소음계 숫자 하나만 크게 보이는 첫 화면, 글자 없이 25초. 이번 조사에서 조회가 가장 컸다. 첫 프레임만 봤다", "checkedAt": "2026-12-14" },
+        { "url": "https://www.youtube.com/shorts/tecG43gDErA", "platform": "youtube", "account": "교회음향청년", "note": "음향 불만을 들으면 「어디 앉으셨어요?」부터 묻는다는 현장 팁 쇼츠(조회 400). 질문 하나로 여는 구성. 소리 끄고 끝까지 봤다(계정 알고리즘 작업)", "checkedAt": "2026-12-15" },
+        { "url": "https://www.youtube.com/shorts/605c2yuKEnE", "platform": "youtube", "account": "교회음향청년", "note": "앞자리는 시끄럽고 뒷자리는 안 들리는 까닭(스피커가 닿는 범위)을 성도 불만으로 여는 쇼츠(조회 1.6천). 제목·자막만 봤다", "checkedAt": "2026-12-15" }
       ],
       "episode": null,
       "notes": "레슨 없음. w1/01-sound에 dB의 뜻(폭이 2배면 약 6 dB)만 있고 소음계·dB SPL 기준값·가중(A/C)은 없다. 할 일(몇 dB에 맞추나)을 정하려면 출처를 갖춰 레슨을 먼저 쓴다"
@@ -258,7 +260,8 @@
       "lessons": ["src/content/lessons/w6/03-scenes-check.mdx", "src/content/lessons/w1/02-booth-tour.mdx"],
       "references": [
         { "url": "https://www.threads.com/@hii_ajseven/post/Dg5aD1GGsCx", "platform": "web", "account": "hii_ajseven(Threads)", "note": "음향 글이 아니다. 「도메인 - 한 낱말 역할」 다섯 줄 목록 꼴만 본다: 저장·공유가 큰 목록형(조회 24만, 공유 455, 약 1일)", "checkedAt": "2026-12-15" },
-        { "url": "https://www.youtube.com/watch?v=74QibeHAdLM", "platform": "youtube", "account": "이간사", "note": "교회 음향·영상 시스템 점검 브이로그(조회 8,676). 제목·댓글만 봤고 구성은 확인 못 함", "checkedAt": "2026-12-15" }
+        { "url": "https://www.youtube.com/watch?v=74QibeHAdLM", "platform": "youtube", "account": "이간사", "note": "교회 음향·영상 시스템 점검 브이로그(조회 8,676). 제목·댓글만 봤고 구성은 확인 못 함", "checkedAt": "2026-12-15" },
+        { "url": "https://www.youtube.com/shorts/HUGXlGHippo", "platform": "youtube", "account": "교회음향청년", "note": "마이크 점검을 직접 시범으로 보여 주는 쇼츠(조회 4.4천). 3단계(마이크마다 입력 미터)의 화면 참고. 제목·자막만 봤다", "checkedAt": "2026-12-15" }
       ],
       "episode": null,
       "notes": "할 일이 다섯 단계 목록이라 「할 일 하나」를 「예배 전 점검 한 번」으로 읽어야 한다. 1단계는 후보 amp-power-order, 3단계는 후보 no-sound-input-meter와 겹친다. 이 편은 낱낱의 까닭보다 순서와 목록을 남기는 편으로, 화면 끝에 다섯 줄 점검표를 한 장으로 세운다(캡션에도 같은 다섯 줄). 목록형이 저장·공유를 올리는지 볼 수 있다(가설 등록 안 됨)"

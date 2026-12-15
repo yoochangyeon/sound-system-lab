@@ -3,7 +3,7 @@ import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-// 19 DI 박스 · 55 플러그 · XLR 플러그: three.js 툰 3D(고침 4, 2026-12-15). 외부 모델 · 텍스처 파일 없이 코드로 빚는다. 로고 · 모델명 없음.
+// 19 DI 박스 · 55 플러그 · XLR 플러그: three.js 툰 3D(고침 4, 2026-12-15). 고침 5(2026-12-16): 상자는 패시브 DI 대표 기종(ProDI 계열) 생김새(진한 초록 몸통 · U자 바닥 날개 · 흰 PAD 단추), 제품 이름 · 로고 · 원산지 글자는 그리지 않는다. 외부 모델 · 텍스처 파일 없이 코드로 빚는다. 로고 · 모델명 없음.
 // 사용자: 「박스 저 구멍에 라인이 제대로 들어가는것으로 되어야해 … 힘들면 three.js 같은것을 사용해서 다시만들어」.
 // 그래서 플러그 축은 잭이 난 끝판에 수직(3D 축 그대로)이고, 금속 축은 잭 안(상자 속)에 들어가 깊이로 가려진다.
 // 좌표(1 ≈ 0.31mm, 55 플러그 금속 축 굵기 20 = 6.35mm): x = 상자 길이(0 입력 끝 → L 출력 끝), y = 위(바닥 0), z = 폭(0 뒤 → W 앞).
@@ -112,6 +112,7 @@ export const xlrPlug = (v: View) => {
 };
 
 // 상자 8 꼭짓점의 화면 겉모양(볼록 껍질) · 바닥 자리
+const WING = 30; // 바닥 날개가 몸통 옆으로 나온 폭
 const CORNERS: P3[] = [0, L].flatMap((x) => [0, H + PAD].flatMap((y) => [0, W].map((z) => [x, y, z] as P3)));
 const hull = (pts: [number, number][]) => {
   const s = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -128,6 +129,10 @@ const hull = (pts: [number, number][]) => {
   return [...lo.slice(0, -1), ...up.slice(0, -1)];
 };
 export const hullOf = (v: View) => hull(CORNERS.map((p) => project(v, p)));
+/** 상자 + 바닥 날개의 겉모양(커버의 밝은 테두리용): 몸통 껍질과 날개 사다리꼴 기둥 껍질 둘 */
+const WING_PTS: P3[] = [6, L - 6].flatMap((x) => [[x, 0, -WING], [x, 4, -WING], [x, 74, -2], [x, 0, W + WING], [x, 4, W + WING], [x, 74, W + 2]] as P3[]);
+const pathOf = (pts: [number, number][]) => 'M' + hull(pts).map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L') + ' Z';
+export const silhouettePath = (v: View) => pathOf(CORNERS.map((p) => project(v, p))) + ' ' + pathOf(WING_PTS.map((p) => project(v, p)));
 export const hullPath = (v: View) => 'M' + hullOf(v).map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L') + ' Z';
 /** 상자의 화면 범위(플러그 · 선 빼고) */
 export const boundsOf = (v: View) => {
@@ -183,10 +188,11 @@ const outline = (w: number) => {
   return m;
 };
 
-// 색(왼쪽 위 빛을 받으면 윗면이 가장 밝고, 끝판 · 앞면 순으로 어두워진다)
-const STEEL = '#b9c3cd';
-const STEEL_TOP = '#c9d1d9';
-const PANEL = '#3d434a';
+// 색(왼쪽 위 빛을 받으면 윗면이 가장 밝고, 끝판 · 앞면 순으로 어두워진다). 고침 5: 패시브 DI 대표 기종(ProDI 계열)의 진한 초록 강철
+const GREEN = '#1c6e50';
+const GREEN_D = '#155c42'; // 파인 끝판 · 바닥 날개(몸통보다 한 단 어둡게)
+const GREEN_TOP = '#2f8f6a'; // 빛을 받는 윗면(바탕 초록과 갈리게 한 단 밝게)
+const PRINT = '#f4f6f2'; // 윗면 테두리 · 누름 단추(흰 인쇄 · 흰 단추)
 const RUBBER = '#2a2e33';
 const METAL = '#d3d8de';
 const METAL_D = '#a9b0b8';
@@ -232,9 +238,36 @@ const G = (() => {
   return {
     frame,
     body: new RoundedBoxGeometry(L - 2 * LIP + 6, H - 8, W - 8, 4, 10),
-    top: new RoundedBoxGeometry(L - 2 * LIP - 46, 2, W - 64, 2, 1),
     plate: new THREE.BoxGeometry(2, H - 40, W - 44),
-    pad: new THREE.BoxGeometry(L - 34, PAD, W - 34),
+    // 바닥 날개: 몸통 아래를 받쳐 옆면을 타고 오르는 U자 판, 바닥에서 바깥으로 벌어진다(단면을 x로 민다)
+    wing: (() => {
+      const s = new THREE.Shape();
+      const o = 30, t = 5, top = 74;
+      s.moveTo(-o, 0);
+      s.lineTo(W + o, 0);
+      s.lineTo(W + o, 3.5);
+      s.quadraticCurveTo(W + t, 5, W + 2, 36);
+      s.lineTo(W + 2, top);
+      s.lineTo(W - 3, top);
+      s.lineTo(W - 3, 30);
+      s.quadraticCurveTo(W - 3, t, W - 22, t);
+      s.lineTo(22, t);
+      s.quadraticCurveTo(3, t, 3, 30);
+      s.lineTo(3, top);
+      s.lineTo(-2, top);
+      s.lineTo(-2, 36);
+      s.quadraticCurveTo(-t, 5, -o, 3.5);
+      s.lineTo(-o, 0);
+      return new THREE.ExtrudeGeometry(s, {depth: L - 12, bevelEnabled: true, bevelThickness: 1.5, bevelSize: 1.2, bevelSegments: 2, curveSegments: 12});
+    })(),
+    // 윗면 흰 테두리(인쇄 자리만, 글자 · 로고 없음)
+    border: (() => {
+      const ring = rrect(L - 2 * LIP - 40, W - 58, 12);
+      ring.holes.push(rrect(L - 2 * LIP - 48, W - 66, 9) as unknown as THREE.Path);
+      return new THREE.ExtrudeGeometry(ring, {depth: 0.6, bevelEnabled: false, curveSegments: 10});
+    })(),
+    topScrew: new THREE.CylinderGeometry(7, 7, 2.4, 20),
+    topSheet: new THREE.BoxGeometry(L - 24, 1, W - 22),
     // 55 잭: 받침 와셔 · 육각 너트 · 나사 목 · 구멍
     washer: new THREE.CylinderGeometry(26, 26, 3, 40),
     nut: new THREE.CylinderGeometry(21, 21, 9, 6),
@@ -256,9 +289,9 @@ const G = (() => {
     // 땅 끊기 단추: 테 · 누름 머리
     bezel: new THREE.CylinderGeometry(28, 28, 4, 40),
     button: new THREE.CylinderGeometry(20, 20, 12, 40),
-    // PAD 밀기 스위치: 홈 · 손잡이
-    slot: new THREE.BoxGeometry(2, 15, 36),
-    lever: new RoundedBoxGeometry(9, 12, 12, 2, 2.5),
+    // PAD 누름 단추: 검은 테 · 흰 머리(끝판에서 튀어나온 짧은 기둥)
+    padRing: new THREE.CylinderGeometry(12, 12, 3, 28),
+    padCap: new THREE.CylinderGeometry(9, 9, 22, 28),
   };
 })();
 /** 평평한 면의 법선을 한 방향으로(둥근 상자 면에 대각선 그늘 띠가 생기지 않게). 외곽선은 매끈한 원래 모양으로 */
@@ -267,7 +300,7 @@ const facet = (g: THREE.BufferGeometry) => {
   f.computeVertexNormals();
   return f;
 };
-const BODY_F = facet(G.body), TOP_F = facet(G.top);
+const BODY_F = facet(G.body);
 const tube = (c: THREE.Curve<THREE.Vector3>, r: number) => new THREE.TubeGeometry(c, 90, r, 16, false);
 
 const RX: P3 = [0, 0, -Math.PI / 2]; // 기둥(y축) → x축(+y가 +x로)
@@ -322,7 +355,17 @@ export const Di3D: React.FC<{v: View; ins?: number | null; xlr?: boolean; lift?:
     </group>
   );
 
-  const foot = CORNERS.filter((p) => p[1] === 0).map((p) => project(v, p));
+  // 끝판 글자: 흰 인쇄 글자 + 흰 네모 테(대표 기종의 끝판 인쇄 꼴)
+  const box = (x: number, y: number, size: number, s: string) => {
+    const w = s.length * size * 0.68 + 12;
+    return (
+      <g key={s}>
+        <rect x={x - w / 2} y={y - size * 0.92} width={w} height={size * 1.22} rx={2} fill="none" stroke="#fff" strokeWidth={1.6} />
+        <text x={x} y={y}>{s}</text>
+      </g>
+    );
+  };
+  const foot = CORNERS.filter((p) => p[1] === 0).map((p) => project(v, [p[0], 0, p[2] === 0 ? -WING : W + WING]));
   const footD = (dx: number, dy: number, g: number) => {
     const c = foot.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]);
     return 'M' + [foot[0], foot[1], foot[3], foot[2]].map((p) => `${(c[0] + (p[0] - c[0]) * g + dx).toFixed(1)} ${(c[1] + (p[1] - c[1]) * g + dy).toFixed(1)}`).join(' L') + ' Z';
@@ -340,20 +383,24 @@ export const Di3D: React.FC<{v: View; ins?: number | null; xlr?: boolean; lift?:
         <ThreeCanvas width={fw} height={fh} orthographic flat camera={cam} dpr={res} gl={{antialias: true, alpha: true, preserveDrawingBuffer: true}} style={{width: fw, height: fh}}>
           <ambientLight intensity={1.05} />
           <directionalLight position={[lp.x, lp.y, lp.z]} intensity={2.1} />
-          {/* 고무 받침 · 몸통 · 윗면 인쇄 자리 */}
-          <Part geo={G.pad} color={RUBBER} position={[L / 2, PAD / 2, W / 2]} w={1.4} />
-          <Part geo={G.body} fill={BODY_F} color={STEEL} position={[L / 2, YC, W / 2]} w={2} />
-          <Part geo={G.top} fill={TOP_F} color={STEEL_TOP} position={[L / 2, PAD + H - 4 + 1, W / 2]} w={1.2} />
+          {/* 바닥 날개(U자 판) · 몸통 · 윗면 흰 테두리와 나사 둘 */}
+          <Part geo={G.wing} color={GREEN_D} position={[L - 6, 0, 0]} rotation={[0, -Math.PI / 2, 0]} w={1.6} />
+          <Part geo={G.body} fill={BODY_F} color={GREEN} position={[L / 2, YC, W / 2]} w={2} />
+          <Part geo={G.topSheet} color={GREEN_TOP} position={[L / 2, PAD + H - 4 + 0.3, W / 2]} w={null} />
+          <Part geo={G.border} color={PRINT} position={[L / 2, PAD + H - 4 + 1.2, W / 2]} rotation={[-Math.PI / 2, 0, 0]} w={null} />
+          {[0.36, 0.7].map((f) => (
+            <Part key={f} geo={G.topScrew} color={HOLE} position={[L * f, PAD + H - 4 + 1.6, W - 40]} w={null} />
+          ))}
           {/* 양 끝 테 + 파인 끝판 */}
-          <Part geo={G.frame} color={STEEL} position={[0, YC, W / 2]} rotation={[0, Math.PI / 2, 0]} w={2} />
-          <Part geo={G.frame} color={STEEL} position={[L - LIP + 4, YC, W / 2]} rotation={[0, Math.PI / 2, 0]} w={2} />
-          <Part geo={G.plate} color={PANEL} position={[PANEL_IN + 1, YC, W / 2]} w={null} />
-          <Part geo={G.plate} color={PANEL} position={[PANEL_OUT - 1, YC, W / 2]} w={null} />
-          {/* 입력 끝: INPUT · THRU 잭, 사이 아래 PAD 밀기 스위치 */}
+          <Part geo={G.frame} color={GREEN} position={[0, YC, W / 2]} rotation={[0, Math.PI / 2, 0]} w={2} />
+          <Part geo={G.frame} color={GREEN} position={[L - LIP + 4, YC, W / 2]} rotation={[0, Math.PI / 2, 0]} w={2} />
+          <Part geo={G.plate} color={GREEN_D} position={[PANEL_IN + 1, YC, W / 2]} w={null} />
+          <Part geo={G.plate} color={GREEN_D} position={[PANEL_OUT - 1, YC, W / 2]} w={null} />
+          {/* 입력 끝: INPUT · THRU 잭, 사이 아래 PAD 흰 누름 단추 */}
           {jack(JACK.input[2], JACK.input[1], 'in')}
           {jack(JACK.thru[2], JACK.thru[1], 'thru')}
-          <Part geo={G.slot} color={HOLE} position={[PANEL_IN - 0.5, JACK.pad[1], JACK.pad[2]]} w={null} />
-          <Part geo={G.lever} color={METAL} position={[PANEL_IN - 4, JACK.pad[1], JACK.pad[2] - 9]} w={1.2} />
+          <Part geo={G.padRing} color={RUBBER} rotation={RXN} position={[PANEL_IN - 1.5, JACK.pad[1], JACK.pad[2]]} w={1.2} />
+          <Part geo={G.padCap} color={PRINT} rotation={RXN} position={[PANEL_IN - 11, JACK.pad[1], JACK.pad[2]]} w={1.4} />
           {/* 출력 끝: XLR OUT(겉 네모 판 + 둥근 겉테, 나사 둘), GROUND LIFT 누름단추 */}
           <group position={[PANEL_OUT, oy, oz]}>
             <Part geo={G.flange} color={METAL_D} position={[1.5, 0, 0]} w={1.4} />
@@ -368,7 +415,7 @@ export const Di3D: React.FC<{v: View; ins?: number | null; xlr?: boolean; lift?:
           </group>
           <group position={[PANEL_OUT, ly, lz]}>
             <Part geo={G.bezel} color={RUBBER} rotation={RX} position={[2, 0, 0]} w={1.4} />
-            <Part geo={G.button} color={lift > 0.5 ? METAL_D : METAL} rotation={RX} position={[4 + 6 - press, 0, 0]} w={1.6} />
+            <Part geo={G.button} color={lift > 0.5 ? '#d9ddd6' : PRINT} rotation={RX} position={[4 + 6 - press, 0, 0]} w={1.6} />
           </group>
           {/* 55 플러그: 팁이 +x(잭 안)로. 받침까지 꽂히면 금속 축 · 팁은 상자 속에 있어 끝판 · 너트에 가려진다 */}
           {ins !== null ? (
@@ -399,15 +446,15 @@ export const Di3D: React.FC<{v: View; ins?: number | null; xlr?: boolean; lift?:
           {/* 입력 끝판 글자(끝판 면에 붙어 원근을 따른다) */}
           {v === VIEW_OUT ? null : (
             <g transform={faceM(v, [PANEL_IN - 0.5, 0, 0], [0, 0, 1], [0, -1, 0])} fontSize={17}>
-              <text x={JACK.input[2]} y={-122}>INPUT</text>
-              <text x={JACK.thru[2]} y={-122}>THRU</text>
-              <text x={JACK.pad[2]} y={-66} fontSize={13}>PAD</text>
+              {box(JACK.input[2], -122, 17, 'INPUT')}
+              {box(JACK.thru[2], -122, 17, 'THRU')}
+              {box(JACK.pad[2], -69, 13, 'PAD')}
             </g>
           )}
           {v === VIEW_OUT ? (
             <g transform={faceM(v, [PANEL_OUT + 0.5, 0, W], [0, 0, -1], [0, -1, 0])} fontSize={15}>
-              <text x={W - OUT.xlr[2]} y={-124}>XLR OUT</text>
-              <text x={W - OUT.lift[2]} y={-122}>GROUND LIFT</text>
+              {box(W - OUT.xlr[2], -124, 15, 'XLR OUT')}
+              {box(W - OUT.lift[2], -122, 15, 'GROUND LIFT')}
             </g>
           ) : null}
         </g>

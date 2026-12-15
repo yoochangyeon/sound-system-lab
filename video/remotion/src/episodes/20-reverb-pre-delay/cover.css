@@ -1,0 +1,4 @@
+/* 20 커버. 틀은 shared/cover.css, 수치는 스킬 video-thumbnail. 그림 규칙은 episode.css의 .e20-cover */
+.e20-cover {
+  svg { display: block; overflow: visible; }
+}

@@ -29,6 +29,8 @@ import {Episode as Episode16, SCRIPT as SCRIPT16} from './episodes/16-voice-eq-b
 import {Cover as Cover17} from './episodes/17-camera-headroom-lookroom/Cover';
 import {Episode as Episode17, SCRIPT as SCRIPT17} from './episodes/17-camera-headroom-lookroom/Episode';
 import {Cover as Cover18} from './episodes/18-noise-gate/Cover';
+import {Cover as Cover20} from './episodes/20-reverb-pre-delay/Cover';
+import {Episode as Episode20, SCRIPT as SCRIPT20} from './episodes/20-reverb-pre-delay/Episode';
 import {Episode as Episode18, SCRIPT as SCRIPT18} from './episodes/18-noise-gate/Episode';
 import {FPS, timeScenes} from './shared/timing';
 
@@ -66,5 +68,7 @@ export const Root: React.FC = () => (
     <Still id="17-camera-headroom-lookroom-cover" component={Cover17} width={1080} height={1920} />
     <Composition id="18-noise-gate" component={Episode18} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT18, scenes: []}} calculateMetadata={timeScenes} />
     <Still id="18-noise-gate-cover" component={Cover18} width={1080} height={1920} />
+    <Composition id="20-reverb-pre-delay" component={Episode20} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT20, scenes: []}} calculateMetadata={timeScenes} />
+    <Still id="20-reverb-pre-delay-cover" component={Cover20} width={1080} height={1920} />
   </>
 );

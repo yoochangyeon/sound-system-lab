@@ -52,3 +52,6 @@ Node 버전, Remotion 라이선스, HyperFrames(옛 편) 규칙은 `video/CLAUDE
 - 제조사 페이지 이미지가 확장자는 `.png`·`.jpg`인데 실제로는 AVIF로 오는 일이 있다(pro.sony). `file`로 확인하고 `ffmpeg -i x.png x.v.png`로 풀어 본다. 크기를 재려면 Pillow로 20px 격자와 100px 눈금 글자를 얹어 2배로 키워 읽는다 (2026-12-14, 17편 커버)
 - CSS `filter: drop-shadow(x y …)`를 `rotate()`가 걸린 SVG `<g>`에 걸면 그림자도 같이 돌아 빛 방향이 틀어진다. 그림자 클래스는 변환 없는 바깥 `<g>`에 걸고 돌리기·옮기기는 안쪽 `<g>`에 둔다(15편 `Draw.tsx`의 `PencilMic`·`XlrMale`·`Finger`) (2026-12-15, 15편)
 - SVG 초승달(바깥 호 + 안쪽 호)의 안쪽 호 반지름이 두 끝점 거리의 절반보다 작으면 브라우저가 반지름을 키워 반원으로 만들어 넓이 0이 된다. 안쪽 호 반지름은 현의 절반보다 넉넉히 크게 준다(15편 `DynMic` 망 그늘 96 → 170) (2026-12-15, 15편)
+- 정지 화면을 여러 시각에 볼 때는 `remotion still`을 장마다 부르는 대신 `npx remotion render <편> <scratch>/draft.mp4 --scale=0.5 --log=error`로 반 크기 초안을 한 번 뽑고(62초 영상 약 28초) `ffmpeg -ss <초> -i draft.mp4 -frames:v 1`로 뽑아 `hstack`한다. 이 Mac의 ffmpeg에는 `drawtext`가 없고, zsh에서 맞는 파일이 없는 `rm f_*.png`는 오류로 `&&` 줄을 끊는다(`rm -f`도 같다) (2026-12-15, 20편)
+- 판 구석에 늘 떠 있는 작은 글(「틈은 크게 늘려 그렸어요」 같은 그림 풀이)은 `.cam` 층 밖, `.pin` 안의 따로 된 SVG에 둔다. 카메라 층 안이면 1.15배에서 판 아래 끝 글자가 반쯤 잘린다 (2026-12-15, 20편)
+- 둥근 사각의 한 변에만 빛줄을 그릴 때 `strokeDasharray`로 둘레를 자르면 모서리 호에 토막이 남는다. 그 변만 `path`(M … L …)로 긋는다 (2026-12-15, 20편)

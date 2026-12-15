@@ -61,7 +61,7 @@ aside exec --agent claude-code --title "계정 알고리즘 작업: 인스타그
 
 ## 3. 적는다
 
-1. `video/warmup-log.md` 맨 아래에 한 줄을 더한다: 날짜 | 플랫폼 | 검색어 | 본 수 | 좋아요 수 | 멈춘 까닭(없으면 「끝까지」)
+1. `video/warmup-log.md` 맨 아래에 한 줄을 더한다: 날짜와 끝난 시각(`YYYY-MM-DD HH:MM`, 한국 시각) | 플랫폼 | 검색어 | 본 수 | 좋아요 수 | 멈춘 까닭(없으면 「끝까지」)
 2. 레퍼런스로 쓸 만하다고 한 영상은 스킬 `video-topic-research` 3~5절대로 `video/topics.json`의 주제 후보나 그 후보의 `references`에 더한다(새 주제가 아니면 더하지 않는다). JSON을 고치기 전에 `node video/tools/board.mjs pull`, 고친 뒤 `push`
 3. 캡션·댓글 원문, 영상 프레임은 저장소에 넣지 않는다
 

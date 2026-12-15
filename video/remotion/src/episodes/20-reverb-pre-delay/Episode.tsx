@@ -18,6 +18,10 @@ import './episode.css';
 // 카메라(shared/motion.ts)는 판 안 그림 전체에 건다. 밀린 뒤 글자가 반쯤 잘리지 않게 축을 골랐다(편 아래 주석의 CAM).
 
 const A = 'episodes/20-reverb-pre-delay/assets/';
+// s1.mp3는 받은 녹음 앞에 0.25초 무음을 붙인 것(_unused/가 아닌 원본은 플로 lsFGrUgvos352hul1s0l). 시험음 0.45초가 먼저 나도록 이 장면만 앞 여유 0.5초
+// s1 낱말 시각(장면 시작부터, 받아쓰기 + 0.5초): 이 0.50 · 손잡이를 0.74 · 돌리면 1.30~2.02 · 가사를 2.10 · 덮던 2.62 · 리버브 2.98 · 울림이 3.46 ·
+// 뒤로 4.10 · 물러나요 4.34~5.38 · 프리딜레이는 5.46 · 무엇을 6.58 · 늦추는 7.06 · 걸까요 7.38~8.18
+const TONE1 = A + 'tone/s1-tail.wav';
 export const SCRIPT: SceneSpec[] = [
   {id: 's1', voice: A + 'voice/s1.mp3'},
   {id: 's2', voice: A + 'voice/s2.mp3'},
@@ -30,8 +34,10 @@ export const SCRIPT: SceneSpec[] = [
   {id: 's9', voice: A + 'voice/s9.mp3', length: 5.0},
 ];
 // 효과음: [파일, 장면 번호(0부터), 장면 시작부터 초]
+// 고침 2(첫 3초): s1의 톡(제목)을 빼고 시험음 「딱 + 울림」(0.0, 아래 <Audio>) · 딸깍 0.95 · 딩 1.4. s9 톡은 뺐다(효과음 10개)
 const SFX: [string, number, number][] = [
-  ['pop', 0, 0.05],
+  ['click', 0, 0.95],
+  ['ding', 0, 1.4],
   ['whoosh', 1, 0.0],
   ['whoosh', 2, 0.0],
   ['whoosh', 3, 0.0],
@@ -42,7 +48,6 @@ const SFX: [string, number, number][] = [
   ['ding', 5, 4.9],
   ['click', 6, 3.9],
   ['ding', 7, 3.5],
-  ['pop', 8, 0.3],
 ];
 
 const SYL = ['하', '늘', '높', '이'];
@@ -117,29 +122,42 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const top = t < S3 ? 0 : kf(t, -90, [[S5 + 0.7, 0.5, 0]]); // 손잡이 줄이 없을 때 시간축을 판 가운데로 올린다
   const knobIn = t < S3 ? 1 : tween(t, S5 + 0.7, 0.5, 0, 1, 'power2.out');
   const ms = kf(t, 0, [
+    [S1 + 0.95, 0.35, 25], // 첫 3초: 손잡이를 돌리면 꼬리 넷이 밀린다
+    [S1 + 5.0, 0.5, 0], // 되감기(말은 4.91초에 끝난다: s1.mp3 무음 4.656~5.171 + 앞 여백 0.25)
     [S6 + 1.5, 0.9, 25],
     [S7 + 3.9, 0.5, 20],
     [S7 + 4.6, 0.4, 30],
     [S7 + 5.1, 0.35, 25],
   ]);
   const gap = ms * 2;
-  const clear = kf(t, 1, [[S6 + 4.8, 0.4, 0]]); // 흐림(1) → 또렷(0): 첫머리가 울림보다 먼저 들리는 순간
-  const grow = (i: number) => (t < S3 ? tween(t, 0.15, 0.5, 0, 1, 'power2.out') : tween(t, S3 + 5.6 + i * 0.35, 0.5, 0, 1, 'power2.out'));
+  // 흐림(1) → 또렷(0): 첫머리가 울림보다 먼저 들리는 순간(s1은 손잡이를 돌린 뒤, 되감기로 다시 흐림)
+  const clear = kf(t, 1, [
+    [S1 + 1.4, 0.2, 0],
+    [S1 + 5.0, 0.4, 1],
+    [S6 + 4.8, 0.4, 0],
+  ]);
+  const veil = t < S2 ? clear : 0; // s1만: 꼬리가 음절 글자를 덮은 노란 막(꼬리와 같이 밀린다)
+  const puff = 1 + 0.24 * Math.max(bump(t, S1 + 0.02, 0.45), 0.6 * bump(t, S1 + 2.98, 0.5)); // 시험음과 「리버브 울림이」에 꼬리 넷이 부푼다
+  const grow = (i: number) => (t < S3 ? 1 : tween(t, S3 + 5.6 + i * 0.35, 0.5, 0, 1, 'power2.out'));
   const sylIn = (i: number) => (t < S3 ? 1 : pop(t, S3 + 0.4 + i * 0.15));
   const axisDraw = t < S3 ? 1 : tween(t, S3, 0.6, 0, 1, 'power2.out');
   const timeLbl = t < S3 ? 1 : fade(t, S3 + 0.4, S6 + 4.3, 0.3);
   const linesOp = Math.max(fade(t, S5 + 2.2, S6 + 4.3, 0.3), fade(t, S8 + 0.8, S9 + 0.4, 0.3));
   const brkOp = Math.max(fade(t, S6 + 2.6, S6 + 4.3, 0.3), fade(t, S8 + 0.9, S9 + 0.4, 0.3));
-  const gapGlow = bump(t, S8 + 1.9, 1.0);
+  const gapGlow = Math.max(bump(t, S1 + 4.1, 0.8), bump(t, S8 + 1.9, 1.0)); // s1 「뒤로 물러나요」 · s8
   const rdBlink = bump(t, S5 + 2.8, 0.6) + bump(t, S6 + 2.0, 0.6);
-  const ringOp = Math.max(t < S2 ? 0.9 + 0.1 * bump(t, S1 + 4.2, 0.5) : 0, fade(t, S7 + 1.0, S7 + 5.8, 0.3));
-  const ringK = 1 + 0.08 * bump(t, S1 + 4.2, 0.5);
+  const ringOp = Math.max(t < S2 ? 0.9 + 0.1 * bump(t, S1 + 6.9, 0.5) : 0, fade(t, S7 + 1.0, S7 + 5.8, 0.3));
+  const ringK = 1 + 0.08 * bump(t, S1 + 6.9, 0.5);
+  const qOp = life(t, S1 + 6.9, S2); // 눈금창 옆 노란 「?」
   const arcOp = fade(t, S7 + 3.4, S9 + 0.4, 0.3);
-  const fingerOp = Math.max(fade(t, S6 + 1.0, S6 + 2.8, 0.25), fade(t, S7 + 1.6, S7 + 5.8, 0.25));
-  const turning = (t > S6 + 1.4 && t < S6 + 2.5) || (t > S7 + 3.8 && t < S7 + 5.5);
+  const fingerOp = Math.max(fade(t, S1 + 0.35, S1 + 4.2, 0.25), fade(t, S6 + 1.0, S6 + 2.8, 0.25), fade(t, S7 + 1.6, S7 + 5.8, 0.25));
+  const fingerY = t < S1 + 0.8 ? tween(t, S1 + 0.35, 0.4, -90, 0, 'power2.out') : 0; // 첫 3초: 위에서 내려와 쥔다
+  const turning = (t > S1 + 0.75 && t < S1 + 1.4) || (t > S6 + 1.4 && t < S6 + 2.5) || (t > S7 + 3.8 && t < S7 + 5.5);
   const fx = ms * 0.8; // 손가락이 손잡이 윗가장자리를 잡고 돌리는 만큼 오른쪽으로 조금 간다
   const tTags: [string, number, number, 'ink' | 'green' | 'red', number, number][] = [
-    ['가사 앞쪽이 덮여요', 110, 752, 'red', S1 + 2.45, S1 + 3.6], // 손잡이로 옮겨 가기(3.6) 전에 거둔다
+    ['울림이 가사를 덮어요', 110, 752, 'red', S1 - 1, S1 + 1.4], // 0초 화면부터
+    ['울림이 뒤로 물러났어요', 110, 752, 'green', S1 + 1.6, S1 + 5.0],
+    ['울림이 가사를 덮어요', 110, 752, 'red', S1 + 5.6, S1 + 7.6], // 되감기 뒤 다시(1.2배 축 300에서 판 안)
     ['원래 목소리', 110, 640, 'green', S3 + 3.9, S3 + 5.0],
     ['울림 = 꼬리', 560, 640, 'ink', S3 + 6.9, S4],
     ['PRE-DELAY = 틈', 450, 695, 'ink', S5 + 4.8, S6 + 2.5],
@@ -153,9 +171,10 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
 
   // ── 카메라: [시작, 길이, 배율, 축 x, 축 y]. CAM 축마다 딱지 · 글자가 다 들어오거나 다 나가는지 보고 골랐다 ──
   const cam = camAt(t, [
-    [S1 + 1.9, 0.5, 1.15, 300, 900], // 음절 줄 앞쪽(하 · 늘)
-    [S1 + 3.6, 0.5, 1.2, 330, 620], // PRE-DELAY 손잡이
-    [S1 + 5.7, 0.5, 1],
+    [S1 + 1.6, 0.6, 1.15, 300, 900], // 음절 줄 앞쪽(하 · 늘): 시작과 꼬리 사이 빈자리
+    [S1 + 3.6, 0.5, 1],
+    [S1 + 6.2, 0.6, 1.2, 300, 620], // PRE-DELAY 손잡이와 눈금창(딱지 왼끝이 화면 x 72)
+    [S1 + 7.6, 0.5, 1],
     [S2 + 3.0, 0.5, 1.2, 500, 1075], // 리버브 칸
     [S2 + 4.1, 0.5, 1],
     [S3 + 3.4, 0.5, 1.15, 175, 830], // 첫 음절 「하」
@@ -174,7 +193,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S8 + 2.9, 0.5, 1],
   ]);
 
-  const nameOp = Math.max(0, Math.min(1, (1.06 - cam.k) / 0.05));
+  const nameOp = Math.max(0, Math.min(1, (1.06 - cam.k) / 0.05)) * (t < S2 ? 1 - fingerOp : 1); // s1은 손가락이 이름 위를 지나간다
   const T = (
     <g>
       {nameOp > 0 ? (
@@ -218,11 +237,14 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
           </g>
         );
       })}
-      {gapGlow > 0 ? <rect x={SX[0]} y={812 + top} width={gap} height={216} fill={YEL} opacity={0.55 * gapGlow} /> : null}
-      {SX.map((x, i) => (
-        <Tail key={i} x={x + gap} y={860 + top} w={200} h={130} grow={grow(i)} />
-      ))}
+      {gapGlow > 0 ? (t < S2 ? SX : [SX[0]]).map((x) => <rect key={x} x={x} y={812 + top} width={gap} height={216} fill={YEL} opacity={0.55 * gapGlow} />) : null}
+      <g transform={puff !== 1 ? `translate(0 ${925 + top}) scale(1 ${puff}) translate(0 ${-925 - top})` : undefined}>
+        {SX.map((x, i) => (
+          <Tail key={i} x={x + gap} y={860 + top} w={200} h={130} grow={grow(i)} />
+        ))}
+      </g>
       {SX.map((x, i) => (sylIn(i) > 0 ? <SylText key={i} x={x + 65} y={820 + top + 100 + 30} ch={SYL[i]} blur={Math.min(grow(i), clear)} size={84} /> : null))}
+      {veil > 0 ? SX.map((x, i) => <rect key={i} x={x + gap + 4} y={824 + top} width={Math.max(0, 122 - gap)} height={192} fill={YEL} opacity={0.42 * veil} />) : null}
       {/* 목소리 시작(초록) · 울림 시작(노랑) 세로선과 「틈」 괄호 */}
       {linesOp > 0 ? (
         <g opacity={linesOp}>
@@ -231,10 +253,18 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
         </g>
       ) : null}
       <Bracket x0={SX[0]} x1={SX[0] + gap} y={778 + top} sc={brkOp} size={40} />
-      {fingerOp > 0 ? <Finger x={KN.cx - 40 + fx} y={KN.cy - KN.r - 2} ang={90} press={turning} op={fingerOp} /> : null}
+      {fingerOp > 0 ? <Finger x={KN.cx - 40 + fx} y={KN.cy - KN.r - 2 + fingerY} ang={90} press={turning} op={fingerOp} /> : null}
+      {qOp > 0 ? (
+        <g transform={`translate(770 615) scale(${qOp})`} filter="url(#sh-lift)">
+          <circle r={36} fill={YEL} stroke={INK} strokeWidth={4} />
+          <text y={17} fontSize={50} fontWeight={900} fill={INK} textAnchor="middle">
+            ?
+          </text>
+        </g>
+      ) : null}
       {tTags.map(([s, x, y, kind, a, b]) => {
         const sc = life(t, a, b);
-        return sc > 0 ? <Tag key={s} x={x} y={y} s={s} kind={kind} sc={sc} /> : null;
+        return sc > 0 ? <Tag key={s + a} x={x} y={y} s={s} kind={kind} sc={sc} /> : null;
       })}
     </g>
   );
@@ -378,14 +408,15 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const panelOut = tween(t, S9, 0.4, 0, 1, 'power2.in');
   const endIn = tween(t, S9 + 2.9, 0.5, 0, 1, 'power2.out');
   const titleOp = 1 - endIn;
-  const red = t < S2 || (t >= S4 + 6.2 && t < S5);
+  const red = t < S1 + 1.4 || (t >= S1 + 5.0 && t < S2) || (t >= S4 + 6.2 && t < S5);
   const chip = life(t, S9 + 0.3, S9 + 3.0);
-  const noteOp = fade(t, S6 + 2.4, S9 + 0.2, 0.3);
+  const noteOp = Math.max(fade(t, S1 + 2.3, S1 + 5.0, 0.3), fade(t, S6 + 2.4, S9 + 0.2, 0.3)); // s1에서 늘려 그린 틈이 먼저 나온다
 
   // ── 자막: 나레이션 요지, 목적어를 지킨다 ──
   const caps: [number, React.ReactNode][] = [
-    [S1, cap('리버브를 걸어서', <><M>가사가 흐려질</M> 때</>)],
-    [S1 + 3.1, cap(<>이 <M>프리딜레이</M> 손잡이는</>, '무엇을 늦출까요?')],
+    [S1, cap('이 손잡이를', <M>돌리면</M>)],
+    [S1 + 1.3, cap('가사를 덮던 리버브 울림이', <><M>뒤로</M> 물러나요</>)],
+    [S1 + 5.45, cap(<>이 손잡이, <M>프리딜레이</M>는</>, '무엇을 늦추는 걸까요?')],
     [S2, cap('리버브는 목소리의', <><M>복사본</M>을 받아서</>)],
     [S2 + 3.0, cap(<><M>방 울림</M>만</>, '만들어서')],
     [S2 + 4.3, cap('그 울림을', <><M>돌려주는</M> 이펙트예요</>)],
@@ -480,6 +511,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       ) : null}
 
       <Voices scenes={scenes} />
+      <Audio src={staticFile(TONE1)} from={scenes[0].from} volume={0.7} />
       {SFX.map(([nm, sc0, at], i) => (
         <Audio key={i} src={staticFile(`shared/audio/sfx/${nm}.mp3`)} from={scenes[sc0].from + Math.round(at * fps)} />
       ))}

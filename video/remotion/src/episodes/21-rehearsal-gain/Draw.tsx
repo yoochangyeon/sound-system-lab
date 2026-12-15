@@ -226,10 +226,10 @@ export const Mixer: React.FC<{x: number; y: number; w: number; h: number}> = ({x
 );
 
 /** 앉은 사람(뒤통수): 위 밝은 두 톤 */
-export const Seat: React.FC<{cx: number; cy: number; lit: number}> = ({cx, cy, lit}) => (
+export const Seat: React.FC<{cx: number; cy: number; lit: number; hi?: boolean}> = ({cx, cy, lit, hi}) => (
   <g>
-    <path d={`M${cx - 26} ${cy + 30} Q${cx - 26} ${cy + 8} ${cx} ${cy + 6} Q${cx + 26} ${cy + 8} ${cx + 26} ${cy + 30} Z`} fill={lit > 0.5 ? '#0b7a4a' : '#8d959f'} stroke={INK} strokeWidth={2.5} />
-    <circle cx={cx} cy={cy - 8} r={17} fill={lit > 0.5 ? GRN : '#c3c9d0'} stroke={INK} strokeWidth={2.5} />
+    <path d={`M${cx - 26} ${cy + 30} Q${cx - 26} ${cy + 8} ${cx} ${cy + 6} Q${cx + 26} ${cy + 8} ${cx + 26} ${cy + 30} Z`} fill={hi ? '#c99400' : lit > 0.5 ? '#0b7a4a' : '#8d959f'} stroke={INK} strokeWidth={2.5} />
+    <circle cx={cx} cy={cy - 8} r={17} fill={hi ? YEL : lit > 0.5 ? GRN : '#c3c9d0'} stroke={INK} strokeWidth={2.5} />
     <ellipse cx={cx - 6} cy={cy - 15} rx={6} ry={3} fill="#fff" opacity={0.6} />
   </g>
 );

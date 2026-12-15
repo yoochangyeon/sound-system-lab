@@ -18,8 +18,11 @@ import './episode.css';
 // 같은 조작은 같게: s1 · s5 게인 돌리기(+40°, 0.3초, 두 막대 60px), s4 · s7 페이더 밀기(0.65초).
 
 const A = 'episodes/21-rehearsal-gain/assets/';
+// 고침 6: s1은 질문부터 말한다. 받은 소리에서 쉼표 뒤 0.07초를 줄이고 1.06배로 당겨, 앞 여백 0.25초 대신 0.067초(2프레임)에 직접 튼다.
+// s1 낱말 시각(장면 시작부터): 게인만 0.07 · 살짝 0.82 · 올렸는데 1.13~2.03 · 왜 2.12 · 무대 2.49 · 모니터까지 2.72~3.25 · 커졌을까요 3.32~4.23
+const S1_VOICE_AT = 2; // 프레임
 export const SCRIPT: SceneSpec[] = [
-  {id: 's1', voice: A + 'voice/s1.mp3'},
+  {id: 's1', length: 4.6},
   {id: 's2', voice: A + 'voice/s2.mp3'},
   {id: 's3', voice: A + 'voice/s3.mp3'},
   {id: 's4', voice: A + 'voice/s4.mp3'},
@@ -30,10 +33,11 @@ export const SCRIPT: SceneSpec[] = [
   {id: 's9', voice: A + 'voice/s9.mp3', length: 5.0},
 ];
 // 효과음: [파일, 장면 번호(0부터), 장면 시작부터 초, 크기]
+// 고침 5(첫 3초): 톡 0.0(제목) · 딸깍 0.4 · 휙(s2 A → B)을 빼고 딸깍 0.1(게인) · 톡 0.7(말풍선)
 const SFX: [string, number, number, number?][] = [
-  ['pop', 0, 0.0],
-  ['click', 0, 0.4],
-  ['whoosh', 1, 0.0],
+  ['click', 0, 0.1],
+  ['pop', 0, 0.7],
+  ['pop', 0, 3.35], // 「커졌을까요?」 노란 ?
   ['whoosh', 2, 0.0],
   ['click', 3, 6.6],
   ['click', 4, 4.3],
@@ -89,8 +93,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
 
   // ── 카메라: [시작, 길이, 배율, 축 x, 축 y]. 축마다 이름표 · 딱지가 다 들어오거나 다 나가는지 보고 골랐다 ──
   const cam = camAt(t, [
-    [S1 + 2.2, 0.5, 1.2, 850, 1150], // 모니터 막대 · 무대 모니터
-    [S1 + 4.0, 0.5, 1],
+    [S1 + 2.35, 0.5, 1.15, 440, 420], // 「무대 모니터까지」: 말풍선을 1.6초 읽힌 뒤 노래하는 사람 · 무대 모니터로
+    [S2, 0.5, 1],
     [S2 + 3.0, 0.5, 1.15, 200, 900], // 메인 스피커 · 앉은 사람들
     [S2 + 5.6, 0.5, 1.2, 330, 650], // 노래하는 사람 · 무대 모니터
     [S2 + 8.2, 0.45, 1],
@@ -185,7 +189,6 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const spkBump = Math.max(...spkAt.map((a) => bump(t, a, 0.45)));
   const checks = [life(t, S7 + 0.85, S7 + 2.3), life(t, S7 + 1.45, S7 + 2.3)];
   const aTags: [string, number, number, 'ink' | 'green' | 'red' | 'yellow', number, number][] = [
-    ['모니터까지 바뀌었어요', 250, 1185, 'red', S1 + 2.75, S2],
     ['작은 신호를 키워요', 110, 1095, 'ink', S3 + 4.4, S3 + 5.7],
     ['게인 뒤에서 나뉘어요', 520, 770, 'ink', S3 + 8.1, S4],
     ['페이더 앞에서 갈라져요', 498, 900, 'ink', S4 + 3.4, S4 + 5.9],
@@ -203,7 +206,6 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     ['게인부터 정해요', 110, 1120, 'ink', S8 + 4.5, S8 + 6.0],
     ['흔들리지 않아요', 500, 905, 'green', S8 + 7.5, S9 + 0.4],
   ];
-  const q = life(t, S1 + 4.4, S2);
   const badges = [pop(t, S6 + 1.0) * (t < S6 + 1.0 ? 0 : 1), t >= S8 + 1.2 ? pop(t, S8 + 1.2) : 0, t >= S8 + 1.95 ? pop(t, S8 + 1.95) : 0, t >= S8 + 2.65 ? pop(t, S8 + 2.65) : 0];
   const b1Show = t >= S6 + 1.0 && t < S7 ? badges[0] : t >= S8 + 1.2 ? badges[1] : 0;
   const gCheck = life(t, S6 + 6.55, S7);
@@ -278,14 +280,6 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       {badges[2] > 0 ? <Badge x={530} y={520} n={2} r={30} sc={badges[2]} /> : null}
       {badges[3] > 0 ? <Badge x={512} y={1122} n={3} r={30} sc={badges[3]} /> : null}
       {gCheck > 0 ? <Check x={420} y={790} r={26} sc={gCheck} /> : null}
-      {q > 0 ? (
-        <g className="s3" transform={`translate(${SPX} 785) scale(${q})`}>
-          <circle r={34} fill={YEL} stroke={INK} strokeWidth={4} />
-          <text y={16} fontSize={44} fontWeight={900} fill={INK} textAnchor="middle">
-            ?
-          </text>
-        </g>
-      ) : null}
       {/* 손가락 */}
       {gFingerOp > 0 ? <Finger x={GX - (gainV - 50) * 0.9} y={GY + GR + 2} ang={-90} press={gPress} op={gFingerOp} /> : null}
       {fFingerOp > 0 ? <Finger x={FX} y={fCap + 18} ang={-90} press={fPress} op={fFingerOp} /> : null}
@@ -295,6 +289,41 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       })}
     </g>
   );
+
+  // ── B의 첫 3초(s1): 방송실 큰 게인 → 구슬 → 무대 모니터 호 · 말풍선 → 메인 스피커 · 앉은 사람들 ──
+  const bigV = kf(t, 50, [[S1 + 0.1, 0.3, 65]]); // +40°
+  const bigOut = tween(t, S2, 0.4, 0, 1, 'power2.in'); // s2 첫 0.4초: 방송실 믹서 안으로 작아져 사라진다
+  const bigOp = t < S2 ? 1 : 1 - bigOut;
+  const bigPress = inW(S1 + 0.05, S1 + 0.45);
+  const bigFinger = t < S1 + 1.5 ? 1 : tween(t, S1 + 1.5, 0.25, 1, 0);
+  const bigRing = 1;
+  const sBead = tween(t, S1 + 0.35, 0.3, 0, 1, 'power1.inOut');
+  const sBeadW = walk([[480, MX.y], [480, 1000], [344, 1000], [344, 990]], sBead);
+  const arcAt = [S1 + 0.65, S1 + 2.95, S1 + 3.6]; // 커지는 순간, 「모니터까지」, 「커졌을까요?」(계속 커진다)
+  const bubble = t < S2 ? (t < S1 + 0.7 ? 0 : pop(t, S1 + 0.7)) : 1 - tween(t, S2, 0.3, 0, 1);
+  const flinch = kf(t, 0, [[S1 + 0.7, 0.2, -5, 'power2.out'], [S1 + 1.0, 0.5, 0]]);
+  const s1Spk = (t - (S1 + 1.2)) / 0.6; // 「올렸는데」: 메인 스피커도 커진다(앉은 사람 켜짐은 뺐다)
+  const sq = t < S1 + 3.35 ? 0 : t < S2 ? pop(t, S1 + 3.35) : 1 - tween(t, S2, 0.2, 0, 1); // 「커졌을까요?」: 무대 모니터 왼쪽 노란 「?」
+  const gTag = t < S1 + 2.3 ? 1 : 0; // 1.15배(축 y 420)에서는 판 아래 끝에 반쯤 걸리므로 카메라가 가기 전에 거둔다
+  const lblOp = t < S2 ? 0 : tween(t, S2 + 0.1, 0.3, 0, 1); // 첫 프레임 글자를 줄인다: 판 안 이름표는 s2에서
+  const monLbl = t < S2 ? tween(t, S1 + 0.65, 0.2, 0, 1) : 1; // 무대 모니터 이름표만 호와 같이 뜬다
+  const BIG = {cx: 540, cy: 1185, r: 60};
+  /** 무대 모니터 앞 호 두 겹(노래하는 사람 쪽으로 퍼진다) */
+  const arcs = (u0: number) =>
+    [0, 0.18].map((lag) => {
+      const u = u0 - lag / 0.6;
+      if (u <= 0 || u >= 1) return null;
+      const r = 50 + 140 * u;
+      const a0 = (15 * Math.PI) / 180, a1 = (105 * Math.PI) / 180; // 위(0°)에서 시계 방향
+      const p = (a: number) => `${(410 + r * Math.sin(a)).toFixed(1)} ${(865 - r * Math.cos(a)).toFixed(1)}`;
+      const d = `M${p(a0)} A${r} ${r} 0 0 1 ${p(a1)}`;
+      return (
+        <g key={lag} opacity={Math.sin(Math.PI * u)}>
+          <path d={d} fill="none" stroke={INK} strokeWidth={22} strokeLinecap="round" />
+          <path d={d} fill="none" stroke={RED} strokeWidth={13} strokeLinecap="round" />
+        </g>
+      );
+    });
 
   // ── B의 값(s2) ──
   const inU = tween(t, S2 + 0.6, 1.0, 0, 1, 'power1.inOut');
@@ -317,8 +346,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const Bpic = (
     <g>
       <rect x={80} y={430} width={920} height={560} rx={30} fill="#eef0f2" stroke="#d3d7dc" strokeWidth={3} />
-      {nameOp > 0 ? (
-        <text x={106} y={470} fontSize={28} fontWeight={700} fill={LBL} opacity={nameOp}>
+      {nameOp * lblOp > 0 ? (
+        <text x={106} y={470} fontSize={28} fontWeight={700} fill={LBL} opacity={nameOp * lblOp}>
           무대
         </text>
       ) : null}
@@ -329,30 +358,60 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       {trail(rW, outU, 'r')}
       {trail(mW, monU, 'm')}
       {/* 메인 스피커 둘 */}
-      <Speaker x={120} y={530} w={150} h={250} bump={bSpkBump} />
-      <Speaker x={790} y={530} w={150} h={250} bump={bSpkBump} />
-      <Burst cx={195} cy={700} u={bSpk} r={52} />
-      <Burst cx={865} cy={700} u={bSpk} r={52} />
-      <Label x={195} y={515} s="메인 스피커" cam={cam} />
-      <Label x={865} y={515} s="메인 스피커" cam={cam} />
+      <Speaker x={120} y={530} w={150} h={250} bump={Math.max(bSpkBump, bump(t, S1 + 1.2, 0.45))} />
+      <Speaker x={790} y={530} w={150} h={250} bump={Math.max(bSpkBump, bump(t, S1 + 1.2, 0.45))} />
+      <Burst cx={195} cy={700} u={t < S2 ? s1Spk : bSpk} r={52} />
+      <Burst cx={865} cy={700} u={t < S2 ? s1Spk : bSpk} r={52} />
+      <Label x={195} y={515} s="메인 스피커" cam={cam} op={lblOp} />
+      <Label x={865} y={515} s="메인 스피커" cam={cam} op={lblOp} />
       {/* 노래하는 사람과 마이크 */}
-      <Singer cx={540} top={530} />
+      <g transform={flinch ? `rotate(${flinch.toFixed(2)} 540 790)` : undefined}>
+        <Singer cx={540} top={530} />
+      </g>
       {/* 망은 입 높이(얼굴 아래 1/3), 얼굴 왼쪽 반은 드러낸다 */}
       <Stand x={668} top={745} bot={830} />
       <VocalMic x={600} y={640} sc={0.8} />
-      <Label x={540} y={515} s="노래하는 사람" cam={cam} />
+      <Label x={540} y={515} s="노래하는 사람" cam={cam} op={lblOp} />
       {/* 무대 모니터(웨지): 노래하는 사람 쪽으로 소리가 난다 */}
       <Wedge x={240} y={880} s={0.34} />
       <Burst cx={410} cy={865} u={bMon} r={44} from={30} span={70} n={5} />
-      <Label x={320} y={825} s="무대 모니터" cam={cam} />
+      {arcAt.map((a) => arcs((t - a) / 0.6))}
+      <Label x={320} y={825} s="무대 모니터" cam={cam} op={monLbl} />
       {/* 앉은 사람들: 메인 스피커 소리가 닿으면 초록 */}
       {SEATS.map((cx, i) => (
         <Seat key={cx} cx={cx} cy={1068} lit={t >= S2 + 3.5 + i * 0.05 ? 1 : 0} />
       ))}
       {/* 방송실 믹서 */}
       <Mixer x={MX.x} y={MX.y} w={MX.w} h={MX.h} />
-      <Label x={540} y={1153} s="방송실 믹서" cam={cam} size={28} />
+      <Label x={540} y={1153} s="방송실 믹서" cam={cam} size={28} op={lblOp} />
       {/* 구슬 */}
+      {/* s1: 큰 게인 손잡이(방송실 믹서 위), 이름표, 「?」, 손가락, 구슬, 말풍선 */}
+      {bigOp > 0 ? (
+        <g opacity={bigOp} transform={lay([BIG.cx, BIG.cy], [MX.x + MX.w / 2, MX.y + MX.h / 2], 0.15, bigOut)}>
+          <Knob cx={BIG.cx} cy={BIG.cy} r={BIG.r} v={bigV} press={bigPress} ring={bigRing} />
+        </g>
+      ) : null}
+      {gTag > 0 ? <Tag x={300} y={1158} s="게인" kind="ink" sc={gTag} /> : null}
+      {sq > 0 ? (
+        <g className="s3" transform={`translate(150 860) scale(${sq})`}>
+          <circle r={34} fill={YEL} stroke={INK} strokeWidth={4} />
+          <text y={16} fontSize={44} fontWeight={900} fill={INK} textAnchor="middle">
+            ?
+          </text>
+        </g>
+      ) : null}
+      {bigFinger > 0 && t < S2 ? <Finger x={BIG.cx + BIG.r + 4} y={BIG.cy} ang={180} press={bigPress} op={bigFinger} /> : null}
+      {uOp(sBead) ? <Bead x={sBeadW.p[0]} y={sBeadW.p[1]} r={20} /> : null}
+      {bubble > 0 ? (
+        <g className="s3" transform={`translate(540 466) scale(${bubble})`}>
+          <path d="M-26 40 L0 72 L22 40 Z" fill="#fff" stroke={RED} strokeWidth={5} strokeLinejoin="round" />
+          <rect x={-320} y={-43} width={640} height={86} rx={43} fill="#fff" stroke={RED} strokeWidth={5} />
+          <rect x={-24} y={34} width={42} height={12} fill="#fff" />
+          <text y={13} fontSize={38} fontWeight={800} fill={INK} textAnchor="middle">
+            “제 소리가 갑자기 커졌어요!”
+          </text>
+        </g>
+      ) : null}
       {uOp(inU) ? <Bead x={inW2.p[0]} y={inW2.p[1]} r={20} /> : null}
       {uOp(outU) ? <Bead x={lW.p[0]} y={lW.p[1]} r={20} /> : null}
       {uOp(outU) ? <Bead x={rW.p[0]} y={rW.p[1]} r={20} /> : null}
@@ -367,18 +426,10 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   // ── 그림 층: A의 「믹서 안」 칸 ↔ B의 방송실 믹서 ──
   const ZC: [number, number] = [ZONE.x + ZONE.w / 2, ZONE.y + ZONE.h / 2];
   const MC: [number, number] = [MX.x + MX.w / 2, MX.y + MX.h / 2];
-  const toB = tween(t, S2, 0.5, 0, 1, 'power2.inOut');
   const toA = tween(t, S3, 0.5, 0, 1, 'power2.inOut');
   let layers: React.ReactNode;
-  if (t < S2) layers = Apic;
-  else if (t < S3)
-    layers = (
-      <>
-        <g opacity={toB}>{Bpic}</g>
-        {/* 「믹서 안」 칸이 방송실 믹서 크기까지 다 줄어든 뒤(u 0.8부터) 사라진다 */}
-        {toB < 1 ? <g opacity={toB < 0.8 ? 1 : (1 - toB) / 0.2} transform={lay(ZC, MC, MX.w / ZONE.w, Math.min(1, toB / 0.8))}>{Apic}</g> : null}
-      </>
-    );
+  // 고침 5: s1부터 그림 B로 연다(옛 s1은 A였고 s2 첫 0.5초에 A → B로 물러났다)
+  if (t < S3) layers = Bpic;
   else
     layers = (
       <>
@@ -391,14 +442,14 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const panelOut = tween(t, S9, 0.4, 0, 1, 'power2.in');
   const endIn = tween(t, S9 + 2.9, 0.5, 0, 1, 'power2.out');
   const titleOp = 1 - endIn;
-  const red = t < S2;
+  const red = t < S2 + 0.2;
   const done = t >= S8 + 8.4 ? pop(t, S8 + 8.4) : 0;
   const chip = life(t, S9 + 0.3, S9 + 3.0);
 
   // ── 자막: 기획서 그대로(목적어를 지킨다) ──
   const caps: [number, React.ReactNode][] = [
-    [S1, cap('리허설을 마치고', <><M>게인</M>을 살짝 올렸는데</>)],
-    [S1 + 3.4, cap(<>왜 무대 <M>모니터</M> 소리까지</>, '바뀌었을까요?')],
+    [S1, cap('리허설 뒤에', <><M>게인</M>만 살짝 올렸는데</>)],
+    [S1 + 2.05, cap(<>왜 무대 <M>모니터</M>까지</>, '커졌을까요?')],
     [S2, cap('마이크 소리는', <><M>두 곳</M>으로 가요</>)],
     [S2 + 2.5, cap('사람들이 듣는', <M>메인 스피커</M>)],
     [S2 + 4.5, cap('노래하는 사람이 자기 소리를', <>듣는 무대 <M>모니터</M></>)],
@@ -488,6 +539,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       ) : null}
 
       <Voices scenes={scenes} />
+      <Audio src={staticFile(A + 'voice/s1.mp3')} from={scenes[0].from + S1_VOICE_AT} />
+      {/* 고침 6: 「커졌다」를 소리로. 게인이 돌기 시작해 호가 뜨는 0.65초에 차오르는 쉬익 */}
+      <Audio src={staticFile(A + 'sfx/swell.mp3')} from={scenes[0].from + Math.round(0.08 * fps)} />
       {SFX.map(([nm, sc0, at, vol], i) => (
         <Audio key={i} src={staticFile(`shared/audio/sfx/${nm}.mp3`)} from={scenes[sc0].from + Math.round(at * fps)} volume={vol} />
       ))}

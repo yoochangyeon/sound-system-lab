@@ -247,6 +247,35 @@
       ],
       "episode": null,
       "notes": "레슨 없음. w1/03-speakers-amps에 임피던스(Ω)와 병렬·직렬 연결이 없다. 앰프의 최소 임피던스는 기종마다 달라 실제 기기 표기 규칙도 같이 본다"
+    },
+    {
+      "id": "preservice-check-five",
+      "status": "candidate",
+      "addedAt": "2026-12-15",
+      "title": "예배 시작 전에 뭘 확인하고 들어가야 해요?",
+      "why": "예배 직전에 「마이크가 안 나와요」를 듣는 봉사자가 많고, 점검은 매주 되풀이하는 일이라 저장해 두고 다시 꺼내 볼 목록이 된다. 스레드에서 「다섯 줄 목록 + 줄마다 한 낱말 역할」 꼴의 글이 팔로워 400 계정에서 하루 만에 조회 24만·공유 455를 받았다(2026-12-15, 같은 꼴의 다른 글은 조회 1.6천이라 꼴만으로는 안 된다). 유튜브의 교회 점검 브이로그는 조회 8,676(이간사, 2026-12-15)",
+      "action": "예배 30분 전에 다섯 가지를 순서대로 본다: 전원(앰프는 맨 마지막) → 첫 씬 불러오기와 리콜 세이프 → 마이크마다 입력 미터 → 회중석 스피커와 모니터에서 소리 → 솔로가 다 풀렸나",
+      "lessons": ["src/content/lessons/w6/03-scenes-check.mdx", "src/content/lessons/w1/02-booth-tour.mdx"],
+      "references": [
+        { "url": "https://www.threads.com/@hii_ajseven/post/Dg5aD1GGsCx", "platform": "web", "account": "hii_ajseven(Threads)", "note": "음향 글이 아니다. 「도메인 - 한 낱말 역할」 다섯 줄 목록 꼴만 본다: 저장·공유가 큰 목록형(조회 24만, 공유 455, 약 1일)", "checkedAt": "2026-12-15" },
+        { "url": "https://www.youtube.com/watch?v=74QibeHAdLM", "platform": "youtube", "account": "이간사", "note": "교회 음향·영상 시스템 점검 브이로그(조회 8,676). 제목·댓글만 봤고 구성은 확인 못 함", "checkedAt": "2026-12-15" }
+      ],
+      "episode": null,
+      "notes": "할 일이 다섯 단계 목록이라 「할 일 하나」를 「예배 전 점검 한 번」으로 읽어야 한다. 1단계는 후보 amp-power-order, 3단계는 후보 no-sound-input-meter와 겹친다. 이 편은 낱낱의 까닭보다 순서와 목록을 남기는 편으로, 화면 끝에 다섯 줄 점검표를 한 장으로 세운다(캡션에도 같은 다섯 줄). 목록형이 저장·공유를 올리는지 볼 수 있다(가설 등록 안 됨)"
+    },
+    {
+      "id": "rehearsal-three-steps",
+      "status": "candidate",
+      "addedAt": "2026-12-15",
+      "title": "리허설 때 다들 한꺼번에 소리를 내요, 어디부터 맞춰요?",
+      "why": "주일 아침 리허설에서 찬양팀이 동시에 연주하고 모니터 요청도 한꺼번에 오는 일이다. 교회 사운드체크 방법을 다룬 영상(Attaway Audio, 조회 13,952)의 댓글 15개 가운데 「밴드가 늘 서두른다」「한 바퀴 걸으며 듣는 것이 좋다」처럼 순서와 시간 부족을 말한 것이 여럿이다(2026-12-15)",
+      "action": "리허설은 한 명씩 게인 → 다 같이 연주하며 회중석에서 균형 → 그다음 모니터 순서로 한다. 게인을 나중에 바꾸면 페이더와 모니터가 모두 흔들린다",
+      "lessons": ["src/content/lessons/w6/02-rehearsal.mdx"],
+      "references": [
+        { "url": "https://www.youtube.com/watch?v=pxpWLNXyGjw", "platform": "youtube", "account": "Attaway Audio", "note": "교회 사운드체크를 처음부터 끝까지 순서대로 짚는 실사 영상. 댓글에서 순서와 시간 부족 고민을 본다. 영상 구성·길이는 확인 못 함", "checkedAt": "2026-12-15" }
+      ],
+      "episode": null,
+      "notes": "04편(게인 먼저, 페이더 나중)은 채널 하나의 순서이고 이 편은 리허설 전체의 순서다. 겹치지 않게 게인 맞추는 법은 다시 풀지 않고 04편을 가리킨다. 3단계 모니터는 11편(제 소리 더 주세요)과 이어진다"
     }
   ]
 }

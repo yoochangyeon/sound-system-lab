@@ -299,7 +299,7 @@
     },
     {
       "id": "21-rehearsal-gain",
-      "status": "rendered",
+      "status": "ready",
       "updatedAt": "2026-12-15",
       "title": "Gain은 리허설 때만 건드려주세요",
       "keyword": "리허설 게인",

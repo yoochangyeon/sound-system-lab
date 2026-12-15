@@ -1,120 +1,36 @@
 import React from 'react';
 import {Floor, INK, GRN, RED, YEL, LBL, CABLE} from '../15-phantom-power-48v/Draw';
+import {Di3D, VIEW_IN, boundsOf, hullPath} from './Di3D';
 
 // 19 물건 그림. 좌표는 1080×1920 화면 좌표. 빛은 왼쪽 위 하나(스킬 video-screen-rules 5절):
 // 면 밝기 셋(윗면 밝게 · 왼쪽을 보는 끝면 · 앞면 · 아랫단 어둡게), 둥근 것은 빛 맺힘, 바닥 그늘 두 겹(Floor), 떠 있는 것은 #sh-lift.
 // DI 박스는 Radial ProDI 계열 배치(기획서 「아는 그 상자」): 입력 끝 = 왼쪽 INPUT · 오른쪽 THRU · 사이 아래 PAD, 출력 끝 = 왼쪽 XLR OUT · 오른쪽 GROUND LIFT.
-// 로고 · 모델명 · 변압기는 그리지 않는다. 55 플러그는 사이트 그림 F6-3(src/figures/figures.json)의 옆모습을 실물 6.35mm TS 비율로 다듬었다(고침 3).
+// 로고 · 모델명 · 변압기는 그리지 않는다. DI 박스 · 꽂힌 플러그는 3D(Di3D.tsx, 고침 4). 옆모습 55 플러그(TsPlug, s3)는 사이트 그림 F6-3을 실물 6.35mm TS 비율로 다듬었다(고침 3).
 export {INK, GRN, RED, YEL, LBL, CABLE};
 const M1 = '#eef1f4';
 const M2 = '#c3c9d0';
 const M3 = '#8d959f';
 const CU = '#c98a4b'; // 구리 줄
 const CU2 = '#e8b685';
-// 몸통(칠한 강철 한 색): 윗면이 가장 밝고, 왼쪽을 보는 끝 덮개 · 앞면 · 파인 끝판 순으로 어둡다. 끝마다 다른 색을 쓰지 않는다(전지처럼 읽혔다)
-const BD = {top: '#b4bdc6', bevel: '#d3d9df', end: '#7b8792', side: '#8f9aa5', low: '#6f7a85', recess: '#2c3137', panel: '#3a4047', wall: '#4b525a'};
-// 출력 끝 정면(S2)도 같은 몸통 색을 쓴다
-const BK = {face: BD.end, top: BD.bevel, front: BD.low, panel: BD.panel};
-
-// ── DI 박스 3/4 시점(그림 S1 좌표). Radial ProDI 계열의 납작한 강철 상자: 끝면(입력 끝)은 왼쪽, 긴 앞면과 윗면이 보인다 ──
-// 끝면 u(0~290, 앞으로) · v(0~200, 아래로) → 화면 (110 + u, 746 + 0.1875u + v). 길이(앞면)는 x 400~750.
-// 끝은 덮개(북엔드)가 단자보다 앞으로 나와 끝판이 안으로 파여 있다
-const SH = 0.1875;
-const FW = 290, FH = 200, FL = 350, FT = 746;
-const FE = FW * SH; // 끝면 위 모서리가 내려가는 양
-export const DI = {x0: 110, x1: 110 + FW + FL, top: FT, bot: FT + FE + FH + 10, input: [110 + 82, FT + 82 * SH + 88] as [number, number], xlrY: FT + FE / 2 + FH / 2 + 4};
-const X1 = DI.x1, XF = 110 + FW, YF = FT + FE; // 앞 모서리
-const HULL = `110,${FT} ${110 + FL},${FT} ${X1},${YF} ${X1},${YF + FH} ${XF},${YF + FH} 110,${FT + FH}`;
+// ── DI 박스: three.js 3D(Di3D.tsx, 고침 4). 그림 S1 좌표에 VIEW_IN 시점으로 놓인다 ──
+const BIN = boundsOf(VIEW_IN);
+/** 상자의 화면 범위(그림 S1 좌표, 플러그 · 선 빼고) */
+export const DI = {x0: BIN.x0, x1: BIN.x1, top: BIN.top, bot: BIN.bot};
 /** 작은 DI(그림 A · B · D): S1 그림을 x(왼쪽) · yBottom(바닥)에 k배로 */
 export const diXf = (x: number, yBottom: number, k: number) => `translate(${(x - DI.x0 * k).toFixed(2)} ${(yBottom - DI.bot * k).toFixed(2)}) scale(${k.toFixed(4)})`;
 /** S1 좌표의 점이 작은 DI에서 놓이는 자리 */
 export const diPt = (p: [number, number], x: number, yBottom: number, k: number): [number, number] => [x + (p[0] - DI.x0) * k, yBottom - (DI.bot - p[1]) * k];
 
-/** S1의 55 플러그 배율(실물 비율: 플러그 길이 ≈ 상자 길이의 3/4) */
-export const TS1 = 0.8;
-/** INPUT에 꽂힌 정도 ins(0~1)일 때 55 플러그 팁의 x(S1 좌표). 꽂히면 몸통 앞(−112)이 너트 가장자리에 닿고 금속 축은 잭 속으로 숨는다 */
-export const tsTip = (ins: number, sc = TS1) => DI.input[0] - 30 + (112 * ins - 34 * (1 - ins)) * sc;
-
-/** DI 박스(3/4). k = 밖에서 거는 배율(윤곽을 화면 3px로 맞춘다). plug = INPUT에 꽂을 플러그(잭 앞쪽만 보이게 잘라 그린다), plugged = 꽂혀 있는지. detail = 인쇄 글자 */
-export const DiBox: React.FC<{k?: number; plug?: React.ReactNode; plugged?: boolean; detail?: boolean; sh?: boolean}> = ({k = 1, plug, plugged = false, detail = true, sh = true}) => {
-  const sw = 3 / k;
-  const yb = YF + FH; // 앞 아래 모서리
-  return (
-    <g>
-      {sh ? <Floor x={(110 + X1) / 2 + 20} y={DI.bot - 6} w={X1 - 110} h={13} /> : null}
-      {/* 바닥 폼 패드(바닥 전체) */}
-      <path d={`M${XF} ${yb} L${X1} ${yb} L${X1} ${yb + 10} L${XF} ${yb + 10} Z M110 ${FT + FH} L${XF} ${yb} L${XF} ${yb + 10} L110 ${FT + FH + 10} Z`} fill="#1f2328" />
-      {/* 긴 앞면: 칠한 강철. 윗단은 둥글게 꺾이는 곳(밝은 띠), 아랫단은 어둡게, 아래 몸통과 바닥판이 만나는 이음매 */}
-      <rect x={XF} y={YF} width={FL} height={FH} fill={BD.side} />
-      <rect x={XF} y={YF} width={FL} height={16} fill={BD.bevel} />
-      <rect x={XF} y={YF + 3} width={FL - 6} height={4} fill="#fff" opacity={0.8} />
-      <rect x={XF} y={yb - 40} width={FL} height={40} fill={BD.low} />
-      <line x1={XF} y1={yb - 26} x2={X1} y2={yb - 26} stroke="#3f4750" strokeWidth={sw * 0.8} />
-      {/* 윗면(가장 밝다) + 인쇄 테(로고 · 모델명은 그리지 않는다) + 나사 둘 */}
-      <polygon points={`110,${FT} ${110 + FL},${FT} ${X1},${YF} ${XF},${YF}`} fill={BD.top} />
-      <polygon points={`${110 + 40},${FT + 7.5} ${110 + FL - 20},${FT + 7.5} ${X1 - 50},${YF - 9} ${XF - 10},${YF - 9}`} fill="none" stroke="#fff" strokeWidth={sw * 0.8} opacity={0.6} />
-      {[[300, FT + 30], [560, FT + 30]].map(([x, y]) => (
-        <g key={x}>
-          <ellipse cx={x} cy={y} rx={9} ry={5} fill={BD.low} stroke={INK} strokeWidth={sw * 0.6} />
-          <line x1={x - 5} y1={y} x2={x + 5} y2={y} stroke={INK} strokeWidth={sw * 0.6} />
-        </g>
-      ))}
-      {/* 끝면(입력 끝): 덮개 테 + 안으로 파인 끝판 */}
-      <g transform={`matrix(1 ${SH} 0 1 110 ${FT})`}>
-        <rect x={0} y={0} width={FW} height={FH} fill={BD.end} />
-        <rect x={0} y={0} width={FW} height={9} fill={BD.bevel} />
-        <rect x={4} y={3} width={FW - 8} height={3} fill="#fff" opacity={0.5} />
-        <rect x={18} y={18} width={FW - 36} height={FH - 36} rx={12} fill={BD.panel} stroke="#1d2125" strokeWidth={sw * 0.8} />
-        {/* 파인 곳: 안쪽 위 · 왼쪽은 덮개 그늘로 어둡고, 아래 테두리는 바닥판 윗면이 밝다 */}
-        <rect x={19} y={19} width={FW - 38} height={14} rx={8} fill={BD.recess} />
-        <rect x={19} y={19} width={12} height={FH - 38} rx={6} fill={BD.recess} />
-        <rect x={30} y={FH - 26} width={FW - 50} height={6} rx={3} fill={BD.wall} />
-        {/* THRU 잭 */}
-        <Jack cx={208} cy={88} sw={sw} />
-        {/* PAD 누름단추(두 잭 사이 아래) */}
-        <circle cx={145} cy={146} r={17} fill="#23272c" stroke={INK} strokeWidth={sw} />
-        <circle cx={145} cy={145} r={12} fill={M2} stroke={INK} strokeWidth={sw * 0.7} />
-        <ellipse cx={141} cy={141} rx={5} ry={2.5} fill="#fff" opacity={0.6} />
-        {detail ? (
-          <g fill="#fff" fontWeight={800} textAnchor="middle" opacity={0.85}>
-            <text x={82} y={46} fontSize={19}>INPUT</text>
-            <text x={208} y={46} fontSize={19}>THRU</text>
-            <text x={145} y={176} fontSize={15}>PAD</text>
-          </g>
-        ) : null}
-      </g>
-      {/* 꽂힌 플러그: 잭 앞쪽만 보인다(금속 축은 잭 속) */}
-      {plug ? (
-        <g>
-          <clipPath id="e19-jk">
-            <rect x={-3000} y={-3000} width={3000 + DI.input[0]} height={6000} />
-          </clipPath>
-          <g clipPath="url(#e19-jk)">{plug}</g>
-        </g>
-      ) : null}
-      <g transform={`matrix(1 ${SH} 0 1 110 ${FT})`}>
-        <Jack cx={82} cy={88} sw={sw} plugged={plugged} />
-      </g>
-      <polygon points={HULL} fill="none" stroke={INK} strokeWidth={sw} strokeLinejoin="round" />
-      <path d={`M${XF} ${YF} L${XF} ${yb} M${XF} ${YF} L${X1} ${YF}`} fill="none" stroke={INK} strokeWidth={sw * 0.8} />
-    </g>
-  );
-};
-/** 55 잭(끝판의 금속 너트 + 구멍). plugged면 구멍 자리에 플러그 몸통 끝이 앉아 있다 */
-const Jack: React.FC<{cx: number; cy: number; sw: number; plugged?: boolean}> = ({cx, cy, sw, plugged}) => (
-  <g>
-    <circle cx={cx} cy={cy} r={34} fill={M3} stroke={INK} strokeWidth={sw} />
-    <circle cx={cx - 2} cy={cy - 2} r={28} fill={M2} />
-    <circle cx={cx} cy={cy} r={19} fill={M1} stroke={INK} strokeWidth={sw * 0.7} />
-    {plugged ? <circle cx={cx} cy={cy} r={13} fill={M3} stroke={INK} strokeWidth={sw * 0.7} /> : <circle cx={cx} cy={cy} r={10} fill="#111" />}
-    <ellipse cx={cx - 16} cy={cy - 18} rx={8} ry={3.5} fill="#fff" opacity={0.7} transform={`rotate(-35 ${cx - 16} ${cy - 18})`} />
-  </g>
+/** DI 박스(3D, 그림 S1 좌표). ins = 55 플러그 꽂힌 정도(null이면 없음), xlr = 출력 XLR 플러그, cables = 3D 선(꺼 두면 SVG 선을 꼬리에 잇는다) */
+export const DiBox: React.FC<{ins?: number | null; xlr?: boolean; res?: number; cables?: boolean; shadow?: boolean}> = ({ins = null, xlr = false, res = 1.5, cables = true, shadow = true}) => (
+  <Di3D v={VIEW_IN} ins={ins} xlr={xlr} res={res} cable55={cables} cableXlr={cables} shadow={shadow} />
 );
 /** DI 자리를 비워 둔 점선(뺀 뒤 남는 자리) */
+const HULL = hullPath(VIEW_IN);
 export const DiGhost: React.FC<{xf: string; k: number; op?: number}> = ({xf, k, op = 1}) =>
   op <= 0 ? null : (
     <g transform={xf} opacity={op}>
-      <polygon points={HULL} fill="none" stroke="#a3a9b0" strokeWidth={4 / k} strokeDasharray={`${14 / k} ${10 / k}`} strokeLinejoin="round" />
+      <path d={HULL} fill="none" stroke="#a3a9b0" strokeWidth={4 / k} strokeDasharray={`${14 / k} ${10 / k}`} strokeLinejoin="round" />
     </g>
   );
 
@@ -177,35 +93,6 @@ export const TsPlug: React.FC<{x: number; y: number; sc: number; cable?: number;
   );
 };
 
-// ── XLR 플러그 옆모습(F6-1): 앞(금속 둥근 끝)이 (x, y)이고 ang 방향을 본다. 걸쇠 자리 · 가늘어지는 고무 꼬리 ──
-export const XlrSide: React.FC<{x: number; y: number; sc: number; ang?: number; cable?: number}> = ({x, y, sc, ang = 180, cable = 0}) => {
-  // 사이트 그림 F6-1 옆 모양: 검은 선 → 주름진 고무 꼬리 → 검은 깃 → 둥근 금속 통(가는 홈 하나, 위에 걸쇠 단추) → 둥글게 열린 앞머리. 핀은 그리지 않는다
-  const w = 3 / sc;
-  return (
-    <g transform={`translate(${x} ${y}) ${ang === 180 ? `scale(${-sc} ${sc})` : `rotate(${ang}) scale(${sc})`}`}>
-      {/* 180도는 뒤집지 않고 좌우만 바꿔 걸쇠 단추가 늘 위에 오게 한다 */}
-      {cable > 0 ? <rect x={-185 - cable} y={-11} width={cable + 4} height={22} fill="#2a2e33" stroke={INK} strokeWidth={w} /> : null}
-      <path d="M-185 -12 L-146 -25 L-146 25 L-185 12 Z" fill="#2a2e33" stroke={INK} strokeWidth={w} strokeLinejoin="round" />
-      {[0, 1, 2].map((i) => (
-        <line key={i} x1={-176 + i * 11} y1={-14 - i * 3.5} x2={-176 + i * 11} y2={14 + i * 3.5} stroke="#4c535b" strokeWidth={w * 0.8} />
-      ))}
-      <rect x={-148} y={-31} width={20} height={62} rx={4} fill="#1b1d20" stroke={INK} strokeWidth={w} />
-      <rect x={-130} y={-27} width={128} height={54} fill={M2} />
-      <rect x={-130} y={-27} width={128} height={15} fill={M1} />
-      <rect x={-130} y={13} width={128} height={14} fill={M3} />
-      <rect x={-128} y={-22} width={124} height={3} fill="#fff" opacity={0.9} />
-      <line x1={-116} y1={-27} x2={-116} y2={27} stroke="#8d939a" strokeWidth={w * 0.8} />
-      <path d="M-130 -27 H-2 M-130 27 H-2" stroke={INK} strokeWidth={w} />
-      {/* 둥글게 열린 앞머리 */}
-      <ellipse cx={-2} cy={0} rx={9} ry={27} fill={M3} stroke={INK} strokeWidth={w} />
-      <ellipse cx={0} cy={0} rx={5} ry={20} fill="#1b1d20" />
-      {/* 걸쇠 단추 */}
-      <rect x={-64} y={-34} width={26} height={11} rx={5.5} fill="#1b1d20" stroke={INK} strokeWidth={w * 0.8} />
-      <rect x={-60} y={-32.5} width={13} height={3} rx={1.5} fill="#fff" opacity={0.4} />
-    </g>
-  );
-};
-
 // ── 무대 위 물건 ──
 /** 건반(스탠드 위). 몸통 x~x+300, y~y+70, X자 다리는 바닥 floor까지 */
 export const Keyboard: React.FC<{x: number; y: number; floor: number}> = ({x, y, floor}) => (
@@ -254,53 +141,8 @@ export const StageBox: React.FC<{x: number; y: number; w: number; h: number}> = 
   </g>
 );
 
-// ── 출력 끝 정면(그림 S2) ──
-export const S2 = {x: 100, y: 560, w: 560, h: 480, xlr: [270, 770] as [number, number], lift: [520, 745] as [number, number]};
-/** 출력 끝 덮개 정면: 왼쪽 XLR OUT(꽂힌 암 플러그, 핀은 보이지 않는다), 오른쪽 GROUND LIFT 누름단추. down = 눌린 정도(0~1) */
-export const DiOut: React.FC<{down: number; ring?: number}> = ({down, ring = 0}) => {
-  const {x, y, w, h} = S2;
-  const [lx, ly] = S2.lift;
-  const [ox, oy] = S2.xlr;
-  const br = 60 - 4 * down;
-  return (
-    <g>
-      <Floor x={x + w / 2} y={y + h + 10} w={w} h={14} />
-      {/* XLR 선(앞으로 나와 아래로 처진다) */}
-      <path d={`M${ox} ${oy} C${ox + 10} ${oy + 120}, ${ox - 40} ${oy + 260}, ${ox - 40} 1300`} fill="none" stroke={INK} strokeWidth={40} strokeLinecap="round" />
-      <path d={`M${ox} ${oy} C${ox + 10} ${oy + 120}, ${ox - 40} ${oy + 260}, ${ox - 40} 1300`} fill="none" stroke="#2a2e33" strokeWidth={33} strokeLinecap="round" />
-      <path d={`M${ox - 8} ${oy + 20} C${ox} ${oy + 120}, ${ox - 50} ${oy + 260}, ${ox - 50} 1300`} fill="none" stroke="#fff" strokeWidth={4} opacity={0.2} />
-      <g className="s2">
-        <rect x={x} y={y + h} width={w} height={12} fill="#22262b" />
-        <rect x={x} y={y} width={w} height={h} rx={22} fill={BK.face} stroke={INK} strokeWidth={3} />
-        <rect x={x + 6} y={y + 6} width={w - 12} height={30} rx={16} fill={BK.top} />
-        <rect x={x + 6} y={y + h - 34} width={w - 12} height={28} rx={14} fill={BK.front} />
-        <rect x={x + 22} y={y + 46} width={w - 44} height={h - 90} rx={16} fill={BK.panel} stroke="#2a2e33" strokeWidth={2.5} />
-        {/* XLR OUT: 네모 테 + 둥근 플러그 몸통(꽂힘) + 고무 꼬리 끝 */}
-        <rect x={ox - 92} y={oy - 92} width={184} height={184} rx={26} fill={M2} stroke={INK} strokeWidth={3} />
-        <rect x={ox - 88} y={oy - 88} width={176} height={36} rx={20} fill={M1} />
-        <circle cx={ox - 66} cy={oy - 66} r={7} fill={M3} stroke={INK} strokeWidth={2} />
-        <circle cx={ox + 66} cy={oy + 66} r={7} fill={M3} stroke={INK} strokeWidth={2} />
-        <circle cx={ox} cy={oy} r={70} fill={M3} stroke={INK} strokeWidth={3} />
-        <circle cx={ox - 4} cy={oy - 4} r={62} fill={M2} />
-        <rect x={ox - 12} y={oy - 78} width={24} height={16} rx={3} fill={INK} />
-        <circle cx={ox} cy={oy} r={44} fill="#2a2e33" stroke={INK} strokeWidth={3} />
-        <ellipse cx={ox - 34} cy={oy - 40} rx={14} ry={6} fill="#fff" opacity={0.7} transform={`rotate(-35 ${ox - 34} ${oy - 40})`} />
-        {/* GROUND LIFT 누름단추 */}
-        <circle cx={lx} cy={ly} r={76} fill="#23272c" stroke={INK} strokeWidth={3} />
-      </g>
-      <g filter={down > 0.5 ? 'url(#sh-press)' : 'url(#sh-lift)'} transform={`translate(0 ${3 * down})`}>
-        <circle cx={lx} cy={ly} r={br} fill={down > 0.5 ? M3 : M2} stroke={INK} strokeWidth={3} />
-        <circle cx={lx - 4} cy={ly - 4} r={br * 0.8} fill={down > 0.5 ? M2 : M1} />
-        <ellipse cx={lx - 24} cy={ly - 28} rx={14} ry={6} fill="#fff" opacity={down > 0.5 ? 0.35 : 0.8} transform={`rotate(-35 ${lx - 24} ${ly - 28})`} />
-      </g>
-      {ring > 0 ? <circle cx={lx} cy={ly} r={100} fill="none" stroke={YEL} strokeWidth={9} strokeDasharray="18 12" opacity={ring} /> : null}
-      <g fill="#fff" fontWeight={800} textAnchor="middle" opacity={0.85}>
-        <text x={ox} y={y + 85} fontSize={26}>XLR OUT</text>
-        <text x={lx} y={ly + 120} fontSize={26}>GROUND LIFT</text>
-      </g>
-    </g>
-  );
-};
+// ── 출력 끝(그림 S2): 3D VIEW_OUT. 그림 칸 가운데 · 배율(A의 작은 DI에서 넘어갈 때) ──
+export const S2 = {c: [360, 800] as [number, number], w: 520};
 
 // ── 선 속(그림 B · C) ──
 /** 연 선: 검은 겉 + 열린 창(속) + 구리 줄들. 줄 위의 물결은 따로 그린다 */

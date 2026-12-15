@@ -344,6 +344,22 @@
       "youtubeUrl": null,
       "replaces": null,
       "notes": "2026-12-16 사용자가 19편을 고치다 물은 것(「한쪽은 뒤집어 보내면 … 원래 소리도 상쇄되는거 아니야??」 등)에서 시작. 1차 구성안(A·B·C, id 22-xlr-balanced)을 보고 사용자가 두 편으로 다시 나눔: 22 「55라인 캐논라인 뭐가 다른가요?」(먼저 올림) + 19 「DI박스가 뭔가요?」, 20년차가 봐도 지적 없게, 15살이 이해하게, A/B 2지선다 퀴즈, 길어져도 됨. id를 22-jack-vs-xlr로 바꿈. 2차 구성안 둘(A 이름부터 속까지·퀴즈는 설명 뒤(추천), B 퀴즈로 열고 원리로 답). 약 2분 10초~2분 20초. 레슨에 없는 사실은 기획서 「확인할 것」 1에 레슨 문안 L1~L9로(사용자 승인 대기). title은 가안(사용자 질문을 한 줄에 맞춤)"
+    },
+    {
+      "id": "23-five-sunday-tips",
+      "status": "planning",
+      "updatedAt": "2026-12-16",
+      "title": "예배에 당장 적용해볼 팁 5가지",
+      "keyword": "실전 팁 5",
+      "explains": "예배와 리허설에서 겪는 다섯 상황마다 바로 할 일 하나씩: 늦게 푼 뮤트는 페이더로 올린다, 잡음 채널은 솔로로 찾는다, 인도자가 넘지 않을 선을 정한다, 목소리 PAN은 가운데에 둔다, 객석을 걸으며 듣는다",
+      "action": "다섯 가지 가운데 이번 주일에 해당하는 것 하나를 골라 해 본다",
+      "lessons": ["src/content/lessons/w3/01-channel-strip.mdx", "src/content/lessons/w6/03-scenes-check.mdx", "src/content/lessons/w4/03-feedback.mdx", "src/content/lessons/w4/01-aux-bus.mdx", "src/content/lessons/w6/02-rehearsal.mdx", "src/content/lessons/w1/03-speakers-amps.mdx"],
+      "folder": "video/episodes/23-five-sunday-tips",
+      "postedAt": null,
+      "instagramUrl": null,
+      "youtubeUrl": null,
+      "replaces": null,
+      "notes": "2026-12-16 사용자가 주제 후보 다섯(late-unmute-fade-in, solo-find-noisy-channel, stay-behind-main-speaker, pan-center-voice, walk-the-room)을 한 편으로 묶고 제목을 정함(「제목은 예배에 당장 적용해볼 팁 5가지 로 해서 구성안 짜줘」). 「한 편에 할 일 하나」의 예외로 시험하는 목록형이다. 다섯 주제는 나중에 한 편씩 자세히 풀 수 있게 후보로 남긴다"
     }
   ]
 }

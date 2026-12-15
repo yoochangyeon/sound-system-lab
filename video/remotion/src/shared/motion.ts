@@ -32,3 +32,19 @@ export function wipe(tl: gsap.core.Timeline, el: gsap.TweenTarget, T: number, co
 export function rings(tl: gsap.core.Timeline, sel: gsap.TweenTarget, t: number) {
   tl.fromTo(sel, {scale: 0.3, opacity: 0.6}, {scale: 2.6, opacity: 0, duration: 1.1, stagger: 0.28, ease: 'power1.out', immediateRender: false}, t);
 }
+
+/** 카메라 한 걸음: at초에 dur초 동안 배율 k, 축 (x, y)로 간다. x·y를 빼면 앞 축 그대로(11편 고침 6에서 옮겼다) */
+export type CamStep = [at: number, dur: number, k: number, x?: number, y?: number];
+export type Cam = {k: number; x: number; y: number};
+
+/** 시각 t의 카메라. 처음은 1배, 축은 화면 가운데(540, 840). 걸음마다 power2.inOut으로 옮겨 간다 */
+export const camAt = (t: number, steps: CamStep[], start: Cam = {k: 1, x: 540, y: 840}): Cam =>
+  steps.reduce<Cam>(
+    (c, [at, dur, k, x = c.x, y = c.y]) =>
+      t < at ? c : {k: tween(t, at, dur, c.k, k, 'power2.inOut'), x: tween(t, at, dur, c.x, x, 'power2.inOut'), y: tween(t, at, dur, c.y, y, 'power2.inOut')},
+    start,
+  );
+
+/** 화면 좌표의 카메라를, 원점이 (ox, oy)인 층(판 안이면 판의 left·top)의 transform으로. 층에는 transform-origin: 0 0 을 준다 */
+export const camXf = (c: Cam, ox = 0, oy = 0) =>
+  `translate(${((c.x - ox) * (1 - c.k)).toFixed(2)}px, ${((c.y - oy) * (1 - c.k)).toFixed(2)}px) scale(${c.k.toFixed(4)})`;

@@ -194,7 +194,10 @@
       "why": "모니터에서 \"더 주세요\"를 받을 때마다 겪는다. 내 소리가 안 들리는 까닭은 내 소리가 작아서가 아니라 다른 소리가 그 소리를 가리고 있어서일 때가 많다(마스킹 효과). 그 소리를 더 올리기보다 가리는 소리를 줄이는 쪽이 낫다는 것을 보여 준다",
       "action": "\"더 주세요\"를 받으면 그 소리를 올리기 전에, 그 모니터에서 그 소리를 가리는 다른 소리부터 줄여 본다",
       "lessons": ["src/content/lessons/w4/02-monitors.mdx", "src/content/lessons/w6/02-rehearsal.mdx", "src/content/lessons/w5/02-eq-controls.mdx"],
-      "references": [],
+      "references": [
+        { "url": "https://www.instagram.com/p/DghcMc0y50s/", "platform": "instagram", "account": "flo.d_proaudio", "note": "「제 목소리 더」 요청 한 상황으로 여는 첫 화면(조회 64,770). 해법은 AUX로 모니터만 올리기라 우리 방향(가리는 소리 줄이기)과 다르다", "checkedAt": "2026-12-16" },
+        { "url": "https://www.instagram.com/p/DgWuoWChFMj/", "platform": "instagram", "account": "kimsungbin1119", "note": "모니터 요청을 누구·무엇·얼마나로 나눠 말하게 하는 찬양팀 쪽 시점(조회 4,083)", "checkedAt": "2026-12-16" }
+      ],
       "episode": "11-masking-turn-down",
       "notes": "2026-12-12 사용자가 방향을 바꿨다: AUX 센드로 더 주는 법이 아니라, 마스킹 효과로 '올리기보다 가리는 소리를 줄이기'를 알려 주는 편(옛 id 05-monitor-send). 마스킹이라는 말과 설명은 아직 레슨 원고에 없다. 레슨에 있는 근거는 '악기는 목소리가 묻히지 않을 만큼'(w6/02), '깎기가 먼저다'(w5/02), 올리면 하울링이 나기 쉽다(w5/01)뿐이라, 기획 전에 레슨에 마스킹을 먼저 넣을지 정해야 한다. 2026-12-12 「기획 대기」 상태를 없애면서 편(05-masking-turn-down)에서 주제 후보로 되돌렸다"
     },
@@ -326,7 +329,11 @@
       "why": "2026-12-16 사용자가 19편(DI 박스)의 밸런스 원리 장면을 보다 물은 질문이다(「한쪽은 뒤집어 보내면, 그걸 합쳤을 때 노이즈뿐 아니라 원래 소리도 상쇄되는거 아니야??」, 「XLR케이블이 원래 그런 케이블인거 아니야?」). 극성(08편)·콤 필터(13편)에서 「뒤집힌 둘을 합치면 지워진다」를 본 사람이 품을 반문이다",
       "action": "무대에서 방송실 쪽으로 길게 가는 선은 끝을 보고 XLR인지 확인하고, 55라인(검은 줄 1개)은 짧게 쓴다",
       "lessons": ["src/content/lessons/w2/01-cables.mdx", "src/content/lessons/w2/03-wireless-instruments.mdx"],
-      "references": [],
+      "references": [
+        { "url": "https://www.instagram.com/p/DgkHzSgSx60/", "platform": "instagram", "account": "flo.d_proaudio", "note": "XLR·TS·TRS·3.5·RCA를 끝 모양으로 한 장에 구분하는 구성(조회 95,510, 이번 예열에서 가장 높음)", "checkedAt": "2026-12-16" },
+        { "url": "https://www.instagram.com/p/Dgw_1zmStlD/", "platform": "instagram", "account": "flo.d_proaudio", "note": "마이크 선을 길게 써도 잡음이 적은 까닭(밸런스)을 세 줄로 줄인 구성(조회 9,407)", "checkedAt": "2026-12-16" },
+        { "url": "https://www.youtube.com/shorts/ExjsbUKmru0", "platform": "youtube", "account": "@큐의음향이야기", "note": "XLR 수·암 구분과 입출력 방향을 초보 봉사자 눈높이로(조회 207)", "checkedAt": "2026-12-16" }
+      ],
       "episode": "22-jack-vs-xlr",
       "notes": "새로 조사하지 않았다. 구성은 di-box-hum의 레퍼런스(소리곰, flo.d_proaudio)만 참고. 19편(di-box-hum)과 원리가 겹치지만 주인공이 XLR 선과 받는 쪽이고, 「소리도 지워지지 않나」와 「들어오기 전 잡음은 못 지운다」를 푼다"
     },

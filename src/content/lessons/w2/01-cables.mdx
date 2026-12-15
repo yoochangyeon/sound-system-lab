@@ -5,7 +5,7 @@ order: 1
 summary: 선 끝 모양 여섯 가지(XLR, TS, TRS, RCA, 스피커 선, 랜선)와 쓰임, 밸런스 선이 잡음에 강한 까닭을 본다.
 goal: 단자 6종을 이름·쓰임과 짝짓고, 밸런스 선이 잡음에 강한 까닭을 고를 수 있습니다.
 question: "길게 끌 선은 어떤 걸 써야 해요?"
-answer: "길게 끌 선은 잡음에 강한 밸런스 선(XLR, TRS)을 쓴다. 언밸런스 선은 짧게 쓴다."
+answer: "길게 끌 선은 잡음에 강한 밸런스 선(XLR, 양 끝이 밸런스인 TRS)을 쓴다. 언밸런스 선은 짧게 쓴다."
 topics: ["단자", "밸런스"]
 ---
 
@@ -27,6 +27,8 @@ import Fig from '../../../components/fig/Fig.astro';
 ## 오늘의 자리
 
 1주차 지도에서 장비와 장비를 잇는 선이다.
+
+현장에서는 "55라인", "캐논라인"처럼 선을 "라인"이라고도 부른다. 이때 "라인"은 선(케이블)을 뜻하고, 신호 크기를 말하는 라인 레벨(2-3)과는 다른 말이다.
 
 <Fig id="F3" caption="2번 마이크 선, 그리고 장비 사이를 잇는 모든 선이 오늘 배우는 곳이다" />
 
@@ -54,11 +56,15 @@ import Fig from '../../../components/fig/Fig.astro';
 
 ## 55 잭은 검은 줄을 센다
 
-굵기가 같은 55 잭은 끝의 검은 줄 수로 가른다. 줄이 1개면 **TS**로, 기타·건반 같은 악기에 쓴다. 2개면 **TRS**로, 잡음에 강한 연결이나 헤드폰에 쓴다.
+굵기가 같은 55 잭은 끝의 검은 줄 수로 가른다. 줄이 1개면 **TS**로, 기타·건반 같은 악기에 쓴다. 2개면 **TRS**로, 헤드폰이나 밸런스 연결에 쓴다. 헤드폰에서는 왼쪽·오른쪽 소리를 나른다.
 
 <Fig id="F6-2" caption="검은 줄이 2개면 TRS다. 1개면 TS(악기 선)다" />
 
-<Term name="55" en="6.35mm jack">지름 6.35mm 잭을 현장에서 부르는 말. TS는 "55 모노", TRS는 "55 스테레오"라고도 한다.</Term>
+<Term name="55" en="6.35mm jack">지름 6.35mm 잭을 현장에서 부르는 말. TS는 "55 모노", TRS는 "55 스테레오"라고도 한다. 밸런스 연결에 쓰는 TRS는 소리 하나를 두 줄로 나른다.</Term>
+
+<Term name="TS와 TRS" en="tip-sleeve / tip-ring-sleeve">55 잭 끝 금속 마디의 이름. 맨 끝이 팁, 그다음 고리가 링, 뿌리 쪽 몸통이 슬리브다. TS는 마디가 둘, TRS는 셋이다.</Term>
+
+{/* 출처: Neutrik FAQ "Plugs & Jacks" https://www.neutrik.com/neutrik/faq/plugs-jacks (2 pole connectors = TIP & SLEEVE, 3 pole connectors = TIP, RING & SLEEVE, Standard ¼" Phone Plugs), 확인 2026-12-16 */}
 
 ---
 
@@ -78,23 +84,53 @@ import Fig from '../../../components/fig/Fig.astro';
 
 ---
 
-## 밸런스 선은 잡음을 지운다
+## 밸런스 선은 잡음에 강하다
 
-XLR과 TRS 안에는 소리 줄이 둘이다. 한 줄은 그대로, 한 줄은 뒤집어 보낸다. 오는 길에 탄 잡음은 두 줄에 똑같이 타서, 받는 쪽이 다시 뒤집어 합치면 지워진다.
+XLR과 TRS 안에는 소리 줄이 둘이다. 보내는 쪽은 보통 한 줄은 그대로, 한 줄은 뒤집어 보낸다. 오는 길에 탄 잡음은 두 줄에 거의 똑같이 탄다.
 
 <Fig id="G10-1" />
 
-<Term name="밸런스" en="balanced">같은 소리를 두 줄로, 하나는 뒤집어 보내 잡음을 지우는 연결.</Term>
+<Term name="밸런스" en="balanced">소리 줄 둘로 보내고, 받는 쪽이 두 줄의 차이만 들어 오는 길의 잡음을 거의 지우는 연결.</Term>
+
+{/* 출처: Bill Whitlock, "Balanced Lines in Audio Systems: Fact, Fiction, and Transformers", J. Audio Eng. Soc. 43(6), 1995, pp.454-462 (본문 전체), p.456 "only the impedances to ground need to be balanced" (같은 크기·반대 극성 신호는 조건이 아니다 → "보통"), 확인 2026-12-16 */}
+
+---
+
+## 받는 쪽은 두 줄의 차이를 듣는다
+
+받는 쪽은 두 줄의 차이만 듣는다. 뒤집힌 줄을 다시 뒤집어 합치는 것과 같다. 그래서 소리는 남고, 두 줄에 똑같이 탄 잡음은 거의 지워진다.
+
+{/* 출처: Bill Whitlock, J. Audio Eng. Soc. 43(6), 1995, pp.455-456 (라인 리시버는 차동 증폭기다, 빼면 땅 잡음은 지워지고 소리 둘은 더해진다, 지우는 정도(CMRR)는 무한하지 않다), RaneNote 110 (1985, rev. 2015-11) https://www.ranecommercial.com/legacy/note110.html (두 줄에 같이 탄 잡음은 받는 쪽에서 지워진다, 완전히 없앨 수는 없다), 확인 2026-12-16 */}
+
+---
+
+## 두 줄은 꼬아서 같이 간다
+
+잡음이 지워지려면 두 줄이 잡음을 똑같이 받아야 한다. 그래서 두 소리 줄을 서로 꼬아 같이 가게 한다. 둘레의 겉줄(차폐)은 바깥 잡음을 막아 준다.
+
+<Term name="핫과 콜드" en="hot / cold">밸런스 선의 두 소리 줄. XLR에서는 2번 핀이 핫(+), 3번 핀이 콜드(−)다. 1번 핀은 두 줄을 감싼 겉줄과 이어진 땅(그라운드)이다. 땅은 전기의 기준이 되는 줄이다.</Term>
+
+{/* 출처: Bill Whitlock, J. Audio Eng. Soc. 43(6), 1995, p.456 (땅에 대한 두 줄의 임피던스가 같아야 한다), p.462 "Tight twisting ... will greatly reduce magnetic pickup", p.454 (shielded balanced twisted-pair cables), RaneNote 110 (Always use twisted pair cable, 차폐는 1번 핀), Mackie SP260 Owner's Manual, Appendix B: Connections (Pin 1 – Shield (Ground), Pin 2 – Hot (+), Pin 3 – Cold (–)), Radial Engineering "ProDI and ProD2 User Guide" R870 1095 00 / 02-2026 p.2 (Wired with AES standard (pin-2 hot)), 확인 2026-12-16 */}
+
+---
+
+## 들어오기 전 잡음은 못 지운다
+
+밸런스 선에 들어오기 전에 이미 소리에 섞인 잡음은 받는 쪽도 지우지 못한다. 그 잡음은 소리처럼 한 줄은 그대로, 한 줄은 뒤집혀 간다. 그래서 받는 쪽은 그 잡음도 소리로 알고 남긴다.
+
+{/* 앞 카드 "받는 쪽은 두 줄의 차이를 듣는다"에서 따라 나온다(Whitlock 1995 pp.455-456), 2026-12-16 */}
 
 ---
 
 ## 언밸런스 선은 짧게 쓴다
 
-TS와 RCA는 소리 줄이 하나라 잡음을 지우지 못한다. 길게 끌수록 잡음이 탄다.
+TS와 RCA는 소리 줄이 하나라 잡음을 지우지 못한다. 길게 끌수록 잡음이 탄다. TRS는 양 끝 기기가 모두 밸런스 연결을 쓸 때만 잡음에 강하다.
+
+{/* 출처: Neutrik FAQ "Plugs & Jacks" https://www.neutrik.com/neutrik/faq/plugs-jacks (3 pole connector for stereo signals (headphones), use 3 pole connectors together with balanced cables), Rane Technical Staff, RaneNote 110 "Sound System Interconnection"(1985, rev. 2015-11) https://www.ranecommercial.com/legacy/note110.html (balanced and unbalanced are not truly compatible), Bill Whitlock, "Balanced Lines in Audio Systems: Fact, Fiction, and Transformers", J. Audio Eng. Soc. 43(6), 1995, p.460 (언밸런스 입력으로 받으면 땅 잡음을 지우지 못한다), 확인 2026-12-16 */}
 
 <Compare
   items={[
-    { title: '밸런스', text: 'XLR, TRS. 소리 줄이 둘이다. 길게 끌어도 된다', tag: '잡음에 강하다' },
+    { title: '밸런스', text: 'XLR, 양 끝이 밸런스인 TRS. 소리 줄이 둘이다. 길게 끌어도 된다', tag: '잡음에 강하다' },
     { title: '언밸런스', text: 'TS, RCA. 소리 줄이 하나다. 짧게 쓴다', tag: '잡음이 탄다' },
   ]}
 />
@@ -116,4 +152,4 @@ TS와 RCA는 소리 줄이 하나라 잡음을 지우지 못한다. 길게 끌�
   ]}
 />
 
-<Key label="정리">길게 끌 선은 밸런스(XLR, TRS)로 쓴다. 선 양 끝에 같은 색 테이프와 번호를 붙이면 찾기 쉽다.</Key>
+<Key label="정리">길게 끌 선은 밸런스(XLR, 양 끝이 밸런스인 TRS)로 쓴다. 선 양 끝에 같은 색 테이프와 번호를 붙이면 찾기 쉽다.</Key>

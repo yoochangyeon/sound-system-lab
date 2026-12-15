@@ -354,6 +354,8 @@
 - 사람 쪽 효과는 있다. 좋아요·댓글을 받은 상대가 알림을 보고 프로필에 들어올 수 있다. 같은 기사에서 모세리도 이 점은 인정했다(2차).
 - 서로 좋아요를 눌러 주는 모임(품앗이)은 반복되는 짜인 댓글이 걸러진다고 한다(2차, 확실하지 않다).
 - 우리 계정: 하루 10분 안쪽으로 교회 음향·방송실 계정에 도움이 되는 댓글만 단다. 노출이 아니라 사람에게 알리는 용도다.
+- 「새 계정 예열」(같은 분야 영상을 보고 좋아요·저장해 계정 분류를 잡는다)은 인스타그램 공식 안내에 없다. 며칠·하루 몇 개 같은 숫자는 업체·블로그마다 다르다(2026-12-15 다시 찾음). 효과가 확실한 쪽은 우리 계정의 탐색·릴스 탭에 비슷한 영상이 더 뜨는 것이다.
+- 그래서 「계정 알고리즘 작업」(스킬 `account-warmup`)은 주제 조사를 겸해 20분, 좋아요는 플랫폼마다 15개 안쪽으로 한다(2026-12-15 사용자 결정). 자동화된 활동은 약관이 막으므로 경고가 나오면 바로 멈춘다.
 
 ### 인스타그램 릴스
 
@@ -384,3 +386,5 @@
 - https://techcrunch.com/2023/08/25/youtube-demystifies-the-shorts-algorithm-views-and-answers-other-creator-questions/
 - https://buffer.com/resources/youtube-shorts-algorithm/
 - https://vidiq.com/blog/post/youtube-shorts-algorithm/
+- https://www.sendcove.app/integrations/instagram/warm-up-new-account (2026-12-15, 공식 안내에 예열 기간이 없다는 정리)
+- https://maily.so/desireanalyst/posts/10z39m0lzlw (2026-12-15, 국내 초기 세팅 글. 2차)

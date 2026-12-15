@@ -10,6 +10,7 @@
 | `planning.md` | 기획 기록: 레퍼런스 비교와 캐릭터 「뮤」. 기획 규칙은 `.claude/agents/video-planner.md` |
 | `episodes.json` | 상황판의 편: 편마다 지금 상태(기획 중부터 게시까지, 아래 「상황판」) |
 | `benchmark.md` | 다른 계정 영상에서 배울 것을 요소별로 정리한 곳(주제·구성·화면 디자인·애니메이션·말투·소리·캡션). `video-scout`가 쌓고 기획자·편집자가 읽는다 |
+| `warmup-log.md` | 계정 알고리즘 작업(스킬 `account-warmup`) 기록: 한 번에 한 줄(날짜·플랫폼·검색어·본 수·좋아요 수) |
 | `topics.json` | 상황판의 주제 후보: `video-scout`가 인스타그램·유튜브를 조사해 쌓는 주제와 레퍼런스 |
 | `board/`, `index.html` | 상황판 화면(`npm run board` → `http://localhost:4330`). 위 두 파일을 읽어 보여 주기만 한다. `index.html`은 `board/`로 넘기는 한 줄이다 |
 | `episodes/<번호>-<주제>/` | 한 편의 기획과 소리다. `script.md`(기획서: 장면표·근거·캡션), `storyboard.html`(스토리보드: 컷마다 화면 배치와 움직임), `assets/voice/`(나레이션), `assets/tone/`(시험음). 01·01-v2 폴더에는 옛 HyperFrames 프로젝트(`index.html`, `cover.html`, `timing.json`, `assets/sfx/`, `shared` 링크)가 그대로 있다 |

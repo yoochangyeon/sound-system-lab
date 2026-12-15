@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-음향 시스템 학습 사이트. 6주 과정(주마다 15분 레슨 3편 + 주간 퀴즈 10문제, 마지막에 종합 퀴즈)으로, 그림 위주의 카드로 배우고 퀴즈로 확인한다(2026-12-11 개편, 과정 정본은 `docs/curriculum.md`). 실습실(쉬운 믹서)과 미션은 사이트에서 뺐다. 과정 밖의 처리기는 「심화(선택)」 레슨으로 남는다.
+음향 시스템 학습 사이트. 6주 과정(주마다 15분 레슨 3편 + 주간 퀴즈 10문제, 마지막에 종합 퀴즈)으로, 그림 위주의 카드로 배우고 퀴즈로 확인한다(과정 정본은 `docs/curriculum.md`). 실습실(쉬운 믹서)과 미션은 사이트에서 뺐다. 과정 밖의 처리기는 「심화(선택)」 레슨으로 남는다.
 
 완전 무료 학습 사이트다. 로그인·결제·서버 저장은 만들지 않는다. 진도와 퀴즈 점수는 이 브라우저의 `localStorage`에만 남긴다(`src/lib/progress.ts`).
 
@@ -8,7 +8,7 @@
 
 - 대상은 교회 방송실 봉사자처럼 음향을 전공하지 않고 현장에서 일하는 사람이다. 이론보다 "주일 예배에서 이 소리가 나면 무엇을 만지나"처럼 현장 상황에서 출발한다.
 - 용어는 처음 나올 때 한 줄로 풀어 쓴다.
-- 문서와 레슨 본문(개념 설명·그림 설명·용어 풀이·퀴즈 문항과 해설)은 '~한다' 체로 쓴다. 수강생에게 말을 거는 안내(홈 소개, 주차 설명, 레슨 목표, 퀴즈 안내·정답 알림·결과)는 '~합니다' 체로 쓰고, 조작을 시킬 때는 '~하세요'를 쓴다. '~요' 체는 등장인물 대사와 릴스 나레이션(스킬 `video-narration`)에만 쓴다(2026-12-12).
+- 문서와 레슨 본문(개념 설명·그림 설명·용어 풀이·퀴즈 문항과 해설)은 '~한다' 체로 쓴다. 수강생에게 말을 거는 안내(홈 소개, 주차 설명, 레슨 목표, 퀴즈 안내·정답 알림·결과)는 '~합니다' 체로 쓰고, 조작을 시킬 때는 '~하세요'를 쓴다. '~요' 체는 등장인물 대사와 릴스 나레이션(스킬 `video-narration`)에만 쓴다.
 - 레슨과 퀴즈는 휴대폰에서 먼저 읽히게 만든다.
 - 화면은 밝고 깔끔하게 만들되 토스를 닮지 않게 한다(5차 「불빛」: 회백 바탕 #f9f9f9, Pretendard, 먹색 글자와 버튼, 색은 초록·빨강·노랑 불빛으로만, 파란 강조 없음). 규칙은 `docs/prd.md` 10장, 토큰은 `src/styles/tokens.css`.
 - 레슨은 카드형이다. 원고의 `---`(앞뒤 빈 줄)로 카드를 나누고, 카드 하나에 개념 하나, 글은 2~3줄 안쪽으로 쓴다. 설명은 `src/components/lesson/`의 그림 컴포넌트(신호 흐름도, 주파수 지도, 비교 카드, O/X 퀴즈 등)를 먼저 쓴다.
@@ -51,7 +51,7 @@
 | `tools/make-brand.py` | 로고 「뮤」로 파비콘·홈 화면 아이콘·OG 이미지를 만드는 도구. 헤더 마크(`BaseLayout.astro`)는 같은 도형을 직접 적어 둔다 |
 | `tools/make-og.py` | 레슨·퀴즈마다 공유 미리보기(OG) 이미지를 만든다(`public/og/`). 사이트 전체용 `og/default.png`는 `make-brand.py`가 만든다 |
 | `infra/` | 인프라 그림(`architecture.svg`·`.png`)과 설명. 자원 정의는 `course` 저장소 `infra/`에 있다(「배포」) |
-| `video/` | 인스타그램 릴스 영상(Remotion + 일레븐랩스 나레이션. 화면 코드는 `video/remotion/`, 01·01-v2는 HyperFrames로 만든 기록). 사이트 빌드와 따로 돈다. 작업 규칙은 `video/CLAUDE.md`. 상황판(`video/episodes.json`·`topics.json`)은 `npm run board`로 본다 |
+| `video/` | 인스타그램 릴스 영상(Remotion + 일레븐랩스 나레이션. 화면 코드는 `video/remotion/`. 01·01-v2 편 폴더의 HyperFrames 프로젝트는 기록이고, 01-v2는 Remotion 코드도 있다). 사이트 빌드와 따로 돈다. 작업 규칙은 `video/CLAUDE.md`. 상황판(`video/episodes.json`·`topics.json`)은 `npm run board`로 본다 |
 | `.claude/agents/`, `.claude/skills/` | 서브에이전트(QA 셋, 릴스 여섯)와 프로젝트 스킬(릴스용 열넷 + 밖에서 들인 영상·대본 스킬) |
 
 파일·폴더 이름은 영문 소문자와 하이픈(kebab-case)으로 짓는다. 한글 파일명은 쓰지 않는다. 내용(본문·제목)은 한국어로 쓴다.
@@ -69,7 +69,7 @@
 
 ## 실제 기기 표기 규칙
 
-- 위젯은 실제 기종을 재현하지 않는다(2차 개편, 2026-10-20). 실제 기기 UI·제조사 스크린샷·로고를 쓰지 않는다. 그림은 대표 기종(SM58, X32 계열 등)의 생김새를 참고하되 로고·모델명·화면 UI는 그리지 않는다(2026-12-11).
+- 위젯은 실제 기종을 재현하지 않는다. 실제 기기 UI·제조사 스크린샷·로고를 쓰지 않는다. 그림은 대표 기종(SM58, X32 계열 등)의 생김새를 참고하되 로고·모델명·화면 UI는 그리지 않는다.
 - 레슨에서 실제 콘솔 이야기를 할 때 기기명은 "X32 계열"처럼 설명 목적으로만 쓰고, 확인한 매뉴얼·날짜를 원고 주석에 남긴다(조사 기록은 `docs/research/console-params.md`).
 
 ## 음원
@@ -85,7 +85,7 @@ npm run dev      # http://localhost:4321
 npm run build    # dist/ 정적 빌드
 npx astro check  # 타입 검사
 npm test         # Vitest 전체(unit + browser)
-npm run test:unit     # Node 테스트만(*.test.ts)
+npm run test:unit     # Node 테스트만: src/**/*.test.ts와 video/*.test.ts·video/studio/**/*.test.mjs(vitest.config.ts). 상황판 JSON을 고치면 깨질 수 있다
 npm run test:browser  # Chromium·WebKit 엔진 테스트만(*.browser.test.ts). 처음 한 번 npx playwright install chromium webkit
 npm run board    # 릴스 상황판 http://localhost:4330 (video/ 폴더를 127.0.0.1에만 내준다. 사이트와 상관없다)
 ```
@@ -98,7 +98,7 @@ Astro 문서: https://docs.astro.build
 
 ## 브라우저
 
-- 모든 브라우저 작업(웹 조사, 로컬·공개 사이트 화면 확인, 휴대폰 폭 확인, 인스타그램·유튜브 읽기·올리기)은 Aside로 한다(2026-12-14 사용자 결정). 내장 브라우저(`mcp__Claude_Browser__*`)와 Claude in Chrome(`mcp__claude-in-chrome__*`)은 쓰지 않는다. 쓰는 법은 스킬 `aside-browser`와 `aside guide`.
+- 모든 브라우저 작업(웹 조사, 로컬·공개 사이트 화면 확인, 휴대폰 폭 확인, 인스타그램·유튜브 읽기·올리기)은 Aside로 한다. 내장 브라우저(`mcp__Claude_Browser__*`)와 Claude in Chrome(`mcp__claude-in-chrome__*`)은 쓰지 않는다. 쓰는 법은 스킬 `aside-browser`와 `aside guide`.
 - 사람이 보는 브라우저가 아닌 스크립트는 예외다: Vitest 브라우저 모드, `tools/qa/`의 Playwright, 스토리보드·인프라 그림을 찍는 Chrome 헤드리스.
 
 ## QA
@@ -111,7 +111,7 @@ Astro 문서: https://docs.astro.build
 | `curriculum-reviewer` | 교수·교수설계자 | 기준표 C1~C11: 개념 순서와 첫 설명, 용어 표기(개념은 한국어+영어 원어, 실습·퀴즈의 조작 라벨은 영어), 사실·수치 일관성, 퀴즈 설계 |
 | `student-reviewer` | 수강생(비전공 봉사자 페르소나) | 코드·정답을 보지 않고 직접 수강하며 막힌 곳·모르는 말·불편을 증거와 함께 |
 
-- 도구는 `tools/qa/`에 있다. 미리보기 서버(`npx astro preview --port 4329 --host 127.0.0.1`)를 대상으로 돈다. 사용법은 각 파일 맨 위 주석.
+- 도구는 `tools/qa/`에 있다. 빌드한 미리보기를 대상으로 돈다: `npm run build` 뒤 `.claude/launch.json`의 `site-preview`(`npx astro preview --port 4329 --host 127.0.0.1`)를 띄운다. 사용법은 각 파일 맨 위 주석.
   - `lib.mjs`: 공용(브라우저, 오류 수집, 출력 소리 측정, 화면 깨짐 검사, 조작 요소 누르기)
   - `crawl.mjs`: 전체 순회 · `quizzes.mjs`: 심화 레슨의 옛 퀴즈(`<Quiz>`·`<CaseQuiz>`)만 풀기(6주 과정 퀴즈는 `play.mjs`나 시나리오로) · `quiz-stats.mjs`: 정답 위치·길이 쏠림 통계
   - `walk.mjs`: 레슨을 카드 순서대로 화면·글로 저장 · `play.mjs`: 조작 목록을 재생하며 화면·글·소리 기록
@@ -119,24 +119,19 @@ Astro 문서: https://docs.astro.build
 
 ## 릴스 영상
 
-- 레슨 내용을 1분 안팎의 세로 영상으로 만들어 인스타그램에 올린다(주 1~2편). 영상 작업을 할 때는 **먼저 `video/CLAUDE.md`를 읽고 그 규칙을 따른다**(단계, 승인 셋, 공통 금지, 폴더, 상황판). 편집 규칙은 2026-12-14부터 스킬에 있다: 화면 `video-screen-rules`(기획자와 같이 본다), 코드 `video-remotion`, 나레이션·소리 `video-narration`, 렌더·검수·파일 `video-render`. 기획 규칙은 `.claude/agents/video-planner.md`(구성 틀, 후킹, 이론 검토, 승인 전 확인표), 레퍼런스 기록과 캐릭터 「뮤」는 `video/planning.md`, 편마다 제작 회고는 `video/retros/`.
-- 서브에이전트 여섯이 일을 나눠 한다(2026-12-12, 회고와 검수자는 2026-12-14): `video-scout`(인스타그램·유튜브를 Aside로 조사해 주제 후보와 레퍼런스를 `video/topics.json`에 쌓음) → `video-planner`(구성안 → 기획서 `script.md`와 스토리보드 `storyboard.html`, 논문 위주 이론 검토) → `video-editor`(승인된 기획으로 나레이션·장면·렌더·자체 검수·썸네일까지 끝까지 만듦. 배치는 더 나은 쪽으로 바꿀 수 있음, 기술 요령을 스킬에 올림) → `video-reviewer`(렌더 뒤 나레이션·자막 한국어, 사실·수치, 기획 의도를 따로 검수. 고치지 않음) → `video-uploader`(Aside로 인스타그램에 올림) → `video-analyst`(게시한 편의 수치를 읽어 가설을 세우고 다음 주제를 제안. `video/metrics.json`·`hypotheses.json`·`reviews/`) → 다시 `video-scout`. 여섯 다 커밋하지 않는다.
-- 스킬 열넷(`.claude/skills/`): `video-board`(상황판 고치기), `video-topic-research`(주제 조사), `video-storyboard`(기획서·스토리보드), `video-screen-rules`(화면 규칙), `video-remotion`(화면 코드·애니메이션), `video-narration`(나레이션·소리), `video-render`(렌더·자체 검수·파일), `video-thumbnail`(커버), `video-edit-rules`(편집 규칙 관리), `instagram-upload`(Aside로 올리기), `youtube-upload`(같은 영상을 유튜브 채널 @unmute_please에 쇼츠로 올리기), `video-performance-review`(성과 회고: 수집·비교·가설·다음 편 제안·판정), `naver-clip-upload`(네이버 클립에 올리기), `account-warmup`(계정 알고리즘 작업: 비슷한 키워드 영상을 보고 맞는 영상에만 좋아요, 20분. 2시간마다 데스크톱 앱 예약 작업 `account-warmup-2h`가 돌린다). 에이전트 파일의 `skills:`에 붙여 두었고 메인 세션도 쓴다.
-- 밖에서 들인 스킬(2026-12-14, `npx skills add`로 설치, 출처·커밋은 `skills-lock.json`): Remotion 공식 14개(`remotion-*`. `remotion-video`만 iart-ai 것), `ffmpeg-skill`, 일레븐랩스 공식 넷(`text-to-speech`·`sound-effects`·`music`·`speech-to-text`), 모션 열(iart-ai: `animation-principles`·`motion-art-direction`·`explainer-video` 등), 대본·후킹(`social`·`video`·`copywriting`·`copy-editing`·`marketing-psychology`). 영어권 기준이라 참고로만 쓰고, 이 문서와 `video/CLAUDE.md`의 규칙이 먼저다. `ffmpeg-skill`은 시연·사이트·테스트 폴더를 지운 판이다(갱신하면 다시 지운다). Blender MCP는 `.mcp.json`의 `blender`(Blender 5.3에 애드온 설치, Blender가 켜져 있어야 붙는다).
-- 상황판: 편마다 지금 상태(기획 중·편집 중·검수 대기 등)를 `video/episodes.json`에, 주제 후보를 `video/topics.json`에 적는다. 사용자는 웹 상황판 https://reels.changyeon.dev (비밀번호, 승인·메모 가능)로 보고, 에이전트는 JSON을 고치기 전후에 `node video/tools/board.mjs pull`·`push`로 맞춘다. 밖에서는 웹 입력창으로 Claude에게 시키고, Mac의 메인 세션이 `board.mjs watch`로 받아 처리한다(스킬 `video-board`). 로컬은 `npm run board`(`http://localhost:4330`). 칸과 상태는 `video/CLAUDE.md` 「상황판」.
-- 사용자 승인이 네 번 있다: 구성안 고르기(상태는 `planning` 그대로, 채팅이나 웹 「대화」), 기획 승인(`scripted`), 영상 승인(`ready`), 게시 승인(「이 편 올려」라는 사용자의 말. 보통 업로더가 돌려준 게시 확인서를 보고 한다). 상태는 사용자가 승인한 뒤 메인 세션이 바꾸고, 게시는 `video-uploader`만, 그 편의 게시 승인을 받은 뒤에만 한다.
-- 영상의 사실·수치는 레슨 원고를 벗어나지 않는다. 사이트처럼 무료·비상업이므로 광고·협찬을 넣지 않는다.
-- 렌더 결과(`video/out/`)는 Git·배포에 넣지 않는다.
+- 레슨 내용을 1분 안팎의 세로 영상으로 만들어 올린다. 릴스 작업은 **`video/CLAUDE.md`가 정본이다**(단계, 에이전트·스킬, 승인, 상황판). 영상 작업 전에 먼저 읽는다.
+- 사이트와 같이 지키는 것: 영상의 사실·수치는 레슨 원고를 벗어나지 않는다. 무료·비상업이므로 광고·협찬을 넣지 않는다. 렌더 결과(`video/out/`)는 Git·배포에 넣지 않는다.
+- 밖에서 들인 스킬(Remotion·일레븐랩스·모션·대본 등)의 출처·커밋은 `skills-lock.json`. 영어권 기준이라 참고로만 쓰고 이 문서와 `video/CLAUDE.md`가 먼저다. `ffmpeg-skill`은 시연·사이트·테스트 폴더를 지운 판이다(갱신하면 다시 지운다). Blender MCP는 `.mcp.json`의 `blender`(Blender가 켜져 있어야 붙는다).
 
 ## Git
 
-- 브랜치를 만들지 않는다. `main`에 바로 커밋하며 작업한다(2026-12-12). PR도 만들지 않는다.
-- 작업이 끝나면 묻지 않고 커밋하고 `origin main`에 푸시한다(2026-12-12 사용자 결정). 이번 작업에서 고친 파일만 담고, 다른 작업이 남긴 변경은 건드리지 않는다. 강제 푸시와 이력 고치기는 하지 않는다. 릴스 서브에이전트 여섯은 지금처럼 커밋하지 않고, 메인 세션이 한다.
+- 브랜치를 만들지 않는다. `main`에 바로 커밋하며 작업한다. PR도 만들지 않는다.
+- 작업이 끝나면 묻지 않고 커밋하고 `origin main`에 푸시한다. 이번 작업에서 고친 파일만 담고, 다른 작업이 남긴 변경은 건드리지 않는다. 강제 푸시와 이력 고치기는 하지 않는다. 릴스 서브에이전트 여섯은 지금처럼 커밋하지 않고, 메인 세션이 한다.
 
 ## 배포
 
-- 공개 주소: https://sound.changyeon.dev (2026-12-11 Vercel `unmute-please.vercel.app`에서 옮겼다. 옛 주소는 넘겨 주지 않고 Vercel 프로젝트째 지웠다). 주소를 바꾸면 `astro.config.mjs`의 `SITE`와 `public/robots.txt`도 같이 고친다.
-- 인프라는 `course` 저장소 `infra/`의 공용 구성(CloudFront 정액 Free 플랜 + 비공개 S3 `sites/sound/`)이다. 새 자원은 없다. 강의 사이트와 달리 검색에 열어 두므로 응답 함수(`infra/web.yaml`)가 `sound.` 호스트에는 `noindex`를 붙이지 않는다.
+- 공개 주소: https://sound.changyeon.dev. 주소를 바꾸면 `astro.config.mjs`의 `SITE`와 `public/robots.txt`도 같이 고친다.
+- 인프라는 `course` 저장소 `infra/`의 공용 구성(CloudFront 정액 Free 플랜 + 비공개 S3 `sites/sound/`)이다. 새 자원은 없다. 강의 사이트와 달리 검색에 열어 두므로 응답 함수(`course` 저장소 `infra/web.yaml`. 이 저장소 옆 `../course`)가 `sound.` 호스트에는 `noindex`를 붙이지 않는다.
 - 배포 명령(저장소 루트에서, AWS 프로필 `claude-admin`):
 
   ```bash
@@ -145,7 +140,7 @@ Astro 문서: https://docs.astro.build
   aws s3 sync dist/ s3://changyeon-sites-179686849380/sites/sound/ --delete --exclude "_astro/*" --cache-control "public, max-age=300" --profile claude-admin
   ```
 
-- `_astro/`(이름에 해시가 붙은 JS·CSS·글꼴)는 1년 캐시, 나머지는 5분 캐시다(2026-12-12). 다시 오는 방문자의 재확인 요청을 줄여 정액 플랜의 요청 한도를 아낀다. `_astro/`를 먼저 올려야 새 HTML이 아직 없는 파일을 가리키지 않는다.
+- `_astro/`(이름에 해시가 붙은 JS·CSS·글꼴)는 1년 캐시, 나머지는 5분 캐시다. 다시 오는 방문자의 재확인 요청을 줄여 정액 플랜의 요청 한도를 아낀다. `_astro/`를 먼저 올려야 새 HTML이 아직 없는 파일을 가리키지 않는다.
 
 - 고친 내용은 캐시 때문에 최대 5분 뒤에 보인다. 급하면 `aws cloudfront create-invalidation --distribution-id E2YN5JNNKFNNG3 --paths "/*" --profile claude-admin`(월 1,000경로 무료, 다른 사이트와 나눠 쓴다).
 - 정액 Free 플랜의 월 요청 100만·전송 100GB를 다른 `changyeon.dev` 사이트와 나눠 쓴다. 넘어도 요금은 없고 속도가 조정된다.

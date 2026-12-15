@@ -100,6 +100,11 @@ export const Cabinet: React.FC<{w: number; h: number; label?: boolean; bump?: nu
     <g>
       <rect x={0} y={0} width={w} height={h} rx={14} fill="#2b2f35" stroke={INK} strokeWidth={3} />
       <rect x={6} y={6} width={w - 12} height={h - 12} rx={10} fill="#363b42" />
+      {/* 빛은 왼쪽 위: 윗단 밝게, 오른쪽·아랫단 어둡게(또렷한 경계), 윗 테두리 안쪽 빛줄 */}
+      <path d={`M6 ${h - 18} L${w - 6} ${h - 18} L${w - 6} ${h - 16} Q${w - 6} ${h - 6} ${w - 16} ${h - 6} L16 ${h - 6} Q6 ${h - 6} 6 ${h - 16} Z`} fill="#25292e" />
+      <rect x={w - 16} y={6} width={10} height={h - 12} rx={4} fill="#25292e" />
+      <rect x={6} y={6} width={w - 22} height={Math.min(16, h * 0.1)} rx={8} fill="#4a5058" />
+      <path d={`M16 7 L${w - 24} 7`} stroke="#ffffff" strokeOpacity={0.35} strokeWidth={4} strokeLinecap="round" />
       {label ? null : <circle cx={w / 2} cy={22} r={9} fill="#1c1f23" stroke="#555b64" strokeWidth={3} />}
       <circle cx={w / 2} cy={cy} r={r * (1 + 0.06 * bump)} fill="#1c1f23" stroke="#6b7179" strokeWidth={4} />
       <circle cx={w / 2} cy={cy} r={r * 0.62 * (1 + 0.1 * bump)} fill="#2e3237" />
@@ -112,6 +117,9 @@ export const Cabinet: React.FC<{w: number; h: number; label?: boolean; bump?: nu
 /** 드럼 세트: 베이스 드럼(앞), 탐, 스네어, 하이햇, 심벌. 폭 190, 높이 104 */
 export const Drums: React.FC = () => (
   <g>
+    {/* 바닥 그늘 두 겹(빛이 왼쪽 위라 오른쪽 아래로) */}
+    <ellipse cx={104} cy={106} rx={96} ry={9} fill={INK} opacity={0.16} filter="url(#sh-soft)" />
+    <ellipse cx={100} cy={103} rx={46} ry={4} fill={INK} opacity={0.34} filter="url(#sh-contact)" />
     {/* 심벌·하이햇 스탠드 */}
     <path d="M160 26 L160 100 M150 100 L170 100 M28 46 L28 100 M20 100 L36 100" stroke="#555b64" strokeWidth={3} strokeLinecap="round" />
     <ellipse cx={160} cy={24} rx={27} ry={6} fill="#e3c66a" stroke={INK} strokeWidth={2.5} />
@@ -125,6 +133,8 @@ export const Drums: React.FC = () => (
     {/* 베이스 드럼 */}
     <circle cx={96} cy={66} r={37} fill="#c94f43" stroke={INK} strokeWidth={3} />
     <circle cx={96} cy={66} r={30} fill="#f4f1ea" stroke="#555b64" strokeWidth={2.5} />
+    <path d="M122 54 A30 30 0 0 1 84 94 A34 34 0 0 0 122 54 Z" fill="#d9d3c6" />
+    <path d="M131 62 A37 37 0 0 1 92 103" fill="none" stroke="#8e3128" strokeWidth={6} />
     <circle cx={96} cy={66} r={11} fill="#e4ded2" />
     <path d="M70 100 L62 104 M122 100 L130 104" stroke="#555b64" strokeWidth={3} strokeLinecap="round" />
     {/* 탐: 베이스 드럼 위 */}
@@ -151,6 +161,9 @@ export const Guitar: React.FC<{bass?: boolean}> = ({bass}) => {
           <circle cx={62} cy={neckTop + 5 + i * 4.5} r={2.6} fill="#c9ced6" stroke={INK} strokeWidth={1.2} />
         </React.Fragment>
       ))}
+      {/* 바닥 그늘 두 겹 */}
+      <ellipse cx={56} cy={106} rx={34} ry={6} fill={INK} opacity={0.16} filter="url(#sh-soft)" />
+      <ellipse cx={53} cy={104} rx={20} ry={3} fill={INK} opacity={0.34} filter="url(#sh-contact)" />
       {/* 몸통 */}
       <path
         d="M50 64 C38 60 26 62 26 74 C26 82 30 84 28 90 C24 98 30 104 50 104 C70 104 76 98 72 90 C70 84 74 82 74 74 C74 62 62 60 50 64 Z"
@@ -158,6 +171,7 @@ export const Guitar: React.FC<{bass?: boolean}> = ({bass}) => {
         stroke={INK}
         strokeWidth={2.6}
       />
+      <path d="M66 74 C70 84 66 92 72 96 C66 102 58 102 50 102" fill="none" stroke={bass ? '#25292e' : '#a8642a'} strokeWidth={5} strokeLinecap="round" />
       <path d="M34 72 C34 66 42 66 46 68" fill="none" stroke={bodyHi} strokeWidth={4} strokeLinecap="round" />
       {bass ? null : <path d="M52 70 C64 70 68 78 64 86 L54 92 Z" fill="#f4f1ea" stroke={INK} strokeWidth={1.6} />}
       <rect x={42} y={78} width={16} height={5} rx={1.5} fill="#1c1f23" />
@@ -174,6 +188,8 @@ export const Guitar: React.FC<{bass?: boolean}> = ({bass}) => {
 /** 마이크 스탠드: 세발 받침, 기둥, 비스듬한 마이크. 폭 70, 높이 124 */
 export const MicStand: React.FC<{on: number}> = ({on}) => (
   <g>
+    <ellipse cx={40} cy={126} rx={30} ry={6} fill={INK} opacity={0.16} filter="url(#sh-soft)" />
+    <ellipse cx={38} cy={124} rx={22} ry={3} fill={INK} opacity={0.34} filter="url(#sh-contact)" />
     <path d="M35 40 L35 112 M35 112 L14 124 M35 112 L56 124 M35 112 L35 124" stroke="#3a3d42" strokeWidth={4} strokeLinecap="round" />
     <path d="M35 40 L35 30" stroke="#3a3d42" strokeWidth={4} />
     <circle cx={35} cy={44} r={4} fill="#555b64" />

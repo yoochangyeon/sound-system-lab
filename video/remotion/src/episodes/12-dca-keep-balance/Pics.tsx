@@ -80,7 +80,7 @@ export type StageS = {
 };
 
 const Card: React.FC<{r: Rect; on?: number; label?: string; children: React.ReactNode; fill?: number}> = ({r, on = 0, label, children, fill = 0}) => (
-  <div className="part" style={box(r, {boxShadow: `0 0 0 ${on * (5 + 3 * fill)}px ${GRN}, 0 8px 16px rgba(21, 23, 26, 0.22)`})}>
+  <div className="part" style={box(r, {boxShadow: `0 0 0 ${on * (5 + 3 * fill)}px ${GRN}, var(--face), var(--ground)`})}>
     <svg width={r[2]} height={r[3]} style={{position: 'absolute', left: -3, top: -3}}>
       {children}
     </svg>
@@ -256,6 +256,8 @@ export const Console: React.FC<{s: ConsoleS}> = ({s}) => {
   const dropX = lerp(bx - 14, 800, fd);
   const spk = lr([760, 1150, 190, 128], [660, 1094, 280, 180], fd);
   const busTh = 8 + 16 * Math.min(1.3, s.amp);
+  // 손이 누르고 있는 손잡이는 그림자가 짧아진다(#sh-press와 같은 값, episode.css .press). 손 0은 킥, 1은 베이스, 2는 DCA
+  const held = (h?: {on: number; down: boolean}) => (h && h.on > 0.5 && h.down ? ' press' : '');
 
   return (
     <>
@@ -302,7 +304,7 @@ export const Console: React.FC<{s: ConsoleS}> = ({s}) => {
               style={box([x, 410, w, 80], {
                 opacity: bOnly,
                 transform: `translateY(${-14 * s.nameBounce[i]}px)`,
-                boxShadow: `0 0 0 ${6 * s.nameOn[i]}px ${GRN}, 0 8px 16px rgba(21, 23, 26, 0.22)`,
+                boxShadow: `0 0 0 ${6 * s.nameOn[i]}px ${GRN}, var(--face), var(--ground)`,
               })}
             >
               {i < 6 ? INSTR[i][0] : '마이크'}
@@ -338,7 +340,7 @@ export const Console: React.FC<{s: ConsoleS}> = ({s}) => {
                     ✓
                   </div>
                 ) : null}
-                <div className="cap" style={box([x + o + 6, ydb(s.knobs[i]) - 14, 48, 28], {opacity: fadeFold})} />
+                <div className={'cap' + (i === 0 ? held(s.hands[0]) : i === 3 ? held(s.hands[1]) : '')} style={box([x + o + 6, ydb(s.knobs[i]) - 14, 48, 28], {opacity: fadeFold})} />
               </>
             ) : null}
             {mOp > 0 ? (
@@ -457,7 +459,7 @@ export const Console: React.FC<{s: ConsoleS}> = ({s}) => {
             DCA 1
           </div>
           {fd < 1 ? <div className="groove" style={box(lr([885, 590, 12, 400], [885, 490, 12, 500], zc), {opacity: 1 - clamp01(fd * 2)})} /> : null}
-          <div className="cap y" style={box([861, capY, 60, lerp(28, 26, fd)])} />
+          <div className={'cap y' + held(s.hands[2])} style={box([861, capY, 60, lerp(28, 26, fd)])} />
           <div className="read" style={box(lr(lr([842, 996, 98, 40], [842, 1052, 98, 44], zc), [842, 562, 98, 30], fd), {fontSize: lerp(30, 26, fd)})}>
             {dbText(s.d)}
           </div>

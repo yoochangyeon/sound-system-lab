@@ -2,7 +2,7 @@ import {useGsapTimeline} from '@remotion/gsap';
 import {Audio} from '@remotion/media';
 import React from 'react';
 import {staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {tween} from '../../shared/motion';
+import {camAt, camXf, tween} from '../../shared/motion';
 import {Defs, Voices} from '../../shared/parts';
 import type {SceneSpec, TimedProps} from '../../shared/timing';
 import {Console, type ConsoleS, DX, L0, RED, Stage, type StageS, XSN, XSW, YEL, ydb} from './Pics';
@@ -14,6 +14,9 @@ import './episode.css';
 //    같은 배율로 커지므로 작은 손잡이 일곱이 채널 칸 일곱으로 겹쳐 이어진다
 //  - B ↔ C, B ↔ D: <Console>의 zc·fd 값 하나로 같은 부품이 자리·크기를 바꾼다
 // 모든 값은 시각 t의 식이다. 미터 = 채널 손잡이 + DCA(채널 손잡이는 DCA를 움직여도 제자리, 기획서 「확인할 것」 2번 기본값).
+// 고침 2(2026-12-15): s1·s2 나레이션을 다시 받고 0초부터 그림 B(채널 여섯 칸 + 손 둘 + 빨간 미터 넷)로 연다. 그림 A는 s6 끝(결과)에만 나온다.
+//  판 안 그림 전체에 카메라(shared/motion.ts의 camAt·camXf)를 걸어 2~3초마다 말하는 곳으로 밀고 돌아온다(스킬 video-screen-rules 6절).
+//  밀린 뒤 글자가 반쯤 잘리지 않게 축을 골랐다: 이름표 줄(y 410~490)과 B 스피커 글자(y 1174~1254), D 스피커 글자(y 1140~1230)는 다 들어오거나 다 나간다.
 // 장면 안 시각은 나레이션의 쉼(silencedetect)에 맞췄다. 시험음은 시간표(toneFrom)에서 잰다(0 dB 1.2초 → −8 dB 1.2초).
 
 const A = 'episodes/12-dca-keep-balance/assets/';
@@ -29,13 +32,12 @@ export const SCRIPT: SceneSpec[] = [
 ];
 // 효과음: [파일, 장면 번호(0부터), 장면 시작부터 초]. 시험음 앞뒤 0.3초에는 두지 않는다
 const SFX: [string, number, number][] = [
-  ['pop', 0, 0],
-  ['whoosh', 1, 0],
-  ['click', 1, 5.0],
+  ['click', 0, 0.15],
+  ['pop', 0, 1.5],
   ['pop', 2, 3.0],
   ['click', 3, 1.0],
   ['click', 5, 5.7],
-  ['ding', 5, 7.4],
+  ['ding', 5, 7.9],
   ['ding', 6, 5.6],
   ['pop', 7, 0.4],
 ];
@@ -87,8 +89,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S5 + 7.2, 0.35, -2],
     [S5 + 7.7, 0.35, 0],
     [S6 + 5.7, 0.8, -8],
-    [S7 + 0.7, 0.4, 0],
-    [S7 + 2.2, 0.8, -8],
+    [S7 + 1.2, 0.4, 0],
+    [S7 + 2.4, 0.8, -8],
   ];
   const d = kf(t, 0, dSteps);
   // 조종이 가는 때(노란 점): 손으로 움직일 때만. 시험음 때는 한 번, s5에서 0으로 돌아갈 때와 s7 첫 올림에는 없다
@@ -98,13 +100,14 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [T0 + 1.2, 0.1],
     [S5 + 6.2, 1.85],
     [S6 + 5.7, 0.8],
-    [S7 + 2.2, 0.8],
+    [S7 + 2.4, 0.8],
   ];
   const waves = waveFrom.flatMap(([a, dur]) => [...Array(Math.max(1, Math.round(dur / 0.25)))].map((_, k) => a + k * 0.25)).filter((w0) => t >= w0 && t < w0 + 0.9);
 
-  const kick = kf(t, 0, [[S2 + 5.1, 0.6, -8], [S3 + 0.0, 0.4, 0]]);
-  const bass = kf(t, -2, [[S2 + 5.1, 0.6, -10], [S3 + 0.0, 0.4, -2]]);
-  const mic = kf(t, -30, [[S1 + 1.3, 0.5, 0], [S6 + 0.0, 0.5, -30], [S6 + 4.6, 0.5, 0]]);
+  // 0초: 손 둘이 킥·베이스를 잡고 있고 곧바로 내린다(0.15초부터). 마이크는 「말이 시작되면」에 오른다
+  const kick = kf(t, 0, [[0.15, 0.6, -8], [S3 + 0.0, 0.4, 0]]);
+  const bass = kf(t, -2, [[0.15, 0.6, -10], [S3 + 0.0, 0.4, -2]]);
+  const mic = kf(t, -30, [[S1 + 0.9, 0.5, 0], [S6 + 0.0, 0.5, -30], [S6 + 4.6, 0.5, 0]]);
   const knobs = [kick, L0[1], L0[2], bass, L0[4], L0[5], mic];
   // 출렁임: s1~s3는 채널마다 조금씩(노래 동안), s4부터는 모양을 보여야 하므로 여섯이 똑같이만 출렁인다(시험음 때 조금 크게)
   const own = t < S4 ? 0.5 : 0;
@@ -114,7 +117,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const amp = lin.reduce((a, b) => a + b, 0) / 4.96;
 
   // 그림 사이 넘어가기
-  const zAB = kf(t, 0, [[S2 + 0.0, 0.6, 1], [S6 + 6.7, 0.6, 0], [S7 + 0.0, 0.5, 1]]);
+  const zAB = kf(t, 1, [[S6 + 6.9, 0.6, 0], [S7 + 0.7, 0.5, 1]]);
   const nar = kf(t, 0, [[S3 + 0.2, 0.4, 1]]);
   const zc = kf(t, 0, [[S4 + 5.3, 0.5, 1], [S5 + 0.0, 0.3, 0]]);
   const fd = kf(t, 0, [[S5 + 0.3, 0.5, 1], [S6 + 0.0, 0.5, 0]]);
@@ -133,16 +136,17 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const aT = `translate(${anchor[0]}px, ${anchor[1]}px) scale(${sc}) translate(${-P[0]}px, ${-P[1]}px)`;
   const bT = `translate(${anchor[0]}px, ${anchor[1]}px) scale(${sc / sMax}) translate(${-Q[0]}px, ${-Q[1]}px)`;
 
+  // 그림 A는 s6 끝(할 일을 한 뒤의 결과)에만 나온다: 말풍선은 크게, 음표는 작게
   const stage: StageS = {
     t,
-    talk: tween(t, S1 + 1.3, 0.3, 0, 1),
-    bubble: t < S1 + 1.5 ? 0 : t < S6 ? pop(t, S1 + 1.5) : 1.25,
-    preview: Math.min(tween(t, S1 + 3.4, 0.4, 0, 1), tween(t, S2 + 0.1, 0.3, 1, 0)),
-    small: t >= S6 ? 1 : 0,
+    talk: 1,
+    bubble: 1.25,
+    preview: 0,
+    small: tween(t, S6 + 7.9, 0.6, 0, 1), // 음표가 크게 떴다가(전) 「반주만 잔잔하게」에 작아진다(후)
     micKnob: mic,
-    dca: t >= S6 ? d : null,
-    ring: Math.min(tween(t, S1 + 5.4, 0.3, 0, 1), tween(t, S2 + 0.4, 0.2, 1, 0)),
-    micFill: bump(t, S6 + 7.4, 0.6),
+    dca: d,
+    ring: 0,
+    micFill: bump(t, S6 + 7.9, 0.6),
     amp: Math.min(1.2, amp),
   };
 
@@ -150,9 +154,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const xsNow = XSW.map((v, i) => v + (XSN[i] - v) * nar);
   const wNow = 112 - 16 * nar;
   const oNow = (wNow - 96) / 2;
-  const twoOn = win(t, [[S2 + 4.6, S3 + 0.1]]);
-  const shake = t > S2 + 5.8 && t < S3 ? 4 * Math.sin(2 * Math.PI * 7 * t) : 0;
-  const twoDown = t >= S2 + 5.0 && t < S3;
+  const twoOn = t < S3 + 0.1 ? 1 : tween(t, S3 + 0.1, 0.25, 1, 0, 'power2.in');
+  const shake = t > S2 + 3.45 && t < S3 ? 4 * Math.sin(2 * Math.PI * 7 * t) : 0;
+  const twoDown = t < S3;
   const dcaOn = win(t, [[S3 + 5.6, S3 + 7.9], [S4 + 0.6, S4 + 2.2], [S6 + 5.3, S6 + 6.7]]);
   const dcaDown = inAny(t, [[S3 + 5.85, S3 + 7.8], [S4 + 0.95, S4 + 1.9], [S6 + 5.65, S6 + 6.55]]);
   const hands = [
@@ -161,11 +165,12 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     {x: DX + 55, y: ydb(d), on: dcaOn, down: dcaDown},
   ];
 
-  const redOn = t >= S2 + 5.8 && t < S3 && Math.floor((t - S2 - 5.8) * 4) % 2 === 0;
+  // 빨간 미터 넷: 0초부터 켜 있고, 「손이 모자라요」에서만 깜빡인다
+  const redOn = t < S3 && (t < S2 + 3.45 || Math.floor((t - S2 - 3.45) * 4) % 2 === 0);
   const routeLit = [...Array(7)].map((_, i) => bump(t, S5 + 3.1 + 0.3 * i, 0.6));
   const shapeIn = (a: number, b: number) => Math.min(tween(t, a, 0.3, 0, 1), tween(t, b, 0.25, 1, 0));
   const yellowD = t < S4 + 6.2 ? 0 : t < S4 + 7.0 ? tween(t, S4 + 6.2, 0.8, 0, -8, 'power2.inOut') : t < S5 ? d + common : d;
-  const num1: Rect = [XSN[2] + 21, 468, 54, 54];
+  const num1: Rect = [XSN[6] + 21, 511, 54, 54]; // 딱지 줄 끝(마이크 칸 위 빈 곳): 이름표·딱지 사이는 18px뿐이라 옆에 둔다
   const num2: Rect = [DX + 25, 820, 60, 60];
 
   const con: ConsoleS = {
@@ -180,35 +185,36 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     ctl: t < S6 + 1.0 ? tween(t, S3 + 2.9, 0.8, 0, 1, 'power1.inOut') : tween(t, S6 + 1.0, 0.8, 0.15, 1, 'power1.inOut'),
     chips: [0, 1, 2, 3, 4, 5].map((i) => pop(t, S3 + 3.0 + (5 - i) * 0.12) * (1 + 0.25 * bump(t, S6 + 1.0 + i * 0.12, 0.4))),
     nameOn: [1, 1, 1, 1, 1, 1, tween(mic, -29, 29, 0, 1)],
-    nameBounce: [0, 1, 2, 3, 4, 5, 6].map((i) => (i < 6 ? bump(t, S2 + 0.6 + i * 0.15, 0.3) : 0)),
-    targets: Math.min(tween(t, S2 + 0.5, 0.3, 0, 1), tween(t, S3 + 0.1, 0.3, 1, 0)),
-    checks: [0, 1, 2, 3, 4, 5, 6].map((i) => ((i === 0 || i === 3) && t < S3 + 0.1 ? pop(t, S2 + 5.75) : 0)),
-    red: [false, redOn, redOn, false, redOn, redOn, false],
+    // 이름표: 「반주 채널은 여섯 개」에 차례로, s2 「드럼, 베이스, 기타」에 낱말마다 다시 튄다
+    nameBounce: [0, 1, 2, 3, 4, 5, 6].map((i) => (i < 6 ? Math.max(bump(t, S1 + 1.45 + i * 0.15, 0.3), bump(t, S2 + (i < 3 ? 0.3 : i === 3 ? 0.95 : 1.85), 0.35)) : 0)),
+    targets: tween(t, S3 + 0.1, 0.3, 1, 0),
+    checks: [0, 1, 2, 3, 4, 5, 6].map((i) => ((i === 0 || i === 3) && t < S3 + 0.1 ? pop(t, 0.75) : 0)),
+    red: [t < 0.75, redOn, redOn, t < 0.75, redOn, redOn, false], // 킥·베이스도 체크(0.75초) 전까지는 빨강
     minus: t < S4 + 2.6 || t >= S5 ? 0 : pop(t, S4 + 2.6),
     arrows: t < S5 ? tween(t, S4 + 2.6, 0.4, 0, 1, 'power2.out') : 0,
-    shapeGhost: Math.max(shapeIn(S4 + 5.9, S5 + 0.1), shapeIn(S7 + 0.8, S8)),
-    shapeYellow: Math.max(shapeIn(S4 + 6.2, S5 + 0.1), shapeIn(S7 + 0.9, S8)),
+    shapeGhost: Math.max(shapeIn(S4 + 5.9, S5 + 0.1), shapeIn(S7 + 1.3, S8)),
+    shapeYellow: Math.max(shapeIn(S4 + 6.2, S5 + 0.1), shapeIn(S7 + 1.4, S8)),
     yellowD,
     shapeFlash: bump(t, S4 + 6.95, 0.5),
     sweep: t >= S7 + 4.3 && t < S7 + 5.4 ? tween(t, S7 + 4.3, 1.1, 0, 1, 'power1.inOut') : -1,
     waves,
-    emptyGroove: t < S6 ? tween(t, S5 + 1.0, 0.4, 0, 1, 'power2.out') : 0,
-    cross: t < S6 ? pop(t, S5 + 1.4) : 0,
+    emptyGroove: t < S6 ? tween(t, S5 + 1.35, 0.4, 0, 1, 'power2.out') : 0,
+    cross: t < S6 ? pop(t, S5 + 1.75) : 0,
     routeLit,
     spkBump: bump(t, S5 + 3.1 + 0.3 * 7, 0.45),
     amp,
     hands,
     nums: [
-      {n: '1', r: num1, s: pop(t, S6 + 2.0) * (1 + 0.3 * bump(t, S7 + 0.9, 0.4))},
-      {n: '2', r: num2, s: pop(t, S6 + 5.6) * (1 + 0.3 * bump(t, S7 + 2.2, 0.4))},
+      {n: '1', r: num1, s: pop(t, S6 + 2.0) * (1 + 0.3 * bump(t, S7 + 1.3, 0.4))},
+      {n: '2', r: num2, s: pop(t, S6 + 5.6) * (1 + 0.3 * bump(t, S7 + 2.4, 0.4))},
     ],
   };
 
   // 노란 테두리(B·D 위): 미끄러져 옮겨 간다
   const ptrList: [number, Rect | null][] = [
     [0, null],
-    [S2 + 0.8, [38, 400, 900, 100]],
-    [S2 + 3.6, null],
+    [S1 + 1.5, [36, 398, 776, 654]], // 「반주 채널 여섯 개를」: 악기 여섯 칸
+    [S1 + 3.5, null],
     [S3 + 1.3, [DX - 10, 498, 130, 552]],
     [S3 + 2.8, null],
     [S5 + 0.9, [DX - 10, 460, 130, 420]],
@@ -237,15 +243,41 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     } else ptr = null;
   }
 
+  // 카메라(고침 2): 2~3초마다 지금 말하는 곳으로 밀고 돌아온다. [시각, 초, 배율, 축 x, 축 y]. 축은 화면 좌표(B와 같다)
+  //  새 부품이 나오거나 그림이 바뀌기 직전에는 1배. 카메라가 옮겨 가는 동안 다른 부품을 새로 움직이지 않는다
+  const cam = camAt(t, [
+    [S1 + 3.7, 0.6, 1.14, 112, 300], // 「손은 두 개뿐」: 일곱 칸을 다 담은 채로 손 쪽으로(스피커 글자는 밖)
+    [S2 - 0.4, 0.5, 1.1, 300, -40], // s2 「드럼, 베이스, 기타」 이름표
+    [S2 + 2.6, 0.6, 1.14, 280, 1210], // 「하나씩 내리기엔 손이 모자라요」: 손과 빨간 미터(이름표 줄은 밖)
+    [S3 - 0.5, 0.5, 1], // DCA 칸이 솟기 전
+    [S3 + 1.3, 0.6, 1.2, 750, 480], // DCA 칸(킥 칸은 다 나간다)
+    [S3 + 2.6, 0.5, 1], // 조종선과 딱지 여섯
+    [S3 + 5.2, 0.5, 1.1, 184, -40], // 손이 DCA를 움직이면 여섯이 같이
+    [S4 + 0.1, 0.45, 1.2, 750, 480], // DCA를 −8 dB
+    [S4 + 2.0, 0.5, 1], // 「−8」 딱지 여섯
+    [S4 + 3.3, 0.6, 1.1, 184, 1490], // 같은 길이 화살표와 「−8」(이름표 줄은 밖)
+    [S4 + 4.7, 0.5, 1], // B → C 전
+    [S4 + 7.1, 0.6, 1.1, 360, 1150], // C: 포개진 모양 선과 시험음 때 내려가는 DCA(위 「DCA 1」 딱지 줄은 밖, 아래 이름은 제자리라 딱지 줄에 가리지 않는다)
+    [S5 - 0.45, 0.4, 1], // C → D 전
+    [S5 + 0.8, 0.5, 1.1, 200, 1110], // 칸 줄·DCA·✕·스피커 글자가 다 들어오는 축(당기는 동안에도 판 끝이 글자를 지나가지 않는다)
+    [S5 + 2.6, 0.4, 1], // 채널마다 메인으로 가는 길
+    [S5 + 5.5, 0.5, 1.12, 150, 780], // 조종선과 상자 줄
+    [S6 - 0.45, 0.4, 1], // D → B 전
+    [S6 + 0.55, 0.45, 1.1, 184, -40], // 「DCA 1」 딱지와 번호 1
+    [S6 + 4.0, 0.5, 1.2, 750, 480], // 마이크가 오르고 번호 2, DCA를 −8 dB
+    [S6 + 6.45, 0.45, 1], // B → A 전
+    [S7 + 1.7, 0.6, 1.2, 750, 480], // 정리: DCA 하나를 내린다
+    [S7 + 3.5, 0.6, 1], // 균형 그대로(모양 선을 빛이 훑는다)
+  ]);
+
   // 딱지 줄(판 안 아래 왼쪽, 두 줄)
   type Tag = [string, string?];
   const [t0At, t0] = pick<Tag | null>(t, [
-    [S1 + 1.3, ['말 시작']],
-    [S1 + 3.4, ['끄지 말고 잔잔하게']],
-    [S2 + 0.1, null],
-    [S2 + 0.8, ['반주 6채널']],
-    [S2 + 4.6, ['손은 두 개']],
-    [S2 + 5.8, ['넷은 그대로', 'red']],
+    [-1, ['반주 6채널']],
+    [S1 + 0.9, ['말 시작']],
+    [S1 + 1.5, ['반주만 한 번에?']],
+    [S2, null],
+    [S2 + 3.45, ['넷은 그대로', 'red']],
     [S3, null],
     [S3 + 1.3, ['DCA']],
     [S3 + 3.0, ['반주 6채널을 묶음']],
@@ -262,22 +294,23 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S6, null],
     [S6 + 1.0, ['미리 묶어 두기']],
     [S6 + 4.6, ['말 시작']],
-    [S6 + 6.9, ['목소리는 그대로', 'green']],
-    [S7, null],
-    [S7 + 0.8, ['1 묶고 → 2 하나만 내리기']],
+    [S6 + 7.9, ['목소리는 그대로', 'green']],
+    [S7 + 0.7, null],
+    [S7 + 1.2, ['1 묶고 → 2 하나만 내리기']],
     [S7 + 4.2, ['균형 그대로', 'green']],
     [S8, null],
   ]);
   const [t1At, t1] = pick<Tag | null>(t, [
-    [S2 + 5.8, ['손이 모자라요']],
+    [-1, ['손은 두 개', 'red']],
+    [S2 + 3.45, ['손이 모자라요']],
     [S3, null],
     [S3 + 3.0, ['목소리는 안 묶음']],
     [S3 + 5.6, null],
     [T0 - 0.3, ['반주를 본떠 만든 화음']],
     [S5, null],
     [S6 + 5.6, ['DCA 하나만 내리기']],
-    [S6 + 6.9, ['반주만 잔잔하게']],
-    [S7, null],
+    [S6 + 7.9, ['반주만 잔잔하게']],
+    [S7 + 0.7, null],
   ]);
   const tag = (at: number, v: Tag | null, row: number) =>
     v ? (
@@ -287,10 +320,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     ) : null;
 
   const [capAt, capNode] = pick<React.ReactNode>(t, [
-    [0, cap('노래가 끝나고', <><mark>말</mark>이 시작되면</>)],
-    [S1 + 2.6, cap('반주는 끄지 않고', <><mark>잔잔하게</mark> 깔아 둬요</>)],
-    [S2, cap('드럼·베이스·기타', <>반주 채널이 <mark>여섯 개</mark></>)],
-    [S2 + 5.1, cap('그런데 손은', <><mark>두 개</mark>뿐이에요</>)],
+    [0, cap('말이 시작되면 반주 6채널을', <><mark>한 번에</mark> 어떻게 줄일까요?</>)],
+    [S1 + 4.6, cap('반주는 여섯 채널인데', <>손은 <mark>두 개</mark>뿐이에요</>)],
+    [S2, cap('드럼·베이스·기타 채널을', <>같이 내리려면 손이 <mark>모자라요</mark></>)],
     [S3, cap('이럴 때 쓰는 것이', <><mark>DCA</mark>예요</>)],
     [S3 + 2.9, cap(<><mark>묶어 둔</mark> 채널들의</>, '페이더를 한 손으로')],
     [S3 + 5.5, cap(<>한 손으로 <mark>같이</mark></>, '움직이는 페이더')],
@@ -302,15 +334,15 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S5 + 3.0, cap(<>소리는 <mark>채널마다</mark></>, '메인 스피커로 가요')],
     [S5 + 6.0, cap(<>DCA는 그 <mark>크기</mark>만</>, '조절해요')],
     [S6, cap('반주 채널을 미리', <><mark>DCA 하나</mark>에 묶어 두세요</>)],
-    [S6 + 4.6, cap('말이 시작되면', <><mark>DCA 페이더 하나</mark>만</>)],
-    [S6 + 6.8, cap('목소리는 그대로', <>반주만 <mark>잔잔하게</mark></>)],
+    [S6 + 4.6, cap('말이 시작되면', <><mark>DCA 페이더 하나</mark>만 내려요</>)],
+    [S6 + 7.9, cap('목소리는 그대로', <>반주만 <mark>잔잔하게</mark></>)],
     [S7, cap('반주만 한 번에 줄일 땐', <><mark>DCA 하나</mark>를 내리세요</>)],
     [S7 + 4.1, cap(<>반주끼리의 <mark>균형</mark>은</>, '그대로 남아요')],
     [S8, null],
     [S8 + 0.4, cap('궁금한 주제가 있으면', <><mark>댓글</mark>로 남겨 주세요</>)],
   ]);
 
-  const problem = t >= S2 + 0.6 && t < S3;
+  const problem = t < S3;
   const titleOp = 1 - panelOut;
 
   return (
@@ -339,6 +371,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
           <div className="panel" />
           <div className="pclip">
             <div className="pin">
+              <div className="cam" style={{transform: camXf(cam)}}>
               {aOp > 0 ? (
                 <div className="layer zl" style={{transform: aT, opacity: aOp}}>
                   <Stage s={stage} />
@@ -350,6 +383,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
                 </div>
               ) : null}
               {ptr && ptrOp > 0 ? <div className="ring7" style={{left: ptr[0], top: ptr[1], width: ptr[2], height: ptr[3], opacity: ptrOp, zIndex: 20}} /> : null}
+              </div>
               {tag(t0At, t0, 0)}
               {tag(t1At, t1, 1)}
             </div>

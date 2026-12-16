@@ -43,25 +43,25 @@ export const SCRIPT: SceneSpec[] = [
 const SFX: [string, number, number, number?][] = [
   [AS + 'sfx/crackle.mp3', 0, 2.6], // 잡음이 믹서에 닿아 지직(검수 12-16: DI 박스는 3.1초 3D에서 처음)
   ['whoosh', 0, 3.1], // 3D DI 박스로
-  ['whoosh', 1, 6.0], // 상자가 돌아간다
+  ['whoosh', 1, 6], // 상자가 돌아간다
   ['click', 1, 7.55], // XLR 걸쇠
-  ['whoosh', 2, 0.0],
+  ['whoosh', 2, 0],
   ['ding', 2, 9.25, 0.7], // 두 줄을 합쳐 톱니가 가라앉는다
-  ['whoosh', 3, 0.0],
+  ['whoosh', 3, 0],
   ['whoosh', 3, 3.3], // DI 속으로
-  ['whoosh', 4, 0.0],
+  ['whoosh', 4, 0],
   ['click', 4, 10.3], // DI 박스가 끼어든다
-  ['whoosh', 5, 0.0],
-  ['whoosh', 6, 0.0],
-  ['click', 7, 1.3], // GROUND LIFT
-  ['whoosh', 8, 0.0],
-  ['click', 8, 12.65], // GROUND LIFT
-  ['ding', 9, 8.9, 0.7],
-  ['pop', 10, 0.0],
+  ['whoosh', 5, 0],
+  ['whoosh', 6, 0],
+  ['click', 7, 1.62], // GROUND LIFT
+  ['whoosh', 8, 0],
+  ['click', 8, 13.05], // GROUND LIFT
+  ['ding', 9, 9.38, 0.7],
+  ['pop', 10, 0],
   ['click', 10, 6.4, 0.5], // 퀴즈 길: DI 박스
   ['click', 10, 7.8, 0.5], // 캐논라인
-  ['click', 10, 10.0, 0.5], // 받는 쪽 「?」
-  ['whoosh', 12, 0.0],
+  ['click', 10, 10, 0.5], // 받는 쪽 「?」
+  ['whoosh', 12, 0],
 ];
 
 const bump = (t: number, at: number, dur = 0.5) => (t < at || t > at + dur ? 0 : Math.sin((Math.PI * (t - at)) / dur));
@@ -173,7 +173,7 @@ const MiniDi: React.FC<{v: View; op?: number}> = ({v, op = 1}) =>
   );
 
 const J_IN = inPt(VI, JACK.input[2], JACK.input[1], 16); // INPUT 잭(그림 D 입력 끝)
-const LIFT_O = outPt(VO, OUT.lift[2], OUT.lift[1], 10); // 땅 끊기 단추(출력 끝)
+const LIFT_O = outPt(VO, OUT.lift[2], OUT.lift[1], 10); // 그라운드 리프트 단추(출력 끝)
 const XOUT_O = outPt(VO, OUT.xlr[2], OUT.xlr[1], 6); // XLR OUT
 const BEAD55: [number, number][] = [...[0.55, 0.66, 0.77, 0.88, 1].map((u) => along55(VI, 1, u)), plug55(VI, 1).body, J_IN];
 
@@ -247,32 +247,35 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S6 + 8.9, 0.4, 1],
     [S6 + 11.0, 0.5, 1.06, 540, 900], // DI · 임피던스 낮음
     [S6 + 12.9, 0.4, 1],
-    [S7 + 1.0, 0.5, 1.08, 540, 600], // 땅 이름표
-    [S7 + 2.5, 0.6, 1.08, 560, 650], // 「땅」: 겉줄이 켜진다
-    [S7 + 3.1, 3.5, 1.04, 540, 640], // 천천히 물러남(freezedetect 3.1~5.1초)
-    [S7 + 6.6, 0.6, 1.16, 250, 690], // 악기 쪽
-    [S7 + 7.7, 0.6, 1.12, 800, 680], // 믹서 쪽
-    [S7 + 9.0, 0.5, 1.12, 660, 650], // 겉줄
-    [S7 + 9.5, 1.5, 1.16, 680, 660], // 천천히 더(9.5~11.1초 멈춤)
-    [S7 + 11.0, 0.5, 1.1, 540, 1060], // 전원 콘센트
-    [S7 + 13.2, 0.5, 1],
-    [S7 + 14.6, 0.5, 1.12, 700, 900], // 스피커 웅
-    [S7 + 15.1, 2.4, 1.18, 720, 880], // 웅 동안 천천히 다가감(15.7~17.5초 멈춤)
+    [S7 + 0.9, 3.7, 1.08, 540, 600], // ③ 딱지 동안 천천히 다가감(「기능이에요」까지 멈춤 없게)
+    [S7 + 4.81, 0.6, 1.08, 560, 650], // 「그라운드는」: 겉줄이 켜진다
+    [S7 + 5.06, 2.9, 1.04, 540, 640], // 천천히 물러남(freezedetect 3.1~5.1초)
+    [S7 + 7.92, 0.6, 1.16, 250, 690], // 악기 쪽
+    [S7 + 8.98, 0.6, 1.12, 800, 680], // 믹서 쪽
+    [S7 + 10.5, 0.5, 1.12, 660, 650], // 겉줄
+    [S7 + 11.18, 1.5, 1.16, 680, 660], // 천천히 더(9.5~11.1초 멈춤)
+    [S7 + 12.64, 0.5, 1.1, 540, 1060], // 전원 콘센트
+    [S7 + 13.14, 2.1, 1.14, 540, 1040], // 「이어질 때가 있어요」 동안 천천히(고침 4: 77.6초 1.7초 멈춤)
+    [S7 + 15.34, 0.5, 1],
+    [S7 + 18.24, 0.5, 1.12, 700, 900], // 스피커 웅
+    [S7 + 18.76, 2.4, 1.18, 720, 880], // 웅 동안 천천히 다가감(15.7~17.5초 멈춤)
     [S8, 0.4, 1],
-    [S8 + 0.2, 0.5, 1.22, 425, 876], // GROUND LIFT
-    [S8 + 4.2, 0.5, 1],
-    [S8 + 5.6, 0.5, 1.12, 660, 820], // 단면: 겉줄만 떨어진다
-    [S8 + 7.0, 0.5, 1.1, 540, 1060], // 전원 접지 그대로
-    [S8 + 9.6, 0.5, 1],
-    [S9 + 1.5, 0.5, 1.1, 300, 720], // 기타 · 건반
-    [S9 + 4.6, 0.5, 1.1, 560, 760], // DI 박스 둘에 짧게
-    [S9 + 6.6, 0.5, 1.06, 700, 800], // 무대 박스까지
-    [S9 + 9.6, 0.4, 1],
-    [S9 + 10.4, 0.5, 1.2, 425, 876], // 땅 끊기 단추
+    [S8 + 0.26, 0.5, 1.22, 425, 876], // GROUND LIFT
+    [S8 + 4.6, 0.5, 1],
+    [S8 + 6.0, 0.5, 1.12, 660, 820], // 단면: 겉줄만 떨어진다
+    [S8 + 7.4, 0.5, 1.1, 540, 1060], // 전원 접지 그대로
+    [S8 + 9.92, 0.5, 1],
+    [S9 + 1.53, 0.5, 1.1, 300, 720], // 기타 · 건반
+    [S9 + 2.1, 2.5, 1.1, 300, 745], // 기타 · 건반을 말하는 동안 천천히(고침 3: 95.1초 1.8초 멈춤)
+    [S9 + 4.7, 0.5, 1.1, 560, 760], // DI 박스 둘에 짧게
+    [S9 + 6.81, 0.5, 1.06, 700, 800], // 무대 박스까지
+    [S9 + 9.89, 0.4, 1],
+    [S9 + 10.74, 0.5, 1.2, 425, 876], // 그라운드 리프트 단추
     [S10, 0.5, 1],
-    [S10 + 0.5, 2.1, 1.05, 540, 880], // 정리 첫 말 동안 천천히(0.4~2.8초 멈춤)
-    [S10 + 2.6, 0.6, 1.06, 540, 1150], // 정리 번호
-    [S10 + 6.5, 2.4, 1.1, 560, 1100], // 땅 끊기까지 이어 다가감
+    [S10 + 0.51, 2.1, 1.05, 540, 880], // 정리 첫 말 동안 천천히(0.4~2.8초 멈춤)
+    [S10 + 2.64, 0.6, 1.06, 540, 1150], // 정리 번호
+    [S10 + 6.43, 2.4, 1.06, 540, 1100], // 그라운드 리프트까지 이어 다가감
+    [S10 + 8.6, 1.9, 1.08, 540, 1100], // 끝까지 천천히(고침 3: 115.5초 2초 멈춤)
     [S11 - 0.1, 0.3, 1],
     [S11 + 13.0, 4.4, 1.04, 540, 860], // 카드가 선 동안 천천히(15.8~17.4초 멈춤)
     [S11 + 17.4, 3.8, 1.07, 540, 860], // 막대가 찬 채 기다리는 동안도
@@ -322,10 +325,10 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const dView = t < S2 + 6.0 ? VI : t < S3 ? lerpView(VI, VO, rotU) : t < S8 ? VI : t < S10 ? VO : VI;
   const ins = 1;
   const xlrIns = t < S2 + 6.0 || t >= S3 ? 1 : t < S2 + 7.2 ? 1 - clamp01(rotU * 2) : tween(t, S2 + 7.2, 0.35, 0, 1, 'power2.in');
-  const lift = t < S8 ? 0 : t < S9 ? tween(t, S8 + 1.15, 0.15, 0, 1) : tween(t, S9 + 12.5, 0.15, 0, 1);
+  const lift = t < S8 ? 0 : t < S9 ? tween(t, S8 + 1.47, 0.15, 0, 1) : tween(t, S9 + 12.91, 0.15, 0, 1);
   const rotating = rotU > 0.03 && rotU < 0.97;
-  const fingerD = Math.max(fade(t, S8 + 0.5, S8 + 3.0, 0.25), fade(t, S9 + 11.8, S10, 0.25));
-  const pressD = t < S9 ? tween(t, S8 + 1.15, 0.15, 0, 1) : tween(t, S9 + 12.5, 0.15, 0, 1);
+  const fingerD = Math.max(fade(t, S8 + 0.64, S8 + 3.3, 0.25), fade(t, S9 + 12.18, S10, 0.25));
+  const pressD = t < S9 ? tween(t, S8 + 1.47, 0.15, 0, 1) : tween(t, S9 + 12.91, 0.15, 0, 1);
   const bead4 = tween(t, S4 + 1.9, 1.3, 0, 1, 'power1.inOut');
   const Dpic = (
     <g>
@@ -342,7 +345,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       })() : null}
       {/* s8 · s9: 손가락이 GROUND LIFT를 누른다 */}
       {fingerD > 0 ? <Finger x={LIFT_O[0] + 10} y={LIFT_O[1] + 40 - 16 * pressD} ang={-70} press={pressD > 0 && pressD < 1} op={fingerD} /> : null}
-      {fade(t, S8 + 0.3, S8 + 4.6, 0.25) > 0 ? <circle cx={LIFT_O[0]} cy={LIFT_O[1]} r={46} fill="none" stroke={YEL} strokeWidth={7} strokeDasharray="12 8" opacity={fade(t, S8 + 0.3, S8 + 4.6, 0.25)} /> : null}
+      {fade(t, S8 + 0.38, S8 + 5.0, 0.25) > 0 ? <circle cx={LIFT_O[0]} cy={LIFT_O[1]} r={46} fill="none" stroke={YEL} strokeWidth={7} strokeDasharray="12 8" opacity={fade(t, S8 + 0.38, S8 + 5.0, 0.25)} /> : null}
       {fade(t, S2 + 7.6, S3, 0.25) > 0 ? <circle cx={XOUT_O[0]} cy={XOUT_O[1]} r={70} fill="none" stroke={YEL} strokeWidth={7} strokeDasharray="12 8" opacity={fade(t, S2 + 7.6, S3, 0.25)} /> : null}
       {/* 딱지 */}
       <TagC cx={540} cy={1185} s="하는 일 셋" kind="yellow" sc={life(t, S1 + 3.8, S2 + 0.2)} />
@@ -350,16 +353,19 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       <TagC cx={250} cy={1150} s="55라인 → INPUT" sc={life(t, S2 + 3.7, S2 + 6.0)} />
       <TagC cx={420} cy={1180} s="XLR OUT → 캐논라인" sc={life(t, S2 + 7.7, S3 + 0.2)} />
       <NumTag cx={540} cy={1190} n={1} s="밸런스로" sc={life(t, S4 + 0.3, S4 + 3.4)} />
-      <TagC cx={560} cy={1150} s="GROUND LIFT = 땅 끊기" kind="yellow" sc={life(t, S8 + 1.6, S8 + 4.6)} />
+      <TagC cx={560} cy={1150} s="GROUND LIFT = 그라운드 리프트" kind="yellow" sc={life(t, S8 + 1.92, S8 + 5.0)} />
       {t >= S10 ? (
-        <Pill
-          y={1200}
-          items={[
-            [1, '밸런스로', t >= S10 + 3.2 ? pop(t, S10 + 3.2) : 0],
-            [2, '마이크 입력에 맞게', t >= S10 + 4.7 ? pop(t, S10 + 4.7) : 0],
-            [3, '땅 끊기', t >= S10 + 6.65 ? pop(t, S10 + 6.65) : 0],
-          ]}
-        />
+        <>
+          {/* 「그라운드 리프트」가 길어 한 줄이면 버튼 기둥까지 가서 두 줄로 놓는다 */}
+          <Pill
+            y={1150}
+            items={[
+              [1, '밸런스로', t >= S10 + 3.25 ? pop(t, S10 + 3.25) : 0],
+              [2, '마이크 입력에 맞게', t >= S10 + 4.78 ? pop(t, S10 + 4.78) : 0],
+            ]}
+          />
+          <Pill y={1217} items={[[3, '그라운드 리프트', t >= S10 + 6.57 ? pop(t, S10 + 6.57) : 0]]} />
+        </>
       ) : null}
     </g>
   );
@@ -541,14 +547,14 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
 
   // ══ 그림 GL: 땅 고리(s7 · s8) ══
   // 「땅」(2.5초)에 겉줄이 숨 쉬듯 켜지고, 「악기 쪽」(6.65) · 「믹서 쪽」(7.7)을 차례로 둘러 가리킨다(검수 12-16: 2초 넘게 멈춤 셋)
-  const glTop = t < S7 + 9.2 ? tween(t, S7 + 2.5, 0.4, 0, 1) * (0.55 + 0.25 * Math.sin(2 * Math.PI * 0.8 * (t - S7 - 2.5))) / 0.8 : tween(t, S7 + 9.2, 0.4, 0.8, 1);
-  const secOn = tween(t, S8 + 5.7, 0.4, 0, 1); // 단면: 스피커가 사라진 뒤
-  const ringInst = fade(t, S7 + 6.6, S7 + 8.4, 0.25);
-  const ringMix = fade(t, S7 + 7.65, S7 + 9.2, 0.25);
-  const glPow = tween(t, S7 + 11.3, 1.0, 0, 1, 'power1.inOut');
-  const liftOn = t >= S8 + 4.8 ? tween(t, S8 + 5.0, 0.5, 0, 1) : 0;
-  const loop = Math.min(tween(t, S7 + 13.7, 0.4, 0, 1), 1 - liftOn);
-  const hum = inW(S7 + 15.4, S8) || inW(S8 + 4.8, S8 + 5.4);
+  const glTop = t < S7 + 10.87 ? tween(t, S7 + 4.81, 0.4, 0, 1) * (0.55 + 0.25 * Math.sin(2 * Math.PI * 0.8 * (t - S7 - 2.5))) / 0.8 : tween(t, S7 + 10.87, 0.4, 0.8, 1);
+  const secOn = tween(t, S8 + 6.1, 0.4, 0, 1); // 단면: 스피커가 사라진 뒤
+  const ringInst = fade(t, S7 + 7.92, S7 + 9.72, 0.25);
+  const ringMix = fade(t, S7 + 8.93, S7 + 10.87, 0.25);
+  const glPow = tween(t, S7 + 12.9, 1.0, 0, 1, 'power1.inOut');
+  const liftOn = t >= S8 + 5.2 ? tween(t, S8 + 5.4, 0.5, 0, 1) : 0;
+  const loop = Math.min(tween(t, S7 + 16.34, 0.4, 0, 1), 1 - liftOn);
+  const hum = inW(S7 + 19.07, S8) || inW(S8 + 5.2, S8 + 5.8);
   const glXlr = `M${tailX(GL_DI)[0]} ${tailX(GL_DI)[1]} C${tailX(GL_DI)[0] + 60} ${tailX(GL_DI)[1] - 20}, ${SBX.x - 80} 640, ${SBX.x + 8} 640`;
   const gl55 = `M${KB_OUT[0]} ${KB_OUT[1]} C440 ${KB_OUT[1]}, ${tail55(GL_DI)[0] - 50} ${tail55(GL_DI)[1]}, ${tail55(GL_DI)[0]} ${tail55(GL_DI)[1]}`;
   const glPower = `M150 668 V1120 H930 V${SBX.y + SBX.h - 4}`;
@@ -557,7 +563,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       {/* 전원 접지 길 · 콘센트 */}
       <Cord d={glPower} w={9} u={glPow} />
       {glPow > 0.4 ? <Outlet cx={540} cy={1120} /> : null}
-      {glPow > 0.5 ? <CamLabel x={540} y={1215} s="전원 콘센트" cam={cam} size={28} op={tween(t, S7 + 11.8, 0.3, 0, 1)} /> : null}
+      {glPow > 0.5 ? <CamLabel x={540} y={1215} s="전원 콘센트" cam={cam} size={28} op={tween(t, S7 + 13.46, 0.3, 0, 1)} /> : null}
       <Keyboard x={90} y={600} floor={760} />
       <CamLabel x={240} y={815} s="악기 쪽" cam={cam} size={30} />
       {ringInst > 0 ? <rect x={72} y={570} width={336} height={210} rx={34} fill="none" stroke={YEL} strokeWidth={8} strokeDasharray="18 12" opacity={ringInst} /> : null}
@@ -601,8 +607,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
         </g>
       ) : null}
       {/* 스피커 · 웅 */}
-      {t >= S7 + 14.6 ? (
-        <g opacity={Math.min(1, tween(t, S7 + 14.6, 0.3, 0, 1)) * (1 - tween(t, S8 + 5.3, 0.4, 0, 1))}>
+      {t >= S7 + 18.24 ? (
+        <g opacity={Math.min(1, tween(t, S7 + 18.24, 0.3, 0, 1)) * (1 - tween(t, S8 + 5.7, 0.4, 0, 1))}>
           <Speaker x={620} y={790} w={110} h={170} bump={hum ? 0.5 + 0.5 * Math.sin(2 * Math.PI * 6 * t) : 0} />
           {hum ? (
             <g fill="none" stroke={RED} strokeWidth={6} strokeLinecap="round">
@@ -614,22 +620,22 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
           ) : null}
         </g>
       ) : null}
-      <NumTag cx={540} cy={505} n={3} s="땅 끊기" sc={life(t, S7 + 0.2, S7 + 1.0)} />
-      <TagC cx={490} cy={505} s="땅(그라운드) = 전기의 기준이 되는 줄" kind="yellow" sc={life(t, S7 + 1.1, S7 + 6.3)} />
-      <TagC cx={540} cy={505} s="캐논라인 겉줄로 한 번" sc={life(t, S7 + 9.2, S7 + 13.6)} />
-      <TagC cx={540} cy={1040} s="전원 콘센트로 또 한 번" sc={life(t, S7 + 11.6, S7 + 13.6)} />
-      <TagC cx={360} cy={930} s="땅 고리" kind="red" sc={life(t, S7 + 13.8, S8)} />
-      <TagC cx={860} cy={1040} s="웅~" kind="red" sc={life(t, S7 + 15.5, S8)} />
-      <TagC cx={540} cy={505} s="겉줄만 떼어요" kind="yellow" sc={life(t, S8 + 5.0, S8 + 9.0)} />
-      <TagC cx={540} cy={1040} s="전원 콘센트 접지는 그대로" kind="green" sc={life(t, S8 + 6.6, S9 + 0.2)} />
+      <NumTag cx={540} cy={505} n={3} s="그라운드 리프트" sc={life(t, S7 + 0.19, S7 + 4.75)} />
+      <TagC cx={490} cy={505} s="그라운드 = 전기의 기준이 되는 줄" kind="yellow" sc={life(t, S7 + 4.81, S7 + 7.65)} />
+      <TagC cx={540} cy={520} s="캐논라인 겉줄로 한 번" sc={life(t, S7 + 10.87, S7 + 16.15)} />
+      <TagC cx={540} cy={1040} s="전원 콘센트로 또 한 번" sc={life(t, S7 + 13.28, S7 + 16.15)} />
+      <TagC cx={340} cy={930} s="그라운드 루프" kind="red" sc={life(t, S7 + 16.74, S8)} />
+      <TagC cx={860} cy={1040} s="웅~" kind="red" sc={life(t, S7 + 19.17, S8)} />
+      <TagC cx={540} cy={505} s="겉줄만 떼어요" kind="yellow" sc={life(t, S8 + 5.4, S8 + 9.38)} />
+      <TagC cx={540} cy={1040} s="전원 콘센트 접지는 그대로" kind="green" sc={life(t, S8 + 7.0, S9 + 0.2)} />
     </g>
   );
 
   // ══ 그림 RT: 무대 위 길(s9) ══
-  const rt55 = tween(t, S9 + 5.2, 0.45, 0, 1, 'power2.in');
-  const rtX = tween(t, S9 + 7.3, 1.4, 0, 1, 'power1.inOut');
-  const rtRing = fade(t, S9 + 4.2, S9 + 10.2, 0.3);
-  const rtGtr = tween(t, S9 + 1.6, 0.4, 0, 1, 'power2.out');
+  const rt55 = tween(t, S9 + 5.32, 0.45, 0, 1, 'power2.in');
+  const rtX = tween(t, S9 + 7.54, 1.4, 0, 1, 'power1.inOut');
+  const rtRing = fade(t, S9 + 4.29, S9 + 10.59, 0.3);
+  const rtGtr = tween(t, S9 + 1.63, 0.4, 0, 1, 'power2.out');
   const RTpic = (
     <g transform="translate(0 -150)">
       <rect x={80} y={1118} width={920} height={5} rx={2.5} fill="#dde1e5" />
@@ -650,8 +656,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       <MiniDi v={RT_DI} />
       {rtRing > 0 ? <rect x={420} y={660} width={250} height={440} rx={30} fill="none" stroke={YEL} strokeWidth={8} strokeDasharray="18 12" opacity={rtRing} /> : null}
       <CamLabel x={545} y={640} s="무대 위 DI 박스" cam={cam} size={28} op={rtRing} />
-      <TagC cx={330} cy={1190} s="짧은 55라인" kind="yellow" sc={life(t, S9 + 5.4, S9 + 10.2)} />
-      <TagC cx={720} cy={1190} s="캐논라인" kind="yellow" sc={life(t, S9 + 8.6, S9 + 10.2)} />
+      <TagC cx={330} cy={1190} s="짧은 55라인" kind="yellow" sc={life(t, S9 + 5.58, S9 + 10.59)} />
+      <TagC cx={720} cy={1190} s="캐논라인" kind="yellow" sc={life(t, S9 + 8.84, S9 + 10.59)} />
     </g>
   );
 
@@ -739,9 +745,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S6 + 9.0, G2pic],
     [S7, GLpic],
     [S8, Dpic],
-    [S8 + 4.8, GLpic],
+    [S8 + 5.2, GLpic],
     [S9, RTpic],
-    [S9 + 10.0, Dpic],
+    [S9 + 10.36, Dpic],
     [S10, Dpic],
     [S11 + 0.35, Qpic],
   ];
@@ -769,14 +775,14 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S3, '되짚기 · 캐논라인'],
     [S4, '하는 일 ① 밸런스로'],
     [S5, '하는 일 ② 마이크 입력에 맞게'],
-    [S7, '하는 일 ③ 땅 끊기'],
+    [S7, '하는 일 ③ 그라운드 리프트'],
     [S9, '주일 아침 할 일'],
     [S10, '정리'],
     [S11 + 0.35, '퀴즈'],
   ];
   const [, labNow] = pick(t, lab);
-  const red = inW(S5 + 7.5, S5 + 10.3) || inW(S6 + 7.0, S6 + 8.6) || inW(S7 + 13.7, S8 + 5.0);
-  const done = t >= S10 + 8.9 && t < S11 + 0.35 ? pop(t, S10 + 8.9) : 0;
+  const red = inW(S5 + 7.5, S5 + 10.3) || inW(S6 + 7.0, S6 + 8.6) || inW(S7 + 16.34, S8 + 5.4);
+  const done = t >= S10 + 9.38 && t < S11 + 0.35 ? pop(t, S10 + 9.38) : 0;
   const panelOut = tween(t, S12, 0.4, 0, 1, 'power2.in');
   const titleOp = 1 - tween(t, S12 + 0.3, 0.4, 0, 1);
   const endIn = tween(t, S12 + 0.4, 0.5, 0, 1, 'power2.out');
@@ -800,21 +806,23 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S6, cap(<>기타나 베이스의 <M>픽업</M> 신호는</>, <><M>임피던스</M>, 곧 전기가 흐르기 어려운 정도가</>)],
     [S6 + 5.5, cap('높아서 긴 선에서', <><M>잡음</M>이 잘 끼어들어요</>)],
     [S6 + 9.0, cap('DI 박스는 이 신호를', <>임피던스가 <M>낮은</M> 신호로 바꿔요</>)],
-    [S7, cap(<>셋째는 <M>땅 끊기</M>예요</>)],
-    [S7 + 1.0, cap(<><M>땅</M>, 곧 그라운드는</>, '전기의 기준이 되는 줄이에요')],
-    [S7 + 6.4, cap('악기 쪽과 믹서 쪽 기기의 땅이', <>캐논라인 <M>겉줄</M>로 한 번,</>)],
-    [S7 + 11.1, cap(<><M>전원 콘센트</M>로</>, '또 한 번 이어지면')],
-    [S7 + 13.5, cap(<><M>땅 고리</M>가 생겨</>, '스피커에서 웅 소리가 날 수 있어요')],
-    [S8, cap('땅 끊기 단추는', 'DI 박스의 캐논라인 출력에서')],
-    [S8 + 3.7, cap(<><M>겉줄 연결</M>을 떼어</>, '이 고리를 끊어요')],
-    [S8 + 6.5, cap(<>전원 플러그의 <M>접지</M>는</>, '감전을 막으므로 떼지 않아요')],
+    [S7, cap(<>셋째는 <M>그라운드 리프트</M></>, '(Ground Lift)')],
+    [S7 + 2.3, cap('그라운드 연결을', <><M>떼는</M> 기능이에요</>)],
+    [S7 + 4.52, cap(<><M>그라운드</M>(Ground)는</>, '전기의 기준이 되는 줄이에요')],
+    [S7 + 7.74, cap('악기 쪽과 믹서 쪽 기기의 그라운드가', <>캐논라인 <M>겉줄</M>로 한 번,</>)],
+    [S7 + 12.72, cap(<><M>전원 콘센트</M>로</>, '또 한 번 이어질 때가 있어요')],
+    [S7 + 15.95, cap(<><M>그라운드 루프</M>(Ground Loop)라는</>, '고리가 생겨')],
+    [S7 + 18.29, cap('스피커에서', <><M>웅</M> 소리가 날 수 있어요</>)],
+    [S8, cap('그라운드 리프트 단추는', 'DI 박스의 캐논라인 출력에서')],
+    [S8 + 4.01, cap(<><M>겉줄 연결</M>을 떼어</>, '이 고리를 끊어요')],
+    [S8 + 6.9, cap(<>전원 플러그의 <M>접지</M>는</>, '감전을 막으므로 떼지 않아요')],
     [S9, cap('그래서 주일에는', '기타·건반의 55라인을')],
-    [S9 + 3.7, cap(<>무대 위 DI 박스에 <M>짧게</M> 꽂고,</>)],
-    [S9 + 6.2, cap('DI 박스에서 무대 박스까지는', <><M>캐논라인</M>으로 보내세요</>)],
-    [S9 + 10.0, cap('웅 소리가 나면', <><M>땅 끊기</M> 단추를 눌러 보세요</>)],
+    [S9 + 3.78, cap(<>무대 위 DI 박스에 <M>짧게</M> 꽂고,</>)],
+    [S9 + 6.38, cap('DI 박스에서 무대 박스까지는', <><M>캐논라인</M>으로 보내세요</>)],
+    [S9 + 10.36, cap('웅 소리가 나면', <><M>그라운드 리프트</M> 단추를 눌러 보세요</>)],
     [S10, cap('정리하면, DI 박스는', <>악기 신호를 <M>밸런스</M> 신호로 바꾸고</>)],
-    [S10 + 4.5, cap(<><M>마이크 입력</M>에 맞춰요</>)],
-    [S10 + 6.5, cap(<><M>땅 끊기</M> 단추를 누르면</>, <><M>땅 고리</M>도 끊어요</>)],
+    [S10 + 4.58, cap(<><M>마이크 입력</M>에 맞춰요</>)],
+    [S10 + 6.43, cap(<><M>그라운드 리프트</M> 단추를 누르면</>, <><M>그라운드 루프</M>도 끊어요</>)],
     [S11, cap(<>이제 <M>퀴즈</M>예요</>)],
     [S11 + 1.8, cap('기타의 긴 55라인에서', <>이미 <M>잡음</M>이 끼어들었어요</>)],
     [S11 + 5.6, cap('이 소리가 DI 박스를 지나', '캐논라인으로 가면,')],

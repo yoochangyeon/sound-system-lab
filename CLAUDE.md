@@ -99,6 +99,7 @@ Astro 문서: https://docs.astro.build
 ## 브라우저
 
 - 모든 브라우저 작업(웹 조사, 로컬·공개 사이트 화면 확인, 휴대폰 폭 확인, 인스타그램·유튜브 읽기·올리기)은 Aside로 한다. 내장 브라우저(`mcp__Claude_Browser__*`)와 Claude in Chrome(`mcp__claude-in-chrome__*`)은 쓰지 않는다. 쓰는 법은 스킬 `aside-browser`와 `aside guide`.
+- **Aside는 최대한 병렬로 쓴다**(2026-12-16 사용자 결정. 그 전에는 한 번에 한 세션). 서로 기다릴 것이 없는 일은 `aside exec`·`aside repl`을 따로 동시에 띄운다(명령마다 세션이 따로 생긴다). 다른 세션이 Aside를 쓰고 있어도 기다리지 않는다. Aside가 동시 실행을 거절했을 때만 `aside session queue <id>`로 줄 세우는 것을 생각한다. 한 작업의 이어지는 단계(채우기 → 게시)는 같은 세션에서 차례로 한다.
 - 사람이 보는 브라우저가 아닌 스크립트는 예외다: Vitest 브라우저 모드, `tools/qa/`의 Playwright, 스토리보드·인프라 그림을 찍는 Chrome 헤드리스.
 
 ## QA

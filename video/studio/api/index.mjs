@@ -204,6 +204,8 @@ export function createHandler(deps) {
     const set = {};
     if (to !== from) { set.status = to; if (kind === 'episode') set.updatedAt = seoulDate(t); }
     if (action === 'allow-post') set.postApprovedAt = seoulDate(t);
+    // 올리기 시작한 편의 예약을 바꾸면 두 번 올라갈 수 있다
+    if (['schedule', 'unschedule'].includes(action) && item.data.postAt && item.data.postFiredAt === item.data.postAt) fail(409, '예약 시각이 지나 이미 올리는 중입니다.');
     if (action === 'schedule') {
       const at = typeof body.at === 'string' ? Date.parse(body.at) : NaN;
       if (!Number.isFinite(at)) fail(400, '예약 시각을 정해 주세요.');
@@ -214,7 +216,6 @@ export function createHandler(deps) {
     }
     if (action === 'unschedule') {
       if (!item.data.postAt) fail(409, '예약이 없습니다.');
-      if (item.data.postFiredAt === item.data.postAt) fail(409, '예약 시각이 지나 이미 올리는 중입니다.');
       Object.assign(set, { postAt: null, postApprovedAt: null, postFiredAt: null });
     }
     const history = { pk: PK.history, sk: `${new Date(t).toISOString()}#${randomBytes(3).toString('hex')}`, at: new Date(t).toISOString(), kind, id, action, from, to, note: note || null, by: 'web' };

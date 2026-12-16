@@ -161,6 +161,7 @@ describe('상태 바꾸기', () => {
     await post('08-y', 'schedule', { at });
     d().postFiredAt = at; // 감시가 예약 시각에 적는 표시
     expect((await post('08-y', 'unschedule')).statusCode).toBe(409);
+    expect((await post('08-y', 'schedule', { at: soon(7200e3) })).statusCode).toBe(409); // 올리는 중에는 시각도 바꾸지 못한다
   });
   it('고쳐 달라는 메모가 있어야 하고, drafted → planning 으로 되돌린다', async () => {
     const c = await loginCookie();

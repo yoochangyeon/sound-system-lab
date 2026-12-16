@@ -170,6 +170,7 @@ function writer(key, name, hint, onSend, cls = 'note') {
   const send = h('button', { type: 'submit', class: 'bb press' }, '보내기');
   const fit = () => { if (inline) { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; } }; // 입력창은 글만큼 자란다(CSS 의 max-height 까지)
   const sync = () => { if (ta.value) drafts.set(key, ta.value); else drafts.delete(key); saveDrafts(); send.disabled = !ta.value.trim(); fit(); };
+  ta.fit = fit; // 보이지 않을 때(시작 화면·다른 탭)는 높이를 잴 수 없어, 보일 때 다시 맞춘다(screen·show)
   ta.addEventListener('input', sync);
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && desk) { e.preventDefault(); form.requestSubmit(); } });
   const form = h('form', { class: cls, onsubmit: async (e) => {
@@ -190,26 +191,90 @@ function noteSheet(title, key, onSend, hint) {
   openSheet(title, writer(key, title, hint, async (text) => { const ok = await onSend(text); if (ok) back(); return ok; }));
 }
 
-// 게시 예약 시각을 고르는 시트. 시각은 이 기기의 시간대로 고르고 서버에는 UTC 로 보낸다
+// ---- 예약 시각: DOM 을 쓰지 않는다(web.test.mjs 가 이 묶음만 꺼내 검사한다) ----
+// 서버는 5분 뒤 ~ 60일 안을 받는다. 화면은 10분 뒤부터 5분 단위로 고르게 한다(보내는 사이에 5분이 지나지 않게)
+const PICK = { min: 10 * 60e3, max: 60 * 86400e3, step: 5 };
+const addDay = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); x.setHours(0, 0, 0, 0); return x; }; // 그날 0시. 달·해가 바뀌어도 맞다
+const atOf = (day, hh, mm) => { const x = new Date(day); x.setHours(hh, mm, 0, 0); return x; };
+const slotOk = (at, now) => at - now >= PICK.min && at - now <= PICK.max;
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+// 그날 고를 수 있는 가장 이른 시각(5분 단위). 없으면 null(밤 11시 50분 뒤의 오늘 등)
+function firstOk(day, now) {
+  for (let m = 0; m < 1440; m += PICK.step) { const at = atOf(day, Math.floor(m / 60), m % 60); if (slotOk(at, now)) return at; }
+  return null;
+}
+// 고를 수 있는 날(오늘부터 60일, 고를 시각이 하나라도 있는 날만)
+const pickDays = (now) => Array.from({ length: 61 }, (_, i) => addDay(now, i)).filter((d) => firstOk(d, now));
+// 처음 값: 예약이 있으면 그 시각, 없으면 다가오는 저녁 7시(한 시간 안이면 다음 날)
+function startPick(now, postAt) {
+  const p = postAt ? new Date(postAt) : null;
+  if (p && slotOk(p, now)) return p;
+  const at = atOf(now, 19, 0);
+  return at - now < 3600e3 ? atOf(addDay(now, 1), 19, 0) : at;
+}
+// 날을 바꾸면 시각은 그대로 두고, 그 시각이 안 되면 그날 가장 이른 시각으로
+const moveDay = (at, day, now) => { const x = atOf(day, at.getHours(), at.getMinutes()); return slotOk(x, now) ? x : firstOk(day, now); };
+// ---- 예약 시각 끝 ----
+
+// 게시 예약 시트: 날짜는 옆으로 미는 버튼(2주) + 「다른 날짜」, 시각은 자주 쓰는 버튼 + 시·분 고르기. 시각은 이 기기의 시간대로 고르고 서버에는 UTC 로 보낸다
+// postAt: 이미 예약한 편이면 그 값에서 시작한다(「시각 바꾸기」. 서버의 schedule 은 덮어쓴다)
 const when = (iso) => new Date(iso).toLocaleString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' });
-const localValue = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 16); // datetime-local 의 값 꼴
-function scheduleSheet(name, onSend) {
-  const first = new Date(); first.setHours(19, 0, 0, 0); // 기본값: 다가오는 저녁 7시
-  if (first - Date.now() < 3600e3) first.setDate(first.getDate() + 1);
-  const input = h('input', { class: 'field', type: 'datetime-local', 'aria-label': '게시할 시각', required: true, min: localValue(new Date(Date.now() + 10 * 60e3)), value: localValue(first) });
-  const send = h('button', { type: 'submit', class: 'bb press' }, '예약');
-  const form = h('form', { class: 'note', onsubmit: async (e) => {
+const PRESETS = [[12, 0], [18, 0], [19, 0], [21, 30]];
+const hm = (hh, mm) => `${hh < 12 ? '오전' : '오후'} ${hh % 12 || 12}:${String(mm).padStart(2, '0')}`;
+const epNo = (id) => `${parseInt(id, 10)}편`;
+function scheduleSheet(name, onSend, item) {
+  const now = new Date();
+  const postAt = item?.postAt;
+  let at = startPick(now, postAt);
+  const days = pickDays(now);
+  const near = days.slice(0, 14);
+  const far = days.slice(14);
+  const dayName = (d) => { const n = Math.round((d - addDay(now, 0)) / 86400e3); return n === 0 ? '오늘' : n === 1 ? '내일' : d.toLocaleDateString('ko-KR', { weekday: 'short' }); };
+  const show = () => row.querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); // 고른 날이 줄 안에 보이게
+  const pick = (x) => { if (x) { at = x; paint(); show(); } };
+  const dayBtns = near.map((d) => h('button', { type: 'button', class: 'dpick press', 'aria-label': `${dayName(d)} ${d.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' })}`, onclick: () => pick(moveDay(at, d, now)) },
+    h('span', null, dayName(d)), h('b', null, `${d.getMonth() + 1}.${d.getDate()}`)));
+  const farSel = far.length ? h('select', { class: 'chip dfar', 'aria-label': '다른 날짜', onchange: (e) => e.target.value && pick(moveDay(at, far[+e.target.value], now)) },
+    h('option', { value: '' }, '다른 날짜'), far.map((d, i) => h('option', { value: i }, d.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' })))) : null;
+  const presetBtns = PRESETS.map(([hh, mm]) => h('button', { type: 'button', class: 'chip press', 'aria-label': hm(hh, mm), onclick: () => pick(atOf(at, hh, mm)) }, `${hh}:${String(mm).padStart(2, '0')}`));
+  const hourSel = h('select', { class: 'field', 'aria-label': '시', onchange: () => { const hh = +hourSel.value; pick(slotOk(atOf(at, hh, at.getMinutes()), now) ? atOf(at, hh, at.getMinutes()) : mins(hh).map((m) => atOf(at, hh, m)).find((x) => slotOk(x, now))); } },
+    Array.from({ length: 24 }, (_, hh) => h('option', { value: hh }, `${hh < 12 ? '오전' : '오후'} ${hh % 12 || 12}시`)));
+  const minSel = h('select', { class: 'field', 'aria-label': '분', onchange: () => pick(atOf(at, at.getHours(), +minSel.value)) });
+  const mins = (hh) => { const l = Array.from({ length: 60 / PICK.step }, (_, i) => i * PICK.step); if (hh === at.getHours() && !l.includes(at.getMinutes())) l.push(at.getMinutes()); return l.sort((a, b) => a - b); };
+  const others = h('p', { class: 'sched-note' });
+  const send = h('button', { type: 'submit', class: 'bb press' });
+  const row = h('div', { class: 'dpicks' }, dayBtns, farSel);
+  function paint() {
+    for (const [i, b] of dayBtns.entries()) b.setAttribute('aria-pressed', String(sameDay(near[i], at)));
+    if (farSel) { const i = far.findIndex((d) => sameDay(d, at)); farSel.value = i < 0 ? '' : String(i); farSel.setAttribute('aria-pressed', String(i >= 0)); }
+    for (const [i, b] of presetBtns.entries()) { const [hh, mm] = PRESETS[i]; b.disabled = !slotOk(atOf(at, hh, mm), now); b.setAttribute('aria-pressed', String(at.getHours() === hh && at.getMinutes() === mm)); }
+    for (const o of hourSel.options) o.disabled = !mins(+o.value).some((m) => slotOk(atOf(at, +o.value, m), now));
+    hourSel.value = String(at.getHours());
+    minSel.replaceChildren(...mins(at.getHours()).map((m) => h('option', { value: m, disabled: !slotOk(atOf(at, at.getHours(), m), now) }, `${String(m).padStart(2, '0')}분`)));
+    minSel.value = String(at.getMinutes());
+    const same = state.episodes.filter((e) => e.id !== item?.id && e.postAt && e.postFiredAt !== e.postAt && sameDay(new Date(e.postAt), at));
+    others.textContent = same.length ? `이날 ${same.map((e) => `${epNo(e.id)}이 ${hm(new Date(e.postAt).getHours(), new Date(e.postAt).getMinutes())}`).join(', ')}에 올라갑니다.` : '';
+    others.hidden = !same.length;
+    send.textContent = `${when(at.toISOString())}에 예약`;
+  }
+  const form = h('form', { class: 'sched', onsubmit: async (e) => {
     e.preventDefault();
-    const at = new Date(input.value);
-    if (Number.isNaN(at.getTime()) || send.disabled) return;
+    if (send.disabled) return;
+    if (!slotOk(at, new Date())) { toast('지금부터 10분 뒤부터 고를 수 있습니다. 다시 골라 주세요.'); return; }
     send.disabled = true; send.textContent = '보내는 중…';
-    if (await onSend(at.toISOString())) back(); else { send.disabled = false; send.textContent = '예약'; }
-  } }, input, send);
-  openSheet('언제 올릴까요?', h('p', { class: 'sheet-sub' }, `${name} 정한 시각에 인스타그램·유튜브에 올라갑니다. 게시 승인도 같이 됩니다. 올린 영상은 바꿀 수 없습니다.`), form);
+    if (await onSend(at.toISOString())) back(); else { send.disabled = false; paint(); }
+  } },
+  h('div', { class: 'sched-g' }, h('p', { class: 'label' }, '날짜'), row),
+  h('div', { class: 'sched-g' }, h('p', { class: 'label' }, '시각'), h('div', { class: 'chips' }, presetBtns), h('div', { class: 'tsel' }, hourSel, minSel)),
+  others, h('div', { class: 'sched-go' }, send));
+  paint();
+  openSheet(postAt ? '예약 시각 바꾸기' : '언제 올릴까요?', h('p', { class: 'sheet-sub' }, `${name} 인스타그램·유튜브·네이버 클립에 올라갑니다. 게시 승인도 같이 되고, 올린 영상은 바꿀 수 없습니다.`), form);
+  requestAnimationFrame(show);
 }
 
 // ---- 들어오기: 시작 화면 → 상황판을 받으면 앱, 로그인이 없으면 로그인, 끊겼으면 다시 시도 화면 ----
-function screen(id) { for (const k of ['boot', 'login', 'down', 'app']) $(k).hidden = k !== id; }
+const refit = (el) => { for (const t of el.querySelectorAll('.composer textarea')) t.fit(); };
+function screen(id) { for (const k of ['boot', 'login', 'down', 'app']) $(k).hidden = k !== id; if (id === 'app') refit($('app')); }
 function showLogin(msg) {
   if (!$('login').hidden) return;
   while (stack.length) closeTop(true);
@@ -275,6 +340,7 @@ function show(v) {
   $('thumb').style.transform = `translateX(${SLOT[v] * 100}%)`;
   $('view-title').textContent = VIEWS[v];
   const el = $('v-' + v);
+  refit(el);
   // 지금 탭을 다시 누르면 맨 위로. 대화는 맨 아래가 최신이라 그대로 둔다(회고의 「대화」도)
   if (prev === v) { if (v !== 'talk' && !(v === 'review' && reviewTab === 'talk')) el.scrollTo({ top: 0, behavior: 'smooth' }); }
   else { el.classList.remove('a-shr', 'a-shl'); void el.offsetWidth; el.classList.add(SLOT[v] > SLOT[prev] ? 'a-shr' : 'a-shl'); }
@@ -874,7 +940,7 @@ function decisions(kind, item) {
   if (kind === 'episode') {
     if (item.status === 'drafted') return [['revise', '고쳐 줘', 'gray'], ['approve', '기획 승인', 'x2']];
     if (item.status === 'rendered') return [['revise', '고쳐 줘', 'gray'], ['approve', '영상 승인', 'x2']];
-    if (item.status === 'ready' && item.postAt) return item.postFiredAt === item.postAt ? [] : [['unschedule', '예약 취소', 'gray']];
+    if (item.status === 'ready' && item.postAt) return item.postFiredAt === item.postAt ? [] : [['unschedule', '예약 취소', 'gray'], ['schedule', '시각 바꾸기', 'gray']];
     if (item.status === 'ready') return [['revise', '다시 편집', 'gray'], ...(item.postApprovedAt ? [] : [['schedule', '예약', 'gray'], ['allow-post', '게시 승인', 'x2']])];
   } else {
     if (item.status === 'candidate') return [['drop', '안 만들기', 'gray danger'], ['make', '이 주제로 만들기', 'x2']];
@@ -892,7 +958,7 @@ function decide(kind, item, action) {
     ? confirmSheet('기획을 승인할까요?', `${name} 편집 대기로 넘어갑니다.`, '기획 승인', go)
     : confirmSheet('영상을 승인할까요?', `${name} 업로드 대기로 넘어갑니다. 게시는 따로 승인합니다.`, '영상 승인', go);
   if (action === 'allow-post') return confirmSheet('게시를 승인할까요?', `${name} 인스타그램·유튜브에 올라갑니다. 올린 영상은 바꿀 수 없습니다.`, '게시 승인', go);
-  if (action === 'schedule') return scheduleSheet(name, (at) => act(kind, item, action, undefined, { at }));
+  if (action === 'schedule') return scheduleSheet(name, (at) => act(kind, item, action, undefined, { at }), item);
   if (action === 'unschedule') return confirmSheet('예약을 취소할까요?', `${name} ${when(item.postAt)} 예약과 게시 승인을 지웁니다.`, '예약 취소', go, '닫기');
   if (action === 'make') {
     const text = `주제 ${name}(${item.id})를 다음 영상으로 올려 기획해 줘`;

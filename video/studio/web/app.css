@@ -354,3 +354,25 @@ dialog.out::backdrop { animation: scrim-out var(--t-exit) var(--ease-in) forward
 /* 회고 카드의 수치(1.5배)가 소수점에서 갈리지 않게 */
 #review .info dd { overflow-wrap: break-word; }
 .reports details:last-child { border-bottom: 0; }
+
+/* 게시 예약 시트(app.js scheduleSheet): 날짜 버튼 줄은 옆으로 민다. 시트를 끌어 닫는 것은 머리(.sheet-grab)에서만이라 부딪치지 않는다 */
+.sched { display: grid; min-width: 0; gap: 20px; }
+.sched-g { display: grid; min-width: 0; gap: 8px; }
+.dpicks { display: flex; gap: 8px; margin: 0 -24px; padding: 0 24px; overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x; scrollbar-width: none; }
+.dpicks::-webkit-scrollbar { display: none; }
+.dpicks::after { content: ''; flex: none; width: 16px; } /* 끝 여백(넘치는 flex 줄은 오른쪽 padding 을 먹는다) */
+.dpick { display: grid; width: 60px; height: 60px; flex: none; place-content: center; gap: 2px; border-radius: 16px; background: var(--fill); color: var(--sub); font-size: 13px; line-height: 18px; }
+.dpick b { font-size: 15px; line-height: 20px; font-weight: 700; color: var(--strong); font-variant-numeric: tabular-nums; }
+.dpick[aria-pressed='true'], .dfar[aria-pressed='true'] { background: var(--point); color: var(--on-point); }
+.dpick[aria-pressed='true'] b { color: var(--on-point); }
+.dfar { height: 60px; border: 0; border-radius: 16px; font: inherit; font-size: 15px; -webkit-appearance: none; appearance: none; }
+.sched .chips { flex-wrap: nowrap; }
+.sched .chips .chip { flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.chip:disabled { opacity: 0.35; }
+.tsel { display: flex; min-width: 0; gap: 8px; }
+.tsel select.field { flex: 1 1 0; min-width: 0; -webkit-appearance: none; appearance: none; text-align: center; text-align-last: center; font-variant-numeric: tabular-nums; }
+.sched-note { margin: -8px 0 0; font-size: 13px; line-height: 18px; color: var(--body); }
+.sched-note[hidden] { display: none; }
+/* 낮은 화면에서도 예약 버튼은 시트 아래에 붙어 보인다 */
+.sched-go { position: sticky; bottom: calc(-16px - var(--sab)); margin: 0 -24px calc(-16px - var(--sab)); padding: 8px 24px calc(16px + var(--sab)); background: var(--surface); }
+.sched-go .bb { width: 100%; }

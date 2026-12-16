@@ -97,3 +97,42 @@ describe('app.js 대화 글', () => {
     expect(shortUrl('https://example.com/' + 'a'.repeat(60))).toHaveLength(36);
   });
 });
+
+describe('app.js 예약 시각', () => {
+  const src = web('app.js').match(/\/\/ ---- 예약 시각: [\s\S]*?\/\/ ---- 예약 시각 끝 ----/)[0];
+  const f = new Function(`${src}\nreturn { addDay, atOf, slotOk, firstOk, pickDays, startPick, moveDay };`)();
+  const d = (...a) => new Date(...a); // 이 기기의 시간대
+  const hhmm = (x) => `${x.getMonth() + 1}/${x.getDate()} ${x.getHours()}:${String(x.getMinutes()).padStart(2, '0')}`;
+
+  it('달·해가 바뀌어도 다음 날을 맞게 센다', () => {
+    expect(hhmm(f.addDay(d(2026, 11, 31, 15, 0), 1))).toBe('1/1 0:00');
+    expect(hhmm(f.addDay(d(2026, 1, 28, 9, 0), 1))).toBe('3/1 0:00');
+  });
+  it('지난 시각과 10분 안의 시각은 고르지 못한다', () => {
+    const now = d(2026, 11, 16, 17, 33);
+    expect(f.slotOk(d(2026, 11, 16, 17, 40), now)).toBe(false);
+    expect(f.slotOk(d(2026, 11, 16, 17, 45), now)).toBe(true);
+    expect(f.slotOk(d(2026, 11, 16, 12, 0), now)).toBe(false);
+    expect(hhmm(f.firstOk(d(2026, 11, 16), now))).toBe('12/16 17:45');
+  });
+  it('자정 가까이에는 오늘을 빼고 내일부터 고른다', () => {
+    const now = d(2026, 11, 31, 23, 55);
+    expect(f.firstOk(d(2026, 11, 31), now)).toBe(null);
+    const days = f.pickDays(now);
+    expect(hhmm(days[0])).toBe('1/1 0:00');
+    expect(hhmm(f.firstOk(days[0], now))).toBe('1/1 0:05');
+    expect(f.slotOk(days.at(-1), now)).toBe(true); // 60일 안
+  });
+  it('처음 값: 기존 예약이 있으면 그 시각, 없으면 다가오는 저녁 7시', () => {
+    expect(hhmm(f.startPick(d(2026, 11, 16, 9, 0), d(2026, 11, 18, 21, 30).toISOString()))).toBe('12/18 21:30');
+    expect(hhmm(f.startPick(d(2026, 11, 16, 9, 0)))).toBe('12/16 19:00');
+    expect(hhmm(f.startPick(d(2026, 11, 16, 18, 30)))).toBe('12/17 19:00');
+    expect(hhmm(f.startPick(d(2026, 11, 31, 18, 30)))).toBe('1/1 19:00');
+    expect(hhmm(f.startPick(d(2026, 11, 16, 9, 0), d(2026, 11, 16, 9, 3).toISOString()))).toBe('12/16 19:00'); // 곧 올라갈 예약은 그 값에서 시작하지 않는다
+  });
+  it('날을 바꾸면 시각은 그대로, 안 되면 그날 가장 이른 시각', () => {
+    const now = d(2026, 11, 16, 20, 2);
+    expect(hhmm(f.moveDay(d(2026, 11, 17, 18, 0), d(2026, 11, 16), now))).toBe('12/16 20:15');
+    expect(hhmm(f.moveDay(d(2026, 11, 16, 21, 30), d(2026, 11, 20), now))).toBe('12/20 21:30');
+  });
+});

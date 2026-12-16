@@ -549,7 +549,8 @@
       "references": [
         { "url": "https://www.youtube.com/watch?v=C6pg5ZclXBs", "platform": "youtube", "account": "엘사운드 Elsound", "note": "합창단 마이크 위치와 EQ를 한 영상에서 다룬다. 조회 19,088, 2021-08-11. 댓글에 위치·개수 질문이 있다", "checkedAt": "2026-12-16" },
         { "url": "https://www.youtube.com/watch?v=9I1A3ylJdoQ", "platform": "youtube", "account": "소리곰", "note": "장비를 바꾸지 않고 배치만 바꿔 성가대 소리가 나아지는 구성. 조회 7,594, 2023-06-15", "checkedAt": "2026-12-16" },
-        { "url": "https://www.youtube.com/watch?v=RnTWMYF3HtQ", "platform": "youtube", "account": "야다사운드", "note": "멀리서 받는 마이크(샷건 포함)를 쓰는 까닭을 다룬다. 조회 7,829, 2024-04-19. 제품 추천 부분은 쓰지 않는다", "checkedAt": "2026-12-16" }
+        { "url": "https://www.youtube.com/watch?v=RnTWMYF3HtQ", "platform": "youtube", "account": "야다사운드", "note": "멀리서 받는 마이크(샷건 포함)를 쓰는 까닭을 다룬다. 조회 7,829, 2024-04-19. 제품 추천 부분은 쓰지 않는다", "checkedAt": "2026-12-16" },
+        { "url": "https://www.youtube.com/shorts/Ta6V0U4M-H8", "platform": "youtube", "account": "규빈기어", "note": "매단 찬양대 마이크의 각도를 낚싯줄로 맞추는 현장 세팅을 보여 준다. 조회 2,381", "checkedAt": "2026-12-17" }
       ],
       "episode": null,
       "notes": "레슨 없음(배치 부분). w2/02에는 콘덴서가 섬세하지만 주변 소리도 많이 받는다, 성가대에 쓴다, 48V가 필요하다까지만 있다. 세우기와 달기의 차이(앞줄과 뒷줄의 거리 차, 스피커·모니터와의 거리, 보이는 정도), 높이·거리 숫자는 레슨에 없어 밖의 출처(예: 마이크 제조사의 합창 수음 안내, 음향 교과서)를 기획 때 찾아 붙여야 한다. 그래서 할 일은 아직 null이다. 한 편 크기는 된다: 「앞에 세우면 앞줄이 크고 뒷줄이 작다, 위에서 내려 비추면 앞뒤 거리 차가 줄어든다」 한 그림(옆에서 본 성가대 계단과 마이크에서 줄마다 가는 선의 길이)으로 끝난다. 다만 이 그림의 사실은 확인 전이다. 제품 이름·모델은 쓰지 않는다"
@@ -562,9 +563,13 @@
       "why": "시청자 댓글 요청(11편). 2026-12-17 답글로 다음 영상 후보에 올려 두겠다고 알렸고, 킥·스네어·심벌 가운데 어느 소리가 어려운지 되물었다",
       "action": null,
       "lessons": ["src/content/lessons/advanced/02-gate.mdx", "src/content/lessons/w5/01-eq.mdx"],
-      "references": [],
+      "references": [
+        { "url": "https://www.instagram.com/p/DgWuypgJY49/", "platform": "instagram", "account": "kimsungbin1119", "note": "작은 공연장 드럼을 마이크 3개로 잡는 최소 구성을 번호 목록으로 푼다. 조회 20,307", "checkedAt": "2026-12-17" },
+        { "url": "https://www.youtube.com/shorts/d56dYVNP7N4", "platform": "youtube", "account": "성필문테크", "note": "드럼 마이크를 두는 자리와 소리의 관계를 규칙으로 설명한다. 조회 7,800", "checkedAt": "2026-12-17" },
+        { "url": "https://www.youtube.com/shorts/uzSr7gjL7OY", "platform": "youtube", "account": "엘사운드 Elsound", "note": "드럼 게인을 어디까지 올릴지를 잡음과의 차이로 설명한다. 조회 4,151", "checkedAt": "2026-12-17" }
+      ],
       "episode": null,
-      "notes": "한 편에 드럼 전체는 넓다. 댓글에 답이 오면 그 소리 하나로 좁힌다. 레슨에는 킥에 HPF를 똑같이 걸지 않기, 드럼 채널 게이트, 어택까지만 있고 드럼 악기별 소리 잡는 법은 없어 기획 때 밖의 출처가 필요하다. 탐 게이트는 18편에서 다뤘다. 레퍼런스는 아직 조사하지 않았다"
+      "notes": "한 편에 드럼 전체는 넓다. 댓글에 답이 오면 그 소리 하나로 좁힌다. 레슨에는 킥에 HPF를 똑같이 걸지 않기, 드럼 채널 게이트, 어택까지만 있고 드럼 악기별 소리 잡는 법은 없어 기획 때 밖의 출처가 필요하다. 탐 게이트는 18편에서 다뤘다. 레퍼런스 셋은 계정 알고리즘 작업 중에 담았고(2026-12-17) 설명이 맞는지는 확인 전이다"
     }
   ]
 }

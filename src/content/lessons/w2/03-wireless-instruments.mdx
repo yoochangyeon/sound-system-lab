@@ -71,7 +71,7 @@ import Fig from '../../../components/fig/Fig.astro';
 
 ## DI 박스: 악기 소리를 마이크 선에 싣는다
 
-기타·건반의 55 선(TS) 소리를 마이크 크기의 밸런스 신호로 바꾼다. 그래서 무대 박스까지 XLR 선으로 길게 보낼 수 있다. '웅' 하는 험이 나면 땅 끊기(ground lift)를 눌러 본다.
+기타·건반의 55 선(TS) 소리를 마이크 크기의 밸런스 신호로 바꾼다. 그래서 무대 박스까지 XLR 선으로 길게 보낼 수 있다. '웅' 하는 험이 나면 그라운드 리프트(ground lift)를 눌러 본다.
 
 <Fig id="G11-1" />
 
@@ -99,11 +99,11 @@ DI 박스는 55 선에서 이미 탄 잡음을 지우지 못한다. 들어온 �
 
 ---
 
-## 땅 끊기는 땅 고리를 끊는다
+## 그라운드 리프트는 그라운드 루프를 끊는다
 
-악기 쪽과 믹서 쪽 땅이 선의 겉줄과 전원 콘센트, 두 길로 이어지면 고리(땅 고리)가 생겨 '웅' 하는 험이 난다. 땅 끊기는 DI 박스의 XLR 출력에서 1번 핀(땅)을 떼어 이 고리를 끊는다. 전원 플러그의 땅(접지)은 감전을 막으므로 떼지 않는다.
+악기 쪽과 믹서 쪽 그라운드(ground)가 선의 겉줄과 전원 콘센트, 두 길로 이어지면 고리(그라운드 루프)가 생겨 '웅' 하는 험이 난다. 그라운드 리프트는 DI 박스의 XLR 출력에서 1번 핀(그라운드) 연결을 떼어 이 고리를 끊는다. 전원 플러그의 접지는 감전을 막으므로 떼지 않는다.
 
-<Term name="땅 고리" en="ground loop">기기 사이의 땅이 두 길 이상으로 이어져 생긴 고리. '웅' 하는 험의 흔한 까닭이다.</Term>
+<Term name="그라운드 루프" en="ground loop">기기 사이의 그라운드가 두 길 이상으로 이어져 생긴 고리. '웅' 하는 험의 흔한 까닭이다.</Term>
 
 {/* 출처: Radial "ProDI and ProD2 User Guide" R870 1095 00 / 02-2026 p.2 (GROUND LIFT: Disconnects pin-1 at the XLR output to reduce ground loops), p.4 (트랜스포머가 입력과 출력을 떼어 땅 고리 험을 없앤다), Radial blog "Direct Boxes: A Brief Overview"(2018-02-15) (A ground-lift switch ... lifting the audio ground (pin-1)), RaneNote 110 "Sound System Interconnection"(1985, rev. 2015-11) https://www.ranecommercial.com/legacy/note110.html (땅을 다른 곳에서 한 번 더 이으면 땅 고리, Safety regulations require that all original grounding means ... be left intact), 확인 2026-12-16 */}
 

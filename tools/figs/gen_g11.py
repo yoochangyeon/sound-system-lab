@@ -19,7 +19,7 @@ p.append(f'<rect x="214" y="124" width="132" height="6" rx="3" fill="#fff" opaci
 p.append(f'<rect x="222" y="150" width="116" height="40" rx="4" fill="#0f3f99" opacity=".35"/>')
 p.append(f'<text x="280" y="146" text-anchor="middle" class="l b w">DI</text>')
 # 스위치
-for i,(lab,on) in enumerate([("땅 끊기",False),("PAD",False)]):
+for i,(lab,on) in enumerate([("GROUND LIFT",False),("PAD",False)]):
     x=236+i*56
     p.append(f'<rect x="{x}" y="160" width="32" height="14" rx="7" fill="#0b1220"/><circle cx="{x+(24 if on else 8)}" cy="167" r="6" fill="url(#g2-ball)"/>')
     p.append(f'<text x="{x+16}" y="186" text-anchor="middle" class="c w" style="font-size:11px">{lab}</text>')
@@ -39,8 +39,8 @@ p.append(f'<text x="40" y="254" class="c b" style="fill:#fe8c00">들어가는 �
 p.append(f'<path d="{wavepath(314,284,200,8)}" stroke="{ACT}" stroke-width="1.8" fill="none"/>')
 p.append(f'<text x="310" y="254" class="c b" style="fill:{ACT}">나가는 소리 · 마이크 크기, 밸런스</text>')
 p.append(arrow(150,170,206,165,MUT,1.4)); p.append(arrow(352,166,398,170,MUT,1.4))
-p.append(badge3(240,110,1)); p.append(f'<text x="256" y="115" class="c">땅 끊기: "웅~" 험이 날 때 누른다</text>')
-s29=svg(560,330,"파란 DI 박스. 왼쪽에서 악기 55 선이 들어오고 오른쪽으로 XLR 선이 무대 박스로 나간다. 박스에는 땅 끊기와 PAD 스위치. 아래 파형 비교: 들어가는 소리는 주황, 길게 끌면 잡음이 탄다. 나가는 소리는 파랑, 마이크 크기로 줄고 밸런스로 바뀐다",p)
+p.append(badge3(240,110,1)); p.append(f'<text x="256" y="115" class="c">그라운드 리프트: "웅~" 험이 날 때 누른다</text>')
+s29=svg(560,330,"파란 DI 박스. 왼쪽에서 악기 55 선이 들어오고 오른쪽으로 XLR 선이 무대 박스로 나간다. 박스에는 그라운드 리프트와 PAD 스위치. 아래 파형 비교: 들어가는 소리는 주황, 길게 끌면 잡음이 탄다. 나가는 소리는 파랑, 마이크 크기로 줄고 밸런스로 바뀐다",p)
 
 # ---------- P59 48V 가는 길 ----------
 p=[]
@@ -54,7 +54,7 @@ p.append(f'<text x="90" y="284" text-anchor="middle" class="c">콘솔 채널</te
 # XLR 선(굵게, 핀 3줄 표시)
 y0=160
 p.append(f'<path d="M150 {y0} C230 {y0} 260 {y0-40} 330 {y0-40} S400 {y0} 430 {y0}" stroke="#1b1d20" stroke-width="16" fill="none" stroke-linecap="round"/>')
-for off,c,lab in [(-4,"#cc272e","2번"),(0,"#e5e8eb","3번"),(4,"#8b95a1","1번 땅")]:
+for off,c,lab in [(-4,"#cc272e","2번"),(0,"#e5e8eb","3번"),(4,"#8b95a1","1번 그라운드")]:
     p.append(f'<path d="M150 {y0+off} C230 {y0+off} 260 {y0-40+off} 330 {y0-40+off} S400 {y0+off} 430 {y0+off}" stroke="{c}" stroke-width="1.6" fill="none"/>')
 # 48V 흐름 화살표(콘솔 → 마이크)
 for t in (0.2,0.5,0.8):
@@ -120,7 +120,7 @@ p.append(f'<text x="50" y="292" class="c">같은 연주 정보로 피아노 소�
 s79=svg(560,330,"왼쪽 건반에서 도 건반을 누르면 MIDI 선으로 누른 건반 C4, 세기 90, 눌렀다 뗐다 같은 연주 정보 카드가 오른쪽 음원 장치로 간다. 음원 장치가 이 정보로 소리를 만든다. 아래: MIDI 선만 꽂으면 믹서에 소리가 오지 않으며 소리는 오디오 출력으로 따로 받는다",p)
 
 body=('<div class="fg-row">'+
- cell(s29,"악기 소리를 마이크 선에 싣는다","DI 박스(direct box)","기타·건반의 55 선 소리를 마이크 크기의 밸런스 신호로 바꿔 무대 박스까지 길게 보낸다. 험이 나면 땅 끊기(ground lift)를 눌러 본다.")+
+ cell(s29,"악기 소리를 마이크 선에 싣는다","DI 박스(direct box)","기타·건반의 55 선 소리를 마이크 크기의 밸런스 신호로 바꿔 무대 박스까지 길게 보낸다. 험이 나면 그라운드 리프트(ground lift)를 눌러 본다.")+
  cell(s59,"소리 선이 전기도 나른다","팬텀 파워(phantom power) 가는 길","+48V를 켜면 콘솔이 마이크 선으로 직류 전기를 보낸다. 콘덴서 마이크 안의 회로가 이 전기로 돈다(레슨 1-4).")+
  '</div><div class="fg-row">'+
  cell(s78,"전기로도, 빛으로도 보낸다","아날로그와 디지털 신호","구리선은 소리 모양대로 전압이 오르내린다. 옵티컬 선은 소리를 숫자로 바꿔 빛의 깜빡임으로 보낸다.")+

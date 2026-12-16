@@ -44,6 +44,8 @@ import {Episode as Episode24, SCRIPT as SCRIPT24} from './episodes/24-deesser-ss
 import {Episode as Episode18, SCRIPT as SCRIPT18} from './episodes/18-noise-gate/Episode';
 import {Cover as Cover25} from './episodes/25-gate-expander-word-ends/Cover';
 import {Episode as Episode25, SCRIPT as SCRIPT25} from './episodes/25-gate-expander-word-ends/Episode';
+import {Cover as Cover26} from './episodes/26-ring-out-narrow-cut/Cover';
+import {Episode as Episode26, SCRIPT as SCRIPT26} from './episodes/26-ring-out-narrow-cut/Episode';
 import {FPS, timeScenes} from './shared/timing';
 
 // 편마다 영상(<편 id>)과 커버(<편 id>-cover)를 한 줄씩 건다.
@@ -94,5 +96,7 @@ export const Root: React.FC = () => (
     <Still id="24-deesser-ss-sound-cover" component={Cover24} width={1080} height={1920} />
     <Composition id="25-gate-expander-word-ends" component={Episode25} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT25, scenes: []}} calculateMetadata={timeScenes} />
     <Still id="25-gate-expander-word-ends-cover" component={Cover25} width={1080} height={1920} />
+    <Composition id="26-ring-out-narrow-cut" component={Episode26} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT26, scenes: []}} calculateMetadata={timeScenes} />
+    <Still id="26-ring-out-narrow-cut-cover" component={Cover26} width={1080} height={1920} />
   </>
 );

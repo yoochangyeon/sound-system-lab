@@ -395,7 +395,8 @@
       "action": "인도자와 말하는 마이크의 PAN이 가운데인지 확인하고, 돌아가 있으면 가운데로 돌린다",
       "lessons": ["src/content/lessons/w4/01-aux-bus.mdx", "src/content/lessons/w3/01-channel-strip.mdx"],
       "references": [
-        { "url": "http://www.worshipmusic.co.kr/17894", "platform": "web", "account": "예배음악매거진", "note": "123호 예배의 믹스. 집에서 듣는 스테레오와 객석이 다른 까닭을 자리로 설명하는 구성을 참고한다", "checkedAt": "2026-12-16" }
+        { "url": "http://www.worshipmusic.co.kr/17894", "platform": "web", "account": "예배음악매거진", "note": "123호 예배의 믹스. 집에서 듣는 스테레오와 객석이 다른 까닭을 자리로 설명하는 구성을 참고한다", "checkedAt": "2026-12-16" },
+        { "url": "https://www.instagram.com/p/Dg_lp-qSHI4/", "platform": "instagram", "account": "flo.d_proaudio", "note": "팬을 끝까지 돌리면 반대편 관객이 못 듣는 까닭을 질문 하나로 여는 구성을 참고한다(재생 6,269). 웜업 중 끝까지 본 영상의 한 줄 요약이다", "checkedAt": "2026-12-16" }
       ],
       "episode": null,
       "notes": "그림: 위에서 본 객석 자리마다 들리는 크기를 불 밝기로 보이고, PAN을 돌리면 한쪽 자리의 불이 꺼진다. 이어폰으로 들으면 PAN 차이가 바로 들려 첫 소리로 쓸 만하다(휴대폰 스피커로는 약하다). 레슨은 설교와 인도자 목소리를 가운데에 두라는 데까지다. 악기를 얼마나 벌릴지는 말하지 않는다. 23편(팁 5가지)에 짧게 들어간다. 따로 한 편으로 풀지는 그 편의 반응을 보고 정한다"

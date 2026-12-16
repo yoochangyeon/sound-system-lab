@@ -12,7 +12,8 @@ export const RANGE = 28;
 const SYL: [number, number][] = [[0.07, -8], [0.18, -7], [0.29, -9], [0.4, -8], [0.52, -11]];
 /** 말끝 꼬리: 마지막 음절 뒤 0.55에서 −12 dB, 0.80에서 −44 dB(dB로 곧게) */
 const TAIL: [number, number, number, number] = [0.55, -12, 0.8, -44];
-const DRUMS: [number, number][] = [[0.86, -31], [0.95, -33]];
+// 드럼은 문턱보다 16·18 dB 작다(「훨씬 작은 드럼 소리」): 익스팬더가 말끝(문턱 바로 아래)보다 훨씬 많이 줄인다
+const DRUMS: [number, number][] = [[0.86, -40], [0.95, -42]];
 
 function inDbAt(u: number) {
   let db = -47;

@@ -5,8 +5,8 @@ import {staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {camAt, camXf, tween, type CamStep} from '../../shared/motion';
 import {Defs, Voices} from '../../shared/parts';
 import type {SceneSpec, TimedProps} from '../../shared/timing';
-import {Singer3D} from '../09-mic-grip/Singer3D';
-import {Church3D, project, type Cam, type V3} from '../10-livestream-headphone-check/Church3D';
+import {Church3D, project, type Cam, type V3} from './Church3Dnc'; // 10편 Church3D 사본: 회중을 끌 수 있다(crowd)
+import {Singer3D} from './Singer3D'; // 09편 Singer3D 사본: 셔츠를 무대 보컬 색으로
 import {Check, lerp, lerpRect, life, pop, RED, smooth, Tag, YEL, type Rect} from '../18-noise-gate/Draw';
 import {Arc, BAND_HI, BAND_LO, BandBg, DRUM_TOP, EW, GW, Hit, KPV, MIC_HEAD, MicBox, PicK, PicR, PicT, R_LINE, R_THR, Row, SINGER, T_LINE_X, WW} from './Pics';
 import {U_CROSS, U_TAIL_END, Wave} from './Wave';
@@ -36,7 +36,7 @@ const SFX: [string, number, number, number?][] = [
   ['whoosh', 5, -0.3],
   ['pop', 5, 3.7],
   ['pop', 5, 5.7],
-  ['pop', 5, 7.7],
+  ['pop', 5, 6.9],
   ['whoosh', 6, -0.3],
   ['click', 6, 4.8],
   ['click', 6, 7.0],
@@ -65,8 +65,9 @@ const rad = (d: number) => (d * Math.PI) / 180;
 const fovK = (fov: number, k: number) => (2 * Math.atan(Math.tan(rad(fov / 2)) / k) * 180) / Math.PI;
 const lerp3 = (a: V3, b: V3, u: number): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
 const camLerp = (a: Cam, b: Cam, u: number): Cam => ({pos: lerp3(a.pos, b.pos, u), at: lerp3(a.at, b.at, u), fov: lerp(a.fov, b.fov, u)});
-export const STAGE_A: Cam = {pos: [2.4, 3.5, 12.6], at: [-0.6, 1.6, 2.8], fov: 34};
-export const STAGE_B: Cam = {pos: [2.2, 3.3, 11.6], at: [-0.6, 1.6, 2.8], fov: 34};
+// 뒤 벽 십자가가 판 위에서 잘리지 않게 조금 올려 보고 물렸다(고침 1)
+export const STAGE_A: Cam = {pos: [2.4, 3.5, 13.2], at: [-0.6, 2.1, 2.8], fov: 34};
+export const STAGE_B: Cam = {pos: [2.2, 3.3, 12.2], at: [-0.6, 2.1, 2.8], fov: 34};
 export const BOOTH_STAGE: Cam = {pos: [-4.3, 1.7, 22.0], at: [1.0, 0.2, 3.4], fov: 40};
 // 09편 POSES.ok: 입 (300, 700)에서 27° 140px에 마이크 머리
 const M: [number, number] = [300, 700];
@@ -74,6 +75,14 @@ const HEAD: [number, number] = [M[0] + Math.cos(rad(27)) * 140, M[1] + Math.sin(
 const B09 = {x: 30, y: 380, w: 1020, h: 720};
 
 const PANEL: Rect = [60, 400, 960, 880];
+/** 딱지 모서리 a에서 3D 물건 b로 잇는 짧은 선(끝에 점) */
+const Lead: React.FC<{a: [number, number]; b: [number, number]; op: number}> = ({a, b, op}) =>
+  op <= 0 ? null : (
+    <g opacity={Math.min(1, op)}>
+      <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#15171a" strokeWidth={5} strokeLinecap="round" />
+      <circle cx={b[0]} cy={b[1]} r={9} fill="#ffbe1a" stroke="#15171a" strokeWidth={4} />
+    </g>
+  );
 const inset = (r: Rect, rr: number) => `inset(${r[1]}px ${1080 - r[0] - r[2]}px ${1920 - r[1] - r[3]}px ${r[0]}px round ${rr}px)`;
 
 /** 먹색 띠: T에 판을 다 덮고 오른쪽으로 빠진다(판 안에서만) */
@@ -105,24 +114,25 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   // ---- 2D 카메라: 2~3초마다 말하는 곳으로 당겼다가 돌아온다. 넘어가기 전에는 늘 1배 ----
   const steps: CamStep[] = [
     // 축은 당긴 그림이 판(x 60~1020) 안에 다 들도록 고른 값이다: 축 c = (540 − 그림 가운데·k) / (1 − k)
-    [1.2, 0.5, 1.08, 472, 637],
+    // P 두 칸은 이름(x 100)과 「줄이는 양」(~926)이 다 들게 1.06배까지만
+    [1.2, 0.5, 1.06, 500, 637],
     [3.0, 0.5, 1, 540, 840],
     [S2 + 5.0, 0.5, 1.1, 430, 760],
     [S2 + 6.8, 0.5, 1, 540, 840],
     [S3 + 0.2, 3.0, 1.04, 430, 760],
-    [S3 + 4.2, 2.4, 1.08, 472, 637],
-    [S4 + 0.0, 0.6, 1.1, 485, 638],
+    [S3 + 4.2, 2.4, 1.06, 500, 637],
+    [S4 + 0.0, 0.6, 1.06, 500, 637],
     [S4 + 5.3, 0.6, 1, 540, 840],
-    [S5 + 0.7, 0.6, 1.1, 485, 1040],
+    [S5 + 0.7, 0.6, 1.06, 500, 760],
     [S5 + 4.6, 0.6, 1, 540, 840],
-    [S6 + 5.4, 0.5, 1.15, 939, 933],
-    [S6 + 6.0, 1.9, 1.165, 939, 933],
+    [S6 + 5.4, 0.5, 1.1, 720, 933],
+    [S6 + 6.0, 1.9, 1.11, 720, 933],
     [S6 + 7.9, 0.5, 1, 540, 840],
     [S6 + 9.0, 3.4, 1.04, 540, 840],
     [S7 + 0.3, 3.6, 1.04, 430, 675],
     [S7 + 4.0, 0.5, 1.08, 430, 675],
     [S7 + 8.0, 0.6, 1, 540, 840],
-    [S8 + 0.3, 6.2, 1.05, 472, 637],
+    [S8 + 0.3, 6.2, 1.05, 500, 637],
   ];
   const cam2 = camAt(t, steps);
 
@@ -132,17 +142,27 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const fadeOut = (a: number, d = 0.35) => 1 - tween(t, a, d, 0, 1);
   const fadeIn = (a: number, d = 0.35) => tween(t, a, d, 0, 1);
 
-  if (t < S2 + 0.35) {
+  const P1_OUT = S2 - 0.15; // P1 → 3D 무대: 흰 띠가 먼저 깔리고 아래 칸이 띠로 옮겨 간다
+  if (t < P1_OUT + D) {
     // P1: 같은 말소리를 두 기능에 넣었다(0초가 썸네일). 재생 선이 말끝에 닿으면 위 막대는 한 번에, 아래 막대는 조금
-    const op = fadeOut(S2 - 0.15, 0.45);
+    const op = fadeOut(P1_OUT, 0.3);
+    const u1 = uOf(P1_OUT);
     const play = t < 0.3 ? null : t < 1.5 ? tween(t, 0.3, 1.2, 0, U_CROSS) : tween(t, 1.5, 1.0, U_CROSS, 0.86, 'power1.out');
     const pl = t < 3.0 ? play : null;
     const mk = tween(t, 3.0, 0.3, 0, 1);
     g2.push(
-      <g key="p1" opacity={op}>
-        <Row r={GW} name="게이트" mode="gate" play={pl} mark={mk} />
-        <Row r={EW} name="익스팬더" mode="exp" play={pl} mark={mk} />
-        <Tag x={560} y={808} s="무엇이 다를까?" kind="yellow" size={32} sc={pop(t, 3.3)} />
+      <g key="p1">
+        <Row r={GW} name="게이트" mode="gate" play={pl} mark={mk} op={op} />
+        {u1 > 0 ? <BandBg top={false} name="보컬 채널" op={1} /> : null}
+        {u1 <= 0 ? (
+          <Row r={EW} name="익스팬더" mode="exp" play={pl} mark={mk} />
+        ) : (
+          <>
+            <Wave r={lerpRect(EW, BAND_LO, u1)} mode="exp" op={1 - u1} />
+            <Wave r={lerpRect(EW, BAND_LO, u1)} mode="raw" thr={0} op={u1} />
+          </>
+        )}
+        <Tag x={560} y={808} s="무엇이 다를까?" kind="yellow" size={32} sc={t < P1_OUT ? pop(t, 3.3) : 0} />
         <text x={540} y={1256} fontSize={26} fontWeight={700} fill="#555b64" textAnchor="middle" opacity={1 - tween(t, 1.0, 0.2, 0, 1)}>
           같은 말소리를 두 기능에 넣었어요
         </text>
@@ -150,14 +170,18 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     );
   }
   // 3D 무대(s2): 보컬 채널의 띠는 처음부터 아래에 있다
-  if (t >= S2 - 0.15 && t < W_AT + D) {
-    three = {kind: 'stage', op: Math.min(fadeIn(S2 - 0.15, 0.45), fadeOut(W_AT, 0.35))};
+  if (t >= P1_OUT && t < W_AT + D) {
+    three = {kind: 'stage', op: Math.min(fadeIn(P1_OUT + 0.2, 0.4), fadeOut(W_AT, 0.35))};
     const u = uOf(W_AT);
     const r = lerpRect(BAND_LO, WW, u);
     g2.push(
       <g key="st1band">
-        <BandBg top={false} name="보컬 채널" op={Math.min(fadeIn(S2 + 0.1), 1 - smooth(0, 0.5, u))} />
-        <Wave r={r} mode="raw" thr={0} op={fadeIn(S2 + 0.1)} />
+        {t >= P1_OUT + D ? (
+          <>
+            <BandBg top={false} name="보컬 채널" op={1 - smooth(0, 0.5, u)} />
+            <Wave r={r} mode="raw" thr={0} />
+          </>
+        ) : null}
       </g>,
     );
   }
@@ -197,6 +221,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     g2.push(
       <g key="p2">
         <Row r={EW} name="익스팬더" mode="raw" mark={s4 ? 0 : fadeIn(S3 + 3.9)} op={low * (1 - smooth(0, 0.5, u))} />
+        <BandBg top={false} name="보컬 채널 · 게이트" op={smooth(0.3, 1, u)} />
         <Row
           r={lerpRect(GW, BAND_LO, u)}
           name="게이트"
@@ -207,7 +232,6 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
           label={1 - smooth(0, 0.4, u)}
           meter={1 - smooth(0, 0.4, u)}
         />
-        <BandBg top={false} name="보컬 채널 · 게이트" op={smooth(0.3, 1, u)} />
         <Tag x={530} y={545} s="레인지만큼 한 번에" kind="red" size={32} sc={life(t, S4 + 3.3, SG_AT - 0.2)} />
       </g>,
     );
@@ -220,8 +244,10 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     const r = lerpRect(BAND_LO, GW, u);
     g2.push(
       <g key="sg">
-        <BandBg top={false} name="보컬 채널 · 게이트" op={1 - smooth(0, 0.5, u)} />
+        {/* 띠 바탕은 P2가 옮기는 동안 그린다(여기서 먼저 그리면 내려오는 파형을 덮는다) */}
+        {t >= SG_AT + D ? <BandBg top={false} name="보컬 채널 · 게이트" op={1 - smooth(0, 0.5, u)} /> : null}
         {t < SG_AT + D ? null : t < S5 ? <Wave r={r} mode="gate" play={play} /> : <Row r={r} name="게이트" mode="gate" label={smooth(0.5, 1, u)} meter={smooth(0.5, 1, u)} op={lerp(1, 0.3, u)} />}
+        {t >= S5 ? <Row r={EW} name="익스팬더" mode="exp" proc={0} op={fadeIn(S5, 0.45)} /> : null}
         <Tag x={560} y={1020} s="말끝이 뚝" kind="red" size={34} sc={life(t, S4 + 9.2, S5 - 0.1)} />
       </g>,
     );
@@ -233,8 +259,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     g2.push(
       <g key="p3">
         <Row r={GW} name="게이트" mode="gate" op={0.3 * (1 - smooth(0, 0.5, u))} />
-        <Row r={lerpRect(EW, BAND_LO, u)} name="익스팬더" mode="exp" proc={play ?? 0} play={t < ST2_AT ? play : null} label={1 - smooth(0, 0.4, u)} meter={1 - smooth(0, 0.4, u)} />
         <BandBg top={false} name="보컬 채널 · 익스팬더" op={smooth(0.3, 1, u)} />
+        <Row r={lerpRect(EW, BAND_LO, u)} name="익스팬더" mode="exp" proc={play ?? 0} play={t < ST2_AT ? play : null} label={1 - smooth(0, 0.4, u)} meter={1 - smooth(0, 0.4, u)} />
         <Tag x={470} y={958} s="많이 내려갈수록 더 많이" kind="yellow" size={32} sc={life(t, S5 + 3.3, ST2_AT - 0.2)} />
       </g>,
     );
@@ -245,8 +271,12 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     const play = t < ST2_AT + D ? null : tween(t, ST2_AT + D, S6 - 0.2 - ST2_AT - D, 0.5, 1, 'none');
     g2.push(
       <g key="st2band">
-        <BandBg top={false} name="보컬 채널 · 익스팬더" op={1} />
-        {t >= ST2_AT + D ? <Wave r={BAND_LO} mode="exp" play={play} /> : null}
+        {t >= ST2_AT + D ? (
+          <>
+            <BandBg top={false} name="보컬 채널 · 익스팬더" op={1} />
+            <Wave r={BAND_LO} mode="exp" play={play} />
+          </>
+        ) : null}
       </g>,
     );
   }
@@ -255,7 +285,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     const u = uOf(T_AT);
     g2.push(
       <g key="r" opacity={1 - smooth(0, 0.5, u)}>
-        <PicR t={t} at={[S6 + 3.7, S6 + 5.7, S6 + 7.7]} line={t < T_AT ? 1 : 0} />
+        <PicR t={t} at={[S6 + 3.7, S6 + 5.7, S6 + 6.6]} line={t < T_AT ? 1 : 0} />
       </g>,
     );
     if (t >= T_AT) {
@@ -279,6 +309,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   if (t >= S7 && t < BT_AT + 0.8) {
     const m = tween(t, S7 + 4.8, 0.4, 0, 1);
     const ratio = t >= S7 + 7.0;
+    const rr = tween(t, S7 + 7.0, 0.4, 0, 1);
     const ring = t >= S7 + 4.1 && t < S7 + 5.6 ? 1 : t >= S7 + 6.5 && t < S7 + 7.9 ? 2 : null;
     const ringOp = ring === 1 ? life(t, S7 + 4.1, S7 + 5.6) : ring === 2 ? life(t, S7 + 6.5, S7 + 7.9) : 0;
     const u = uOf(BT_AT, 0.7);
@@ -287,7 +318,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     g2.push(
       <g key="k">
         <g transform={`translate(0 ${u * 260}) translate(540 840) scale(${1 - 0.4 * u}) translate(-540 -840)`} opacity={1 - smooth(0, 0.6, u)}>
-          <PicK m={m} ratio={ratio} ring={ring} ringOp={ringOp} pv={KPV} pvOp={1} play={play} />
+          <PicK m={m} ratio={ratio} r={rr} ring={ring} ringOp={ringOp} pv={KPV} pvOp={1} play={play} wave={u <= 0} />
         </g>
         {u > 0 ? (
           <>
@@ -318,8 +349,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     const lo = s8b ? lerp(0.35, 1, tween(t, S8 + 3.45, 0.4, 0, 1)) : 0.35;
     g2.push(
       <g key="p4">
-        <Row r={GW} name="게이트" mode="gate" op={up} />
-        <Row r={EW} name="익스팬더" mode="exp" op={lo} />
+        <Row r={GW} name="게이트" mode="gate" op={up} play={t < S8 + 0.3 ? null : tween(t, S8 + 0.3, 2.0, 0.3, 0.72, 'power1.inOut')} />
+        <Row r={EW} name="익스팬더" mode="exp" op={lo} play={t < S8 + 3.6 ? null : tween(t, S8 + 3.6, 2.0, 0.3, U_TAIL_END, 'power1.inOut')} />
         <Tag x={600} y={545} s="한 번에" kind="red" size={34} sc={life(t, S8 + 2.1, S9 + 0.6)} />
         <Tag x={430} y={958} s="작아진 만큼 조금씩" kind="green" size={34} sc={life(t, S8 + 5.3, S9 + 0.6)} />
       </g>,
@@ -356,11 +387,13 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
               <>
                 <Hit cam={c} t={t} at={S2 + 1.6} />
                 <Arc cam={c} a={DRUM_TOP} b={MIC_HEAD} w={9} op={1} upto={tween(t, S2 + 1.7, 0.8, 0, 1, 'power1.inOut')} />
+                <Lead a={[mic[0] - 50, mic[1] - 64]} b={[mic[0] - 4, mic[1] - 4]} op={life(t, S2 + 0.5, S2 + 2.3)} />
                 <Tag x={mic[0] - 250} y={mic[1] - 120} s="보컬 마이크" kind="yellow" size={32} sc={life(t, S2 + 0.5, S2 + 2.3)} />
                 <Tag x={(drum[0] + mic[0]) / 2 - 150} y={Math.min(drum[1], mic[1]) - 250} s="새어 든 드럼 소리" kind="ink" size={32} sc={life(t, S2 + 2.5, W_AT + 0.3)} />
               </>
             ) : (
               <>
+                <Lead a={[sing[0] - 70, sing[1] - 194]} b={[sing[0] - 6, sing[1] - 40]} op={life(t, S5 + 6.6, S5 + 8.5)} />
                 <Tag x={sing[0] - 300} y={sing[1] - 250} s="말끝은 조금만" kind="green" size={32} sc={life(t, S5 + 6.6, S5 + 8.5)} />
                 <Hit cam={c} t={t} at={S5 + 8.6} />
                 <Arc cam={c} a={DRUM_TOP} b={MIC_HEAD} w={4} op={0.45 * (1 - tween(t, S5 + 9.4, 0.5, 0, 1))} upto={tween(t, S5 + 8.7, 0.7, 0, 0.8, 'power1.inOut')} />
@@ -377,7 +410,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
       xf = `translate(${(boothC[0] * (1 - boothK)).toFixed(2)}px, ${(boothC[1] * (1 - boothK)).toFixed(2)}px) scale(${boothK.toFixed(4)})`;
       body = (
         <div className="tc">
-          <Church3D cam={BOOTH_STAGE} />
+          <Church3D cam={BOOTH_STAGE} crowd={false} />
         </div>
       );
     }
@@ -411,15 +444,15 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S2 + 6.5, cap('이럴 때 알아야 할', <Y>두 기능의 차이</Y>)],
     [S3, cap(<>둘 다 <Y>스레시홀드</Y>라는</>, '문턱을 정해 둬요')],
     [S3 + 3.8, cap('그 문턱보다', <><Y>작은 소리</Y>를 줄여요</>)],
-    [S4, cap(<><Y>게이트</Y>는 문턱 아래로</>, '내려가면')],
+    [S4, cap(<><Y>게이트</Y>는 소리가</>, '문턱 아래로 내려가면')],
     [S4 + 3.0, cap(<><Y>레인지</Y>로 정해 둔 양만큼</>, <><Y>한 번에</Y> 줄여요</>)],
     [S4 + 6.25, cap(<>작아지는 <Y>말끝</Y>도</>, '뚝 줄어들어요')],
-    [S5, cap(<><Y>익스팬더</Y>는 문턱 아래로</>, '많이 내려갈수록')],
-    [S5 + 3.8, cap('더 많이', <Y>줄여요</Y>)],
+    [S5, cap(<><Y>익스팬더</Y>는 소리가 문턱</>, '아래로 많이 내려갈수록')],
+    [S5 + 3.8, cap('그 소리를', <><Y>더 많이</Y> 줄여요</>)],
     [S5 + 5.4, cap(<>문턱 바로 아래 <Y>말끝</Y>은 조금,</>, <>훨씬 작은 <Y>드럼 소리</Y>는 많이</>)],
     [S6, cap('얼마나 더 줄일지는', <><Y>비율</Y>로 정해요</>)],
     [S6 + 4.9, cap(<>문턱보다 <Y>1 dB</Y> 작게 들어오면</>, <><Y>2 dB</Y> 작게 나가요</>)],
-    [S6 + 9.6, cap(<>이게 <Y>1:2</Y>예요</>, '키울수록 게이트에 가까워져요')],
+    [S6 + 9.6, cap(<><Y>비율</Y>을 키울수록</>, <><Y>게이트</Y>에 가까워져요</>)],
     [S7, cap(<><Y>말끝</Y>이 뚝뚝 끊기면</>, <>그 채널의 <Y>게이트 칸</Y>에서</>)],
     [S7 + 4.3, cap(<>모드를 <Y>익스팬더</Y>로</>, '바꾸고')],
     [S7 + 6.3, cap(<>비율은 <Y>1:2</Y>부터</>, '시작해 보세요')],

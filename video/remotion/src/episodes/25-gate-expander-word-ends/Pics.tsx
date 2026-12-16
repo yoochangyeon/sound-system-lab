@@ -10,12 +10,13 @@ import {Meter, RANGE, redAt, U_CROSS, U_TAIL_END, Wave, type Mode} from './Wave'
 // 좌표는 모두 1080×1920 화면 좌표. 흰 판은 x 60~1020, y 400~1280.
 
 // ---- P ----
-export const GW: Rect = [100, 478, 740, 320];
-export const EW: Rect = [100, 892, 740, 320];
-const MX = 878;
+export const GW: Rect = [100, 478, 700, 320];
+export const EW: Rect = [100, 892, 700, 320];
+// 막대 글자 「줄이는 양」(806~926)이 카메라를 1.06배 당겨도 x 958 안에 들게 칸을 좁혔다
+const MX = 840;
 const MH = 250;
 /** 재생 선 자리의 줄이는 양(0~1) */
-export const redV = (mode: Mode, u: number | null) => (u === null ? 0 : redAt(mode, u) / RANGE);
+export const redV = (mode: Mode, u: number | null) => (u === null || u < 0.05 ? 0 : redAt(mode, u) / RANGE); // 첫 음절 앞(말 없음)은 0
 
 export type RowState = {r: Rect; mode: Mode; proc?: number; play?: number | null; thr?: number; ghost?: number; mark?: number; op?: number; meter?: number; label?: number};
 export const Row: React.FC<RowState & {name: string}> = ({r, mode, proc = 1, play = null, thr = 1, ghost = 1, mark = 0, op = 1, meter = 1, label = 1, name}) => (
@@ -47,8 +48,8 @@ export const MicBox: React.FC<{op: number}> = ({op}) =>
   );
 
 // ---- R 비율 눈금 ----
-const RL = 250;
-const RR = 650;
+const RL = 220;
+const RR = 600;
 const RT = 560;
 const RB = 1190;
 export const R_THR = 712;
@@ -78,7 +79,8 @@ export const PicR: React.FC<{t: number; at: [number, number, number]; line: numb
   // 문턱 위에서는 들어온 크기 = 나간 크기로 같이 오르내리다가, 화살표 때 문턱 아래로 내려가 멈춘다
   const bob = (end: number) => R_THR - 80 + 22 * Math.sin(2 * Math.PI * 0.7 * Math.min(t, end));
   const lvL = tween(t, aL - 0.1, 0.5, bob(aL - 0.1), R_THR + TICK, 'power2.inOut');
-  const lvR = tween(t, aR - 0.1, 0.5, bob(aR - 0.1), R_THR + 2 * TICK, 'power2.inOut');
+  // 나간 크기는 들어온 크기와 같은 때 내려간다(1칸 → 2칸). 화살표·딱지만 aR에
+  const lvR = tween(t, aL - 0.1, 0.5, bob(aL - 0.1), R_THR + 2 * TICK, 'power2.inOut');
   return (
     <g>
       <Ruler x={RL} name="들어온 크기" lv={lvL} />
@@ -86,14 +88,14 @@ export const PicR: React.FC<{t: number; at: [number, number, number]; line: numb
       {line > 0 ? (
         <g opacity={line}>
           <line x1={R_LINE[0]} y1={R_THR} x2={R_LINE[1]} y2={R_THR} stroke={RED} strokeWidth={5} strokeDasharray="16 10" />
-          <Txt x={485} y={R_THR - 16} s="스레시홀드" size={30} w={800} fill={RED} anchor="middle" />
+          <Txt x={445} y={R_THR - 16} s="스레시홀드" size={30} w={800} fill={RED} anchor="middle" />
         </g>
       ) : null}
       <Down x={RL + 110} y1={R_THR} y2={lvL} op={tween(t, aL + 0.2, 0.2, 0, 1)} />
       <Tag x={RL + 136} y={R_THR + TICK - 29} s="1 dB 아래" kind="ink" size={30} sc={pop(t, aL + 0.3)} />
       <Down x={RR + 110} y1={R_THR} y2={lvR} op={tween(t, aR + 0.2, 0.2, 0, 1)} />
       <Tag x={RR + 136} y={R_THR + 2 * TICK - 29} s="2 dB 아래" kind="green" size={30} sc={pop(t, aR + 0.3)} />
-      <Tag x={375} y={1080} s="1 : 2" kind="yellow" size={52} sc={pop(t, aB)} />
+      <Tag x={345} y={1080} s="1 : 2" kind="yellow" size={52} sc={pop(t, aB)} />
     </g>
   );
 };
@@ -133,10 +135,10 @@ export const PicT: React.FC<{t: number; a: number; line: number}> = ({t, a, line
       <polyline points={curve(2)} fill="none" stroke={GRN} strokeWidth={8} strokeLinecap="round" opacity={k1} strokeDasharray={`${k1 * 900} 900`} />
       <Txt x={gx(-46) - 20} y={gy(LO) - 18} s="1:2" size={32} w={800} fill="#0a7548" anchor="end" op={k1} />
       <polyline points={curve(4)} fill="none" stroke="#0a5e3a" strokeWidth={8} strokeLinecap="round" opacity={k2} strokeDasharray={`${k2 * 900} 900`} />
-      <Txt x={gx(-33) + 2} y={gy(LO) - 18} s="1:4" size={32} w={800} fill="#0a5e3a" anchor="middle" op={k2} />
+      <Txt x={gx(-33) + 22} y={gy(LO) - 18} s="1:4" size={32} w={800} fill="#0a5e3a" op={k2} />
       <polyline points={curve(Infinity)} fill="none" stroke={INK} strokeWidth={8} strokeLinecap="round" opacity={k3} strokeDasharray={`${k3 * 900} 900`} />
       <Txt x={gx(T_THR) + 18} y={gy(LO) - 18} s="게이트" size={32} w={800} op={k3} />
-      <Tag x={gx(-23)} y={gy(-44)} s="비율이 클수록 → 게이트" kind="yellow" size={28} sc={pop(t, a + 2.1)} />
+      <Tag x={210} y={gy(-14)} s="비율이 클수록 → 게이트" kind="yellow" size={28} sc={pop(t, a + 2.1)} />
       <Txt x={540} y={1256} s="기기에 따라 2:1로도 적어요" size={26} fill={LBL} anchor="middle" op={tween(t, a + 2.1, 0.3, 0, 1)} />
     </g>
   );
@@ -155,7 +157,8 @@ const KBox: React.FC<{r: Rect; name: string; val: string; lit: number; on: boole
   </g>
 );
 /** m: 모드가 익스팬더로 넘어간 정도(0~1), ratio: 비율을 1:2로 맞췄나, ring: 노란 테두리를 둘 칸 번호 */
-export const PicK: React.FC<{m: number; ratio: boolean; ring: number | null; ringOp: number; pv: Rect; pvOp: number; play: number | null}> = ({m, ratio, ring, ringOp, pv, pvOp, play}) => (
+/** r: 비율을 맞춘 정도(0~1). 모드만 바꾸면(비율 —) 아직 줄이지 않고, 비율을 맞출 때 비탈이 된다. wave: 미리 보기 파형을 그리나 */
+export const PicK: React.FC<{m: number; ratio: boolean; r: number; ring: number | null; ringOp: number; pv: Rect; pvOp: number; play: number | null; wave: boolean}> = ({m, ratio, r, ring, ringOp, pv, pvOp, play, wave}) => (
   <g>
     <g opacity={pvOp}>
       <rect x={100} y={430} width={860} height={70} rx={22} fill={INK} />
@@ -166,8 +169,13 @@ export const PicK: React.FC<{m: number; ratio: boolean; ring: number | null; rin
       {ring !== null ? <Ring r={[KBOX[ring][0] - 12, KBOX[ring][1] - 12, KBOX[ring][2] + 24, KBOX[ring][3] + 24]} op={ringOp} /> : null}
       <Txt x={pv[0]} y={pv[1] - 18} s="미리 보기" size={30} w={700} fill={LBL} />
     </g>
-    <Wave r={pv} mode="gate" play={play} op={1 - m} />
-    {m > 0 ? <Wave r={pv} mode="exp" play={play} op={m} bg={m >= 1} /> : null}
+    {wave ? (
+      <>
+        <Wave r={pv} mode="gate" play={play} op={1 - m} />
+        {m > 0 && r < 1 ? <Wave r={pv} mode="raw" play={play} op={m * (1 - r)} bg={m >= 1} /> : null}
+        {r > 0 ? <Wave r={pv} mode="exp" play={play} op={r} bg={false} /> : null}
+      </>
+    ) : null}
   </g>
 );
 

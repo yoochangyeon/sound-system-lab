@@ -7,6 +7,7 @@ import {Human} from './People26';
 // 26 예배당: 10편 Church3D.tsx의 복사본(10편은 게시한 편이라 고치지 않는다). 고친 것 셋:
 //  (1) crowd = false면 회중과 앞자리 청취자를 그리지 않는다(회중 없는 리허설)
 //  (2) 마이크 머리(그물)가 노래하는 사람 쪽(-z)을 보게 돌렸다(10편은 관객 쪽을 보고 있어 사람이 마이크 뒤에 대고 노래하는 꼴이었다)
+//  (4) 무대의 기타 치는 사람(자리표시 + 기타)을 뺐다. 리허설 무대를 가까이서 보면 다리가 떠 보였다
 //  (3) 노래하는 사람을 자리표시(Person) 대신 People26.tsx의 Human(선 자세, 얼굴 · 입 · 마이크를 쥔 손)으로 그린다
 // 아래는 10편 머리 주석 그대로:
 // 10 예배당: three.js로 코드에서 빚은 툰 셰이딩 3D(외부 모델·텍스처 파일 없음, 09-mic-grip/Singer3D.tsx와 같은 방식).
@@ -480,8 +481,7 @@ const Scene: React.FC<{crowd: boolean}> = ({crowd}) => (
     {/* 무대의 사람: 드럼 치는 사람(앉음), 노래하는 사람(섬), 기타 치는 사람(섬) */}
     <Person p={[DRUM[0], STAGE_Y - 0.05, DRUM[2] - 0.62]} face={-1} shirt="#3a3f46" hair="#1f1c1a" />
     <Human p={SINGER_HEAD} yaw={Math.PI} shirt="#5b7fa6" shirt2="#3f5f82" hair="#2b2420" pose="sing" grip={[355, -150, 12]} />
-    <Person p={[AMP[0] + 0.85, STAGE_Y, AMP[2] + 0.55]} face={-1} shirt="#c9cfd6" hair="#2b2420" stand />
-    <Guitar p={[AMP[0] + 0.85, STAGE_Y, AMP[2] + 0.55]} />
+    {/* 기타 치는 사람은 뺐다(26편 검수: 리허설 무대 시점에서 다리가 떠 보이고 기타가 드러머 얼굴을 덮었다) */}
     {ROWS.map((z) => BLOCKS.map(([x0, x1]) => <Pew key={`${z}${x0}`} x0={x0} x1={x1} z={z} />))}
     {crowd && CROWD.map((s, i) => (
       <Person key={i} p={s.p} face={1} shirt={s.shirt} hair={s.hair} />

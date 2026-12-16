@@ -83,6 +83,7 @@ export const Check: React.FC<{x: number; y: number; sc?: number; r?: number}> = 
 // ════════ 손잡이(흰 판 위) ════════
 /** 둘레 눈금(판에 인쇄) + 바닥 그늘 + 떠 있는 검은 손잡이(두 톤, 왼쪽 위 빛 맺힘) + 흰 표시줄. v = 0~1 → −135°~+135° */
 export const Knob: React.FC<{cx: number; cy: number; r: number; v: number; ring?: number; press?: boolean}> = ({cx, cy, r, v, ring = 0, press}) => {
+  // 고리는 눈금(1.4r) 바로 밖 1.5r: 손잡이 이름(1.62r 위)과 K의 눈금 글자(1.9r) 밑을 지나지 않는다
   const deg = -135 + 270 * v;
   const [px0, py0] = pol(cx, cy, r * 0.22, deg);
   const [px1, py1] = pol(cx, cy, r * 0.86, deg);
@@ -102,7 +103,7 @@ export const Knob: React.FC<{cx: number; cy: number; r: number; v: number; ring?
         <ellipse cx={cx - r * 0.38} cy={cy - r * 0.42} rx={r * 0.2} ry={r * 0.1} fill="#fff" opacity={0.5} transform={`rotate(-38 ${cx - r * 0.38} ${cy - r * 0.42})`} />
         <line x1={px0} y1={py0} x2={px1} y2={py1} stroke="#fff" strokeWidth={r * 0.12} strokeLinecap="round" />
       </g>
-      {ring > 0 ? <circle cx={cx} cy={cy} r={r * 1.62} fill="none" stroke={YEL} strokeWidth={8} strokeDasharray="18 12" opacity={ring} /> : null}
+      {ring > 0 ? <circle cx={cx} cy={cy} r={r * 1.5} fill="none" stroke={YEL} strokeWidth={8} strokeDasharray="18 12" opacity={ring} /> : null}
     </g>
   );
 };
@@ -118,7 +119,7 @@ const ValChip: React.FC<{cx: number; y: number; s: string; w?: number; size?: nu
 /** 손잡이 칸 하나: 위 이름 · 손잡이 · 아래 값 칸 */
 export const KnobCell: React.FC<{cx: number; cy: number; r: number; v: number; name: string; val: string; ring?: number; size?: number; hot?: boolean; chipW?: number}> = ({cx, cy, r, v, name, val, ring, size = 34, hot, chipW}) => (
   <g>
-    <text x={cx} y={cy - r * 1.4 - 14} fontSize={size} fontWeight={900} fill={INK} textAnchor="middle">
+    <text x={cx} y={cy - r * 1.62 - 14} fontSize={size} fontWeight={900} fill={INK} textAnchor="middle">
       {name}
     </text>
     <Knob cx={cx} cy={cy} r={r} v={v} ring={ring} />
@@ -175,8 +176,12 @@ export type GraphProps = {
   head?: string;
   headOp?: number;
   labOp?: number;
+  /** 세로 눈금 글자(+6 · 0 · −6)만: 카메라가 당긴 동안 판 끝에 반쯤 잘려 −6이 6으로 읽히므로 숨긴다 */
+  yLabOp?: number;
+  /** Q가 정하는 폭(종 높이 절반 자리의 양 끝)을 옅은 띠로. 게인 0이어도 보인다 */
+  band?: {f: number; q: number; op: number} | null;
 };
-export const Graph: React.FC<GraphProps> = ({box, bells, small, range = 12, fill = 0, sides = 0, glow = 0, vline, arrow = 0, voice = 0, frame = 0, head, headOp = 1, labOp = 1}) => {
+export const Graph: React.FC<GraphProps> = ({box, bells, small, range = 12, fill = 0, sides = 0, glow = 0, vline, arrow = 0, voice = 0, frame = 0, head, headOp = 1, labOp = 1, yLabOp = 1, band}) => {
   const p = plotOf(box, small);
   const fs = small ? 24 : 28;
   const main = bells[0];
@@ -202,7 +207,7 @@ export const Graph: React.FC<GraphProps> = ({box, bells, small, range = 12, fill
         <g key={d}>
           <line x1={p.x} y1={dby(p, d, range)} x2={p.x + p.w} y2={dby(p, d, range)} stroke="#30353c" strokeWidth={2} strokeDasharray="8 8" />
           {small ? null : (
-            <text x={p.x - 12} y={dby(p, d, range) + 9} fontSize={24} fontWeight={700} fill="#8a929b" textAnchor="end" opacity={labOp}>
+            <text x={p.x - 12} y={dby(p, d, range) + 9} fontSize={24} fontWeight={700} fill="#8a929b" textAnchor="end" opacity={labOp * yLabOp}>
               {d > 0 ? `+${d}` : `−${-d}`}
             </text>
           )}
@@ -210,7 +215,7 @@ export const Graph: React.FC<GraphProps> = ({box, bells, small, range = 12, fill
       ))}
       <line x1={p.x} y1={y0} x2={p.x + p.w} y2={y0} stroke="#5a616a" strokeWidth={2.5} />
       {small ? null : (
-        <text x={p.x - 12} y={y0 + 9} fontSize={24} fontWeight={700} fill="#8a929b" textAnchor="end" opacity={labOp}>
+        <text x={p.x - 12} y={y0 + 9} fontSize={24} fontWeight={700} fill="#8a929b" textAnchor="end" opacity={labOp * yLabOp}>
           0
         </text>
       )}
@@ -220,6 +225,19 @@ export const Graph: React.FC<GraphProps> = ({box, bells, small, range = 12, fill
         </text>
       ) : null}
       {voice > 0 ? <path d={`${vb} L${p.x + p.w} ${p.y + p.h} L${p.x} ${p.y + p.h} Z`} fill={GRN} opacity={0.32 * Math.min(1, voice * 1.5)} stroke={GRN} strokeWidth={3} /> : null}
+      {band && band.op > 0 ? (() => {
+        // 대역폭(옥타브) BW = 2/ln2 · asinh(1/(2Q)): 가운데에서 양쪽으로 BW/2 옥타브
+        const bw = (2 / Math.LN2) * Math.asinh(1 / (2 * band.q));
+        const xa = fx(p, band.f * 2 ** (-bw / 2));
+        const xb = fx(p, band.f * 2 ** (bw / 2));
+        return (
+          <g opacity={band.op}>
+            <rect x={xa} y={p.y} width={xb - xa} height={p.h} fill={YEL} opacity={0.22} />
+            <line x1={xa} y1={p.y} x2={xa} y2={p.y + p.h} stroke={YEL} strokeWidth={4} strokeDasharray="10 8" />
+            <line x1={xb} y1={p.y} x2={xb} y2={p.y + p.h} stroke={YEL} strokeWidth={4} strokeDasharray="10 8" />
+          </g>
+        );
+      })() : null}
       {fillD ? <path d={fillD} fill={YEL} opacity={0.28 * fill} /> : null}
       {sides > 0 && main && hit.length > 1 ? (
         <g stroke={GRN} strokeWidth={10} strokeLinecap="round" opacity={sides}>
@@ -262,6 +280,8 @@ export const Graph: React.FC<GraphProps> = ({box, bells, small, range = 12, fill
 export const P_GRAPH: Box = {x: 100, y: 450, w: 880, h: 470};
 export const P_KX = [260, 540, 820];
 export const P_KY = 1100;
+export const P_SUM: Box = {x: 100, y: 440, w: 880, h: 360};
+export const P_SUM_KY = 990;
 const P_KR = 62;
 export type PState = {
   f: number;
@@ -283,6 +303,9 @@ export type PState = {
   wedge?: {op: number; level: number; line: number};
   labOp: number;
   vline?: GraphProps['vline'];
+  /** 정리 화면: 그래프를 줄이고 손잡이 줄을 올린다(목소리판과 다른 그림으로) */
+  gbox?: Box;
+  ky?: number;
 };
 export const PicP: React.FC<{s: PState}> = ({s}) => {
   const bell: Bell = {f: s.f, g: s.g, q: s.q};
@@ -291,13 +314,13 @@ export const PicP: React.FC<{s: PState}> = ({s}) => {
   const names = ['주파수', '게인', 'Q'];
   return (
     <g>
-      <Graph box={P_GRAPH} bells={s.bells ?? [bell]} fill={s.fill} sides={s.sides} glow={s.glow} head={s.head} labOp={s.labOp} voice={s.voice} vline={s.vline} />
+      <Graph box={s.gbox ?? P_GRAPH} bells={s.bells ?? [bell]} fill={s.fill} sides={s.sides} glow={s.glow} head={s.head} labOp={s.labOp} voice={s.voice} vline={s.vline} />
       {s.wedge && s.wedge.op > 0 ? <WedgeMeter x={760} y={478} op={s.wedge.op} level={s.wedge.level} line={s.wedge.line} /> : null}
       {P_KX.map((cx, i) => (
-        <KnobCell key={i} cx={cx} cy={P_KY} r={P_KR} v={vs[i]} name={names[i]} val={vals[i]} ring={s.rings[i]} hot={s.hot?.[i]} />
+        <KnobCell key={i} cx={cx} cy={s.ky ?? P_KY} r={P_KR} v={vs[i]} name={names[i]} val={vals[i]} ring={s.rings[i]} hot={s.hot?.[i]} />
       ))}
       {(s.badges ?? [0, 0, 0]).map((sc, i) => (
-        <Badge key={i} x={P_KX[i] - 100} y={P_KY - 108} n={i + 1} sc={sc} />
+        <Badge key={i} x={P_KX[i] - 100} y={(s.ky ?? P_KY) - 108} n={i + 1} sc={sc} />
       ))}
       <Tags list={s.tags} />
     </g>
@@ -314,38 +337,42 @@ const WedgeMeter: React.FC<{x: number; y: number; op: number; level: number; lin
     <rect x={x + 140} y={y + 30} width={30} height={130} rx={6} fill="#1c1f23" stroke="#4a5058" strokeWidth={2} />
     <rect x={x + 143} y={y + 157 - 124 * level} width={24} height={124 * level} rx={4} fill={GRN} />
     <line x1={x + 132} y1={y + 157 - 124 * 0.72} x2={x + 178} y2={y + 157 - 124 * 0.72} stroke={YEL} strokeWidth={5} opacity={line} />
-    <text x={x + 95} y={y + 182} fontSize={22} fontWeight={800} fill="#c3c9d0" textAnchor="middle">
+    <text x={x - 14} y={y + 157 - 124 * 0.72 + 12} fontSize={34} fontWeight={900} fill={YEL} textAnchor="end" opacity={Math.max(0.55, line)}>
       예배 크기
     </text>
   </g>
 );
 
-// ════════ G 종 그래프 크게(+ 알약) ════════
-export const G_GRAPH: Box = {x: 80, y: 430, w: 920, h: 700};
+// ════════ G 종 그래프 + 지금 돌리는 손잡이 하나 크게(P의 손잡이 셋 줄과 다른 그림으로) ════════
+export const G_GRAPH: Box = {x: 80, y: 430, w: 920, h: 520};
+/** V 목소리판: 손잡이 없이 그래프만 판 가득 */
+export const V_GRAPH: Box = {x: 80, y: 430, w: 920, h: 800};
+export const G_KNOB: [number, number] = [250, 1112];
 export type GState = {
   bells: Bell[];
+  /** 지금 돌리는 손잡이(이름 · 값). null이면 손잡이 줄 없음 */
   pill: {name: string; val: string; v: number; op: number; hot?: boolean} | null;
+  box?: Box;
   vline?: GraphProps['vline'];
+  band?: GraphProps['band'];
   arrow?: number;
   voice?: number;
   tags?: TagSpec[];
   head?: string;
   labOp: number;
+  yLabOp?: number;
 };
 export const PicG: React.FC<{s: GState}> = ({s}) => (
   <g>
-    <Graph box={G_GRAPH} bells={s.bells} vline={s.vline} arrow={s.arrow} voice={s.voice} head={s.head} labOp={s.labOp} />
+    <Graph box={s.box ?? G_GRAPH} bells={s.bells} vline={s.vline} band={s.band} arrow={s.arrow} voice={s.voice} head={s.head} labOp={s.labOp} yLabOp={s.yLabOp} />
     {s.pill && s.pill.op > 0 ? (
-      <g opacity={s.pill.op} filter="url(#sh-lift)">
-        <rect x={560} y={1160} width={380} height={84} rx={42} fill={INK} stroke={s.pill.hot ? YEL : INK} strokeWidth={5} />
-        <g transform="translate(612 1202)">
-          <circle r={28} fill="url(#e26-knob)" stroke="#000" strokeWidth={3} />
-          <line x1={pol(0, 0, 6, -135 + 270 * s.pill.v)[0]} y1={pol(0, 0, 6, -135 + 270 * s.pill.v)[1]} x2={pol(0, 0, 23, -135 + 270 * s.pill.v)[0]} y2={pol(0, 0, 23, -135 + 270 * s.pill.v)[1]} stroke="#fff" strokeWidth={5} strokeLinecap="round" />
-        </g>
-        <text x={660} y={1215} fontSize={36} fontWeight={800} fill="#fff">
+      <g opacity={s.pill.op}>
+        <Knob cx={G_KNOB[0]} cy={G_KNOB[1]} r={78} v={s.pill.v} ring={s.pill.hot ? 1 : 0} />
+        <text x={420} y={1088} fontSize={46} fontWeight={900} fill={INK}>
           {s.pill.name}
         </text>
-        <text x={915} y={1215} fontSize={38} fontWeight={900} fill={YEL} textAnchor="end">
+        <rect x={420} y={1112} width={330} height={86} rx={18} fill={INK} />
+        <text x={585} y={1174} fontSize={56} fontWeight={900} fill={YEL} textAnchor="middle">
           {s.pill.val}
         </text>
       </g>
@@ -358,12 +385,12 @@ export const PicG: React.FC<{s: GState}> = ({s}) => (
 export const K_KNOB: [number, number] = [315, 760];
 const K_R = 128;
 export const K_WIN: Box = {x: 570, y: 520, w: 380, h: 360};
-export type KState = {g: number; bell: Bell; ring?: number; tags?: TagSpec[]; found?: number; labOp: number};
+export type KState = {g: number; bell: Bell; ring?: number; tags?: TagSpec[]; found?: number; labOp: number; /** 값 칸을 「살짝」으로 가린다 */ mask?: boolean};
 export const PicK: React.FC<{s: KState}> = ({s}) => {
   const [cx, cy] = K_KNOB;
   const v = gV(s.g);
   const lab = (deg: number, t: string) => {
-    const [x, y] = pol(cx, cy, K_R * 1.66, deg);
+    const [x, y] = pol(cx, cy, K_R * 1.9, deg);
     return (
       <text x={x} y={y + 14} fontSize={38} fontWeight={900} fill={LBL} textAnchor="middle">
         {t}
@@ -379,8 +406,8 @@ export const PicK: React.FC<{s: KState}> = ({s}) => {
       {lab(0, '0 dB')}
       {lab(135, '+')}
       <Knob cx={cx} cy={cy} r={K_R} v={v} ring={s.ring} />
-      <ValChip cx={cx} y={958} s={fmtG(s.g)} w={250} size={42} />
-      <Graph box={K_WIN} bells={[s.bell]} small vline={s.found ? {f: s.bell.f, color: YEL, op: s.found} : null} labOp={s.labOp} />
+      <ValChip cx={cx} y={968} s={s.mask ? '살짝' : fmtG(s.g)} w={250} size={42} />
+      <Graph box={K_WIN} bells={[s.bell]} small vline={s.found ? {f: s.bell.f, color: '#ffffff', dash: true, op: s.found} : null} labOp={s.labOp} />
       <Tags list={s.tags} />
     </g>
   );

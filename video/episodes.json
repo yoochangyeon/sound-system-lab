@@ -283,7 +283,7 @@
     },
     {
       "id": "19-di-box",
-      "status": "rendered",
+      "status": "editing",
       "updatedAt": "2026-12-16",
       "title": "DI 박스가 뭔가요?",
       "keyword": "DI 박스",
@@ -318,7 +318,7 @@
     },
     {
       "id": "20-reverb-pre-delay",
-      "status": "rendered",
+      "status": "ready",
       "updatedAt": "2026-12-16",
       "title": "프리딜레이, 무엇을 늦출까",
       "keyword": "프리딜레이",
@@ -334,7 +334,7 @@
     },
     {
       "id": "22-jack-vs-xlr",
-      "status": "rendered",
+      "status": "ready",
       "updatedAt": "2026-12-16",
       "title": "55라인, 캐논라인 뭐가 달라요?",
       "keyword": "55·캐논라인",
@@ -350,7 +350,7 @@
     },
     {
       "id": "23-five-sunday-tips",
-      "status": "editing",
+      "status": "rendered",
       "updatedAt": "2026-12-16",
       "title": "예배에 당장 적용해볼 팁 5가지",
       "keyword": "실전 팁 5",

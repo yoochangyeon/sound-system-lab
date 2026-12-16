@@ -26,7 +26,7 @@ const Cell: React.FC<{n: number; children: React.ReactNode}> = ({n, children}) =
       {children}
       <circle cx={x + 52} cy={y + 52} r={36} fill={INK} />
       <text x={x + 52} y={y + 67} fontSize={44} fontWeight={900} fill={YEL} textAnchor="middle">
-        {n}
+        {6 - n}
       </text>
       {n !== 1 ? (
         <text x={x + 102} y={y + 68} fontSize={46} fontWeight={800} fill={INK}>
@@ -38,7 +38,7 @@ const Cell: React.FC<{n: number; children: React.ReactNode}> = ({n, children}) =
 };
 
 export const Cover: React.FC = () => (
-  <CoverFrame series="live" keyword="팁 5가지" question="이번 주일엔 몇 번부터 해 볼까요?" className="e23-cv">
+  <CoverFrame series="live" keyword="팁 5가지" question="이번 주 예배 때 하나만 해 볼까요?" className="e23-cv">
     <Defs icons={ICONS} />
     <svg width={960} height={1020} viewBox="0 0 960 1020">
       <Cell n={5}>

@@ -15,6 +15,7 @@ description: 릴스를 렌더하고 마무리하고 자체 검수하는 법. 144
    video/tools/finish.sh video/out/<편>.raw.mp4
    ```
    1440×2560, 16 Mbps 지정으로 크게 그려 올린다. 1080p 기본 품질(약 1.5 Mbps)은 인스타그램이 다시 압축하면 휴대폰에서도 흐려진다(2026-12-11 01편). `npm run render`가 `--scale=1.3333333333333333`으로 1080×1920 화면을 4/3배로 그리고, 비트레이트와 색 공간 표기(bt709)는 `remotion.config.ts`에 있다. `--scale`을 `1.3333333`처럼 짧게 적으면 높이가 정수가 안 돼 렌더가 멈춘다. 01-v2(57초)가 36초에 렌더되고 약 30MB가 나온다(그림이 단순해 실제 비트레이트는 4 Mbps쯤이다). Remotion으로 만든 영상을 인스타그램에 올린 뒤의 화질은 아직 확인하지 못했다(02편 게시 때 01-v2와 견줘 본다)
+   - 화면은 GPU(`angle`)로 그리고 압축은 맥의 영상 칩에 맡긴다(`remotion.config.ts`, 2026-12-16 사용자 결정). 23편 전체 기준 CPU 일이 943 → 313코어초로 줄고 109 → 90초가 걸렸다. 화면은 옛 설정과 SSIM 0.998 이상으로 같다(22·23편 전체, 3D는 19편). 렌더한 화면이 깨지거나 메모리가 계속 늘면 `--gl=swangle --hardware-acceleration=disable`을 붙여 옛 방식으로 견줘 본다
    - 배경음악은 둘째 인자로 준다: `video/tools/finish.sh video/out/<편>.raw.mp4 video/shared/audio/music/bed.mp3`(스킬 `video-narration` 「소리」)
    - 렌더 뒤 `/opt/homebrew/opt/python@3.14/bin/python3.14 video/tools/phone-overlay.py <mp4> <초,초,...> <png>`로 휴대폰 인스타 UI 자리를 겹쳐 본다
 

@@ -410,6 +410,22 @@
       "youtubeUrl": null,
       "replaces": null,
       "notes": "2026-12-16 사용자가 웹에서 주제 후보 gate-expander-word-ends를 다음 영상으로 올려 기획하라고 함. 18편(탐 게이트)에 이어짐. 구성안 단계"
+    },
+    {
+      "id": "26-ring-out-narrow-cut",
+      "status": "planning",
+      "updatedAt": "2026-12-16",
+      "title": "삐- 소리가 늘 같은 높이에서 나요",
+      "keyword": "PEQ·Q값",
+      "explains": "늘 같은 높이에서 나는 삐- 소리를 예로, PEQ의 주파수·게인·Q가 각각 무엇을 바꾸는지와 우는 높이 한 곳만 좁게 깎는 법",
+      "action": "리허설 때 RTA에서 유난히 튀는 막대(또는 좁은 종을 쓸어서 커지는 자리)를 찾아, 그 높이 한 곳만 그래픽 EQ나 PEQ로 좁게 깎는다. 전체를 내리지 않는다",
+      "lessons": ["src/content/lessons/w5/02-eq-controls.mdx", "src/content/lessons/w4/03-feedback.mdx"],
+      "folder": "video/episodes/26-ring-out-narrow-cut",
+      "postedAt": null,
+      "instagramUrl": null,
+      "youtubeUrl": null,
+      "replaces": null,
+      "notes": "2026-12-16 사용자가 웹에서 주제 후보 ring-out-narrow-cut를 다음 영상으로 올려 기획하라고 함. 방향 메모: 「PEQ 다루는 법을 위주로 하자. 그 안에 사용되는 용어들을 잘 짚어주는거 Q값 같은거」. 구성안 단계"
     }
   ]
 }

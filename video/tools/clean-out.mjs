@@ -4,7 +4,7 @@
 //   node video/tools/clean-out.mjs [편…] --yes           지운다
 //   node video/tools/clean-out.mjs [편…] --keep-final    완성본 mp4 는 남기고 나머지만
 // 게시한 편: 세 곳(인스타그램·유튜브·네이버 클립) 주소가 다 있을 때만 영상·소리·검수 이미지를 지운다. 커버와 글은 남긴다
-// 영상 승인을 받은 편(ready): raw.mp4·bed.wav 만 지운다
+// 영상 승인을 받은 편(ready)과 파일럿 중인 편(pilot): raw.mp4·bed.wav 만 지운다
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
@@ -15,7 +15,7 @@ const VIDEO = join(import.meta.dirname, '..');
 
 // 앞 승인본(approved)은 S3 에 없으므로 남긴다
 export function cleanList(ep, names) {
-  if (ep.status === 'ready') return names.filter((n) => /\.(raw\.mp4|bed\.wav)$/.test(n));
+  if (['ready', 'pilot'].includes(ep.status)) return names.filter((n) => /\.(raw\.mp4|bed\.wav)$/.test(n));
   if (ep.status !== 'posted' || !ep.instagramUrl || !ep.youtubeUrl || !ep.naverClipUrl) return [];
   return names.filter((n) => /\.(mp4|wav|png)$/.test(n) && !/\.cover(\.grid)?\.png$|\.approved-/.test(n));
 }

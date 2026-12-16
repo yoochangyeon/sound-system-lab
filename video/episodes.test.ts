@@ -9,10 +9,10 @@ const text = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf
 const episodes = JSON.parse(text('episodes.json')).episodes as Row[];
 const topics = JSON.parse(text('topics.json')).topics as Row[];
 
-const STATUS = ['planning', 'drafted', 'scripted', 'editing', 'rendered', 'ready', 'posted'];
+const STATUS = ['planning', 'drafted', 'scripted', 'editing', 'rendered', 'ready', 'pilot', 'posted'];
 const TOPIC_STATUS = ['candidate', 'picked', 'dropped'];
 const PLATFORM = ['instagram', 'youtube', 'web'];
-const PLAN_DONE = ['drafted', 'scripted', 'editing', 'rendered', 'ready']; // 기획이 끝났고 아직 올리지 않은 편
+const PLAN_DONE = ['drafted', 'scripted', 'editing', 'rendered', 'ready', 'pilot']; // 기획이 끝났고 아직 올리지 않은 편
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const LESSON = /^src\/content\/lessons\/.+\.mdx$/;
 const REEL = /^https:\/\/www\.instagram\.com\/reel\/[\w-]+\/$/;
@@ -54,6 +54,9 @@ describe('video/episodes.json', () => {
       // 기획이 끝난 편에는 기획서와 스토리보드가 있다(스토리보드를 쓰기 전에 게시한 01편들은 보지 않는다)
       if (PLAN_DONE.includes(e.status as string))
         for (const f of ['script.md', 'storyboard.html']) expect(at(`${e.folder}/${f}`), f).toBe(true);
+      // 파일럿으로 올린 날. posted 가 된 뒤에도 남겨 둘 수 있다
+      if (e.status === 'pilot') expect(e.pilotAt).toMatch(DATE);
+      if (e.pilotAt) expect(['pilot', 'posted']).toContain(e.status);
       if (e.status === 'posted') expect(e.postedAt).toMatch(DATE);
       else {
         expect(e.postedAt).toBeNull();

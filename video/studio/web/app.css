@@ -128,7 +128,8 @@ img { display: block; }
 .chip[aria-pressed='true'] { background: var(--point); color: var(--on-point); font-weight: 600; }
 
 /* 버튼: 아래 큰 버튼 56, 카드 안 48 */
-.btns { display: flex; gap: 8px; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.bb.wide { flex-basis: 100%; } /* 버튼 줄 아래에 따로 한 줄(파일럿으로 올렸어요) */
 .bb { display: flex; height: 56px; min-width: 0; flex: 1 1 0; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border-radius: 16px; background: var(--point); color: var(--on-point); font-size: 17px; line-height: 24px; font-weight: 600; white-space: nowrap; text-decoration: none; }
 .bb:disabled { opacity: 0.35; cursor: default; }
 .bb.gray { background: var(--fill); color: var(--text); }

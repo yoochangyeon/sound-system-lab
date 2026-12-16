@@ -178,6 +178,7 @@ const STATUS = {
   editing: { label: '편집 중', light: 'green', desc: '나레이션·장면·렌더·커버를 만들거나 고치는 중', by: 'video-editor' },
   rendered: { label: '검수 대기', light: 'yellow', mine: true, desc: '영상과 커버가 다 됐다. 사용자가 보고 듣고 검수한다', by: 'video-editor' },
   ready: { label: '업로드 대기', light: 'yellow', mine: true, desc: '사용자가 영상을 승인했다. 사용자가 올리라고 하면 업로더가 확인서를 거쳐 올린다', by: '메인 세션(사용자 승인 뒤)' },
+  pilot: { label: '파일럿 중', light: 'yellow', mine: true, desc: '사용자가 인스타그램 앱으로 파일럿 릴스(팔로워가 아닌 사람에게 먼저 보임)를 올렸다. 사용자가 해제하면 메인 세션이 주소를 확인해 게시됨으로 바꾼다', by: '사용자(웹 「파일럿으로 올렸어요」)' },
   posted: { label: '게시됨', light: 'done', desc: '인스타그램에 올렸다', by: 'video-uploader' },
 };
 // 단계 다섯. statuses는 그 줄 안에서 위에 놓는 순서다(내 차례 → 진행 중 → 기다림)
@@ -185,11 +186,11 @@ const STAGES = [
   { name: '주제', who: 'video-scout', kind: 'topic', statuses: ['candidate'], newest: 'addedAt', empty: 'video-scout가 조사하면 여기에 쌓입니다.' },
   { name: '기획', who: 'video-planner', kind: 'episode', statuses: ['drafted', 'planning'], empty: '기획할 편이 없습니다.' },
   { name: '편집', who: 'video-editor', kind: 'episode', statuses: ['rendered', 'editing', 'scripted'], empty: '편집할 편이 없습니다.' },
-  { name: '업로드', who: 'video-uploader', kind: 'episode', statuses: ['ready'], empty: '올릴 편이 없습니다.' },
+  { name: '업로드', who: 'video-uploader', kind: 'episode', statuses: ['ready', 'pilot'], empty: '올릴 편이 없습니다.' },
   { name: '게시됨', who: '', kind: 'episode', statuses: ['posted'], newest: 'postedAt', empty: '아직 올린 편이 없습니다.' },
 ];
 const HIDDEN_TOPIC = ['picked', 'dropped']; // 편으로 올렸거나 버린 주제는 줄에 놓지 않는다
-const WITH_MEDIA = ['rendered', 'ready', 'posted']; // 커버가 있을 수 있는 상태
+const WITH_MEDIA = ['rendered', 'ready', 'pilot', 'posted']; // 커버가 있을 수 있는 상태
 const SOURCES = [['episodes', '../episodes.json'], ['topics', '../topics.json']];
 
 const $ = (id) => document.getElementById(id);
@@ -236,7 +237,7 @@ function card(i) {
   if (thumb) thumb.addEventListener('error', () => thumb.remove());
   const when = i.kind === 'topic'
     ? `${str(i.addedAt)} 추가`
-    : i.status === 'posted' ? `${str(i.postedAt)} 게시` : `${str(i.updatedAt)} · ${ago(i.updatedAt)}`;
+    : i.status === 'posted' ? `${str(i.postedAt)} 게시` : i.status === 'pilot' && i.pilotAt ? `${str(i.pilotAt)} 파일럿${i.pilotReleasedAt ? ' · 해제 알림 받음' : ''}` : `${str(i.updatedAt)} · ${ago(i.updatedAt)}`;
   const refs = i.kind === 'topic' ? (i.references ?? []).length : 0;
   return h('button', { type: 'button', class: `card${s.mine ? ' mine' : ''}${i.replacedBy ? ' old' : ''}`, onclick: () => openDetail(i) },
     thumb,
@@ -285,7 +286,7 @@ function render() {
 
   const count = (...st) => items.filter((i) => st.includes(i.status)).length;
   $('tally').replaceChildren(...[
-    ['yellow', '내 차례', count('drafted', 'rendered', 'ready')],
+    ['yellow', '내 차례', count('drafted', 'rendered', 'ready', 'pilot')],
     ['green', '진행 중', count('planning', 'editing')],
     ['off', '기다림', count('scripted')],
     ['off', '주제 후보', count('candidate')],

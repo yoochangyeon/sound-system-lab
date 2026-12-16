@@ -163,6 +163,33 @@ describe('상태 바꾸기', () => {
     expect((await post('08-y', 'unschedule')).statusCode).toBe(409);
     expect((await post('08-y', 'schedule', { at: soon(7200e3) })).statusCode).toBe(409); // 올리는 중에는 시각도 바꾸지 못한다
   });
+  it('파일럿: ready → pilot 에 pilotAt 을 적고 예약·게시 승인을 비운다. pilot 에서는 예약·게시 승인·다시 편집을 거절하고, 해제는 한 번만 받는다', async () => {
+    const c = await loginCookie();
+    const post = (id, action, body = {}) => res(ev('POST', `episodes/${id}/${action}`, { cookie: c, body }));
+    const d = () => db.m.get('studio#episode|08-y').data;
+    expect((await post('08-y', 'pilot')).statusCode).toBe(409); // 아직 rendered
+    await post('08-y', 'approve');
+    const at = new Date(clock + 3600e3).toISOString();
+    await post('08-y', 'schedule', { at });
+    const r = await post('08-y', 'pilot', { from: 'ready' });
+    expect(r.data).toMatchObject({ from: 'ready', to: 'pilot' });
+    expect(d()).toMatchObject({ status: 'pilot', pilotAt: '2026-12-12', pilotReleasedAt: null, postAt: null, postApprovedAt: null, postFiredAt: null });
+    for (const action of ['schedule', 'allow-post', 'revise', 'unschedule', 'approve', 'pilot']) expect((await post('08-y', action, { at, note: '메모' })).statusCode, action).toBe(409);
+    expect((await post('08-y', 'pilot-release')).statusCode).toBe(200);
+    expect(d()).toMatchObject({ status: 'pilot', pilotReleasedAt: '2026-12-12' });
+    expect((await res(ev('GET', 'board', { cookie: c }))).data.history.find((x) => x.action === 'pilot-release')).toMatchObject({ id: '08-y', from: 'pilot', to: 'pilot', by: 'web' });
+    expect((await post('08-y', 'pilot-release')).statusCode).toBe(409); // 두 번 알리지 않는다
+    expect((await post('07-x', 'pilot-release')).statusCode).toBe(409); // pilot 이 아닌 편
+  });
+  it('예약 시각이 지나 올리는 중인 편은 파일럿으로 바꾸지 못한다', async () => {
+    const c = await loginCookie();
+    const post = (action, body = {}) => res(ev('POST', `episodes/08-y/${action}`, { cookie: c, body }));
+    await post('approve');
+    const at = new Date(clock + 3600e3).toISOString();
+    await post('schedule', { at });
+    db.m.get('studio#episode|08-y').data.postFiredAt = at;
+    expect((await post('pilot')).statusCode).toBe(409);
+  });
   it('고쳐 달라는 메모가 있어야 하고, drafted → planning 으로 되돌린다', async () => {
     const c = await loginCookie();
     expect((await res(ev('POST', 'episodes/07-x/revise', { cookie: c, body: {} }))).statusCode).toBe(400);

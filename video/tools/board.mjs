@@ -60,7 +60,7 @@ const readDoc = (kind) => JSON.parse(readFileSync(join(ROOT, KINDS[kind].file), 
 const writeDoc = (kind, doc) => writeFileSync(join(ROOT, KINDS[kind].file), fmt(doc) + '\n');
 // DynamoDB 는 객체의 칸 순서를 지키지 않는다. 해시는 칸 이름 순으로 재고, 받아 쓸 때는 정해 둔 순서(video/CLAUDE.md 「상황판」의 칸 표)로 되돌린다
 const ORDER = {
-  episode: ['id', 'status', 'updatedAt', 'title', 'keyword', 'explains', 'action', 'lessons', 'folder', 'postedAt', 'instagramUrl', 'youtubeUrl', 'naverClipUrl', 'replaces', 'hypothesis', 'notes'],
+  episode: ['id', 'status', 'updatedAt', 'title', 'keyword', 'explains', 'action', 'lessons', 'folder', 'pilotAt', 'postedAt', 'instagramUrl', 'youtubeUrl', 'naverClipUrl', 'replaces', 'hypothesis', 'notes'],
   topic: ['id', 'status', 'addedAt', 'title', 'why', 'action', 'lessons', 'references', 'episode', 'hypothesis', 'notes'],
   reference: ['url', 'platform', 'account', 'note', 'checkedAt'],
 };
@@ -293,7 +293,7 @@ function writeFiles(media, before) {
     const m = media.get(id);
     if (!m) continue;
     const was = before.get(id)?.sums?.[`out/${id}.mp4`];
-    if (d.data.status === 'ready' && was && was.sum !== m.sums[`out/${id}.mp4`]?.sum) console.log(`! ${id}: 사용자가 승인한 영상(ready)을 다른 영상으로 바꿔 올렸다. 게시 전에 다시 승인받아라`);
+    if (['ready', 'pilot'].includes(d.data.status) && was && was.sum !== m.sums[`out/${id}.mp4`]?.sum) console.log(`! ${id}: 사용자가 승인한 영상(ready·pilot)을 다른 영상으로 바꿔 올렸다. 게시 전에 다시 승인받아라`);
     if (hash([d.files, d.sums]) === hash([m.files, m.sums])) continue;
     aws(['dynamodb', 'update-item', '--table-name', TABLE, '--key', JSON.stringify({ pk: { S: KINDS.episode.pk }, sk: { S: id } }),
       '--update-expression', 'SET files = :f, sums = :s', '--expression-attribute-values', JSON.stringify({ ':f': marshal(m.files), ':s': marshal(m.sums) })]);
@@ -335,7 +335,7 @@ function link(id, ext = 'mp4') {
 function status() {
   for (const kind of Object.keys(KINDS)) {
     console.log(kind === 'episode' ? '편' : '주제 후보');
-    for (const [id, d] of dbItems(kind)) console.log(`  ${id.padEnd(28)} ${d.data.status.padEnd(10)} rev ${d.rev}${d.data.postApprovedAt ? `  게시 승인 ${d.data.postApprovedAt}` : ''}${d.data.postAt ? `  예약 ${d.data.postAt}` : ''}`);
+    for (const [id, d] of dbItems(kind)) console.log(`  ${id.padEnd(28)} ${d.data.status.padEnd(10)} rev ${d.rev}${d.data.postApprovedAt ? `  게시 승인 ${d.data.postApprovedAt}` : ''}${d.data.postAt ? `  예약 ${d.data.postAt}` : ''}${d.data.pilotAt ? `  파일럿 ${d.data.pilotAt}` : ''}${d.data.pilotReleasedAt ? `  해제 알림 ${d.data.pilotReleasedAt}` : ''}`);
   }
   console.log('최근 이력');
   for (const h of query('studio#history', ['--no-scan-index-forward', '--max-items', '15'])) {

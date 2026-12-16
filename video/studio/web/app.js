@@ -13,17 +13,18 @@ const STATUS = {
   editing: { label: '편집 중', light: 'green' },
   rendered: { label: '검수 대기', light: 'yellow', mine: true },
   ready: { label: '업로드 대기', light: 'yellow', mine: true },
+  pilot: { label: '파일럿 중', light: 'yellow', mine: true }, // 사용자가 앱으로 올린 파일럿 릴스. 해제도 사용자가 한다
   posted: { label: '게시됨', light: 'done' },
 };
 const STAGES = [
   { name: '기획', statuses: ['drafted', 'planning'] },
   { name: '편집', statuses: ['rendered', 'editing', 'scripted'] },
-  { name: '업로드', statuses: ['ready'] },
+  { name: '업로드', statuses: ['ready', 'pilot'] },
   { name: '게시됨', statuses: ['posted'] },
 ];
 const VIEWS = { todo: '할 일', eps: '영상', review: '회고', topics: '주제', talk: '대화' };
 const SLOT = { todo: 0, eps: 1, review: 2, topics: 3, talk: 4 }; // 탭 바 다섯 칸
-const ACTION_LABEL = { approve: '승인', revise: '고쳐 달라', 'allow-post': '게시 승인', schedule: '게시 예약', unschedule: '예약 취소', note: '메모', drop: '만들지 않음', restore: '후보로 되살림', agent: '고침' };
+const ACTION_LABEL = { approve: '승인', revise: '고쳐 달라', 'allow-post': '게시 승인', schedule: '게시 예약', unschedule: '예약 취소', pilot: '파일럿으로 올림', 'pilot-release': '파일럿 해제', note: '메모', drop: '만들지 않음', restore: '후보로 되살림', agent: '고침' };
 const FILE_LABEL = { 'script.md': '기획서', 'storyboard.html': '스토리보드', mp4: '영상', 'cover.png': '커버 원본', 'cover.grid.png': '격자', 'caption.txt': '캡션' };
 const PLATFORM = { instagram: ['인스타그램', 'instagramUrl', '인스타'], youtube: ['유튜브', 'youtubeUrl', '유튜브'] };
 const NOTE_TITLE = { revise: '무엇을 고칠까요?', drop: '왜 안 만드나요?', note: '메모 남기기' };
@@ -68,6 +69,9 @@ function icon(d, cls = 'ic') {
 }
 const dot = (status) => h('span', { class: `dot ${STATUS[status]?.light || ''}`, 'aria-hidden': 'true' });
 const label = (status) => STATUS[status]?.label || status;
+// 파일럿 중인 편은 며칠째인지(한국 날짜, 올린 날이 1일째)와 해제를 알렸는지 붙인다
+const pilotDay = (at) => Math.round((Date.parse(new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)) - Date.parse(at)) / 86400e3) + 1;
+const epLabel = (e) => e.status === 'pilot' && e.pilotAt ? `파일럿 중 · ${pilotDay(e.pilotAt)}일째${e.pilotReleasedAt ? ' · 해제 확인 중' : ''}` : label(e.status);
 const fmtTime = (iso) => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const fmtClock = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 // 알림은 맨 위에 열린 dialog 안에 둔다. 모달 dialog 는 바깥을 못 누르게 막아서, 밖에 두면 「되돌리기」가 눌리지 않는다.
@@ -480,7 +484,7 @@ if (window.visualViewport) {
 // ---- 그리기 ----
 const byId = (a, b) => a.id.localeCompare(b.id);
 const comments = () => (state.comments || []).filter((c) => !seenSoon.has(c.key));
-const waiting = () => state.episodes.filter((e) => STATUS[e.status]?.mine && !(e.status === 'ready' && e.postApprovedAt)).length + comments().length;
+const waiting = () => state.episodes.filter((e) => STATUS[e.status]?.mine && !(e.status === 'ready' && e.postApprovedAt) && !(e.status === 'pilot' && e.pilotReleasedAt)).length + comments().length;
 function renderBadges() {
   const seen = localStorage.getItem('talkSeen') || '';
   const replies = view === 'talk' ? 0 : state.history.filter((x) => x.by === 'agent' && x.kind === 'reply' && x.at > seen).length;
@@ -532,7 +536,7 @@ function taskCard(e) {
     h('button', { type: 'button', class: 'tcard-main press press-soft', onclick: () => openDetail('episode', e.id) },
       lead(e, 'lg'),
       h('span', { class: 'tcard-m' },
-        h('span', { class: 'st' }, dot(e.status), label(e.status)),
+        h('span', { class: 'st' }, dot(e.status), epLabel(e)),
         h('span', { class: 'tcard-t' }, e.title),
         h('span', { class: 'sub' }, `${e.id.slice(0, 2)}편 · ${e.updatedAt || ''}`))),
     look.length ? h('div', { class: 'chips' }, look) : null,
@@ -560,7 +564,7 @@ function epRow(e) {
     lead(e),
     h('span', { class: 'row-m' },
       h('span', { class: 'row-t' }, e.title),
-      h('span', { class: 'row-s' }, dot(e.status), `${label(e.status)} · ${e.status === 'posted' ? e.postedAt || '' : e.updatedAt || ''}`, postedOn(e))),
+      h('span', { class: 'row-s' }, dot(e.status), `${epLabel(e)} · ${e.status === 'posted' ? e.postedAt || '' : e.updatedAt || ''}`, postedOn(e))),
     icon(ICON.right, 'ic chev'));
 }
 function topicRow(t) {
@@ -941,7 +945,8 @@ function decisions(kind, item) {
     if (item.status === 'drafted') return [['revise', '고쳐 줘', 'gray'], ['approve', '기획 승인', 'x2']];
     if (item.status === 'rendered') return [['revise', '고쳐 줘', 'gray'], ['approve', '영상 승인', 'x2']];
     if (item.status === 'ready' && item.postAt) return item.postFiredAt === item.postAt ? [] : [['unschedule', '예약 취소', 'gray'], ['schedule', '시각 바꾸기', 'gray']];
-    if (item.status === 'ready') return [['revise', '다시 편집', 'gray'], ...(item.postApprovedAt ? [] : [['schedule', '예약', 'gray'], ['allow-post', '게시 승인', 'x2']])];
+    if (item.status === 'ready') return [['revise', '다시 편집', 'gray'], ...(item.postApprovedAt ? [] : [['schedule', '예약', 'gray'], ['allow-post', '게시 승인', 'x2'], ['pilot', '파일럿으로 올렸어요', 'gray wide']])];
+    if (item.status === 'pilot') return item.pilotReleasedAt ? [] : [['pilot-release', '파일럿 해제했어요', 'x2']];
   } else {
     if (item.status === 'candidate') return [['drop', '안 만들기', 'gray danger'], ['make', '이 주제로 만들기', 'x2']];
     if (item.status === 'dropped') return [['restore', '후보로 되살리기', 'x2']];
@@ -959,6 +964,8 @@ function decide(kind, item, action) {
     : confirmSheet('영상을 승인할까요?', `${name} 업로드 대기로 넘어갑니다. 게시는 따로 승인합니다.`, '영상 승인', go);
   if (action === 'allow-post') return confirmSheet('게시를 승인할까요?', `${name} 인스타그램·유튜브에 올라갑니다. 올린 영상은 바꿀 수 없습니다.`, '게시 승인', go);
   if (action === 'schedule') return scheduleSheet(name, (at) => act(kind, item, action, undefined, { at }), item);
+  if (action === 'pilot') return confirmSheet('파일럿으로 올렸나요?', `${name} 인스타그램 앱으로 파일럿 릴스를 올렸다고 적습니다. 예약과 게시 승인은 지웁니다. 해제하면 「파일럿 해제했어요」를 눌러 주세요.`, '파일럿으로 올렸어요', go);
+  if (action === 'pilot-release') return confirmSheet('파일럿을 해제했나요?', `${name} 모두에게 공유했다고 Claude에게 알립니다. Claude가 주소를 확인해 게시됨으로 바꾸고 유튜브·네이버 클립에 올립니다.`, '해제했어요', go);
   if (action === 'unschedule') return confirmSheet('예약을 취소할까요?', `${name} ${when(item.postAt)} 예약과 게시 승인을 지웁니다.`, '예약 취소', go, '닫기');
   if (action === 'make') {
     const text = `주제 ${name}(${item.id})를 다음 영상으로 올려 기획해 줘`;
@@ -972,7 +979,7 @@ function decide(kind, item, action) {
   if (NOTE_TITLE[action]) return noteSheet(NOTE_TITLE[action], `${action}:${item.id}`, go, NOTE_HINT[action]);
   return go();
 }
-const DONE = { 'allow-post': '게시를 승인했습니다.', schedule: '게시를 예약했습니다.', unschedule: '예약을 취소했습니다.', revise: '고쳐 달라고 보냈습니다.', note: '메모를 남겼습니다.', drop: '후보에서 뺐습니다.', restore: '후보로 되살렸습니다.' };
+const DONE = { 'allow-post': '게시를 승인했습니다.', schedule: '게시를 예약했습니다.', unschedule: '예약을 취소했습니다.', pilot: '파일럿 중으로 적었습니다.', 'pilot-release': '해제했다고 알렸습니다. Claude가 확인합니다.', revise: '고쳐 달라고 보냈습니다.', note: '메모를 남겼습니다.', drop: '후보에서 뺐습니다.', restore: '후보로 되살렸습니다.' };
 async function act(kind, item, action, note, more = {}) {
   if (busy.has(item.id)) return false;
   busy.set(item.id, action); render();
@@ -1034,7 +1041,7 @@ function renderDetail() {
   const { kind, id } = openId;
   const item = (kind === 'episode' ? state.episodes : state.topics).find((x) => x.id === id);
   if (!item) return back();
-  $('d-status').replaceChildren(dot(item.status), label(item.status));
+  $('d-status').replaceChildren(dot(item.status), kind === 'episode' ? epLabel(item) : label(item.status));
   const body = [h('div', { class: 'd-head' }, h('h2', { class: 'd-title', id: 'd-title' }, item.title), h('p', { class: 'sub' }, kind === 'episode' ? id : item.addedAt || ''))];
   if (kind === 'episode') {
     const files = item.files || [];
@@ -1068,7 +1075,7 @@ function renderDetail() {
     if (orig && small) chips.unshift(h('button', { type: 'button', class: 'chip press', onclick: () => { full = !full; renderDetail(); } }, full ? '가벼운 영상으로 보기' : `영상 원본으로 보기${item.video ? ` · ${Math.round(item.video.size / 1e6)}MB` : ''}`));
     if (player || chips.length) body.push(h('div', { class: 'media' }, player, at ? h('p', { class: 'sub' }, `${when(at)}에 올린 영상${full ? ' · 원본' : ''}`) : null, chips.length ? h('div', { class: 'chips' }, chips) : null));
     const info = [...pair('설명', item.explains), ...pair('주일에 할 일', item.action), ...pair('근거 레슨', lessons(item)),
-      ...pair('게시 승인', item.postApprovedAt), ...pair('게시 예약', item.postAt && when(item.postAt)), ...pair('게시일', item.postedAt),
+      ...pair('게시 승인', item.postApprovedAt), ...pair('게시 예약', item.postAt && when(item.postAt)), ...pair('파일럿', item.pilotAt && `${item.pilotAt} 올림${item.pilotReleasedAt ? ` · ${item.pilotReleasedAt} 해제` : ''}`), ...pair('게시일', item.postedAt),
       ...pair('인스타그램', item.instagramUrl, true), ...pair('유튜브', item.youtubeUrl, true), ...pair('메모', item.notes)];
     if (info.length) body.push(...section(null, h('dl', { class: 'info' }, info)));
   } else {

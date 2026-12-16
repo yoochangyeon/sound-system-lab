@@ -23,6 +23,7 @@
 //        approve 에 video(보던 영상을 올린 때)를 실으면 지금 영상과 다를 때 412 로 거절한다(옛 영상을 보고 승인하지 않게)
 //        schedule {at: ISO 시각}(예약 게시: postAt 을 적고 게시 승인도 같이 적는다. 5분 뒤 ~ 60일 안) · unschedule(예약 취소: postAt·postApprovedAt 을 비운다)
 //        예약 시각이 되면 board.mjs watch 가 postFiredAt 을 적고(한 세션만) 메인 세션에 알린다
+//        pilot(사용자가 앱으로 파일럿 릴스를 올렸다: ready → pilot, pilotAt 을 적고 예약·게시 승인을 비운다) · pilot-release(파일럿을 해제했다: 상태는 그대로, pilotReleasedAt 을 적는다. posted 는 메인 세션이 주소를 확인하고 바꾼다)
 //   POST topics/<id>/<동작> {from, note}     drop(만들지 않음, note 필수) · restore(후보로) · note
 //   GET file?key=<studio/reels/ 아래 경로>    서명 주소(원본·문서 5분, 웹용 축소본 1시간)
 //
@@ -43,6 +44,8 @@ export const MOVES = {
     'allow-post': { ready: 'ready' }, // 상태는 그대로, postApprovedAt 만 적는다
     schedule: { ready: 'ready' }, // 상태는 그대로, postAt(예약 시각)과 postApprovedAt 을 적는다
     unschedule: { ready: 'ready' },
+    pilot: { ready: 'pilot' }, // 파일럿 릴스(팔로워가 아닌 사람에게 먼저 보임)는 사용자가 휴대폰 앱으로 올리고 직접 해제한다
+    'pilot-release': { pilot: 'pilot' },
     note: null,
   },
   topic: {
@@ -205,7 +208,7 @@ export function createHandler(deps) {
     if (to !== from) { set.status = to; if (kind === 'episode') set.updatedAt = seoulDate(t); }
     if (action === 'allow-post') set.postApprovedAt = seoulDate(t);
     // 올리기 시작한 편의 예약을 바꾸면 두 번 올라갈 수 있다
-    if (['schedule', 'unschedule'].includes(action) && item.data.postAt && item.data.postFiredAt === item.data.postAt) fail(409, '예약 시각이 지나 이미 올리는 중입니다.');
+    if (['schedule', 'unschedule', 'pilot'].includes(action) && item.data.postAt && item.data.postFiredAt === item.data.postAt) fail(409, '예약 시각이 지나 이미 올리는 중입니다.');
     if (action === 'schedule') {
       const at = typeof body.at === 'string' ? Date.parse(body.at) : NaN;
       if (!Number.isFinite(at)) fail(400, '예약 시각을 정해 주세요.');
@@ -213,6 +216,12 @@ export function createHandler(deps) {
       if (at > t + SCHEDULE.max) fail(400, '예약은 60일 안으로 정해 주세요.');
       Object.assign(set, { postAt: new Date(at).toISOString(), postApprovedAt: seoulDate(t), postFiredAt: null });
       note = set.postAt;
+    }
+    // 파일럿으로 올린 편은 예약이 남으면 두 번 올라간다
+    if (action === 'pilot') Object.assign(set, { pilotAt: seoulDate(t), pilotReleasedAt: null, postAt: null, postApprovedAt: null, postFiredAt: null });
+    if (action === 'pilot-release') {
+      if (item.data.pilotReleasedAt) fail(409, '이미 해제했다고 알렸습니다.');
+      set.pilotReleasedAt = seoulDate(t);
     }
     if (action === 'unschedule') {
       if (!item.data.postAt) fail(409, '예약이 없습니다.');

@@ -46,7 +46,7 @@ Mac(에이전트) ─ board.mjs ─ DynamoDB · S3 (프로필 claude-admin)
 | 파일 (`video/studio/`) | 일 |
 |---|---|
 | `web/index.html`·`app.js`·`app.css` | 화면. 인라인 스크립트·스타일을 쓰지 않고(CSP), 데이터의 글자는 텍스트 노드로만 넣는다 |
-| `web/manifest.webmanifest`, `web/icons/` | 홈 화면에 추가하면 주소창 없이 열린다(`display: standalone`). 아이콘은 초록 바탕의 「뮤」이고 `python3 tools/make-brand.py --reels`로 만든다 |
+| `web/manifest.webmanifest`, `web/icons/` | 홈 화면에 추가하면 주소창 없이 열린다(`display: standalone`). 아이콘은 인스타그램 프로필 사진과 같은 그림(`video/shared/character/mue-xmas.svg`, 털모자·헤드폰을 쓴 「뮤」)에서 뮤를 키운 것이고 `python3 tools/make-brand.py --reels`로 만든다(`icons/`와 `icon.svg`. maskable은 80% 원 안에 들게 따로 작게) |
 | `web/sw.js` | 앱 껍데기(HTML·CSS·JS·글꼴·아이콘)만 캐시한다. 늘 네트워크를 먼저 쓰고 끊겼을 때만 캐시를 쓴다. `/studio-api/`·POST·다른 출처는 건드리지 않는다 |
 | `deploy.sh web` | 올릴 파일 목록이 여기 있다. `version.txt`(화면 파일 해시)를 같이 올리고, 떠 있는 앱은 돌아올 때 이 값이 바뀌었으면 새로 고친다(열린 판이 있으면 기다린다. 쓰던 글은 기기에 남아 있어 잃지 않는다) |
 | `dev.mjs` | 로컬 시험 서버(`node video/studio/dev.mjs` → `http://localhost:4331`). 진짜 API 코드를 메모리 DB로 돌리고 실서버 CSP를 그대로 붙인다. 실서버와 DynamoDB를 건드리지 않는다 |

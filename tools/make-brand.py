@@ -3,7 +3,7 @@
 
 사용법(저장소 루트에서): python3 tools/make-brand.py          # 아이콘 전부와 og/default.png
                          python3 tools/make-brand.py --og     # og/default.png만
-                         python3 tools/make-brand.py --reels  # 릴스 상황판 웹앱 아이콘만(video/studio/web/icons/)
+                         python3 tools/make-brand.py --reels  # 릴스 상황판 웹앱 아이콘만(video/studio/web/icons/, icon.svg)
 필요한 것: Google Chrome(헤드리스로 찍는다), macOS sips(작은 PNG로 줄인다), 컴퓨터에 설치된 Pretendard 글꼴.
 레슨·퀴즈마다 따로 쓰는 OG 이미지는 tools/make-og.py가 만든다(이 파일의 glyph·색을 가져다 쓴다).
 헤더의 마크(src/layouts/BaseLayout.astro)는 같은 도형을 직접 적어 두었으니 도형을 고치면 같이 고친다.
@@ -16,7 +16,7 @@ import tempfile
 from pathlib import Path
 
 PUBLIC = Path(__file__).resolve().parent.parent / 'public'
-INK, PAPER, LINE, SIGNAL, GREEN = '#15171a', '#f9f9f9', '#e0e0e0', '#14c476', '#0a7548'
+INK, PAPER, LINE, SIGNAL = '#15171a', '#f9f9f9', '#e0e0e0', '#14c476'
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 FONT = "font-family=\"Pretendard, 'Apple SD Gothic Neo', sans-serif\""
 
@@ -53,12 +53,22 @@ def mue_tiny():
             '</svg>\n')
 
 
-def mue_full(bg=PAPER):
-    """홈 화면 아이콘: 회백 바탕 가운데 뮤 전신. 기기가 동그랗게 깎아도(마스크 안전 구역 80%) 팔·발이 남는 크기.
-    릴스 상황판 웹앱은 릴스 커버와 같은 초록 바탕을 써서 홈 화면에서 사이트 아이콘과 가려진다(바닥 그림자는 뺀다)."""
-    body = MUE_BODY if bg == PAPER else re.sub(r'<ellipse cx="100" cy="190"[^>]*/>', '', MUE_BODY)
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="{bg}"/>'
-            f'<g transform="translate(256 262) scale(1.75) translate(-100 -110)">{body}</g></svg>\n')
+def mue_full():
+    """홈 화면 아이콘: 회백 바탕 가운데 뮤 전신. 기기가 동그랗게 깎아도(마스크 안전 구역 80%) 팔·발이 남는 크기."""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="{PAPER}"/>'
+            f'<g transform="translate(256 262) scale(1.75) translate(-100 -110)">{MUE_BODY}</g></svg>\n')
+
+
+XMAS = (Path(__file__).resolve().parent.parent / 'video/shared/character/mue-xmas.svg').read_text()
+
+
+def mue_profile(scale):
+    """릴스 상황판 웹앱 아이콘: 인스타그램 unmute_please_ 프로필 사진(mue-xmas.svg)에서 뮤만 키운다.
+    뮤(모자 방울~발, 눈금 192×234)의 가운데를 (256, 258)에 둔다. 1.9는 iOS 둥근 모서리 안, 1.65는 maskable 80% 원 안."""
+    old = 'translate(256 268) scale(1.55) translate(-100 -78)'
+    assert old in XMAS, 'mue-xmas.svg의 뮤 자리(transform)가 바뀌었다'
+    svg = XMAS.replace(old, f'translate(256 258) scale({scale}) translate(-100 -65)')
+    return svg.replace(' width="1024" height="1024"', '')
 
 
 def png(svg, size, out=None, transparent=False):
@@ -108,8 +118,10 @@ if __name__ == '__main__':
         icons = PUBLIC.parent / 'video/studio/web/icons'
         icons.mkdir(exist_ok=True)
         for size, name in [(180, 'apple-touch-icon.png'), (192, 'icon-192.png'), (512, 'icon-512.png')]:
-            png(mue_full(GREEN), size, icons / name)
-        print('만들었다: video/studio/web/icons/ apple-touch-icon.png, icon-192.png, icon-512.png')
+            png(mue_profile(1.9), size, icons / name)
+        png(mue_profile(1.65), 512, icons / 'icon-maskable-512.png')
+        (icons.parent / 'icon.svg').write_text(mue_profile(1.9) + '\n')
+        print('만들었다: video/studio/web/icon.svg, icons/ apple-touch-icon.png, icon-192.png, icon-512.png, icon-maskable-512.png')
         sys.exit()
     if '--og' in sys.argv:
         render_og(og(), PUBLIC / 'og' / 'default.png')

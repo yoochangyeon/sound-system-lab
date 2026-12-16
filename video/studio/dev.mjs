@@ -15,7 +15,7 @@ const ROOT = resolve(import.meta.dirname, '../..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.mp4': 'video/mp4' };
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'";
 // 배포(deploy.sh)가 다른 곳에서 가져와 넣는 파일
-const ALIAS = { '/icon.svg': 'public/favicon.svg', '/mue.svg': 'video/shared/character/mue-base.svg', '/fonts/PretendardVariable.woff2': 'node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2', '/version.txt': 'video/studio/web/app.js' };
+const ALIAS = { '/mue.svg': 'video/shared/character/mue-base.svg', '/fonts/PretendardVariable.woff2': 'node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2', '/version.txt': 'video/studio/web/app.js' };
 
 // ---- 메모리 DB(api/studio.test.mjs 의 가짜 db 와 같은 모양) ----
 const m = new Map();

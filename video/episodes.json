@@ -381,51 +381,51 @@
     },
     {
       "id": "24-deesser-ss-sound",
-      "status": "planning",
+      "status": "drafted",
       "updatedAt": "2026-12-16",
-      "title": "노래할 때 「스」 소리가 귀를 찔러요",
+      "title": "스·츠만 누르는 기능, 디에서",
       "keyword": "디에서",
-      "explains": "보컬의 「스·츠」 소리만 귀를 찌를 때, EQ로 고음 전체를 깎는 것과 그 소리가 셀 때만 누르는 디에서가 어떻게 다른지",
-      "action": "보컬의 「스·츠」만 귀를 찌르면 EQ로 고음 전체를 깎지 말고 그 채널 디에서를 켜, 치찰음이 셀 때만 눌리게 한다",
+      "explains": "보컬의 스·츠(치찰음)가 귀를 찌를 때, 노래 내내 깎는 EQ와 스·츠가 셀 때만 누르는 디에서가 어떻게 다른지(날카롭게 쏘는 2~4 kHz와 흔히 6~9 kHz 언저리의 스·츠, 나는 때의 차이)",
+      "action": "보컬의 스·츠만 귀를 찌르면 고음을 넓게 깎지 말고, 채널에 디에서가 있으면 켜서 스레시홀드를 천천히 내려 스·츠에서만 GR 미터가 움직이는 자리에서 멈춘다(없으면 EQ로 그 칸만 좁게 아주 조금)",
       "lessons": ["src/content/lessons/advanced/05-sidechain-deesser.mdx", "src/content/lessons/w5/01-eq.mdx"],
       "folder": "video/episodes/24-deesser-ss-sound",
       "postedAt": null,
       "instagramUrl": null,
       "youtubeUrl": null,
       "replaces": null,
-      "notes": "2026-12-16 사용자가 웹에서 주제 후보 deesser-ss-sound를 다음 영상으로 올려 기획하라고 함. 구성안 단계"
+      "notes": "2026-12-16 사용자가 웹에서 주제 후보 deesser-ss-sound를 다음 영상으로 올려 기획하라고 함. 구성안 A 선택과 첫 3초 다시 짜기(채팅 「초반 3초 후킹 스킬을 잘 활용해서 세 편 모두 상세 기획까지 진행해줘」). 기획서·스토리보드 완료(약 84~90초, 컷 30), 첫 3초 후보 셋은 기획서에 있다"
     },
     {
       "id": "25-gate-expander-word-ends",
-      "status": "planning",
+      "status": "drafted",
       "updatedAt": "2026-12-16",
-      "title": "게이트를 걸었더니 말끝이 뚝뚝 끊겨요",
-      "keyword": "익스팬더",
-      "explains": "말·노래 마이크에 게이트를 걸면 작은 말끝까지 한 번에 줄어 끊기고, 익스팬더는 스레시홀드 아래로 내려간 만큼만 비율에 따라 줄여 말끝이 이어지는 까닭",
-      "action": "말·노래 마이크의 잡음을 줄이려다 말끝이 끊기면 게이트 대신 익스팬더를 쓰고, 비율을 1:2처럼 작게 시작한다",
+      "title": "게이트, 익스팬더 뭐가 달라요?",
+      "keyword": "게이트·익스팬더",
+      "explains": "게이트와 익스팬더는 둘 다 스레시홀드보다 작은 소리를 줄인다. 게이트는 레인지만큼 한 번에, 익스팬더는 문턱 아래로 많이 내려갈수록 비율에 따라 더 줄여서 말끝이 덜 끊긴다.",
+      "action": "보컬·말소리 마이크에 건 게이트가 말끝을 자르면, 그 채널 게이트 칸의 모드를 익스팬더로 바꾸고 비율을 1:2부터 시작해 리허설 때 가장 작은 말끝이 남는지 듣는다",
       "lessons": ["src/content/lessons/advanced/06-expander.mdx", "src/content/lessons/advanced/02-gate.mdx"],
       "folder": "video/episodes/25-gate-expander-word-ends",
       "postedAt": null,
       "instagramUrl": null,
       "youtubeUrl": null,
       "replaces": null,
-      "notes": "2026-12-16 사용자가 웹에서 주제 후보 gate-expander-word-ends를 다음 영상으로 올려 기획하라고 함. 18편(탐 게이트)에 이어짐. 구성안 단계"
+      "notes": "2026-12-16 사용자가 웹에서 주제 후보 gate-expander-word-ends를 다음 영상으로 올려 기획하라고 함. 18편(탐 게이트)에 이어짐. 구성안 A 선택과 첫 3초 다시 짜기(채팅 「초반 3초 후킹 스킬을 잘 활용해서 세 편 모두 상세 기획까지 진행해줘」). 기획서·스토리보드 완료(약 80~85초, 컷 25), 첫 3초 후보 셋은 기획서에 있다"
     },
     {
       "id": "26-ring-out-narrow-cut",
-      "status": "planning",
+      "status": "drafted",
       "updatedAt": "2026-12-16",
-      "title": "삐- 소리가 늘 같은 높이에서 나요",
+      "title": "PEQ의 Q, 무엇을 정할까요?",
       "keyword": "PEQ·Q값",
-      "explains": "늘 같은 높이에서 나는 삐- 소리를 예로, PEQ의 주파수·게인·Q가 각각 무엇을 바꾸는지와 우는 높이 한 곳만 좁게 깎는 법",
-      "action": "리허설 때 RTA에서 유난히 튀는 막대(또는 좁은 종을 쓸어서 커지는 자리)를 찾아, 그 높이 한 곳만 그래픽 EQ나 PEQ로 좁게 깎는다. 전체를 내리지 않는다",
+      "explains": "PEQ의 손잡이 셋(주파수 = 종의 가운데, 게인 = 올리고 깎는 양, Q = 종의 폭이고 숫자가 클수록 좁다)과, 폭을 옥타브로 적는 기기도 있다는 것을 풀고, 같은 높이에서 우는 하울링을 좁게 찾아 좁게 깎는 데 쓰는 법을 보인다",
+      "action": "리허설 때 같은 높이에서 우는 소리가 나면(자리와 안 쓰는 마이크를 본 뒤), 그 스피커 출력 PEQ를 Q 크게·게인 살짝 올린 채 주파수를 천천히 돌려 우는 높이를 찾고, 커지면 바로 게인을 0으로 돌린 다음 그 높이를 3 dB쯤 좁게 깎는다",
       "lessons": ["src/content/lessons/w5/02-eq-controls.mdx", "src/content/lessons/w4/03-feedback.mdx"],
       "folder": "video/episodes/26-ring-out-narrow-cut",
       "postedAt": null,
       "instagramUrl": null,
       "youtubeUrl": null,
       "replaces": null,
-      "notes": "2026-12-16 사용자가 웹에서 주제 후보 ring-out-narrow-cut를 다음 영상으로 올려 기획하라고 함. 방향 메모: 「PEQ 다루는 법을 위주로 하자. 그 안에 사용되는 용어들을 잘 짚어주는거 Q값 같은거」. 구성안 단계"
+      "notes": "2026-12-16 사용자가 웹에서 주제 후보 ring-out-narrow-cut를 다음 영상으로 올려 기획하라고 함. 방향 메모: 「PEQ 다루는 법을 위주로 하자. 그 안에 사용되는 용어들을 잘 짚어주는거 Q값 같은거」. 구성안 A 선택과 첫 3초 다시 짜기(채팅 「초반 3초 후킹 스킬을 잘 활용해서 세 편 모두 상세 기획까지 진행해줘」). 기획서·스토리보드 완료(약 101~108초, 컷 40), 첫 3초 후보 셋은 기획서에 있다"
     }
   ]
 }

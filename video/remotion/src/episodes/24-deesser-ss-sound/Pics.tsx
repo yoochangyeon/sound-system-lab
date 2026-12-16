@@ -21,6 +21,7 @@ export const ICONS = `
 const pol = (cx: number, cy: number, r: number, deg: number): [number, number] => [cx + r * Math.sin((deg * Math.PI) / 180), cy - r * Math.cos((deg * Math.PI) / 180)];
 /** 손잡이 값 0~100 → 각도(−135°~+135°) */
 export const kDeg = (v: number) => -135 + 2.7 * v;
+const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 /** 딱지(떠 있는 것). 글자 수로 폭을 정한다. (x, y) = 왼쪽 위 */
@@ -84,7 +85,7 @@ const Slab: React.FC<{x: number; y: number; w: number; h: number; ch: string; na
     <rect x={x} y={y} width={w} height={h} rx={30} fill="url(#e24-slab)" stroke={INK} strokeWidth={4} />
     <path d={`M${x + 30} ${y + 3} H${x + w - 30}`} stroke="#6b737c" strokeWidth={4} strokeLinecap="round" />
     <path d={`M${x + 24} ${y + h - 4} H${x + w - 24}`} stroke="#16191c" strokeWidth={5} strokeLinecap="round" />
-    <text x={x + 34} y={y + 52} fontSize={28} fontWeight={800} fill="#9aa1a9" letterSpacing="0.06em">
+    <text x={x + 34} y={y + 53} fontSize={32} fontWeight={900} fill="#eef1f4" letterSpacing="0.05em">
       {ch}
     </text>
     <text x={x + w - 34} y={y + 52} fontSize={32} fontWeight={900} fill="#eef1f4" textAnchor="end" letterSpacing="0.05em">
@@ -169,13 +170,13 @@ export const BigMic: React.FC<{x: number; y: number; r: number; a?: number; id: 
       {/* 끝 단자(은색) */}
       <rect x={L - r * 0.36} y={-w1 * 1.02} width={r * 0.42} height={w1 * 2.04} rx={r * 0.08} fill={`url(#${id}-steel)`} stroke={INK} strokeWidth={3} />
       <line x1={L - r * 0.22} y1={-w1 * 0.95} x2={L - r * 0.22} y2={w1 * 0.95} stroke="#5d656e" strokeWidth={2} />
-      {/* 그물 밑 테(은색 띠) */}
-      <path d={`M${r * 0.5} ${-r * 0.86} Q${r * 0.98} 0 ${r * 0.5} ${r * 0.86}`} fill="none" stroke={`url(#${id}-steel)`} strokeWidth={r * 0.22} />
       {/* 그물 머리 */}
       <circle r={r} fill={`url(#${id}-grill)`} stroke={INK} strokeWidth={3.5} />
       <g clipPath={`url(#${id}-ball)`} stroke="#59616a" strokeWidth={Math.max(1.4, r * 0.028)} opacity={0.75}>
         {mesh}
       </g>
+      {/* 그물 밑 테(은색 띠): 그물 안으로 잘라 둔다(밖으로 삐져나온 끝 조각이 보였다) */}
+      <path d={`M${r * 0.5} ${-r * 0.86} Q${r * 0.98} 0 ${r * 0.5} ${r * 0.86}`} fill="none" stroke={`url(#${id}-steel)`} strokeWidth={r * 0.22} clipPath={`url(#${id}-ball)`} />
       <path d={`M${r * 0.46} ${-r * 0.88} Q${r * 0.9} 0 ${r * 0.46} ${r * 0.88}`} fill="none" stroke="#4c535b" strokeWidth={r * 0.07} />
       <path d={`M${r * 0.72} ${-r * 0.62} A${r} ${r} 0 0 1 ${-r * 0.2} ${r * 0.98} A${r * 1.25} ${r * 1.25} 0 0 0 ${r * 0.72} ${-r * 0.62} Z`} fill={INK} opacity={0.22} />
       <ellipse cx={-r * 0.38} cy={-r * 0.42} rx={r * 0.3} ry={r * 0.15} fill="#fff" opacity={0.7} transform={`rotate(-38 ${-r * 0.38} ${-r * 0.42})`} />
@@ -319,8 +320,9 @@ export type MapState = {
   dot: number; // S에서 이어받은 작은 빨간 점(지도 오른쪽 끝)
   eq: {g: number; q: number} | null; // 좁은 깎기(dB, Q)
   knobs: {q: number; g: number; ring: number; op: number} | null;
-  tags: {s: string; kind: 'yellow' | 'red' | 'ink'; x: number; y: number; sc: number}[];
+  tags: {s: string; kind: 'yellow' | 'red' | 'ink'; x: number; y: number; sc: number; size?: number; cx?: number}[]; // cx가 있으면 그 칸 가운데 아래에 두고 짧은 선으로 칸에 잇는다
   head: string;
+  edge?: number; // B2: 「언저리」에서 빨간 칸 둘레로 퍼지는 점선(0~1)
   headOp?: number; // 카메라가 당기면 판 끝에 걸리는 머리 글자를 숨긴다
   // B2 전용: 목소리 둘
   voices?: {f: number; m: number; over: number};
@@ -394,10 +396,11 @@ export const PicMap: React.FC<{s: MapState; id: string}> = ({s, id}) => {
           </text>
         ))}
         {two ? (
-          <text x={fx(7500)} y={528} fontSize={32} fontWeight={900} fill="#fff" textAnchor="middle" opacity={s.redLab ?? 1}>
-            6~9k 언저리
+          <text x={fx(7350)} y={528} fontSize={32} fontWeight={900} fill="#fff" textAnchor="middle">
+            6~9k<tspan opacity={s.redLab ?? 1}> 언저리</tspan>
           </text>
         ) : null}
+        {s.edge ? <rect x={lerp(fx(6000), fx(5200), s.edge)} y={lerp(540, 556, s.edge)} width={lerp(fx(9000), fx(10500), s.edge) - lerp(fx(6000), fx(5200), s.edge)} height={BASE - lerp(540, 556, s.edge)} rx={14} fill="none" stroke={RED} strokeWidth={5} strokeDasharray="14 10" opacity={0.9 * Math.min(1, s.edge * 2)} /> : null}
       </g>
       {two && s.voices ? (
         <g>
@@ -412,9 +415,16 @@ export const PicMap: React.FC<{s: MapState; id: string}> = ({s, id}) => {
           <DKnob cx={420} cy={1124} r={46} v={s.knobs.g} label="깎는 양" size={28} ring={s.knobs.ring} />
         </g>
       ) : null}
-      {s.tags.map((tg, i) => (
-        <Tag key={i} x={tg.x} y={tg.y} s={tg.s} kind={tg.kind} size={34} sc={tg.sc} />
-      ))}
+      {s.tags.map((tg, i) => {
+        const size = tg.size ?? 34;
+        const x = tg.cx === undefined ? tg.x : tg.cx - tagW(tg.s, size) / 2;
+        return (
+          <g key={i}>
+            {tg.cx !== undefined && tg.sc > 0 ? <line x1={tg.cx} y1={SCR.y + SCR.h + 10} x2={tg.cx} y2={tg.y + 4} stroke={tg.kind === 'red' ? RED : YEL} strokeWidth={6} strokeLinecap="round" opacity={Math.min(1, tg.sc)} /> : null}
+            <Tag x={x} y={tg.y} s={tg.s} kind={tg.kind} size={size} sc={tg.sc} />
+          </g>
+        );
+      })}
     </g>
   );
 };
@@ -485,7 +495,7 @@ export const PicC: React.FC<{s: CState}> = ({s}) => (
     {/* GR 띠 */}
     {s.grOn > 0 ? (
       <g opacity={s.grOn}>
-        <text x={100} y={C_GR_Y + 40} fontSize={30} fontWeight={900} fill={INK} opacity={s.labOp}>
+        <text x={100} y={C_GR_Y + 40} fontSize={30} fontWeight={900} fill={INK}>
           GR
         </text>
         {SYL.map((_, i) => (
@@ -555,7 +565,7 @@ export const PicE: React.FC<{s: EState}> = ({s}) => {
       <DKnob cx={520} cy={E_HIGH[1]} r={72} v={50} label="MID" op={0.45} />
       <DKnob cx={E_HIGH[0]} cy={E_HIGH[1]} r={80} v={s.high} label="HIGH" ring={s.ring} press={!!s.finger?.press} />
       {s.finger ? <Hand x={hx} y={hy} ang={-118} press={s.finger.press} op={s.finger.op} /> : null}
-      <Tag x={430} y={ESCR.y + 236} s="2~4k까지 같이 깎임" kind="red" size={32} sc={s.tag} />
+      <Tag x={270} y={ESCR.y + 200} s="2~4k까지 같이 깎임" kind="red" size={32} sc={s.tag} />
     </g>
   );
 };

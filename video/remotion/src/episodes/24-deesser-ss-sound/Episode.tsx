@@ -93,9 +93,9 @@ const scr = (m: Map, p: [number, number]): [number, number] => [m.ox + m.k * p[0
 const GA0 = at(S_MIC_R / 50, S_MIC, MHEAD);
 const GA1 = at(1.8, [420, 930]);
 const GA2 = at(1.5, [430, 900]);
-// 라: 사람을 판 가운데로(세계 x 100~560이 화면 x 270~800), 머리 꼭대기가 판 위 끝 아래 40px. 입 쪽 1.45배(머리 꼭대기 427)
-const RA1 = at(1.15, [500, 740]);
-const RA2 = at(1.45, [520, 800]);
+// 라: 사람을 판 가운데로, 몸통이 판 아래 끝에서 잘리게(몸통 끝 세계 y 1059 → 화면 1297). 입 쪽 1.45배
+const RA1 = at(1.3, [505, 830]);
+const RA2 = at(1.45, [520, 850]);
 const PANEL_BOX = {x: 60, y: 400, w: 960, h: 880};
 const STAGE_Y = 0.7; // Church3D.tsx 안의 값(내보내지 않음)
 const DESK_Y = 0.76;
@@ -152,6 +152,11 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
 
   // ── 2D 카메라(판 안 그림을 2~3초마다 지금 말하는 곳으로). 그림이 바뀌는 순간에는 늘 1배 ──
   const RX = PIC_LOG(7350, 50, 15000);
+  const RW = PIC_LOG(9000, 50, 15000) - PIC_LOG(6000, 50, 15000); // B의 빨간 칸 폭
+  const B2_LO = 1500;
+  const B2_HI = 12000;
+  const RX2 = (PIC_LOG(6000, B2_LO, B2_HI) + PIC_LOG(9000, B2_LO, B2_HI)) / 2;
+  const RW2 = PIC_LOG(9000, B2_LO, B2_HI) - PIC_LOG(6000, B2_LO, B2_HI);
   const YX = PIC_LOG(2800, 50, 15000);
   const cam = camAt(t, [
     [S1 + 3.55, 0.6, 1.2, 855, 900], // GR 미터
@@ -173,14 +178,14 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S5 + 3.0, 0.5, 1.12, 700, 1000], // HIGH
     [S5 + 4.55, 0.45, 1, 540, 840],
     [S6 + 0.9, 2.6, 1.1, 620, 940], // 재생 선을 따라
-    [S6 + 4.2, 0.6, 1.15, 540, 1180], // GR 띠
+    [S6 + 4.2, 0.6, 1.15, 350, 1180], // GR 띠(왼쪽 GR 이름표가 판 안에 남는 축)
     [S6 + 7.2, 0.5, 1, 540, 840],
     [S7 + 4.6, 0.8, 1.1, 660, 900], // THRESHOLD · GR(마이크 옆 말풍선이 판 위 끝에 걸리지 않는 높이)
     [S7 + 7.1, 0.6, 1.15, 760, 860],
     [S7 + 9.6, 0.5, 1, 540, 840],
     [S8 + 0.6, 1.95, 1.04, 540, 860], // 느린 당김(첫 당김 전 2초가 멈춤으로 잡혔다)
     [S8 + 2.6, 0.6, 1.15, RX, 1000], // 좁은 골(아래 손잡이 이름이 판 아래 끝에 걸리지 않는 높이)
-    [S8 + 5.3, 0.6, 1.1, 540, 1060], // 손잡이 · 딱지
+    [S8 + 5.3, 0.6, 1.1, 580, 1060], // 손잡이 · 딱지(딱지 오른쪽 끝이 화면 958 안)
     [S8 + 8.6, 0.5, 1, 540, 840],
   ]);
 
@@ -232,8 +237,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
         red: 1,
         dot: 0,
         eq: {g: lerp(-9, -3.5, ease(t, S8 + 7.7, 0.9)), q: lerp(2.2, 6, ease(t, S8 + 4.2, 0.8))},
-        knobs: {q: lerp(40, 80, ease(t, S8 + 4.2, 0.8)), g: lerp(20, 40, ease(t, S8 + 7.7, 0.9)), ring: fade(t, S8 + 7.6, S9, 0.2), op: ease(t, S8 + 0.3, 0.4)},
-        tags: [{s: '노래 내내 깎임 → 조금만', kind: 'yellow', x: 560, y: 1110, sc: t >= S8 + 6.3 ? pop(t, S8 + 6.3) : 0}],
+        knobs: {q: lerp(80, 40, ease(t, S8 + 4.2, 0.8)), g: lerp(80, 30, ease(t, S8 + 7.7, 0.9)), ring: fade(t, S8 + 7.6, S9, 0.2), op: ease(t, S8 + 0.3, 0.4)},
+        tags: [{s: '노래 내내 깎임 → 조금만', kind: 'yellow', x: 548, y: 1110, size: 30, sc: t >= S8 + 6.3 ? pop(t, S8 + 6.3) : 0}],
         head: '보컬 목소리를 높이별로',
         headOp: lblOp,
       }
@@ -246,15 +251,16 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
         eq: null,
         knobs: null,
         tags: [
-          {s: '날카롭게 쏜다', kind: 'yellow', x: 120, y: 1070, sc: t >= S3 + 3.13 ? pop(t, S3 + 3.13) : 0},
-          {s: '스 · 츠', kind: 'red', x: 640, y: 1070, sc: t >= S3 + 5.37 ? pop(t, S3 + 5.37) : 0},
+          {s: '날카롭게 쏜다', kind: 'yellow', x: 0, cx: YX, y: 1036, size: 30, sc: t >= S3 + 3.13 ? pop(t, S3 + 3.13) : 0},
+          {s: '스 · 츠', kind: 'red', x: 0, cx: RX, y: 1112, sc: t >= S3 + 5.37 ? pop(t, S3 + 5.37) : 0},
         ],
         head: '보컬 목소리를 높이별로 펼치면',
         headOp: lblOp,
       };
   const b2State: MapState = {
-    lo: 1000,
-    hi: 14000,
+    lo: B2_LO,
+    hi: B2_HI,
+    edge: ease(t, S3 + 8.17, 0.7, 'power2.out'), // 「언저리」: 칸 둘레로 점선이 퍼진다
     yel: 1,
     red: 1,
     dot: 0,
@@ -278,10 +284,10 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
         layer: 1,
         spike: [0, 1, 0, 1, 0],
         press: SYL.map((_, i) => (i === 1 || i === 3 ? tween(t, passAt(i), 0.15, 0, 1, 'power2.out') : 0)),
-        gr: SYL.map((_, i) => (i === 1 || i === 3 ? tween(t, passAt(i) - 0.04, 0.12, 0, 1) : 0)),
+        gr: SYL.map((_, i) => (i === 1 || i === 3 ? tween(t, passAt(i) - 0.04, 0.12, 0, 1) - tween(t, passAt(i) + 0.7, 0.5, 0, 0.65) : 0)), // 재생 선이 지나간 칸은 옅게
         grOn: ease(t, S6 + 0.25, 0.3),
         head: t >= HEAD0 - 0.1 && t < HEAD0 + HEAD_T + 0.6 ? headX(Math.min(1, Math.max(0, (t - HEAD0) / HEAD_T))) : null,
-        tags: [{s: '지알 미터 = 누르는 양', kind: 'yellow', x: 390, y: 1196, sc: t >= S6 + 6.17 ? pop(t, S6 + 6.17) : 0}],
+        tags: [{s: 'GR 미터 = 누르는 양', kind: 'yellow', x: 390, y: 1196, sc: t >= S6 + 6.17 ? pop(t, S6 + 6.17) : 0}],
         dim: 0,
         labOp: lblOp,
       }
@@ -307,7 +313,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     band: 1,
     finger: t >= S5 + 3.2 && t < S5 + 5.0 ? {press: t >= S5 + 3.5 && t < S5 + 4.6, op: fade(t, S5 + 3.2, S5 + 5.0, 0.2)} : null,
     ring: fade(t, S5 + 2.4, S5 + 3.4, 0.2),
-    tag: t >= S5 + 4.6 ? pop(t, S5 + 4.6) : 0,
+    tag: t >= S5 + 4.03 ? pop(t, S5 + 4.03) : 0, // 손잡이가 도는 중에
   };
 
   // ════════ 3D 가 · 라(Singer3D) ════════
@@ -331,14 +337,14 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
             ))}
           </g>
         ) : null}
-        <Tag x={560} y={640} s="치찰음 = 바람이 새는 소리" kind="ink" size={34} sc={t >= S2 + 3.29 && t < GA_END ? pop(t, S2 + 3.29) : 0} />
+        <Tag x={540} y={640} s="치찰음 = 스 · 츠 소리" kind="ink" size={34} sc={t >= S2 + 3.29 && t < GA_END ? pop(t, S2 + 3.29) : 0} />
       </svg>
     );
   })();
   const raOverlay = (() => {
     const m = scr(raMap, MOUTH);
-    const bx = m[0] + 40;
-    const by = m[1] - 200;
+    const bx = m[0] + 90; // 몸통은 얼굴과 마이크 사이 위쪽 빈 곳, 꼬리 끝(bx + 26, by + 112)이 입 오른쪽 위
+    const by = m[1] - 125;
     return (
       <svg className="layer" width={1080} height={1920} viewBox="0 0 1080 1920">
         <Burst x={bx} y={by} s="스!" sc={ssSc} />
@@ -348,7 +354,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
             <path d={`M${bx + 70} ${by - 76 + 64 * deDrop} v22 m-14 -14 l14 14 l14 -14`} stroke={INK} strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
           </g>
         ) : null}
-        <Tag x={92} y={1140} s="노래 내내 날카로우면 → EQ 살짝" kind="yellow" size={32} sc={t >= S9 + 1.3 ? pop(t, S9 + 1.3) : 0} />
+        <Tag x={92} y={1140} s="소리가 노래 내내 날카로우면 → EQ 살짝" kind="yellow" size={32} sc={t >= S9 + 1.3 ? pop(t, S9 + 1.3) : 0} />
         <Tag x={92} y={1208} s="스 · 츠만 찌르면 → 디에서" kind="red" size={32} sc={t >= S9 + 6.81 ? pop(t, S9 + 6.81) : 0} />
       </svg>
     );
@@ -378,7 +384,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
             );
           })}
         </g>
-        <Tag x={330} y={1150} s="가사가 묻혀요" kind="red" size={40} sc={t >= S5 + 8.53 ? pop(t, S5 + 8.53) : 0} />
+        <Tag x={130} y={1170} s="가사가 묻혀요" kind="red" size={40} sc={t >= S5 + 8.53 ? pop(t, S5 + 8.53) : 0} />
       </svg>
     );
   })();
@@ -387,7 +393,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     <svg className="layer" width={1080} height={1920} viewBox="0 0 1080 1920">
       <ellipse cx={ring.cx} cy={ring.cy} rx={ring.rx} ry={ring.ry} transform={`rotate(${ring.ang.toFixed(1)} ${ring.cx.toFixed(1)} ${ring.cy.toFixed(1)})`} fill="none" stroke={YEL} strokeWidth={8} strokeDasharray="18 12" opacity={ease(t, S7 + 0.1, 0.35)} />
       <Tag x={96} y={432} s="채널에 디에서가 있으면" kind="yellow" size={36} sc={t >= S7 + 0.4 && t < S7 + 2.3 ? pop(t, S7 + 0.4) : 0} op={1} />
-      <Tag x={ring.cx + 40} y={ring.cy - 90} s="ON" kind="green" size={34} sc={t >= S7 + 2.05 && t < S7 + 2.3 + 0.01 ? pop(t, S7 + 2.05) : 0} />
+      <Tag x={Math.min(860, Math.max(80, ring.cx + 40))} y={Math.min(1180, Math.max(420, ring.cy - 90))} s="ON" kind="green" size={34} sc={t >= S7 + 2.05 && t < DA_END ? pop(t, S7 + 2.05) : 0} />
     </svg>
   );
 
@@ -464,18 +470,19 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     } else if (kind === 'mic') {
       // S ↔ 가: 3D 마이크가 S의 마이크 그림 자리에서 커지고(가 쪽 map이 움직인다), S는 그 자리에서 사라진다
       if (cur === 'GA') {
-        W('S', 'o', {opacity: 1 - tween(u, 0, 0.5, 0, 1)});
-        W('GA', 'n', {opacity: tween(u, 0, 0.45, 0, 1)});
+        W('S', 'o', {opacity: 1 - tween(u, 0, 0.3, 0, 1)});
+        W('GA', 'n', {opacity: tween(u, 0.3, 0.35, 0, 1)});
       } else {
-        W('GA', 'o', {opacity: 1 - tween(u, 0.55, 0.45, 0, 1)});
-        W('S', 'n', {opacity: tween(u, 0.45, 0.55, 0, 1)});
+        W('GA', 'o', {opacity: 1 - tween(u, 0, 0.45, 0, 1)});
+        W('S', 'n', {opacity: tween(u, 0.45, 0.4, 0, 1)});
       }
     } else if (kind === 'grow') {
       // 다음 그림이 앞 그림의 한 자리(빨간 칸 · 노란 고리)에서 커져 나온다
       const from: [number, number] = cur === 'B2' ? [RX, 745] : [ring.cx, ring.cy];
-      const to: [number, number] = cur === 'B2' ? [RX, 745] : S_RING;
-      const k0 = cur === 'B2' ? 0.2 : 0.12;
-      W(prev, 'o', {opacity: 1 - tween(u, 0.3, 0.7, 0, 1)});
+      const to: [number, number] = cur === 'B2' ? [RX2, 745] : S_RING;
+      const k0 = cur === 'B2' ? RW / RW2 : 0.12;
+      // B → B2: B도 빨간 칸으로 같이 다가가 두 그림이 한 카메라로 움직인다
+      W(prev, 'o', {opacity: 1 - tween(u, 0.3, 0.7, 0, 1), ...(cur === 'B2' ? {transform: lay(from, to, RW2 / RW, e)} : {})});
       W(cur, 'n', {transform: lay(to, from, k0, 1 - e), opacity: tween(u, 0, 0.35, 0, 1)});
     } else {
       W(prev, 'o', {opacity: 1 - e});
@@ -505,20 +512,20 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S4, cap('두 소리는', <><M>나는 때</M>도 달라요</>)],
     [S4 + 2.75, cap('날카롭게 쏘는 소리는', <><M>노래 내내</M> 깔려 있고</>)],
     [S4 + 5.9, cap('스와 츠는 그 글자에서만', <><M>잠깐</M> 튀어요</>)],
-    [S5, cap('스를 줄이려고 이큐로', <>고음을 <M>넓게</M> 깎으면</>)],
+    [S5, cap('스를 줄이려고 EQ로', <>고음을 <M>넓게</M> 깎으면</>)],
     [S5 + 5.25, cap('스가 없는 동안에도', <><M>노래 내내</M> 깎여서</>)],
     [S5 + 8.0, cap('가사가', <><M>묻혀요</M></>)],
     [S6, cap(<><M>디에서</M>는</>, '스와 츠가 셀 때만')],
     [S6 + 2.8, cap(<>그 <M>순간</M>을</>, '눌러요')],
-    [S6 + 4.2, cap('누르는 양은', <><M>지알 미터</M>에 보여요</>)],
+    [S6 + 4.2, cap('누르는 양은', <><M>GR 미터</M>에 보여요</>)],
     [S7, cap(<>채널에 디에서가 <M>있으면</M></>, '켜고')],
     [S7 + 2.65, cap('스레시홀드를', <><M>천천히</M> 내려 보세요</>)],
-    [S7 + 5.45, cap('스와 츠가 나올 때만', <><M>지알 미터</M>가 움직이면</>)],
+    [S7 + 5.45, cap('스와 츠가 나올 때만', <><M>GR 미터</M>가 움직이면</>)],
     [S7 + 8.4, cap('그 자리에서', <><M>멈추면</M> 돼요</>)],
-    [S8, cap(<>채널에 디에서가 <M>없으면</M></>, '이큐로')],
+    [S8, cap(<>채널에 디에서가 <M>없으면</M></>, 'EQ로 그 칸만')],
     [S8 + 2.9, cap('스가 찌르는 칸만', <><M>좁게</M> 깎아 보세요</>)],
     [S8 + 5.55, cap('이 칸도 노래 내내 깎이니까', <><M>아주 조금만</M> 깎아요</>)],
-    [S9, cap('노래 내내 날카로우면', <><M>이큐</M>로 살짝 깎고</>)],
+    [S9, cap('소리가 노래 내내 날카로우면', <><M>EQ</M>로 살짝 깎고</>)],
     [S9 + 5.0, cap('스와 츠만 귀를 찌르면', <><M>디에서</M>로 눌러요</>)],
     [S10, cap('궁금한 주제가 있으면', <><M>댓글</M>로 남겨 주세요</>)],
   ];

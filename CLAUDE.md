@@ -52,7 +52,7 @@
 | `tools/make-og.py` | 레슨·퀴즈마다 공유 미리보기(OG) 이미지를 만든다(`public/og/`). 사이트 전체용 `og/default.png`는 `make-brand.py`가 만든다 |
 | `infra/` | 인프라 그림(`architecture.svg`·`.png`)과 설명. 자원 정의는 `course` 저장소 `infra/`에 있다(「배포」) |
 | `video/` | 인스타그램 릴스 영상(Remotion + 일레븐랩스 나레이션. 화면 코드는 `video/remotion/`. 01·01-v2 편 폴더의 HyperFrames 프로젝트는 기록이고, 01-v2는 Remotion 코드도 있다). 사이트 빌드와 따로 돈다. 작업 규칙은 `video/CLAUDE.md`. 상황판(`video/episodes.json`·`topics.json`)은 `npm run board`로 본다 |
-| `.claude/agents/`, `.claude/skills/` | 서브에이전트(QA 셋, 릴스 여섯, 게시글 하나)와 프로젝트 스킬(릴스용 열넷, 게시글용 하나 + 밖에서 들인 영상·대본 스킬) |
+| `.claude/agents/`, `.claude/skills/` | 서브에이전트(QA 셋, 릴스 여섯, 게시글 하나)와 프로젝트 스킬(릴스용 열다섯, 게시글용 하나 + 밖에서 들인 영상·대본 스킬) |
 
 파일·폴더 이름은 영문 소문자와 하이픈(kebab-case)으로 짓는다. 한글 파일명은 쓰지 않는다. 내용(본문·제목)은 한국어로 쓴다.
 

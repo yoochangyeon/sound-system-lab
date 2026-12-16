@@ -81,7 +81,7 @@
 - **밖에서 휴대폰으로 시키기**: 웹 아래 입력창의 자유 명령과 편마다 남긴 승인·메모를, Mac의 메인 세션이 `board.mjs watch`(백그라운드, 토큰 없이 60초마다 DB 확인)로 받아 처리하고 `board.mjs say`로 답한다. 게시는 그 편의 「게시 승인」 버튼이 있을 때만 한다. 감시는 여러 세션이 같이 띄워도 요청 하나를 한 세션만 받는다(`claimedAt` 선점). 순서와 지킬 것은 스킬 `video-board` 「밖에서 휴대폰으로 시키기」
 - **예약 게시**: 웹에서 `ready`인 편의 「예약」으로 시각을 정하면 그 편에 `postAt`(UTC ISO 시각)과 `postApprovedAt`이 같이 적힌다(예약이 곧 게시 승인이다). 「예약 취소」는 둘 다 비운다. 감시(`board.mjs watch`)가 그 시각이 지난 것을 보면 `postFiredAt`을 적고 `<편> post-due`를 출력하고 끝난다(여러 세션이 감시해도 한 세션만 받는다). 메인 세션은 `schedule` 알림이 왔을 때는 올리지 않고 `post-due`가 왔을 때 업로더를 게시 모드로 부른다. Mac의 감시가 꺼져 있으면 올라가지 않고, 다시 켰을 때 지난 예약을 바로 알린다. 감시 간격(1분)과 업로드에 걸리는 시간만큼 늦게 올라간다
 - **승인 상태는 사용자만 넘긴다.** `scripted`(기획 승인)와 `ready`(영상 승인)는 사용자가 승인했다고 말한 뒤 메인 세션이 바꾼다. 서브에이전트는 이 두 상태로 바꾸지 않는다. 인스타그램 게시는 `ready`와 별도로 사용자가 그 편을 올리라고 말한 뒤에만 한다. 보통 업로더가 돌려준 게시 확인서를 보고 정한다(「새 편 만들기」 10단계)
-- 게시한 편의 인스타그램·유튜브 댓글은 Aside로 읽어 JSON 배열로 만든 뒤 `node video/tools/board.mjs comments <파일|->`로 올린다. 처음 보는 댓글만 DB(`studio#comment`)에 들어가 웹의 「새 댓글」 칸에 뜨고, 사용자가 「확인」을 누르면 사라진다. 내 계정(`unmute_please_`) 글은 빠진다. 읽기만 하고 답글은 사용자가 승인한 글만 단다. 인스타그램 웹의 「답글 달기」를 그대로 쓰면 맨 바깥 댓글로 저장될 수 있다: 웹이 댓글 번호를 숫자로 바꿔 보내면서 반올림한다(끝자리 …155가 …156으로 나감. 2026-12-16 12편에서 확인). `aside exec`에 맡기지 말고 `aside repl`로 직접 단다: 「답글 달기」를 누르고 자동으로 생긴 「@이름 」 뒤에 글만 넣고, CDP `Fetch`로 나가는 요청(`usePolarisCommentSubmitMutation`)의 `replied_to_comment_id`를 진짜 번호(댓글 목록 응답의 `pk`)로 바로잡아 보낸다. 번호가 정확히 같을 때만 보내고, 그 댓글의 `child_comments`에 들어갔는지 확인한다. 이렇게 못 하면 사용자가 휴대폰 앱으로 단다. 원소 모양은 `board.mjs` 맨 위 주석
+- 게시한 편의 인스타그램·유튜브 댓글은 Aside로 읽어 JSON 배열로 만든 뒤 `node video/tools/board.mjs comments <파일|->`로 올린다. 처음 보는 댓글만 DB(`studio#comment`)에 들어가 웹의 「새 댓글」 칸에 뜨고, 사용자가 「확인」을 누르면 사라진다. 내 계정(`unmute_please_`) 글은 빠진다. 읽기만 하고 답글은 사용자가 승인한 글만 단다. 인스타그램 답글은 스킬 `instagram-reply`(`video/tools/ig-reply.mjs`)로만 단다. 웹의 「답글 달기」를 그대로 쓰면 맨 바깥 댓글로 저장된다(까닭은 스킬). 원소 모양은 `board.mjs` 맨 위 주석
 - 상태가 바뀌는 작업이 끝나면 같은 작업 안에서 고치고 `updatedAt`을 오늘로 적는다. 자기 단계의 상태만 바꾼다
 - 고쳐 달라는 요청이 오면 되돌린다: `drafted` → `planning`, `rendered`·`ready` → `editing`
 - 겹치는 주제를 만들지 않는다. 새 주제·새 편은 `action`(주일에 할 일)이 이미 있는 것과 같은지 먼저 본다
@@ -175,6 +175,7 @@
 | 상황판 | 이 문서 「상황판」, 스킬 `video-board` |
 | 성과 회고 | 스킬 `video-performance-review` |
 | 업로드 | 이 문서 10~12단계, 스킬 `instagram-upload`·`youtube-upload`·`naver-clip-upload` |
+| 인스타그램 댓글 답글 | 스킬 `instagram-reply` |
 | 게시글(캐러셀·스레드)과 릴스·글을 가르는 기준 | 스킬 `post-upload` 1절, `.claude/agents/post-uploader.md` |
 | 주제 조사 | 스킬 `video-topic-research` |
 | 규칙을 적고 고치는 법 | 스킬 `video-edit-rules` |

@@ -75,7 +75,7 @@
 
 주제 후보의 칸은 `id`(번호 없는 kebab-case), `status`, `addedAt`, `title`(현장 질문), `why`(왜 이 주제인가), `action`, `lessons`(근거 레슨. 아직 없으면 빈 목록), `references`(주소 `url`, `platform`, `account`, 무엇을 참고할지 자기 말로 적은 `note`, 본 날짜 `checkedAt`), `episode`, 선택 칸 `hypothesis`(이 주제로 시험할 성과 가설 id), `notes`다. 항목 틀과 고치는 순서는 스킬 `video-board`에 있다.
 
-- **JSON을 고치기 전에 `node video/tools/board.mjs pull`, 고친 뒤 `push` 한다.** 렌더·커버를 다시 만들었을 때도 push 해야 웹에 새 파일이 뜬다. 겹침(양쪽에서 바뀜)이 나오면 고치지 말고 보고한다. 자세한 순서는 스킬 `video-board` 「웹 상황판과 맞추기」
+- **JSON을 고치기 전에 `node video/tools/board.mjs pull`, 고친 뒤 `push` 한다.** 렌더·커버를 다시 만들었을 때도 push 해야 웹에 새 파일이 뜬다. 다 됐다는 답(`say --done`)은 push가 끝난 뒤에 남긴다. 겹침(양쪽에서 바뀜)이 나오면 고치지 말고 보고한다. 자세한 순서는 스킬 `video-board` 「웹 상황판과 맞추기」
 - `board.mjs`와 `studio/deploy.sh`는 aws CLI 프로필 `claude-admin`을 쓴다. 자격 증명이 만료되면 push·pull·배포가 실패한다. 그 오류를 그대로 보고하고 다른 방법으로 우회하지 않는다. `deploy.sh api`는 `course` 저장소가 옆 폴더(`../course/infra/studio.yaml`)에 있어야 한다
 - 웹에서 사용자가 누른 「기획 승인」·「영상 승인」은 사용자의 승인이다(pull 하면 `scripted`·`ready`가 들어온다). 「고쳐 달라」는 상태를 되돌리고 메모를 이력에 남긴다(`board.mjs status`). 「게시 승인」은 그 편의 `postApprovedAt`으로 들어오고, 메인 세션은 이를 게시 승인으로 보고 업로더를 부를 때 적어 준다
 - **밖에서 휴대폰으로 시키기**: 웹 아래 입력창의 자유 명령과 편마다 남긴 승인·메모를, Mac의 메인 세션이 `board.mjs watch`(백그라운드, 토큰 없이 60초마다 DB 확인)로 받아 처리하고 `board.mjs say`로 답한다. 게시는 그 편의 「게시 승인」 버튼이 있을 때만 한다. 감시는 여러 세션이 같이 띄워도 요청 하나를 한 세션만 받는다(`claimedAt` 선점). 순서와 지킬 것은 스킬 `video-board` 「밖에서 휴대폰으로 시키기」

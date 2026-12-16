@@ -1,9 +1,31 @@
 // 상황판 동기화 도구(video/tools/board.mjs)의 순수 함수
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fmt, marshal, unmarshal, commentItems } from '../tools/board.mjs';
+import { fmt, marshal, unmarshal, commentItems, localPath, webName, carried } from '../tools/board.mjs';
+import { FILE_KEY } from './api/index.mjs';
 
 describe('board.mjs', () => {
+  it('S3 열쇠를 편별 폴더의 로컬 경로로 바꾼다', () => {
+    expect(localPath('out/08-x-v2.mp4')).toBe('video/out/08-x-v2/08-x-v2.mp4');
+    expect(localPath('out/08-x-v2.cover.grid.png')).toBe('video/out/08-x-v2/08-x-v2.cover.grid.png');
+    expect(localPath('episodes/08-x-v2/script.md')).toBe('video/episodes/08-x-v2/script.md');
+  });
+  it('축소본 이름은 원본이나 변환 설정이 바뀔 때만 바뀌고, API 가 받는 꼴이다', () => {
+    const w = { to: 'mp4', args: ['-crf', '26'] };
+    const a = webName('08-x-v2', 'sum1', w);
+    expect(webName('08-x-v2', 'sum1', w)).toBe(a);
+    expect(webName('08-x-v2', 'sum2', w)).not.toBe(a);
+    expect(webName('08-x-v2', 'sum1', { ...w, args: ['-crf', '20'] })).not.toBe(a);
+    expect(FILE_KEY.test(`out/08-x-v2/web/${a}`)).toBe(true);
+    expect(localPath(`out/08-x-v2/web/${a}`)).toBe(`video/out/08-x-v2/web/${a}`);
+  });
+  it('게시한 편의 로컬 영상을 지워도 원본·축소본·해시 기록을 잇는다', () => {
+    const item = { sk: '07-x', files: ['out/07-x.mp4', 'out/07-x.cover.png', 'out/07-x/web/07-x.0123456789ab.mp4', 'out/07-x/web/07-x.0123456789ab.cover.jpg'], sums: { 'out/07-x.mp4': { sum: 's', size: 1, at: 't' } } };
+    expect(carried(item, 'out/07-x.mp4')).toEqual({ web: ['out/07-x/web/07-x.0123456789ab.mp4'], sum: { sum: 's', size: 1, at: 't' } });
+    expect(carried(item, 'out/07-x.cover.png').web).toEqual(['out/07-x/web/07-x.0123456789ab.cover.jpg']);
+    expect(carried(item, 'out/07-x.cover.grid.png')).toBe(null);
+    expect(carried(undefined, 'out/07-x.mp4')).toBe(null);
+  });
   it('작업본 JSON 을 지금 파일과 한 글자도 다르지 않게 다시 쓴다', () => {
     for (const f of ['video/episodes.json', 'video/topics.json']) {
       const t = readFileSync(f, 'utf8');

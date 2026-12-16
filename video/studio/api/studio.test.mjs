@@ -1,6 +1,7 @@
 // 상황판 API(index.mjs)를 가짜 db 로 시험한다. 실제 DynamoDB·S3 는 배포 뒤 확인(docs/reels-board-plan.md 7단계)
 import { describe, it, expect, beforeEach } from 'vitest';
 import { scryptSync } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
 import { createHandler, presign, verifyPassword, FILE_KEY } from './index.mjs';
 
 const salt = Buffer.from('0123456789abcdef');
@@ -238,7 +239,48 @@ describe('회고', () => {
   });
 });
 
+describe('상황판 응답', () => {
+  const SMALL = 'out/07-x/web/07-x.0123456789ab';
+  beforeEach(() => db.put({ pk: 'studio#episode', sk: '07-x', data: { id: '07-x', status: 'rendered' }, files: ['out/07-x.mp4', `${SMALL}.mp4`, `${SMALL}.thumb.jpg`], sums: { 'out/07-x.mp4': { sum: 's', size: 5, at: '2026-12-12T01:00:00Z' } } }));
+  it('썸네일 서명 주소와 영상을 올린 때를 같이 주고, 해시는 내보내지 않는다', async () => {
+    const b = (await res(ev('GET', 'board', { cookie: await loginCookie() }))).data;
+    expect(Object.keys(b.thumbs)).toEqual([`${SMALL}.thumb.jpg`]);
+    expect(b.thumbs[`${SMALL}.thumb.jpg`]).toContain('X-Amz-Expires=3600');
+    expect(b.episodes[0].video).toEqual({ at: '2026-12-12T01:00:00Z', size: 5 });
+    expect(b.episodes[1].video).toBe(null);
+  });
+  it('v 가 그대로면 내용을 보내지 않고, 시간이 지나도 v 는 같고, 바뀌면 다시 보낸다', async () => {
+    const cookie = await loginCookie();
+    const { v } = (await res(ev('GET', 'board', { cookie }))).data;
+    clock += 60e3;
+    expect((await res(ev('GET', 'board', { cookie, query: { v } }))).data).toEqual({ v, same: true });
+    await res(ev('POST', 'episodes/07-x/note', { cookie, body: { from: 'rendered', note: '메모' } }));
+    const b = (await res(ev('GET', 'board', { cookie, query: { v } }))).data;
+    expect(b.v).not.toBe(v);
+    expect(b.episodes).toHaveLength(2);
+  });
+  it('본 영상이 지금 영상이 아니면 영상 승인을 받지 않는다', async () => {
+    const cookie = await loginCookie();
+    const approve = (video) => res(ev('POST', 'episodes/07-x/approve', { cookie, body: { from: 'rendered', video } }));
+    expect((await approve('2026-12-11T00:00:00Z')).statusCode).toBe(412);
+    expect((await approve('2026-12-12T01:00:00Z')).data.to).toBe('ready');
+  });
+  it('gzip 을 받는 브라우저에는 압축해서 준다', async () => {
+    const r = await h(ev('GET', 'board', { cookie: await loginCookie(), headers: { 'accept-encoding': 'gzip, br' } }));
+    expect(r.headers['content-encoding']).toBe('gzip');
+    expect(r.headers['content-type']).toContain('application/json');
+    expect(JSON.parse(gunzipSync(Buffer.from(r.body, 'base64'))).episodes).toHaveLength(2);
+  });
+});
+
 describe('파일 주소', () => {
+  it('내용이 바뀌면 이름이 바뀌는 축소본만 캐시하게 하고, 원본은 캐시하지 않게 한다', async () => {
+    const cookie = await loginCookie();
+    const url = async (key) => (await res(ev('GET', 'file', { cookie, query: { key } }))).data.url;
+    expect(await url('out/07-x/web/07-x.0123456789ab.mp4')).toContain('response-cache-control=private%2C%20max-age%3D31536000%2C%20immutable');
+    expect(await url('out/07-x.mp4')).toContain('response-cache-control=no-store');
+    for (const key of ['out/07-x/web/08-y.0123456789ab.mp4', 'out/07-x/web/07-x.mp4', 'out/07-x/web/07-x.0123456789ab.raw.mp4']) expect(FILE_KEY.test(key), key).toBe(false);
+  });
   it('허용한 경로만 서명하고 studio/reels/ 를 앞에 붙인다', async () => {
     const c = await loginCookie();
     const r = await res(ev('GET', 'file', { cookie: c, query: { key: 'out/07-x.mp4' } }));

@@ -43,3 +43,4 @@ video/episodes/*/assets/3d/*/
 
 # 상황판 동기화 기록(video/tools/board.mjs)
 video/.board-sync.json
+video/.board-push.lock

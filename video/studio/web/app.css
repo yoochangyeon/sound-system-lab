@@ -294,6 +294,8 @@ dialog.out::backdrop { animation: scrim-out var(--t-exit) var(--ease-in) forward
 .d-title { font-size: 22px; line-height: 30px; font-weight: 700; letter-spacing: -0.02em; color: var(--strong); -webkit-user-select: text; user-select: text; }
 .media { display: grid; gap: 16px; padding: 0 24px 8px; }
 .media video { display: block; height: 60dvh; max-height: 640px; max-width: 100%; margin: 0 auto; aspect-ratio: 9 / 16; border-radius: 16px; background: #000; }
+/* 영상 아래 「언제 올린 영상」 */
+.media .sub { text-align: center; }
 .media img { width: min(240px, 60%); margin: 0 auto; border-radius: 16px; box-shadow: 0 0 0 1px var(--line); }
 .info { display: grid; gap: 16px; }
 .info dd { margin-top: 2px; color: var(--text); white-space: pre-wrap; -webkit-user-select: text; user-select: text; }

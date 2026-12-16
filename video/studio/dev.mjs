@@ -3,15 +3,16 @@
 // 모든 화면을 볼 수 있게 몇 편의 상태를 바꾸고 댓글·대화를 지어 넣는다(메모리에서만. 서버를 끄면 사라진다).
 // 비밀번호는 아래 PASSWORD(로컬 전용). 응답에 실서버와 같은 CSP 를 붙여 인라인 스크립트·스타일을 여기서 먼저 잡는다
 import { createServer } from 'node:http';
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { scryptSync } from 'node:crypto';
 import { resolve, extname } from 'node:path';
 import { createHandler, FILE_KEY } from './api/index.mjs';
+import { localPath } from '../tools/board.mjs';
 
 const PORT = 4331;
 const PASSWORD = 'local-dev-only';
 const ROOT = resolve(import.meta.dirname, '../..');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.mp4': 'video/mp4' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.mp4': 'video/mp4' };
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'";
 // 배포(deploy.sh)가 다른 곳에서 가져와 넣는 파일
 const ALIAS = { '/icon.svg': 'public/favicon.svg', '/mue.svg': 'video/shared/character/mue-base.svg', '/fonts/PretendardVariable.woff2': 'node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2', '/version.txt': 'video/studio/web/app.js' };
@@ -41,8 +42,12 @@ const DEMO = ['rendered', 'ready', 'drafted', 'editing']; // 뒤에서부터 네
 const eps = json('episodes.json').episodes;
 eps.slice(-DEMO.length).forEach((e, i) => { e.status = DEMO[i]; });
 for (const e of eps) {
-  const files = [`episodes/${e.id}/script.md`, `episodes/${e.id}/storyboard.html`, ...['mp4', 'cover.png', 'cover.grid.png', 'caption.txt'].map((x) => `out/${e.id}.${x}`)].filter((f) => existsSync(resolve(ROOT, 'video', f)));
-  db.put({ pk: 'studio#episode', sk: e.id, data: e, files });
+  const files = [`episodes/${e.id}/script.md`, `episodes/${e.id}/storyboard.html`, ...['mp4', 'cover.png', 'cover.grid.png', 'caption.txt'].map((x) => `out/${e.id}.${x}`)].filter((f) => existsSync(resolve(ROOT, localPath(f))));
+  const web = resolve(ROOT, 'video/out', e.id, 'web'); // 웹용 축소본은 board.mjs push 가 만든다
+  if (existsSync(web)) files.push(...readdirSync(web).map((f) => `out/${e.id}/web/${f}`).filter((f) => FILE_KEY.test(f)));
+  const mp4 = `out/${e.id}.mp4`;
+  const st = files.includes(mp4) && statSync(resolve(ROOT, localPath(mp4)));
+  db.put({ pk: 'studio#episode', sk: e.id, data: e, files, sums: st ? { [mp4]: { at: st.mtime.toISOString(), size: st.size } } : {} });
 }
 for (const t of json('topics.json').topics) db.put({ pk: 'studio#topic', sk: t.id, data: t });
 const ago = (min) => new Date(Date.now() - min * 60e3).toISOString();
@@ -79,29 +84,28 @@ db.put({ pk: 'studio#comment', sk: 'instagram#demo1', episode: eps[0].id, platfo
 
 const salt = Buffer.from('local-dev-salt-0');
 const hash = ['scrypt', 16384, 8, 1, salt.toString('base64'), scryptSync(PASSWORD, salt, 32, { N: 16384, r: 8, p: 1 }).toString('base64')].join('$');
-const handler = createHandler({ db, getPasswordHash: async () => hash, env: {} });
+const handler = createHandler({ db, getPasswordHash: async () => hash, env: {}, signUrl: (key) => '/local-file/' + key }); // 파일은 S3 서명 주소 대신 이 서버가 video/ 에서 바로 내준다
 
-function send(res, file) {
+function send(res, file, range) {
   if (!existsSync(file)) { res.writeHead(404).end('not found'); return; }
-  res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache', 'content-security-policy': CSP });
-  res.end(readFileSync(file));
+  const body = readFileSync(file);
+  const head = { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache', 'content-security-policy': CSP, 'accept-ranges': 'bytes' };
+  const m = /^bytes=(\d+)-(\d*)$/.exec(range || ''); // Safari 는 구간 요청이 되어야 영상을 튼다
+  if (!m) { res.writeHead(200, head).end(body); return; }
+  const end = Math.min(m[2] ? +m[2] : Infinity, body.length - 1);
+  res.writeHead(206, { ...head, 'content-range': `bytes ${m[1]}-${end}/${body.length}` }).end(body.subarray(+m[1], end + 1));
 }
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   if (url.pathname.startsWith('/studio-api/')) {
-    // 파일은 S3 서명 주소 대신 이 서버가 video/ 에서 바로 내준다
-    if (url.pathname === '/studio-api/file' && FILE_KEY.test(url.searchParams.get('key') || '')) {
-      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ url: '/local-file/' + url.searchParams.get('key') }));
-      return;
-    }
     let body = '';
     for await (const chunk of req) body += chunk;
     const { origin, ...headers } = req.headers; // 실서버는 reels.changyeon.dev 에서 온 요청만 받는다
     const r = await handler({ rawPath: url.pathname, requestContext: { http: { method: req.method, sourceIp: '127.0.0.1' } }, headers, queryStringParameters: Object.fromEntries(url.searchParams), body });
-    res.writeHead(r.statusCode, { ...r.headers, ...(r.cookies ? { 'set-cookie': r.cookies } : {}) }).end(r.body);
+    res.writeHead(r.statusCode, { ...r.headers, ...(r.cookies ? { 'set-cookie': r.cookies } : {}) }).end(r.isBase64Encoded ? Buffer.from(r.body, 'base64') : r.body);
     return;
   }
-  if (url.pathname.startsWith('/local-file/')) { const key = url.pathname.slice(12); return FILE_KEY.test(key) ? send(res, resolve(ROOT, 'video', key)) : void res.writeHead(400).end(); }
+  if (url.pathname.startsWith('/local-file/')) { const key = url.pathname.slice(12); return FILE_KEY.test(key) ? send(res, resolve(ROOT, localPath(key)), req.headers.range) : void res.writeHead(400).end(); }
   const path = url.pathname === '/' ? '/index.html' : url.pathname;
   send(res, ALIAS[path] ? resolve(ROOT, ALIAS[path]) : resolve(ROOT, 'video/studio/web', '.' + path));
 }).listen(PORT, '127.0.0.1', () => console.log(`http://localhost:${PORT}  비밀번호: ${PASSWORD}`));

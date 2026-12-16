@@ -24,7 +24,7 @@ const STAGES = [
 const VIEWS = { todo: '할 일', eps: '영상', review: '회고', topics: '주제', talk: '대화' };
 const SLOT = { todo: 0, eps: 1, review: 2, topics: 3, talk: 4 }; // 탭 바 다섯 칸
 const ACTION_LABEL = { approve: '승인', revise: '고쳐 달라', 'allow-post': '게시 승인', schedule: '게시 예약', unschedule: '예약 취소', note: '메모', drop: '만들지 않음', restore: '후보로 되살림', agent: '고침' };
-const FILE_LABEL = { 'script.md': '기획서', 'storyboard.html': '스토리보드', mp4: '영상', 'cover.png': '커버', 'cover.grid.png': '격자', 'caption.txt': '캡션' };
+const FILE_LABEL = { 'script.md': '기획서', 'storyboard.html': '스토리보드', mp4: '영상', 'cover.png': '커버 원본', 'cover.grid.png': '격자', 'caption.txt': '캡션' };
 const PLATFORM = { instagram: ['인스타그램', 'instagramUrl', '인스타'], youtube: ['유튜브', 'youtubeUrl', '유튜브'] };
 const NOTE_TITLE = { revise: '무엇을 고칠까요?', drop: '왜 안 만드나요?', note: '메모 남기기' };
 const NOTE_HINT = { revise: '고칠 곳을 적어 주세요', drop: '까닭을 적어 주세요', note: 'Claude가 읽습니다' };
@@ -36,7 +36,8 @@ const ICON = {
 
 const $ = (id) => document.getElementById(id);
 let state = { episodes: [], topics: [], history: [], comments: [], review: { snapshots: [], hypotheses: [], reports: [] } };
-let snap = '';
+let snap = ''; // 마지막으로 받은 상황판의 v. 같으면 서버가 내용을 보내지 않는다
+let thumbs = { at: 0, urls: {} }; // 썸네일 서명 주소(1시간짜리). 50분 동안 같은 주소를 써서 다시 그려도 새로 받지 않는다
 let view = localStorage.getItem('view') in VIEWS ? localStorage.getItem('view') : 'todo';
 let openId = null;
 let lastRead = 0;
@@ -114,15 +115,7 @@ async function api(path, body) {
   if (!r.ok) throw fail(data.error || `요청이 실패했습니다(${r.status}).`, r.status);
   return data;
 }
-// 서명 주소는 5분짜리다. 목록의 작은 그림은 4분 동안 같은 주소를 다시 쓴다
-const urls = new Map();
-function fileUrl(key, reuse) {
-  const c = reuse && urls.get(key);
-  if (c && Date.now() - c.at < 240e3) return c.p;
-  const p = api('file?key=' + encodeURIComponent(key)).then((r) => r.url);
-  if (reuse) { urls.set(key, { at: Date.now(), p }); p.catch(() => urls.delete(key)); }
-  return p;
-}
+const fileUrl = (key) => api('file?key=' + encodeURIComponent(key)).then((r) => r.url);
 
 // ---- 덮는 화면·시트: 여는 것은 history 에 한 칸 쌓고, 닫기는 늘 「뒤로」 한 번이다(휴대폰의 뒤로 가기·옆으로 밀기와 같은 길) ----
 const stack = [];
@@ -307,13 +300,14 @@ $('v-review').append(writer('review', '회고에 대해 Claude에게', '예: 다
 // own: 내가 방금 한 일 때문에 다시 읽는 것(알림을 띄우지 않는다)
 async function load(own) {
   try {
-    const next = await api('board');
+    const stale = Date.now() - thumbs.at > 50 * 60e3;
+    const { v, same, thumbs: urls, ...next } = await api(snap && !stale ? 'board?v=' + snap : 'board');
     lastRead = Date.now();
     $('alert').hidden = true;
-    const s = JSON.stringify(next);
-    if (s !== snap) { // 바뀐 것이 없으면 다시 그리지 않는다
+    if (!same) { // 바뀐 것이 없으면 다시 그리지 않는다
       const prev = state;
-      snap = s; state = next; render();
+      thumbs = stale ? { at: Date.now(), urls } : { at: thumbs.at, urls: { ...urls, ...thumbs.urls } };
+      snap = v; state = next; render();
       if (entered && !own) notice(prev, next);
     }
     if (!entered) enter();
@@ -448,14 +442,13 @@ function renderTodo(eps) {
 // 편 번호 칸. 커버가 있으면 격자 미리보기(가운데 3:4)를 보여 준다
 function lead(e, cls = '') {
   const num = e.id.slice(0, 2);
-  const key = (e.files || []).find((f) => f.endsWith('.cover.grid.png'));
-  const box = h('span', { class: `ibox ${cls}`, 'aria-hidden': 'true' }, key ? null : num);
-  if (key) {
-    const plain = () => { box.classList.remove('pic'); box.replaceChildren(num); };
-    const img = h('img', { alt: '', decoding: 'async', onerror: plain });
+  const src = thumbs.urls[(e.files || []).find((f) => f.endsWith('.thumb.jpg'))];
+  const box = h('span', { class: `ibox ${cls}`, 'aria-hidden': 'true' }, src ? null : num);
+  if (src) {
+    // 못 받으면 번호를 보여 주고, 다음에 읽을 때(20초) 새 주소를 받아 다시 그린다(계속 안 되는 그림 때문에 자꾸 받지 않게 5분에 한 번만)
+    const plain = () => { box.classList.remove('pic'); box.replaceChildren(num); if (Date.now() - thumbs.at > 300e3) thumbs.at = 0; };
     box.classList.add('pic');
-    box.append(img);
-    fileUrl(key, true).then((u) => { img.src = u; }).catch(plain);
+    box.append(h('img', { src, alt: '', decoding: 'async', onerror: plain }));
   }
   return box;
 }
@@ -856,7 +849,7 @@ async function act(kind, item, action, note, more = {}) {
   busy.set(item.id, action); render();
   let ok = true;
   try {
-    const r = await api(`${kind === 'episode' ? 'episodes' : 'topics'}/${item.id}/${action}`, { from: item.status, note, ...more });
+    const r = await api(`${kind === 'episode' ? 'episodes' : 'topics'}/${item.id}/${action}`, { from: item.status, note, ...(action === 'approve' ? { video: item.video?.at ?? null } : {}), ...more });
     const msg = action === 'approve' ? (r.from === 'drafted' ? '기획을 승인했습니다.' : '영상을 승인했습니다.') : DONE[action] || '보냈습니다.';
     // 주제를 뺀 것은 바로 되돌릴 수 있다
     if (action === 'drop') toast(msg, '되돌리기', () => act(kind, { ...item, status: r.to }, 'restore'));
@@ -892,9 +885,11 @@ function fileChip(key, text) {
 }
 
 // ---- 자세히 보기 ----
+let full = false; // 영상을 원본으로 보는 중인가(편을 열 때마다 축소본부터)
 function openDetail(kind, id) {
   if (!(kind === 'episode' ? state.episodes : state.topics).some((x) => x.id === id)) return;
   openId = { kind, id };
+  full = false;
   sessionStorage.setItem('open', JSON.stringify(openId));
   $('d-body').replaceChildren();
   renderDetail();
@@ -914,27 +909,35 @@ function renderDetail() {
   const body = [h('div', { class: 'd-head' }, h('h2', { class: 'd-title', id: 'd-title' }, item.title), h('p', { class: 'sub' }, kind === 'episode' ? id : item.addedAt || ''))];
   if (kind === 'episode') {
     const files = item.files || [];
-    const mp4 = files.find((f) => f.endsWith('.mp4'));
-    const cover = files.find((f) => f.endsWith('.cover.png'));
-    // 다시 그릴 때(20초마다 새로 읽는다) 보던 영상은 그대로 둔다
-    let player = $('d-body').querySelector('.media video, .media img');
-    if (player?.dataset.key !== (mp4 || cover)) player = null;
+    const pick = (end) => files.find((f) => f.includes('/web/') && f.endsWith(end)); // 웹용 축소본. 없으면(아직 안 만든 편) 원본을 쓴다
+    const orig = files.find((f) => f === `out/${id}.mp4`);
+    const small = pick('.mp4');
+    const mp4 = (full && orig) || small || orig;
+    const cover = pick('.cover.jpg') || files.find((f) => f.endsWith('.cover.png'));
+    const at = item.video?.at || '';
+    // 다시 그릴 때(20초마다 새로 읽는다) 보던 영상은 그대로 둔다. 영상이 새로 올라왔으면 열어 둔 채로도 새것으로 바꾼다
+    const old = $('d-body').querySelector('.media video, .media img');
+    const key = mp4 ? `${mp4}@${at}` : cover;
+    let player = old?.dataset.key === key ? old : null;
     if (!player && mp4) {
-      player = h('video', { controls: true, playsinline: true, preload: 'metadata', 'aria-label': `${item.title} 영상`, 'data-key': mp4 });
+      const was = old?.tagName === 'VIDEO' ? old : null;
+      player = h('video', { controls: true, playsinline: true, autoplay: was && !was.paused, preload: 'metadata', 'aria-label': `${item.title} 영상`, 'data-key': key, 'data-at': at });
       const v = player;
       let tries = 0;
-      const put = (at) => fileUrl(mp4).then((u) => { v.src = u; if (at) v.currentTime = at; }).catch((e) => toast(e.message));
-      // 서명 주소는 5분짜리라 오래 멈췄다 다시 틀면 끊긴다. 새 주소를 받아 보던 자리부터 잇는다
+      const put = (t) => fileUrl(mp4).then((u) => { v.src = u; if (t) v.currentTime = t; }).catch((e) => toast(e.message));
+      // 서명 주소는 시한이 있어 오래 멈췄다 다시 틀면 끊긴다. 새 주소를 받아 보던 자리부터 잇는다
       v.addEventListener('error', () => { if (tries++ < 2) put(v.currentTime); else toast('영상을 불러오지 못했습니다.'); });
       v.addEventListener('playing', () => { tries = 0; });
-      put(0);
+      put(was?.currentTime || 0);
       if (cover) fileUrl(cover).then((u) => { v.poster = u; }).catch(() => {});
+      if (was && was.dataset.at !== at) toast('새로 올라온 영상으로 바꿨습니다.');
     } else if (!player && cover) {
       player = h('img', { alt: `${item.title} 커버`, 'data-key': cover });
       fileUrl(cover).then((u) => { player.src = u; }).catch(() => {});
     }
-    const chips = files.filter((f) => f !== mp4).map((f) => fileChip(f, FILE_LABEL[Object.keys(FILE_LABEL).find((k) => f.endsWith(k))] || f));
-    if (player || chips.length) body.push(h('div', { class: 'media' }, player, chips.length ? h('div', { class: 'chips' }, chips) : null));
+    const chips = files.filter((f) => f !== orig && !f.includes('/web/')).map((f) => fileChip(f, FILE_LABEL[Object.keys(FILE_LABEL).find((k) => f.endsWith(k))] || f));
+    if (orig && small) chips.unshift(h('button', { type: 'button', class: 'chip press', onclick: () => { full = !full; renderDetail(); } }, full ? '가벼운 영상으로 보기' : `영상 원본으로 보기${item.video ? ` · ${Math.round(item.video.size / 1e6)}MB` : ''}`));
+    if (player || chips.length) body.push(h('div', { class: 'media' }, player, at ? h('p', { class: 'sub' }, `${when(at)}에 올린 영상${full ? ' · 원본' : ''}`) : null, chips.length ? h('div', { class: 'chips' }, chips) : null));
     const info = [...pair('설명', item.explains), ...pair('주일에 할 일', item.action), ...pair('근거 레슨', lessons(item)),
       ...pair('게시 승인', item.postApprovedAt), ...pair('게시 예약', item.postAt && when(item.postAt)), ...pair('게시일', item.postedAt),
       ...pair('인스타그램', item.instagramUrl, true), ...pair('유튜브', item.youtubeUrl, true), ...pair('메모', item.notes)];

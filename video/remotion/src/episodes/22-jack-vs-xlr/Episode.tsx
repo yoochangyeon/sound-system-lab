@@ -32,8 +32,7 @@ export const SCRIPT: SceneSpec[] = [
   {id: 's11', voice: A + 'voice/s11.mp3'},
   {id: 's12', voice: A + 'voice/s12.mp3'},
   {id: 's13', voice: A + 'voice/s13.mp3'},
-  {id: 's14', voice: A + 'voice/s14.mp3'}, // 퀴즈 하나(고침 3, 2026-12-16 사용자: 22편도 퀴즈는 하나). 고침 5: 「마이크 입력을 지나면」으로 조건을 넣어 다시 받음
-  // s14 낱말 시각(고침 5): 이제0 캐논1.6 뒤집어3.52 이4.8 마이크6.08 어떻게7.52 될까요?7.84-8.8 에이,8.88 잡음과9.68 지워진다.10.56 비,11.84 남는다.12.48 골라13.52 보세요.13.76-14.4
+  {id: 's14', voice: A + 'voice/s14.mp3'}, // 퀴즈 하나(고침 3, 2026-12-16 사용자: 22편도 퀴즈는 하나). 고침 7: 「믹서에 닿기 전, 선 안에서 두 줄의 소리는 서로 지워질까요?」로 다시 받음
   {id: 's14q', length: 3.0}, // 3초 쉼(배경음악만)
   {id: 's15', voice: A + 'voice/s15.mp3', length: 8.3},
 ];
@@ -174,7 +173,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const qm = t >= S1 + 1.1 && t < S2 + 0.3 ? pop(t, S1 + 1.1) * (1 - tween(t, S2, 0.3, 0, 1)) : 0;
   const toQ = tween(t, S1 + 5.0, 0.25, 0, 1);
   const nz = tween(t, S1 + 5.6, 0.3, 0, 1, 'power2.in');
-  // 고침 5: 「크게 남아요」(6.2초)에 55라인 톱니는 커지고 캐논라인 톱니는 줄어 사라진다(받는 쪽에서 한쪽에만 남는다)
+  // 고침 5: 「크게 남아요」(6.2초)에 55라인 톱니만 커진다. 고침 6: 캐논라인 톱니는 선 위에서 줄이지 않는다(선이 잡음을 지우는 것처럼 보이면 퀴즈 정답과 어긋난다. 지우는 곳은 받는 쪽, s10 · s11)
   const keepNz = tween(t, S1 + 6.1, 0.4, 0, 1, 'power2.inOut');
   const cableSpike = (x: number, h: number) =>
     nz > 0 && h > 1 && t < S2 + 0.3 ? (
@@ -197,8 +196,8 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
         <XlrMale x={760} y={600 + xlHop} sc={1.3} ang={-90} cable={170} face={0.5} />
       </g>
       {xlRing > 0 ? <ellipse cx={760} cy={600 + xlHop} rx={62} ry={38} fill="none" stroke={YEL} strokeWidth={7} strokeDasharray="14 9" opacity={xlRing} /> : null}
-      {cableSpike(300, 42 * (1 + 0.75 * keepNz))}
-      {cableSpike(760, 42 * (1 - keepNz))}
+      {cableSpike(300, 42 * (1 + 1.3 * keepNz))}
+      {cableSpike(760, 42)}
       <NameChip cx={300} cy={1190} s="55라인" hi="라인" hiOp={lineHi} sc={chipSc0} />
       <NameChip cx={760} cy={1190} s="캐논라인" hi="라인" hiOp={lineHi} sc={chipSc1} />
       {qm > 0 ? (
@@ -519,26 +518,74 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   );
 
   // ── 퀴즈 하나(s14, 공용 QuizBoard). 두 카드는 같은 모양 · 같은 움직임 ──
-  const flat = (cx: number) => <path d={`M${cx - 140} ${QUIZ.artY} H${cx + 140}`} stroke={INK} strokeWidth={10} strokeLinecap="round" fill="none" />;
-  const waveArt = (cx: number) => {
-    let d = '';
-    for (let x = cx - 140; x <= cx + 140.1; x += 4) d += (d ? 'L' : 'M') + x.toFixed(1) + ' ' + (QUIZ.artY - 44 * Math.sin((2 * Math.PI * (x - cx + 140)) / 140)).toFixed(1);
-    return <path d={d} stroke={INK} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" fill="none" />;
+  const flat = (cx: number) => <path d={`M${cx - 140} ${QUIZ.artY + 30} H${cx + 140}`} stroke={INK} strokeWidth={10} strokeLinecap="round" fill="none" />;
+  // B 카드 그림: 두 줄이 따로 간다(위는 바로, 아래는 뒤집힌 물결). A 카드 그림: 곧은 줄(서로 지워짐). 두 그림은 같은 먹색 · 같은 굵기
+  const pairArt = (cx: number) => {
+    const w = (sign: number, y0: number) => {
+      let d = '';
+      for (let x = cx - 140; x <= cx + 140.1; x += 4) d += (d ? 'L' : 'M') + x.toFixed(1) + ' ' + (y0 - sign * 26 * Math.sin((2 * Math.PI * (x - cx + 140)) / 140)).toFixed(1);
+      return <path d={d} stroke={INK} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" fill="none" />;
+    };
+    return (
+      <g>
+        {w(1, QUIZ.artY - 6)}
+        {w(-1, QUIZ.artY + 66)}
+      </g>
+    );
   };
   const cA = QUIZ.cards[0] + QUIZ.w / 2, cB = QUIZ.cards[1] + QUIZ.w / 2;
-  const timer = t < S14 + 13.75 ? null : t < S14Q ? 1 : 1 - clamp01((t - S14Q) / 3);
+  // 고침 7(2026-12-16 검수): 묻는 것은 「믹서에 닿기 전, 선 안에서 두 줄의 소리가 서로 지워지나」. 정답은 영상 어디에도 없다
+  // s14 낱말 시각(고침 7): 이제0 캐논1.6 라인으로1.92 같은3.68 두4.64 싣고,5.2 한5.84 위아래를6.48 뒤집어서7.12 보내요.7.68-8.4 그럼8.48 믹서에8.96 전,9.8 선10.4 안에서10.64 지워질까요?12.64-13.84 에이,13.92 비,17.04 골라20.4 보세요.20.56-21.2
+  const timer = t < S14 + 20.85 ? null : t < S14Q ? 1 : 1 - clamp01((t - S14Q) / 3);
+  // 앞 그림(퀴즈 판 안): 「뒤집어서 보내요」까지만 두 줄 물결을 보이고, 「그럼」부터는 선 구간을 회색 판과 「?」로 덮는다(선 안의 모습 = 답이라). 받는 쪽은 비어 있고 합치는 그림은 없다
+  const qfOp = Math.min(tween(t, S14 + 1.8, 0.4, 0, 1), 1 - tween(t, S14 + 13.85, 0.35, 0, 1));
+  const qCover = tween(t, S14 + 8.7, 0.35, 0, 1);
+  const qRecv = fade(t, S14 + 9.15, S14 + 10.5, 0.25);
+  const qLane = fade(t, S14 + 10.6, S14 + 13.9, 0.25);
+  const qFig =
+    qfOp > 0 ? (
+      <g opacity={qfOp} transform="translate(0 90)">
+        <TwoLine
+          reach={tween(t, S14 + 1.8, 1.0, 0, 1, 'power1.inOut')}
+          flow={150 * clamp01((t - (S14 + 1.8)) / 7.0)}
+          loSign={Math.cos(Math.PI * tween(t, S14 + 7.3, 0.6, 0, 1, 'power2.inOut'))}
+          recvOn={1}
+          recvShow={0}
+          recvFlip={0}
+          merge={0}
+          labels={qCover > 0 ? {recv: '받는 쪽(믹서)', up: '', lo: ''} : {recv: '받는 쪽(믹서)'}}
+          sendIcon={<g transform="rotate(34 165 650)"><HandMic x={165} y={650} sc={0.8} /></g>}
+        />
+        {/* 줄 짚기: 공용 laneRing은 줄 이름 글자에 닿아서 칸 안쪽으로 줄여 따로 그린다(고침 7 다듬기) */}
+        {[[640, fade(t, S14 + 4.6, S14 + 5.95, 0.2)], [840, fade(t, S14 + 4.6, S14 + 8.4, 0.2)]].map(([cy, op]) =>
+          op > 0 ? <rect key={cy} x={246} y={cy - 58} width={398} height={116} rx={28} fill="none" stroke={YEL} strokeWidth={8} strokeDasharray="18 12" opacity={op} /> : null,
+        )}
+        {qCover > 0 ? (
+          <g opacity={qCover}>
+            <rect x={252} y={576} width={386} height={330} rx={28} fill="#e3e5e2" stroke="#c9ccc8" strokeWidth={3} />
+            <text x={445} y={795} textAnchor="middle" fontSize={150} fontWeight={900} fill={INK}>?</text>
+          </g>
+        ) : null}
+        {qRecv > 0 ? <rect x={664} y={556} width={272} height={368} rx={26} fill="none" stroke={YEL} strokeWidth={9} strokeDasharray="20 13" opacity={qRecv} /> : null}
+        {qLane > 0 ? <rect x={240} y={526} width={410} height={400} rx={34} fill="none" stroke={YEL} strokeWidth={9} strokeDasharray="20 13" opacity={qLane} /> : null}
+        <TagC cx={445} cy={975} s="선 안에서?" kind="yellow" sc={life(t, S14 + 10.75, S14 + 13.9)} />
+      </g>
+    ) : null;
   const Qpic = (
-    <QuizBoard
-      question={['한 줄을 뒤집어 보낸 소리,', '마이크 입력을 지나면?']}
-      opts={[
-        {key: 'A', text: '잡음과\n같이 지워진다', art: flat(cA)},
-        {key: 'B', text: '남는다', art: waveArt(cB)},
-      ]}
-      read={[bump(t, S14 + 9.1, 0.7), bump(t, S14 + 12.05, 0.7)]}
-      timer={timer}
-      qOp={tween(t, S14 + 0.55, 0.4, 0, 1)}
-      cardsIn={tween(t, S14 + 5.0, 0.45, 0, 1, 'power2.out')}
-    />
+    <g>
+      <QuizBoard
+        question={['믹서에 닿기 전, 선 안에서', '두 줄의 소리는 서로 지워질까요?']}
+        opts={[
+          {key: 'A', text: '선 안에서\n서로\n지워진다', art: flat(cA)},
+          {key: 'B', text: '선 안에서\n서로\n지워지지 않는다', art: pairArt(cB)},
+        ]}
+        read={[bump(t, S14 + 14.15, 0.7), bump(t, S14 + 17.25, 0.7)]}
+        timer={timer}
+        qOp={tween(t, S14 + 0.55, 0.4, 0, 1)}
+        cardsIn={tween(t, S14 + 13.85, 0.45, 0, 1, 'power2.out')}
+      />
+      {qFig}
+    </g>
   );
 
   // ── 그림 사이 넘어가기: 앞 그림은 커지며 옅어지고 새 그림은 작은 데서 커지며 짙어진다(0.5초). 퀴즈로는 먹색 띠가 쓸고 간다 ──
@@ -607,20 +654,22 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S8, cap('받는 쪽은 뒤집힌 줄을', <>한 번 더 <M>뒤집어서</M> 더해요</>)],
     [S8 + 4.2, cap('두 줄의 소리가 같은 방향,', <M>오히려 커져요</M>)],
     [S9, cap('오는 길에 끼어든 잡음은', <>두 줄에 <M>거의 똑같이</M></>)],
-    [S10, cap('아래 줄을 다시 뒤집으면', <>소리와 잡음이 <M>통째로</M> 뒤집혀요</>)],
-    [S10 + 6.0, cap('더하면 소리는 커지고,', <>잡음끼리는 <M>거의</M> 지워져요</>)],
+    [S10, cap('받는 쪽이 아래 줄을 다시 뒤집으면', <>소리와 잡음이 <M>통째로</M> 뒤집혀요</>)],
+    [S10 + 6.0, cap('받는 쪽이 더하면 소리는 커지고,', <>잡음끼리는 <M>거의</M> 지워져요</>)],
     [S11, cap('잡음을 지우는 것은', <>받는 쪽 <M>마이크 입력</M></>)],
     [S11 + 3.9, cap('캐논라인은 꼬인 두 줄에', <>소리를 실어 <M>받는 쪽까지</M> 보내요</>)],
     [S12, cap(<>방송실 쪽으로 <M>길게</M> 가는 선은</>, '끝을 보세요')],
     [S12 + 4.9, cap('검은 줄 하나인 55라인이', <>길게 가 있으면 <M>짧게</M></>)],
     [S12 + 9.2, cap('긴 길은', <><M>캐논라인</M>으로 보내요</>)],
     [S12 + 11.5, cap('건반 · 기타의 55라인은', <><M>DI 박스</M>를 거쳐 캐논라인으로</>)],
-    [S13, cap(<>길게 보낼 소리는 <M>캐논라인</M>에,</>, '오는 길의 잡음이 거의 지워져요')],
+    [S13, cap('길게 보낼 소리는', <><M>캐논라인</M>에 실어요</>)],
+    [S13 + 5.1, cap('오는 길의 잡음은', <>받는 쪽에서 <M>거의</M> 지워져요</>)],
     [S14, cap(<>이제 <M>퀴즈</M>예요</>)],
-    [S14 + 1.75, cap('캐논라인은 보통', <>한 줄을 <M>뒤집어</M> 보내요</>)],
-    [S14 + 4.95, cap('이 소리가 마이크 입력을', <>지나면 <M>어떻게</M> 될까요?</>)],
-    [S14 + 9.0, cap('A 잡음과 같이 지워진다', 'B 남는다')],
-    [S14 + 13.65, cap('A일까요, B일까요?', <><M>3초</M> 동안 골라 보세요</>)],
+    [S14 + 1.75, cap('캐논라인으로 보낼 때는 보통', <>같은 소리를 <M>두 줄</M>에 싣고,</>)],
+    [S14 + 5.95, cap('한 줄은 위아래를', <><M>뒤집어서</M> 보내요</>)],
+    [S14 + 8.6, cap('그럼 믹서에 닿기 전, 선 안에서', <>두 줄의 소리는 서로 <M>지워질까요?</M></>)],
+    [S14 + 14.05, cap('A 선 안에서 서로 지워진다', 'B 선 안에서 서로 지워지지 않는다')],
+    [S14 + 20.5, cap('A일까요, B일까요?', <><M>3초</M> 동안 골라 보세요</>)],
     [S15, cap('퀴즈의 답을', <><M>댓글</M>로 남겨 주세요</>)],
   ];
   const [capAt, capNode] = pick(t, caps);

@@ -394,6 +394,22 @@
       "youtubeUrl": null,
       "replaces": null,
       "notes": "2026-12-16 사용자가 웹에서 주제 후보 deesser-ss-sound를 다음 영상으로 올려 기획하라고 함. 구성안 단계"
+    },
+    {
+      "id": "25-gate-expander-word-ends",
+      "status": "planning",
+      "updatedAt": "2026-12-16",
+      "title": "게이트를 걸었더니 말끝이 뚝뚝 끊겨요",
+      "keyword": "익스팬더",
+      "explains": "말·노래 마이크에 게이트를 걸면 작은 말끝까지 한 번에 줄어 끊기고, 익스팬더는 스레시홀드 아래로 내려간 만큼만 비율에 따라 줄여 말끝이 이어지는 까닭",
+      "action": "말·노래 마이크의 잡음을 줄이려다 말끝이 끊기면 게이트 대신 익스팬더를 쓰고, 비율을 1:2처럼 작게 시작한다",
+      "lessons": ["src/content/lessons/advanced/06-expander.mdx", "src/content/lessons/advanced/02-gate.mdx"],
+      "folder": "video/episodes/25-gate-expander-word-ends",
+      "postedAt": null,
+      "instagramUrl": null,
+      "youtubeUrl": null,
+      "replaces": null,
+      "notes": "2026-12-16 사용자가 웹에서 주제 후보 gate-expander-word-ends를 다음 영상으로 올려 기획하라고 함. 18편(탐 게이트)에 이어짐. 구성안 단계"
     }
   ]
 }

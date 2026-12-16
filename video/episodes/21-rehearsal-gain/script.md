@@ -279,6 +279,8 @@
 
 ## 캡션
 
+게시: 2026-12-16 video-uploader가 Aside로 올렸다. https://www.instagram.com/reel/Dg_fNTzhuDO/
+
 ```
 교회 방송실에서 리허설 뒤에 게인(gain)을 올렸는데, 왜 무대 모니터(monitor) 소리까지 바뀌었을까요?
 게인은 채널 맨 앞에 있어서, 그 뒤에서 나뉘는 메인 스피커 길과 모니터 길을 함께 바꾸기 때문이에요.

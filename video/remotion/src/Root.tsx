@@ -39,7 +39,11 @@ import {Cover as Cover22} from './episodes/22-jack-vs-xlr/Cover';
 import {Episode as Episode22, SCRIPT as SCRIPT22} from './episodes/22-jack-vs-xlr/Episode';
 import {Cover as Cover23} from './episodes/23-five-sunday-tips/Cover';
 import {Episode as Episode23, SCRIPT as SCRIPT23} from './episodes/23-five-sunday-tips/Episode';
+import {Cover as Cover24} from './episodes/24-deesser-ss-sound/Cover';
+import {Episode as Episode24, SCRIPT as SCRIPT24} from './episodes/24-deesser-ss-sound/Episode';
 import {Episode as Episode18, SCRIPT as SCRIPT18} from './episodes/18-noise-gate/Episode';
+import {Cover as Cover25} from './episodes/25-gate-expander-word-ends/Cover';
+import {Episode as Episode25, SCRIPT as SCRIPT25} from './episodes/25-gate-expander-word-ends/Episode';
 import {FPS, timeScenes} from './shared/timing';
 
 // 편마다 영상(<편 id>)과 커버(<편 id>-cover)를 한 줄씩 건다.
@@ -86,5 +90,9 @@ export const Root: React.FC = () => (
     <Still id="22-jack-vs-xlr-cover" component={Cover22} width={1080} height={1920} />
     <Composition id="23-five-sunday-tips" component={Episode23} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT23, scenes: []}} calculateMetadata={timeScenes} />
     <Still id="23-five-sunday-tips-cover" component={Cover23} width={1080} height={1920} />
+    <Composition id="24-deesser-ss-sound" component={Episode24} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT24, scenes: []}} calculateMetadata={timeScenes} />
+    <Still id="24-deesser-ss-sound-cover" component={Cover24} width={1080} height={1920} />
+    <Composition id="25-gate-expander-word-ends" component={Episode25} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT25, scenes: []}} calculateMetadata={timeScenes} />
+    <Still id="25-gate-expander-word-ends-cover" component={Cover25} width={1080} height={1920} />
   </>
 );

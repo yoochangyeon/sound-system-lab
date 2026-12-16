@@ -61,3 +61,39 @@ describe('manifest.webmanifest', () => {
     for (const i of m.icons) expect(existsSync('video/studio/web/' + i.src), i.src).toBe(true);
   });
 });
+
+describe('app.js 대화 글', () => {
+  // 「대화 글」 묶음만 꺼내 돌린다(DOM 을 쓰지 않는 순수 함수)
+  const src = web('app.js').match(/\/\/ ---- 대화 글: [\s\S]*?\/\/ ---- 대화 글 끝 ----/)[0];
+  const { sentences, URL_RE, splitUrl, shortUrl } = new Function(`${src}\nreturn { sentences, URL_RE, splitUrl, shortUrl };`)();
+  const gone = (a) => a.replace(/\s/g, '');
+
+  it('줄바꿈 없는 긴 글을 문장마다 나누고, 빈칸 말고는 한 글자도 바꾸지 않는다', () => {
+    const t = '19편 영상이 다 됐습니다(2분 25초). 퀴즈는 하나만 남겼습니다(채널을 지우면 A 지워진다. B 같이 남는다). 첫 문장을 「기타를 바로 꽂으면 안 될까요? 소리가 작아요.」로 바꿨습니다. 음량은 1.06배로 맞췄고 script.md에 적었습니다. 정말요? 네! 끝';
+    const s = sentences(t);
+    expect(s).toEqual([
+      '19편 영상이 다 됐습니다(2분 25초).',
+      '퀴즈는 하나만 남겼습니다(채널을 지우면 A 지워진다. B 같이 남는다).',
+      '첫 문장을 「기타를 바로 꽂으면 안 될까요? 소리가 작아요.」로 바꿨습니다.',
+      '음량은 1.06배로 맞췄고 script.md에 적었습니다.',
+      '정말요?', '네!', '끝',
+    ]);
+    expect(gone(s.join(''))).toBe(gone(t));
+  });
+  it('주소와 숫자 목록에서는 끊지 않는다', () => {
+    expect(sentences('인스타그램 https://www.instagram.com/reel/Dg_fNTzhuDO/ · 유튜브 https://youtu.be/a.b?x=1 올렸습니다. 후보: 1. 모니터 2. 무선')).toEqual([
+      '인스타그램 https://www.instagram.com/reel/Dg_fNTzhuDO/ · 유튜브 https://youtu.be/a.b?x=1 올렸습니다.', '후보: 1. 모니터 2. 무선',
+    ]);
+  });
+  it('주소에 한글 조사·괄호·끝 문장부호가 딸려 가지 않는다', () => {
+    const url = (t) => splitUrl(t.match(URL_RE)[0]);
+    expect(url('주소는 https://sound.changyeon.dev/lessons/w1/에서 봅니다')).toEqual(['https://sound.changyeon.dev/lessons/w1/', '']);
+    expect(url('(https://x.com/a?b=1)')).toEqual(['https://x.com/a?b=1', '']);
+    expect(url('여기 https://x.com/a.')).toEqual(['https://x.com/a', '.']);
+    expect(url('「https://x.com/a」')).toEqual(['https://x.com/a', '']);
+  });
+  it('보이는 주소는 짧게 줄인다', () => {
+    expect(shortUrl('https://www.instagram.com/reel/Dg_fNTzhuDO/')).toBe('instagram.com/reel/Dg_fNTzhuDO');
+    expect(shortUrl('https://example.com/' + 'a'.repeat(60))).toHaveLength(36);
+  });
+});

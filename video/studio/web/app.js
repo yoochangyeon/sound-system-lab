@@ -275,7 +275,8 @@ function show(v) {
   $('thumb').style.transform = `translateX(${SLOT[v] * 100}%)`;
   $('view-title').textContent = VIEWS[v];
   const el = $('v-' + v);
-  if (prev === v) el.scrollTo({ top: 0, behavior: 'smooth' }); // 지금 탭을 다시 누르면 맨 위로
+  // 지금 탭을 다시 누르면 맨 위로. 대화는 맨 아래가 최신이라 그대로 둔다(회고의 「대화」도)
+  if (prev === v) { if (v !== 'talk' && !(v === 'review' && reviewTab === 'talk')) el.scrollTo({ top: 0, behavior: 'smooth' }); }
   else { el.classList.remove('a-shr', 'a-shl'); void el.offsetWidth; el.classList.add(SLOT[v] > SLOT[prev] ? 'a-shr' : 'a-shl'); }
   if (v === 'talk') { localStorage.setItem('talkSeen', new Date().toISOString()); renderBadges(); if (prev !== v) el.scrollTop = el.scrollHeight; }
   if (v === 'review') { localStorage.setItem('reviewSeen', new Date().toISOString()); renderBadges(); }
@@ -293,7 +294,13 @@ async function request(text, about) {
 }
 // 보낸 말과 「받기 전 → 하는 중 → 끝남」이 입력창 바로 위에 보인다
 const toEnd = (v) => { const el = $('v-' + v); el.scrollTop = el.scrollHeight; };
-$('v-talk').append(writer('request', 'Claude에게 시키기', '예: 주제 후보 골라 줘', async (text) => (await request(text)) && (toEnd('talk'), true), 'composer'));
+const talkBox = writer('request', 'Claude에게 시키기', '예: 주제 후보 골라 줘', async (text) => (await request(text)) && (toEnd('talk'), true), 'composer');
+// 위를 읽는 동안 새 답이 오면 끌어 내리지 않고 이 버튼을 띄운다(입력창 바로 위)
+const talkNew = h('button', { type: 'button', class: 'to-end press', hidden: true, onclick: () => toEnd('talk') }, '새 답 보기');
+talkBox.append(talkNew);
+$('v-talk').append(talkBox);
+const nearEnd = (el) => el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+$('v-talk').addEventListener('scroll', (e) => { if (nearEnd(e.target)) talkNew.hidden = true; }, { passive: true });
 $('v-review').append(writer('review', '회고에 대해 Claude에게', '예: 다음 편 가설 골라 줘', async (text) => (await request(text, 'review')) && (reviewTalk(), true), 'composer'));
 
 // ---- 읽기 ----
@@ -534,7 +541,7 @@ function logLine(x, name) {
 // 대화: 내 명령(오른쪽), Claude 의 답(왼쪽), 웹·에이전트의 상태 이동(가운데 작은 줄). 오래된 것이 위
 function renderTalk() {
   const scr = $('v-talk');
-  const atEnd = scr.scrollHeight - scr.scrollTop - scr.clientHeight < 80;
+  const atEnd = nearEnd(scr);
   const list = [...state.history].reverse();
   // 같은 쪽이 같은 동작을 잇달아 한 것(에이전트가 주제 열 개를 올린 것 등)은 한 줄로 묶는다
   const rows = [];
@@ -543,15 +550,40 @@ function renderTalk() {
     if (!['request', 'reply'].includes(x.kind) && Array.isArray(last) && last[0].by === x.by && last[0].action === x.action && !x.note) last.push(x);
     else rows.push(['request', 'reply'].includes(x.kind) || x.note ? x : [x]);
   }
-  const items = rows.map((x) => {
+  const items = talkList($('talk'), rows.map((x) => {
     if (Array.isArray(x)) {
       if (x.length === 1) x = x[0];
-      else return h('li', { class: 'sys' }, `${x[0].by === 'web' ? '나' : 'Claude'} · ${ACTION_LABEL[x[0].action] || x[0].action} ${x.length}건 · ${fmtTime(x[x.length - 1].at)}`);
+      else return [x[x.length - 1].at, h('li', { class: 'sys' }, `${x[0].by === 'web' ? '나' : 'Claude'} · ${ACTION_LABEL[x[0].action] || x[0].action} ${x.length}건 · ${fmtTime(x[x.length - 1].at)}`)];
     }
-    return talkItem(x, true);
-  });
+    return [x.at, talkItem(x, true)];
+  }));
   $('talk').replaceChildren(...(items.length ? items : [empty('아직 대화가 없습니다.')]));
+  const replies = state.history.filter((x) => x.kind === 'reply').length;
   if (atEnd) scr.scrollTop = scr.scrollHeight;
+  else if (talkReplies && replies > talkReplies) talkNew.hidden = false;
+  talkReplies = replies;
+}
+let talkReplies = 0;
+// 대화 목록: 날짜가 바뀌는 곳에 날짜 줄을 넣고, 상태 이동 줄이 셋 이상 이어지면 한 줄로 접는다(펼친 것은 다시 그려도 그대로)
+const fmtDay = (iso) => new Date(iso).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
+function talkList(box, rows) {
+  const opened = new Set([...box.querySelectorAll('details[open]')].map((d) => d.dataset.k));
+  const out = [];
+  let day = '';
+  let run = [];
+  const flush = () => {
+    if (run.length < 3) out.push(...run.map((r) => r[1]));
+    else out.push(h('li', { class: 'sys fold' }, h('details', { 'data-k': run[0][0], open: opened.has(run[0][0]) || null },
+      h('summary', { class: 'press press-soft' }, `상태 이동 ${run.length}건`, icon(ICON.right, 'ic chev')), h('ul', null, run.map((r) => r[1])))));
+    run = [];
+  };
+  for (const r of rows) {
+    const d = new Date(r[0]).toDateString();
+    if (d !== day) { flush(); day = d; out.push(h('li', { class: 'day' }, h('time', { datetime: r[0] }, fmtDay(r[0])))); }
+    if (r[1].classList.contains('sys')) run.push(r); else { flush(); out.push(r[1]); }
+  }
+  flush();
+  return out;
 }
 // 대화 한 줄. mark: 「대화」 탭에서 회고 글에 「회고」 표시를 붙인다
 function talkItem(x, mark) {
@@ -562,7 +594,7 @@ function talkItem(x, mark) {
     return h('li', { class: 'me' }, h('div', { class: 'bubble' }, x.note), h('span', { class: 'meta' }, tag, h('time', { datetime: x.at }, fmtTime(x.at)), h('span', { class: `state ${st[0]}` }, st[1])),
       late ? h('span', { class: 'hint' }, 'Mac에서 Claude가 기다리고 있어야 받습니다.') : null);
   }
-  if (x.kind === 'reply') return h('li', { class: 'ai' }, h('div', { class: 'bubble' }, x.note), h('span', { class: 'meta' }, tag, h('time', { datetime: x.at }, `Claude · ${fmtTime(x.at)}`)));
+  if (x.kind === 'reply') return h('li', { class: 'ai' }, h('div', { class: 'bubble md' }, replyBody(x.note || '')), h('span', { class: 'meta' }, tag, h('time', { datetime: x.at }, `Claude · ${fmtTime(x.at)}`)));
   return h('li', { class: 'sys' }, logLine(x, (x.kind === 'episode' ? state.episodes : state.topics).find((y) => y.id === x.id)?.title || x.id));
 }
 // 회고 글: 회고 탭에서 보낸 명령(id review)과 그 답(re 가 그 명령, 또는 say --review 로 남긴 것)
@@ -642,17 +674,47 @@ function pickHypothesis(x) {
 // 회고 안의 하위 탭: 한 번에 한 묶음만 보여 준다. 고른 탭은 기억한다
 const REVIEW_TABS = [['home', '한눈에'], ['metrics', '지표'], ['hyp', '가설'], ['reports', '보고서'], ['talk', '대화']];
 let reviewTab = REVIEW_TABS.some(([k]) => k === localStorage.getItem('reviewTab')) ? localStorage.getItem('reviewTab') : 'home';
-function pickReviewTab(k) { reviewTab = k; localStorage.setItem('reviewTab', k); $('v-review').scrollTop = 0; renderReview(); }
+function pickReviewTab(k) {
+  if (k === 'talk') { if (reviewTab !== 'talk') reviewTalk(); return; } // 대화는 맨 아래(최신)부터. 다시 눌러도 그대로
+  reviewTab = k; localStorage.setItem('reviewTab', k); $('v-review').scrollTop = 0; renderReview(); }
 // 회고에 글을 보낸 뒤: 대화 탭으로 가서 맨 아래를 본다
 function reviewTalk() { reviewTab = 'talk'; localStorage.setItem('reviewTab', 'talk'); renderReview(); toEnd('review'); }
 
-// ---- 보고서 마크다운: 에이전트가 쓰는 만큼만(제목·문단·목록·표·인용·코드·굵게·링크). innerHTML 없이 노드로 만든다 ----
+// ---- 대화 글: 문장 나누기·주소. DOM 을 쓰지 않는다(web.test.mjs 가 이 묶음만 꺼내 검사한다) ----
+// 줄바꿈 없이 이어 쓴 글을 문장마다 끊는다. 괄호·「」 안, 숫자 뒤 점(1. 목록), 뒤에 빈칸이 없는 점(1.06배·script.md·주소)에서는 끊지 않는다. 글자는 빈칸만 빼고 그대로다
+function sentences(text) {
+  const out = [];
+  let depth = 0;
+  let from = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if ('(「『[“‘'.includes(c)) depth++;
+    else if (')」』]”’'.includes(c)) depth = Math.max(0, depth - 1);
+    else if (!depth && '.?!'.includes(c) && /\s/.test(text[i + 1] || '') && !/\d/.test(text[i - 1] || '')) { out.push(text.slice(from, i + 1).trim()); from = i + 1; }
+  }
+  if (text.slice(from).trim()) out.push(text.slice(from).trim());
+  return out;
+}
+// 주소는 빈칸·괄호·따옴표·한글 앞에서 끝난다(「…/abc에서」의 조사가 딸려 가지 않게). 끝의 문장부호는 떼어 낸다
+const URL_RE = /https?:\/\/[^\s<>()[\]{}「」『』"'`\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]+/;
+const splitUrl = (s) => { const m = /[.,;:!?…·]+$/.exec(s); return m ? [s.slice(0, m.index), m[0]] : [s, '']; };
+// 보이는 글은 짧게(www·https 빼고 36자까지), 누르면 전체 주소로 간다
+function shortUrl(u) {
+  try { const x = new URL(u); const s = x.host.replace(/^www\./, '') + x.pathname.replace(/\/$/, '') + x.search; return s.length > 36 ? s.slice(0, 35) + '…' : s; } catch { return u; }
+}
+// ---- 대화 글 끝 ----
+// 에이전트 답: 마크다운으로 그리되 줄바꿈은 그대로 둔다. 줄바꿈이 하나도 없는 옛 글은 문장마다 문단으로 나눈다
+const replyBody = (t) => md(t.includes('\n') ? t : sentences(t).join('\n\n'), true);
+
+// ---- 보고서 마크다운: 에이전트가 쓰는 만큼만(제목·문단·목록·표·인용·코드·굵게·링크·주소). innerHTML 없이 노드로 만든다 ----
+const MD_SPLIT = new RegExp(`(\`[^\`]+\`|\\*\\*[^*]+\\*\\*|\\[[^\\]]+\\]\\([^)\\s]+\\)|${URL_RE.source})`);
 function mdInline(text) {
-  return text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/).filter(Boolean).map((t) => {
+  return text.split(MD_SPLIT).filter(Boolean).flatMap((t) => {
     if (t.startsWith('`') && t.endsWith('`') && t.length > 1) return h('code', null, t.slice(1, -1));
     if (t.startsWith('**') && t.endsWith('**') && t.length > 4) return h('strong', null, mdInline(t.slice(2, -2)));
     const m = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(t);
     if (m) return /^https?:\/\//.test(m[2]) ? h('a', { href: m[2], target: '_blank', rel: 'noopener' }, m[1]) : m[1];
+    if (/^https?:\/\//.test(t)) { const [u, tail] = splitUrl(t); return [h('a', { href: u, target: '_blank', rel: 'noopener', title: u }, shortUrl(u)), tail]; }
     return t;
   });
 }
@@ -676,7 +738,8 @@ function mdList(lines, i, ind) {
   }
   return [list, i];
 }
-function md(text) {
+// br: 문단 안의 줄바꿈을 살린다(대화). 보고서는 이어 붙인다
+function md(text, br) {
   const lines = String(text || '').replace(/\r/g, '').split('\n');
   const out = [];
   const isTable = (j) => lines[j]?.trim().startsWith('|') && /^\s*\|?\s*:?-{3,}/.test(lines[j + 1] || '');
@@ -710,7 +773,7 @@ function md(text) {
     }
     const buf = [l.trim()];
     for (i++; i < lines.length && lines[i].trim() && !starts(i); i++) buf.push(lines[i].trim());
-    out.push(h('p', null, mdInline(buf.join(' '))));
+    out.push(h('p', null, br ? buf.map((x, k) => [k ? h('br') : null, mdInline(x)]) : mdInline(buf.join(' '))));
   }
   return out;
 }
@@ -790,8 +853,8 @@ function renderReview() {
   const open = new Set([...box.querySelectorAll('details[open]')].map((d) => d.dataset.date)); // 다시 그려도 펼친 보고서는 그대로
   const first = !box.querySelector('.reports');
   const hs = [...r.hypotheses].sort((a, b) => (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1) || String(b.addedAt).localeCompare(String(a.addedAt)));
-  const talk = state.history.filter((x) => ['request', 'reply'].includes(x.kind) && isReview(x)).reverse().map((x) => talkItem(x));
-  const count = { talk: talk.length };
+  const talk = talkList(box, state.history.filter((x) => ['request', 'reply'].includes(x.kind) && isReview(x)).reverse().map((x) => [x.at, talkItem(x)]));
+  const count = { talk: talk.filter((li) => !li.classList.contains('day')).length };
   const tabs = h('div', { class: 'rtabs' }, h('div', { class: 'seg', role: 'group', 'aria-label': '회고 묶음' },
     REVIEW_TABS.map(([k, n]) => chip(k, n, count[k] || null, k === reviewTab, pickReviewTab))));
   let pane;

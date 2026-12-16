@@ -56,6 +56,12 @@ hist(50, { kind: 'request', action: 'request', by: 'web', note: '다음 편 주�
 hist(48, { kind: 'reply', action: 'reply', by: 'agent', re: `${ago(50)}#50`, state: 'done', note: '후보 셋을 골랐습니다.\n1. 모니터 스피커 각도\n2. 무선 마이크 끊김\n3. 리버브 양' });
 hist(6, { kind: 'request', action: 'request', by: 'web', note: '06편 자막 크기 좀 봐 줘' }); // 답이 없는 명령: 「아직 받지 않음」을 본다
 hist(30, { kind: 'episode', id: eps.at(-1).id, action: 'agent', by: 'agent', from: 'scripted', to: 'editing' });
+// 대화 화면 시험: 어제 날짜, 줄바꿈 없이 이어 쓴 옛 답(주소·괄호·소수점·파일 이름), 줄바꿈·목록이 있는 새 답, 사이에 낀 상태 이동
+hist(1800, { kind: 'request', action: 'request', by: 'web', note: '21편 올려 줘\n캡션은 그대로 두고' });
+hist(1790, { kind: 'reply', action: 'reply', by: 'agent', re: `${ago(1800)}#1800`, state: 'done', note: '21편을 올렸습니다. 인스타그램 https://www.instagram.com/reel/Dg_fNTzhuDO/ · 유튜브 https://www.youtube.com/shorts/Glw7cuYwNOs · 네이버 클립도 등록했습니다(주소는 상황판 21편). 휴대폰에서 소리와 커버를 한 번 봐 주세요.' });
+for (const [i, e] of eps.slice(0, 4).entries()) hist(1700 - i, { kind: 'episode', id: e.id, action: i % 2 ? 'note' : 'agent', by: i % 2 ? 'web' : 'agent', from: 'editing', to: 'rendered' });
+hist(40, { kind: 'reply', action: 'reply', by: 'agent', state: 'done', note: '19편 영상이 다 됐습니다(2분 25초). 퀴즈는 하나만 남겼습니다(채널을 지우면 A 지워진다 / B 같이 남는다). 정답은 영상·캡션·커버에 없습니다. 승인하신 기획에서 달라진 것: 첫 문장을 「기타를 믹서에 바로 꽂으면 안 될까요? 소리가 작아요.」로 바꾸고, 사실의 조건이 빠진 문장을 고쳤습니다. 음량은 1.06배로 맞췄고 script.md에 적었습니다. 「할 일」에서 승인하시면 됩니다.' });
+hist(35, { kind: 'reply', action: 'reply', by: 'agent', state: 'done', note: '22편 검수를 마쳤습니다.\n\n- 나레이션: **고칠 것 없음**\n- 자막 두 곳을 줄였습니다(`cover.png`도 다시 뽑음)\n- 근거: https://sound.changyeon.dev/lessons/w2/gain-staging/\n\n승인은 「할 일」에서 하시면 됩니다.' });
 // 성과 회고: 작업본(metrics.json·hypotheses.json·reviews/)을 board.mjs push 와 같은 항목으로 넣는다. --review 면 시험용 수치·가설·보고서를 지어 넣는다
 const review = process.argv.includes('--review');
 const posted = eps.filter((e) => e.status === 'posted');

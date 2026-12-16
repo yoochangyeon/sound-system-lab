@@ -2,15 +2,15 @@
 # 편의 커버(썸네일)를 찍는다: video/remotion/src/episodes/<편>/Cover.tsx → 1080×1920 PNG.
 # Cover.tsx가 없는 옛 편은 video/episodes/<편>/cover.html을 설치된 Chrome으로 찍는다.
 # 사용: video/tools/cover.sh <편 id> [출력.png]
-#   → video/out/<편>.cover.png       게시할 때 커버로 올리는 이미지
-#   → video/out/<편>.cover.grid.png  프로필 격자에 보이는 가운데 3:4(y 240~1680)만 잘라 휴대폰 크기쯤(360×480)으로 줄인 확인용
+#   → video/out/<편>/<편>.cover.png       게시할 때 커버로 올리는 이미지
+#   → video/out/<편>/<편>.cover.grid.png  프로필 격자에 보이는 가운데 3:4(y 240~1680)만 잘라 휴대폰 크기쯤(360×480)으로 줄인 확인용
 # (옛 편만) Chrome을 다른 곳에서 쓰려면 CHROME=<실행 파일 경로>. 규칙은 스킬 video-thumbnail(.claude/skills/video-thumbnail/SKILL.md).
 set -euo pipefail
 ep="${1:?사용: video/tools/cover.sh <편 id> [출력.png]}"
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 src="$root/video/episodes/$ep/cover.html"
 tsx="$root/video/remotion/src/episodes/$ep/Cover.tsx"
-out="${2:-$root/video/out/$ep.cover.png}"
+out="${2:-$root/video/out/$ep/$ep.cover.png}"
 chrome="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 
 [[ -f "$tsx" || -f "$src" ]] || { echo "커버 원본이 없다: $tsx 또는 $src" >&2; exit 1; }

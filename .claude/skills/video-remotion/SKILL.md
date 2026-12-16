@@ -10,7 +10,7 @@ description: 릴스 화면 코드를 Remotion으로 짜는 법. 버전 고정과
 ## 환경
 
 - Remotion은 `video/remotion/package.json`에 4.0.549로 고정한다. `remotion`과 `@remotion/*`는 모두 같은 버전이어야 한다. 처음 한 번 `cd video/remotion && npm ci`. 렌더용 브라우저(Chrome Headless Shell)는 첫 렌더 때 `node_modules/.remotion/`에 받아진다
-- 명령은 `video/remotion/`에서 돌린다: `npm run list`(편 목록과 길이), `npm run check`(타입 검사), `npm run studio`(브라우저 미리 보기), `npm run render -- <편> ../out/<편>.raw.mp4`, `npx remotion still <편> <파일.png> --frame=<프레임>`
+- 명령은 `video/remotion/`에서 돌린다: `npm run list`(편 목록과 길이), `npm run check`(타입 검사), `npm run studio`(브라우저 미리 보기), `npm run render -- <편> ../out/<편>/<편>.raw.mp4`, `npx remotion still <편> <파일.png> --frame=<프레임>`
 
 Node 버전, Remotion 라이선스, HyperFrames(옛 편) 규칙은 `video/CLAUDE.md` 「환경」.
 

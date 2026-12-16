@@ -25,7 +25,7 @@
 | `tools/channel-art.sh` | 유튜브 채널(@unmute_please)의 프로필 사진과 배너를 찍는다(`out/channel-avatar.png`, `out/channel-banner.png`) |
 | `tools/phone-overlay.py` | 렌더 프레임에 휴대폰 인스타 UI 자리(머리줄·버튼 기둥·캡션)를 겹쳐 검수 이미지를 만든다 |
 | `posts/<날짜>-<형식>-<주제>/` | 릴스가 아닌 게시글(인스타그램 캐러셀·스레드 글) 한 건: `post.md`(형식·근거·글·사진 목록·게시 기록), `img-NN.png`. `post-uploader`가 쓴다(스킬 `post-upload`) |
-| `out/` | 렌더 결과(Git에 넣지 않는다): `<편>.raw.mp4`(렌더 원본), `<편>.mp4`(올릴 것), `<편>.sheet.png`(검수), `<편>.cover.png`(커버), `<편>.cover.grid.png`(커버의 격자 미리보기), `<편>.caption.txt`(올릴 캡션, 업로더가 기획서에서 뽑는다) |
+| `out/<편>/` | 렌더 결과(Git에 넣지 않는다. 완성본 원본은 S3에 있고, 게시한 편은 `tools/clean-out.mjs`로 로컬에서 지운다. 휴대폰용 주소는 `tools/board.mjs link <편>`): `<편>.raw.mp4`(렌더 원본), `<편>.mp4`(올릴 것), `<편>.sheet.png`(검수), `<편>.cover.png`(커버), `<편>.cover.grid.png`(커버의 격자 미리보기), `<편>.caption.txt`(올릴 캡션, 업로더가 기획서에서 뽑는다) |
 
 ## 상황판
 
@@ -118,7 +118,7 @@
 |---|---|---|---|---|
 | 주제 조사 | `video-scout` | `video-topic-research`, `video-board` | `topics.json`의 주제 후보와 레퍼런스 | 사용자가 주제를 고른다 |
 | 기획(1~2단계) | `video-planner` | `video-storyboard`, `video-screen-rules`, `video-board`(후킹은 `social`·`marketing-psychology`·`copywriting`, 윤문은 `humanize-korean`) | 구성안, 기획서 `script.md`(이론 검토 포함), 스토리보드 `storyboard.html` | 사용자가 구성안을 고른다 → 기획을 승인한다(`scripted`) |
-| 편집(3~9단계) | `video-editor` | `video-screen-rules`, `video-remotion`, `video-narration`, `video-render`, `video-thumbnail`, `video-edit-rules`, `video-board` | `out/<편>.mp4`, 커버, 자체 검수 결과, 바꾼 배치와 까닭 | 자체 검수를 마친다 → 검수 |
+| 편집(3~9단계) | `video-editor` | `video-screen-rules`, `video-remotion`, `video-narration`, `video-render`, `video-thumbnail`, `video-edit-rules`, `video-board` | `out/<편>/<편>.mp4`, 커버, 자체 검수 결과, 바꾼 배치와 까닭 | 자체 검수를 마친다 → 검수 |
 | 검수(렌더 뒤) | `video-reviewer` | 없음(읽기만) | 걸린 것 목록(시각·근거): 나레이션·자막 한국어, 사실·수치, 기획 의도 | 걸린 것을 편집자가 고치고 `rendered` → 사용자가 영상을 승인한다(`ready`) |
 | 업로드(10~12단계) | `video-uploader` | `instagram-upload`, `youtube-upload`, `naver-clip-upload`, `video-board` | 게시 확인서, 릴스·쇼츠·클립 주소 | 사용자가 확인서를 보고 게시를 승인한다(인스타그램과 유튜브 따로) |
 | 게시글(릴스와 따로) | `post-uploader` | `post-upload` | `posts/<폴더>/`의 글·사진, 게시글 확인서, 게시글 주소 | 사용자가 확인서를 보고 게시를 승인한다(인스타그램과 스레드 따로) |

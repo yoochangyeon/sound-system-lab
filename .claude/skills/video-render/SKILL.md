@@ -11,17 +11,17 @@ description: 릴스를 렌더하고 마무리하고 자체 검수하는 법. 144
 
 7. 렌더하고 마무리한다(저장소 루트에서):
    ```bash
-   (cd video/remotion && npm run render -- <편> ../out/<편>.raw.mp4)
-   video/tools/finish.sh video/out/<편>.raw.mp4
+   (cd video/remotion && npm run render -- <편> ../out/<편>/<편>.raw.mp4)
+   video/tools/finish.sh video/out/<편>/<편>.raw.mp4
    ```
    1440×2560, 16 Mbps 지정으로 크게 그려 올린다. 1080p 기본 품질(약 1.5 Mbps)은 인스타그램이 다시 압축하면 휴대폰에서도 흐려진다(2026-12-11 01편). `npm run render`가 `--scale=1.3333333333333333`으로 1080×1920 화면을 4/3배로 그리고, 비트레이트와 색 공간 표기(bt709)는 `remotion.config.ts`에 있다. `--scale`을 `1.3333333`처럼 짧게 적으면 높이가 정수가 안 돼 렌더가 멈춘다. 01-v2(57초)가 36초에 렌더되고 약 30MB가 나온다(그림이 단순해 실제 비트레이트는 4 Mbps쯤이다). Remotion으로 만든 영상을 인스타그램에 올린 뒤의 화질은 아직 확인하지 못했다(02편 게시 때 01-v2와 견줘 본다)
    - 화면은 GPU(`angle`)로 그리고 압축은 맥의 영상 칩에 맡긴다(`remotion.config.ts`, 2026-12-16 사용자 결정). 23편 전체 기준 CPU 일이 943 → 313코어초로 줄고 109 → 90초가 걸렸다. 화면은 옛 설정과 SSIM 0.998 이상으로 같다(22·23편 전체, 3D는 19편). 렌더한 화면이 깨지거나 메모리가 계속 늘면 `--gl=swangle --hardware-acceleration=disable`을 붙여 옛 방식으로 견줘 본다
-   - 배경음악은 둘째 인자로 준다: `video/tools/finish.sh video/out/<편>.raw.mp4 video/shared/audio/music/bed.mp3`(스킬 `video-narration` 「소리」)
+   - 배경음악은 둘째 인자로 준다: `video/tools/finish.sh video/out/<편>/<편>.raw.mp4 video/shared/audio/music/bed.mp3`(스킬 `video-narration` 「소리」)
    - 렌더 뒤 `/opt/homebrew/opt/python@3.14/bin/python3.14 video/tools/phone-overlay.py <mp4> <초,초,...> <png>`로 휴대폰 인스타 UI 자리를 겹쳐 본다
 
 ## 8단계: 자체 검수
 
-8. 컨택트 시트(`out/<편>.sheet.png`)를 보고, 장면이 넘어가는 순간이 비거나 깜빡이는지 확인한다. 그다음 검수자가 보고(아래 「검수자에게 넘기기」), 사용자가 영상을 직접 보고 듣고 검수한다
+8. 컨택트 시트(`out/<편>/<편>.sheet.png`)를 보고, 장면이 넘어가는 순간이 비거나 깜빡이는지 확인한다. 그다음 검수자가 보고(아래 「검수자에게 넘기기」), 사용자가 영상을 직접 보고 듣고 검수한다
 
 편집자가 컨택트 시트·정지 화면·`phone-overlay.py` 이미지로 보는 것(화면 규칙 검사는 편집자 몫이다, 2026-12-14 사용자 결정):
 
@@ -43,13 +43,13 @@ description: 릴스를 렌더하고 마무리하고 자체 검수하는 법. 144
 ## 고쳐 달라 뒤 전·후 비교
 
 - **「고쳐 달라」로 다시 렌더하면 고친 곳마다 전·후 정지 화면을 나란히 붙인 이미지와 그 시각을 만들어 마지막 답에 준다**(2026-12-14 사용자 결정. 메인 세션이 웹 상황판에 올린다)
-- 파일 이름은 `video/out/<편>.fix-<n>.png`(`n`은 1부터, 고친 곳 하나에 하나)다. 고치기 전 영상(`out/<편>.mp4`)을 지우기 전에 그 시각의 프레임을 뽑아 둔다:
+- 파일 이름은 `video/out/<편>/<편>.fix-<n>.png`(`n`은 1부터, 고친 곳 하나에 하나)다. 고치기 전 영상(`out/<편>/<편>.mp4`)을 지우기 전에 그 시각의 프레임을 뽑아 둔다:
 
   ```bash
-  ffmpeg -y -ss <초> -i video/out/<편>.mp4 -frames:v 1 <스크래치>/before-<n>.png
+  ffmpeg -y -ss <초> -i video/out/<편>/<편>.mp4 -frames:v 1 <스크래치>/before-<n>.png
   # 다시 렌더한 뒤
-  ffmpeg -y -ss <초> -i video/out/<편>.mp4 -frames:v 1 <스크래치>/after-<n>.png
-  ffmpeg -y -i <스크래치>/before-<n>.png -i <스크래치>/after-<n>.png -filter_complex hstack video/out/<편>.fix-<n>.png
+  ffmpeg -y -ss <초> -i video/out/<편>/<편>.mp4 -frames:v 1 <스크래치>/after-<n>.png
+  ffmpeg -y -i <스크래치>/before-<n>.png -i <스크래치>/after-<n>.png -filter_complex hstack video/out/<편>/<편>.fix-<n>.png
   ```
 
 - 장면 길이가 바뀌어 시각이 밀렸으면 전·후 시각을 따로 적는다
@@ -65,10 +65,17 @@ description: 릴스를 렌더하고 마무리하고 자체 검수하는 법. 144
 | 시험음 `assets/tone/`(옛 편은 효과음 복사본 `assets/sfx/`도) | 넣는다 | 0.5MB 안팎 | 렌더에 필요하다 |
 | 공용 소리 `shared/audio/` | 넣는다(한 벌) | 배경음악 1.4MB | 편마다 복사하지 않는다. 배경음악은 렌더 뒤에 넣으므로 편 폴더에 둘 필요가 없다 |
 | 쓰지 않는 파일 `assets/_unused/` | 넣지 않는다 | | 버린 녹음·음악. 지울지 망설여지면 여기로 옮긴다 |
-| `out/`, `remotion/node_modules/`, `.hyperframes/` | 넣지 않는다 | `out/` 약 60MB, `node_modules/` 약 1GB(한 벌) | 정본으로 다시 만들 수 있다 |
+| `out/`, `remotion/node_modules/`, `.hyperframes/` | 넣지 않는다 | `out/` 60~350MB, `node_modules/` 약 1GB(한 벌) | 정본으로 다시 만들 수 있다 |
 
 - 한 편이 Git에 남기는 것은 2MB 안팎이다. 100편이어도 저장소가 200MB를 넘지 않으므로 Git LFS는 쓰지 않는다. 한 파일이 5MB를 넘으면(긴 음악, 영상 소스) 넣기 전에 사용자에게 묻는다
-- `out/`은 한 편에 약 60MB(렌더 원본 약 30MB + 올릴 파일 약 30MB, 2026-12-12 Remotion으로 옮긴 01-v2 기준. HyperFrames 렌더 원본은 38MB였다)다. `finish.sh`는 배경음악을 섞은 중간 파일(`.music.mov`)을 지운다. 게시한 편(`posted`)은 `<편>.mp4`, `<편>.cover.png`, `<편>.cover.grid.png`(웹 상황판 목록 썸네일)만 남기고 나머지(`raw.mp4`·`bed.wav`·`sheet*.png`·`storyboard.png`·`compare*.png`·`caption.txt`)는 지운다(2026-12-14 사용자 결정). S3(`studio/reels/`)도 같다: `board.mjs push`는 게시한 편의 기획서·스토리보드·캡션을 올리지 않고, 이미 올라간 것은 메인 세션이 `aws s3 rm …/studio/reels/<경로> --profile claude-admin`으로 지운다(기획서·스토리보드·캡션 원문은 Git에 있다). 올릴 영상 파일 이름은 늘 `<편>.mp4`로 둔다(다른 이름이면 push가 찾지 못한다)
+- `out/`은 편마다 폴더를 나눈다: `out/<편>/<편>.mp4`(파일 이름 앞의 편 id는 그대로 둔다). 편에 딸리지 않은 것(`channel-*.png`, `brand-draft/`)만 `out/` 바로 아래에 둔다(2026-12-16 사용자 결정). 올릴 영상 파일 이름은 늘 `<편>.mp4`로 둔다(다른 이름이면 push가 찾지 못한다). 한 편은 60~350MB다
+- **완성본 원본은 S3에 두고 로컬에서는 지운다**(2026-12-16 사용자 결정. 완성본을 로컬에 남기던 2026-12-14 결정을 바꿨다). `board.mjs push`가 S3 `studio/reels/out/<편>.mp4`에 올린다(S3는 편 폴더 없이 평평하다). 버킷에 버전 관리가 없어 S3에서 지우거나 덮어쓴 영상은 되살릴 수 없다
+  - 사용자가 영상을 승인하면(`ready`) `raw.mp4`·`bed.wav`를 지운다. `raw.mp4`는 완성본과 화면이 같고 소리만 다르다
+  - 인스타그램·유튜브·네이버 클립에 다 올린 편은 완성본·검수 이미지까지 지우고 커버와 글(캡션·설문)만 남긴다
+  - 메인 세션이 게시 기록을 커밋한 뒤 `node video/tools/clean-out.mjs <편>`으로 지울 것을 보고 `--yes`로 지운다. 완성본은 S3 파일과 해시가 같을 때만 지워진다
+  - 지운 영상이 다시 필요하면 `curl -o <파일> "$(node video/tools/board.mjs link <편> | tail -1)"`로 받는다
+- 사용자가 휴대폰에서 받을 때는 `node video/tools/board.mjs link <편>`이 주는 주소를 전한다(누르면 내려받는다. 7일, 로그인 없음. 커버는 뒤에 `cover.png`). S3에 올라간 판을 주므로 다시 렌더했으면 push를 먼저 한다. 주소를 아는 사람은 누구나 받으므로 커밋·상황판·게시글에 적지 않는다
+- `finish.sh`는 배경음악을 섞은 중간 파일(`.music.mov`)을 지운다. S3에서도 게시한 편의 기획서·스토리보드·캡션은 두지 않는다: `board.mjs push`가 올리지 않고, 이미 올라간 것은 메인 세션이 `aws s3 rm …/studio/reels/<경로> --profile claude-admin`으로 지운다(원문은 Git에 있다)
 - **게시한 편의 폴더는 고치지 않는다.** 올린 영상은 바꿀 수 없으므로 폴더가 그 영상의 기록이다. 커버(`Cover.tsx`, 옛 편은 `cover.html`)만 고칠 수 있다. 화면 코드 `remotion/src/episodes/<편>/`도 편 폴더와 같이 다룬다(01-v2의 것은 게시한 영상을 Remotion으로 옮긴 본보기다. 원본 렌더와 장면별 SSIM 중앙값 0.988~0.997). 다시 만들 때는 `<번호>-<주제>-v2`처럼 새 폴더를 만든다. 게시한 편은 `episodes.json`에서 `status`가 `posted`인 편이다
 - 같은 편 안에서 녹음을 다시 받으면 쓰는 것만 `assets/voice/`에 두고 버린 것은 `assets/_unused/`로 옮긴다(01-v2는 다시 받은 녹음이 `assets/voice/v3/`에 있다. 게시한 편이라 경로를 그대로 둔다)
 - 편 폴더 이름은 `<두 자리 번호>-<kebab-case 주제>`다. 한글 파일명은 쓰지 않는다
@@ -78,9 +85,9 @@ description: 릴스를 렌더하고 마무리하고 자체 검수하는 법. 144
 
 편을 만들며 알게 된, 다음 편에도 쓸 렌더·ffmpeg·검수 도구 사용법을 편집자가 한 줄씩 더한다(2026-12-14 사용자 결정. 스킬 `video-edit-rules` 「기술 요령 올리기」). 형식: `- <요령 한 문장> (YYYY-MM-DD, NN편)`.
 
-- `finish.sh`의 컨택트 시트는 9×6칸이라 앞 54초만 담는다. 54초를 넘는 편은 `ffmpeg -ss 54 -i out/<편>.mp4 -vf "fps=1,scale=180:-1,tile=9x4" -frames:v 1 out/<편>.sheet2.png`로 뒤를 따로 찍어 둘 다 본다 (2026-12-14, 18편)
+- `finish.sh`의 컨택트 시트는 9×6칸이라 앞 54초만 담는다. 54초를 넘는 편은 `ffmpeg -ss 54 -i out/<편>/<편>.mp4 -vf "fps=1,scale=180:-1,tile=9x4" -frames:v 1 out/<편>/<편>.sheet2.png`로 뒤를 따로 찍어 둘 다 본다 (2026-12-14, 18편)
 - 60초 곡(`bed.mp3`)을 60초 넘는 편에 깔 때 이음매는 `곡 0~X` + `곡 60 − (길이 − X)~60`이고 X는 28초(길이 − 60) 이상, 60초 이하여야 한다. 그 사이에 휙이 없으면 딸깍 자리에 숨기고, 두 토막 끝에 0.05초 페이드를 걸어 `concat`한다(18편: 곡 0~43.3초 → s5 딸깍부터 곡 15.26~60초) (2026-12-14, 18편)
-- 120초가 넘는 편은 두 토막으로 안 된다(X ≥ 길이 − 60, X ≤ 60). 가운데 토막을 하나 더 끼워 세 토막으로 잇고 이음매를 휙 자리에 둔다: `atrim`으로 자르고 각 끝에 0.05초 `afade`, `concat=n=3:v=0:a=1`로 `out/<편>.bed.wav`를 만든 뒤 `finish.sh`에 넘긴다(22편 146초: 곡 0~55.63 → 10.0~49.7 → 9.11~60) (2026-12-16, 22편)
+- 120초가 넘는 편은 두 토막으로 안 된다(X ≥ 길이 − 60, X ≤ 60). 가운데 토막을 하나 더 끼워 세 토막으로 잇고 이음매를 휙 자리에 둔다: `atrim`으로 자르고 각 끝에 0.05초 `afade`, `concat=n=3:v=0:a=1`로 `out/<편>/<편>.bed.wav`를 만든 뒤 `finish.sh`에 넘긴다(22편 146초: 곡 0~55.63 → 10.0~49.7 → 9.11~60) (2026-12-16, 22편)
 - 리미터를 먼저 건 뒤에도 `finish.sh` 결과 피크가 −1 dBFS를 넘으면 AAC 인코딩이 딸깍 같은 짧은 소리에서 튄 것이다(18편: `loudnorm` 직후 −3.0 → mp4 −0.6). 렌더 원본의 리미터를 `limit=0.5`로 한 단 낮추고 `finish.sh`를 다시 돌린다. 튄 자리는 `astats=metadata=1:reset=1`을 0.1초 단위로 찍어 찾는다 (2026-12-14, 18편)
 - 렌더 원본의 최고점이 −1 dBFS를 넘어 `alimiter=limit=0.5`를 먼저 걸면, alimiter 기본값(`level=1`)이 출력을 다시 키워 `finish.sh`가 보고하는 입력 음량이 −9.8 LUFS처럼 크게 나온다. 결과는 loudnorm이 −14 LUFS·최고 −3.8 dBFS로 맞추므로 그대로 써도 된다 (2026-12-15, 19편)
 - 렌더 원본 최고점이 −1 dBFS 안(19편 고침 2: −1.4)이어도 배경음악을 섞은 `finish.sh` 결과가 −0.9처럼 넘을 수 있다. 원본 최고점만 보고 리미터를 건너뛰지 말고 결과 피크를 보고, 넘으면 원본에 `alimiter=limit=0.5`를 걸어 다시 돌린다 (2026-12-15, 19편)

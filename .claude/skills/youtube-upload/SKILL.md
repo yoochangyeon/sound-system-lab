@@ -5,7 +5,7 @@ description: 인스타그램에 올린 릴스를 유튜브 채널 @unmute_please
 
 # 유튜브에 쇼츠 올리기
 
-인스타그램에 올린 같은 파일(`video/out/<편>.mp4`)을 유튜브 채널 「뮤트 좀 풀어주세요」(`@unmute_please`, `UCRyJzzW_ZGE3CQ4e4jr2j4A`)에 쇼츠로 올린다. 순서와 조심할 것은 스킬 `instagram-upload`와 같다. 여기에는 **다른 점만** 적는다. 처음이면 `instagram-upload`를 먼저 읽는다.
+인스타그램에 올린 같은 파일(`video/out/<편>/<편>.mp4`)을 유튜브 채널 「뮤트 좀 풀어주세요」(`@unmute_please`, `UCRyJzzW_ZGE3CQ4e4jr2j4A`)에 쇼츠로 올린다. 순서와 조심할 것은 스킬 `instagram-upload`와 같다. 여기에는 **다른 점만** 적는다. 처음이면 `instagram-upload`를 먼저 읽는다.
 
 | 호출 | 하는 일 | 유튜브에 남는 것 |
 |---|---|---|
@@ -32,9 +32,9 @@ description: 인스타그램에 올린 릴스를 유튜브 채널 @unmute_please
 
 | 칸 | 값 |
 |---|---|
-| 파일 | `video/out/<편>.mp4`(세로 1440×2560, 3분 이하면 쇼츠가 된다) |
+| 파일 | `video/out/<편>/<편>.mp4`(세로 1440×2560, 3분 이하면 쇼츠가 된다) |
 | 제목 | `<찾는 말>: <질문>`(100자 이하). 커버의 찾는 말과 질문 한 줄을 쌍점으로 잇는다(기획서 「커버」 절, 없으면 그 편 `Cover.tsx`의 `.cv-key`·`.cv-sub`). 쇼츠는 제목 글자로 검색되므로 찾는 말이 제목 맨 앞에 있어야 한다(2026-12-12 사용자 결정. 그날 올린 세 편도 이렇게 고쳤다: 「하울링: 삐- 소리, 무엇부터 할까요?」) |
-| 설명 | `video/out/<편>.caption.txt`(인스타그램 캡션과 같은 글. 뽑는 법은 `instagram-upload` 「준비」 3). 업로드 기본 설명이 미리 들어 있으면 지우고 이 글로 바꾼다 |
+| 설명 | `video/out/<편>/<편>.caption.txt`(인스타그램 캡션과 같은 글. 뽑는 법은 `instagram-upload` 「준비」 3). 업로드 기본 설명이 미리 들어 있으면 지우고 이 글로 바꾼다 |
 | 시청자층 | 아동용 아님(채널 기본값) |
 | AI 사용 | 예, AI가 사용되었습니다. |
 | 카테고리·언어·태그 | 채널 업로드 기본값 그대로(교육, 한국어) |
@@ -46,8 +46,8 @@ description: 인스타그램에 올린 릴스를 유튜브 채널 @unmute_please
 1. 상태: 그 편이 `posted`이고 `youtubeUrl`이 `null`인지
 2. 파일: `instagram-upload` 「준비」 2의 `ffprobe`(영상만). 캡션 파일이 없으면 「준비」 3으로 다시 뽑는다
 3. 제목: 기획서 「커버」 절의 찾는 말과 질문을 `<찾는 말>: <질문>`으로 잇고 글자 수를 센다(없으면 `video/remotion/src/episodes/<편>/Cover.tsx`의 `.cv-key`·`.cv-sub` 글)
-4. 파일 값: `shasum -a 256 video/out/<편>.mp4 video/out/<편>.caption.txt | cut -c1-12`
-5. 로컬 서버: `curl -sI http://localhost:4330/out/<편>.mp4 | head -1`이 200인지(`instagram-upload` 「준비」 5)
+4. 파일 값: `shasum -a 256 video/out/<편>/<편>.mp4 video/out/<편>/<편>.caption.txt | cut -c1-12`
+5. 로컬 서버: `curl -sI http://localhost:4330/out/<편>/<편>.mp4 | head -1`이 200인지(`instagram-upload` 「준비」 5)
 6. 채널(읽기만):
 
    ```bash
@@ -63,7 +63,7 @@ description: 인스타그램에 올린 릴스를 유튜브 채널 @unmute_please
 ## 유튜브 게시 확인서: <편 id>
 
 - 채널: @unmute_please (Aside에서 확인함 | 전환 필요: 지금 <핸들> | 확인 못 함: <까닭>)
-- 영상: video/out/<편>.mp4 · <초>초 · <가로>×<세로> · <MB>MB · 소리 있음
+- 영상: video/out/<편>/<편>.mp4 · <초>초 · <가로>×<세로> · <MB>MB · 소리 있음
 - 제목(<n>자): <제목>
 - 설명(<n>자): <설명 전문>
 - 파일 값(sha256 앞 12자): 영상 <값> · 설명 <값>
@@ -99,9 +99,9 @@ aside exec --agent claude-code --title "쇼츠 <편> 올리기 1/2: 채우기" -
 순서:
 1. 새 탭에서 https://www.youtube.com/ 을 열고 계정 메뉴에서 선택된 채널 핸들을 읽는다. @unmute_please 가 아니면 계정 메뉴의 「계정 전환」에서 「뮤트 좀 풀어주세요」(@unmute_please)를 골라 바꾸고, 핸들을 다시 읽어 @unmute_please 인지 확인한다. 목록에 그 채널이 없거나 로그인·본인 확인을 요구하면 멈추고 보고한다
 2. https://studio.youtube.com/channel/UCRyJzzW_ZGE3CQ4e4jr2j4A 에서 만들기 > 동영상 업로드를 연다. 설문·평가 요청 창이 떠 있으면 X나 「나중에」로 닫는다(「질문 보기」는 누르지 않는다)
-3. 영상 파일을 넣는다: REPL에서 http://localhost:4330/out/<편>.mp4 를 fetch로 받아 ./artifacts/<편>.mp4 로 저장하고, 파일 입력에 setInputFiles로 붙인다
+3. 영상 파일을 넣는다: REPL에서 http://localhost:4330/out/<편>/<편>.mp4 를 fetch로 받아 ./artifacts/<편>.mp4 로 저장하고, 파일 입력에 setInputFiles로 붙인다
 4. 제목 칸(파일 이름이 미리 들어 있다)을 비우고 정확히 이 글을 넣는다: <제목>
-5. 설명 칸(채널 기본 설명이 미리 들어 있다)을 비우고 http://localhost:4330/out/<편>.caption.txt 의 글을 그대로 넣는다. 고치거나 줄이지 않는다 넣은 뒤 칸의 글이 그 파일의 글(앞뒤 공백 뺀 것)과 글자 수까지 같은지 본다. 끝에 줄바꿈이 더 붙었으면 그것만 뗀다
+5. 설명 칸(채널 기본 설명이 미리 들어 있다)을 비우고 http://localhost:4330/out/<편>/<편>.caption.txt 의 글을 그대로 넣는다. 고치거나 줄이지 않는다 넣은 뒤 칸의 글이 그 파일의 글(앞뒤 공백 뺀 것)과 글자 수까지 같은지 본다. 끝에 줄바꿈이 더 붙었으면 그것만 뗀다
 6. 시청자층은 「아니요, 아동용이 아닙니다」
 7. 「자세히 보기」를 열어 유료 프로모션 항목 아래의 「AI 사용」 질문에 「예, AI가 사용되었습니다.」를 고른다. 그 항목을 찾지 못하면 멈추고 보고한다. 유료 프로모션은 체크하지 않는다. 카테고리·언어·태그는 들어 있는 값 그대로 둔다
 8. 「다음」으로 넘어가며 동영상 요소는 아무것도 넣지 않는다. 「검토」(저작권 검사) 화면의 결과를 읽는다. 문제가 표시되면 멈추고 보고한다
@@ -164,7 +164,7 @@ aside session resume <세션 id> --json --timeout 10m "방금 채운 업로드 �
 
 1. 선택된 채널이 `@unmute_please`인지 먼저 본다(위 「채널 전환」). 아니면 스튜디오가 「오류가 발생했습니다」만 띄운다
 2. `https://studio.youtube.com/video/<id>/edit`을 열고 링크 「썸네일 자세히 알아보기」가 뜰 때까지 기다린다. 제목 칸 글이 그 편 제목인지 본다
-3. `http://localhost:4330/out/<편>.cover.png`(상황판 서버를 띄워 둔다)를 `fetch`로 받아 `./artifacts/`에 쓰고 `#file-loader`(accept `image/jpeg,image/png`)에 `setInputFiles`. 썸네일 칸 단추 이름이 파일 이름으로 바뀌면 들어간 것이다. 1080×1920 PNG(140~580KB)는 2MB 한도 안이라 그대로 받았다
+3. `http://localhost:4330/out/<편>/<편>.cover.png`(상황판 서버를 띄워 둔다)를 `fetch`로 받아 `./artifacts/`에 쓰고 `#file-loader`(accept `image/jpeg,image/png`)에 `setInputFiles`. 썸네일 칸 단추 이름이 파일 이름으로 바뀌면 들어간 것이다. 1080×1920 PNG(140~580KB)는 2MB 한도 안이라 그대로 받았다
 4. 대화형 스냅샷에서 「저장」 단추의 ref를 찾아 누른다. 역할 이름(`getByRole('button',{name:'저장'})`)으로 누르면 저장되지 않은 적이 있다. 「모든 변경사항이 저장되었습니다」와 「변경사항 실행취소」가 disabled인지 본다. 저장 직후 `reload`하면 떠날지 묻는 창 때문에 멈춘다
 5. 새 탭으로 다시 열어 썸네일 `img`(`i9.ytimg.com/vi/<id>/sddefault.jpg?v=…`)를 받아 눈으로 본다. `v=` 값이 바뀐다
 

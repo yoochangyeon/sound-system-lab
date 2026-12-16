@@ -73,7 +73,7 @@ raw 데이터는 `metrics.json`·`hypotheses.json` 두 JSON이 정본이다. 보
 
 인스타그램 웹 인사이트는 1만이 넘으면 조회·조회한 사람을 「1.3만」처럼 반올림해서만 보여 준다(페이지 HTML에도 없다, 2026-12-15 14편). 어림하지 않고 `null`로 두고 화면 값을 `notes`에 적은 뒤, 사용자에게 앱 인사이트 캡처를 부탁한다(`source: "user-screenshot"`).
 
-영상 길이 `lengthSec`: `video/out/<편>.mp4`를 ffprobe로 잰다.
+영상 길이 `lengthSec`: `video/out/<편>/<편>.mp4`를 ffprobe로 잰다. 게시한 편은 로컬에 없으므로 `ffprobe -v error -show_entries format=duration -of csv=p=0 "$(node video/tools/board.mjs link <편> | tail -1)"`로 S3 원본을 잰다.
 
 | 칸 | 뜻 | 어디서 |
 |---|---|---|

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 렌더한 영상을 업로드용으로 마무리한다: 음량 -14 LUFS(트루피크 -1 dB) 2패스 맞춤, 검수용 컨택트 시트.
-# 사용: video/tools/finish.sh video/out/<에피소드>.raw.mp4 [배경음악.mp3]
-#   → video/out/<에피소드>.mp4, video/out/<에피소드>.sheet.png
+# 사용: video/tools/finish.sh video/out/<에피소드>/<에피소드>.raw.mp4 [배경음악.mp3]
+#   → 같은 폴더에 <에피소드>.mp4, <에피소드>.sheet.png
 # 배경음악을 주면 렌더 소리(나레이션·시험음·효과음)보다 MUSIC_DB(기본 16) dB 작게 맞추고,
 # 렌더 소리가 날 때마다 자동으로 더 줄인다(사이드체인 덕킹). 영상 길이에 맞춰 자르고 끝을 1.5초 페이드한다.
 set -euo pipefail

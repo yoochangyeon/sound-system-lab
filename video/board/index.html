@@ -231,7 +231,7 @@ let data = { episodes: [], topics: [] };
 function card(i) {
   const s = STATUS[i.status] ?? {};
   const thumb = i.kind === 'episode' && WITH_MEDIA.includes(i.status)
-    ? h('img', { class: 'thumb', src: `../out/${encodeURIComponent(i.id)}.cover.png`, alt: '', loading: 'lazy' })
+    ? h('img', { class: 'thumb', src: `../out/${encodeURIComponent(i.id)}/${encodeURIComponent(i.id)}.cover.png`, alt: '', loading: 'lazy' })
     : null;
   if (thumb) thumb.addEventListener('error', () => thumb.remove());
   const when = i.kind === 'topic'
@@ -335,7 +335,7 @@ async function openDetail(i) {
 
   // 편 폴더의 문서와 렌더 결과는 있는 것만 단추로 보여 준다
   const id = encodeURIComponent(i.id);
-  const files = { script: `../episodes/${id}/script.md`, story: `../episodes/${id}/storyboard.html`, cover: `../out/${id}.cover.png`, video: `../out/${id}.mp4` };
+  const files = { script: `../episodes/${id}/script.md`, story: `../episodes/${id}/storyboard.html`, cover: `../out/${id}/${id}.cover.png`, video: `../out/${id}/${id}.mp4` };
   const has = Object.fromEntries(await Promise.all(Object.entries(files).map(async ([k, u]) => {
     try { return [k, (await fetch(u, { method: 'HEAD', cache: 'no-store' })).ok]; } catch { return [k, false]; }
   })));

@@ -1,6 +1,6 @@
 # Blender 시험 (2026-12-13)
 
-「제품 사진 같은 질감의 3D」(스킬 `video-screen-rules`의 `special.md` 「3D」)를 Blender로 낼 수 있는지와 시간을 잰 방법 시험이다. 편 제작에 쓰지 않았다. 결과는 `video/out/blender-test/`(Git 밖)에 있다.
+「제품 사진 같은 질감의 3D」(스킬 `video-screen-rules`의 `special.md` 「3D」)를 Blender로 낼 수 있는지와 시간을 잰 방법 시험이다. 편 제작에 쓰지 않았다. 결과는 `video/out/blender-test/`(Git 밖)에 나온다(2026-12-16에 지웠다. `mic-scene.py`로 다시 만든다).
 
 ## 설치
 

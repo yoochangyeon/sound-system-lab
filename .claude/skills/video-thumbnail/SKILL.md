@@ -28,8 +28,8 @@ description: 릴스 썸네일(커버)을 만드는 법. video/remotion/src/episo
 | 파일 | 무엇 | Git |
 |---|---|---|
 | `video/remotion/src/episodes/<편>/Cover.tsx`, `cover.css` | 커버 원본(1080×1920 React 컴포넌트 하나). 옛 편은 `video/episodes/<편>/cover.html` | 넣는다 |
-| `video/out/<편>.cover.png` | 게시할 때 올리는 이미지 | 넣지 않는다 |
-| `video/out/<편>.cover.grid.png` | 격자 미리보기(가운데 3:4만 잘라 360×480으로 줄인 것). 확인용 | 넣지 않는다 |
+| `video/out/<편>/<편>.cover.png` | 게시할 때 올리는 이미지 | 넣지 않는다 |
+| `video/out/<편>/<편>.cover.grid.png` | 격자 미리보기(가운데 3:4만 잘라 360×480으로 줄인 것). 확인용 | 넣지 않는다 |
 
 ## 1. 무엇을 넣는가
 
@@ -76,13 +76,13 @@ description: 릴스 썸네일(커버)을 만드는 법. video/remotion/src/episo
 video/tools/cover.sh <편 id>
 ```
 
-`video/out/<편>.cover.png`(1080×1920)와 `video/out/<편>.cover.grid.png`(360×480)가 나온다. 크기가 1080×1920이 아니면 스크립트가 실패한다. 게시한 편의 커버를 건드리지 않고 시험만 하려면 둘째 인자로 스크래치 경로를 준다(`video/tools/cover.sh <편 id> <스크래치>/x.cover.png`).
+`video/out/<편>/<편>.cover.png`(1080×1920)와 `video/out/<편>/<편>.cover.grid.png`(360×480)가 나온다. 크기가 1080×1920이 아니면 스크립트가 실패한다. 게시한 편의 커버를 건드리지 않고 시험만 하려면 둘째 인자로 스크래치 경로를 준다(`video/tools/cover.sh <편 id> <스크래치>/x.cover.png`).
 
 스크립트는 `Cover.tsx`를 `remotion still <편>-cover`로 찍는다(약 2초). `Cover.tsx`가 없는 옛 편은 `cover.html`을 설치된 Chrome으로 찍는다. 01-v2는 두 방법의 결과가 화소까지 같았다(2026-12-12).
 
 ## 4. 눈으로 확인한다
 
-두 이미지를 Read로 직접 연다. 게시할 때 이 이미지(`out/<편>.cover.png`)를 커버로 올린다.
+두 이미지를 Read로 직접 연다. 게시할 때 이 이미지(`out/<편>/<편>.cover.png`)를 커버로 올린다.
 
 격자 미리보기(`.cover.grid.png`)에서:
 

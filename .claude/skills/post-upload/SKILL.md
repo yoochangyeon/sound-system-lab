@@ -73,7 +73,7 @@ description: 릴스가 아닌 게시글(인스타그램 게시글=캐러셀, 스
 
 | 쓸 것 | 만드는 법 |
 |---|---|
-| 릴스 커버 | `video/out/<편>.cover.png`(있는 것 그대로) |
+| 릴스 커버 | `video/out/<편>/<편>.cover.png`(있는 것 그대로) |
 | 릴스 장면 | `video/remotion/`에서 `npx remotion still <편> ../posts/<폴더>/img-0N.png --frame=<초 × 30>`(스킬 `video-remotion`) |
 | 캐러셀 카드 | 4절의 틀(아직 없음) |
 

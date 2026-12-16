@@ -17,7 +17,7 @@ tools: Read, Grep, Glob, Bash
 1. 기획서 `video/episodes/<편>/script.md`: 장면표, 나레이션 문장, 자막, 근거, 「구성」의 목표와 후킹, 맨 위 「고침」 절
 2. 스토리보드 `video/episodes/<편>/storyboard.html`: 컷마다 무엇을 보이려 했는지
 3. 영상에 실제로 들어간 나레이션·자막: `video/remotion/src/episodes/<편>/Episode.tsx`의 `SCRIPT`와 자막 글(기획서와 다르면 영상 쪽이 검수 대상이다). 코드는 읽기만 한다
-4. 컨택트 시트 `video/out/<편>.sheet.png`와 정지 화면. 정지 화면은 스크래치 폴더에 찍어 본다: `(cd video/remotion && npx remotion still <편> <스크래치>/<이름>.png --frame=<초 × 30>)` 또는 `ffmpeg -ss <초> -i video/out/<편>.mp4 -frames:v 1 <스크래치>/<이름>.png`. 첫 1~3초는 0.0·1.0·2.0·3.0초를 찍는다
+4. 컨택트 시트 `video/out/<편>/<편>.sheet.png`와 정지 화면. 정지 화면은 스크래치 폴더에 찍어 본다: `(cd video/remotion && npx remotion still <편> <스크래치>/<이름>.png --frame=<초 × 30>)` 또는 `ffmpeg -ss <초> -i video/out/<편>/<편>.mp4 -frames:v 1 <스크래치>/<이름>.png`. 첫 1~3초는 0.0·1.0·2.0·3.0초를 찍는다
 5. 근거: `video/episodes.json`의 그 편 `lessons`(`src/content/lessons/...mdx`)와 기획서의 근거·이론 검토 절
 6. 기준: 스킬 `video-narration` 「문장」(16편 결정), `.claude/agents/video-planner.md` 「후킹과 첫 3초」
 

@@ -283,7 +283,7 @@
     },
     {
       "id": "19-di-box",
-      "status": "ready",
+      "status": "pilot",
       "updatedAt": "2026-12-16",
       "title": "DI 박스가 뭔가요?",
       "keyword": "DI 박스",
@@ -291,6 +291,7 @@
       "action": "기타·건반의 55라인은 무대 위 DI 박스에 짧게 꽂고, DI 박스에서 무대 박스까지는 캐논라인(XLR)으로 보낸다. 웅 소리가 나면 그라운드 리프트 단추를 눌러 본다",
       "lessons": ["src/content/lessons/w2/03-wireless-instruments.mdx", "src/content/lessons/w2/01-cables.mdx", "src/content/lessons/w6/03-scenes-check.mdx"],
       "folder": "video/episodes/19-di-box",
+      "pilotAt": "2026-12-16",
       "postedAt": null,
       "instagramUrl": null,
       "youtubeUrl": null,

@@ -136,3 +136,21 @@ describe('app.js 예약 시각', () => {
     expect(hhmm(f.moveDay(d(2026, 11, 16, 21, 30), d(2026, 11, 20), now))).toBe('12/20 21:30');
   });
 });
+
+describe('app.js api 시간 제한', () => {
+  // API 묶음만 꺼내 시한을 짧게 바꿔 돌린다. 가짜 fetch 는 시한 신호가 올 때까지 답하지 않는다
+  const src = web('app.js').match(/\/\/ ---- API ----[\s\S]*?(?=\/\/ ---- 덮는 화면)/)[0].replace('TIMEOUT_MS = 15e3', 'TIMEOUT_MS = 30');
+  const stuck = (opt) => new Promise((_, no) => opt.signal.addEventListener('abort', () => no(opt.signal.reason)));
+  const make = (fetch) => new Function('fetch', `${src}\nreturn api;`)(fetch);
+
+  it('응답 머리가 안 오면 끊고, 본문이 멈춰도 끊는다(status 0)', async () => {
+    await expect(make((u, opt) => stuck(opt))('board')).rejects.toMatchObject({ status: 0 });
+    await expect(make((u, opt) => Promise.resolve({ status: 200, ok: true, json: () => stuck(opt) }))('board')).rejects.toMatchObject({ status: 0 });
+  });
+  it('보낸 것(POST)이 끊기면 실패라고 단정하지 않고 다시 읽어 보게 한다', async () => {
+    const err = await make((u, opt) => stuck(opt))('requests', { text: 'x' }).catch((e) => e);
+    expect(err.status).toBe(0);
+    expect(err.message).not.toMatch(/실패/);
+    expect(err.message).toMatch(/다시 읽어/);
+  });
+});

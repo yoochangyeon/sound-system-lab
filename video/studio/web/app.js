@@ -102,9 +102,14 @@ async function sha256(text) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
+// 응답이 멈추면 이만큼 뒤에 끊는다(본문 읽기까지). 안 그러면 보내는 중·새로 고침·자동 읽기가 영영 풀리지 않는다
+const TIMEOUT_MS = 15e3;
 async function api(path, body) {
-  const opt = { credentials: 'same-origin', cache: 'no-store' };
+  const opt = { credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout?.(TIMEOUT_MS) };
   const fail = (msg, status) => Object.assign(new Error(msg), { status });
+  const cut = (e) => /^(Timeout|Abort)Error$/.test(e?.name); // 시한으로 끊김(옛 WebKit 은 AbortError 로 준다)
+  // 보낸 것(POST)은 서버에 이미 들어갔을 수 있어 다시 보내지 않고, 실패했다고 단정하지 않는다
+  const late = () => fail(body === undefined ? '응답이 늦어 끊었습니다.' : '응답이 없습니다. 들어갔을 수 있으니 다시 읽어 확인해 주세요.', 0);
   if (body !== undefined) {
     const text = JSON.stringify(body);
     // x-amz-content-sha256: CloudFront OAC 가 함수 주소로 서명해 넘길 때 필요하다. x-studio: 다른 사이트 요청 막기
@@ -112,9 +117,9 @@ async function api(path, body) {
     Object.assign(opt, { method: 'POST', body: text, keepalive: true, headers: { 'content-type': 'application/json', 'x-studio': '1', 'x-amz-content-sha256': await sha256(text) } });
   }
   let r;
-  try { r = await fetch('/studio-api/' + path, opt); } catch { throw fail('연결이 끊겼습니다.', 0); }
+  try { r = await fetch('/studio-api/' + path, opt); } catch (e) { throw cut(e) ? late() : fail('연결이 끊겼습니다.', 0); }
   let data = {};
-  try { data = await r.json(); } catch { /* 빈 응답 */ }
+  try { data = await r.json(); } catch (e) { if (cut(e)) throw late(); /* 빈 응답 */ }
   if (r.status === 401 && path !== 'login') { showLogin(entered ? '로그인이 풀렸습니다. 다시 들어와 주세요.' : ''); throw fail(data.error || '로그인이 필요합니다.', 401); }
   if (!r.ok) throw fail(data.error || `요청이 실패했습니다(${r.status}).`, r.status);
   return data;
@@ -131,21 +136,43 @@ function openLayer(dlg) {
   stack.push(dlg);
   history.pushState({ layer: stack.length }, '');
 }
-function back() { if (stack.length > backs) { backs++; history.back(); } }
+// 이미 닫기로 한 층 안에서 또 누른 것은 무시한다(빠르게 두 번 누르면 밑의 층까지 닫혔다)
+function back(e) {
+  const d = e?.currentTarget?.closest?.('dialog');
+  if (d && d !== stack[stack.length - 1 - backs]) return;
+  if (stack.length > backs) { backs++; history.back(); }
+}
+// 닫기 시작하는 순간 모달을 푼다(모달 dialog 는 바깥을 inert 로 막아 그동안의 탭이 버려졌다).
+// 사라지는 움직임은 탭을 받지 않는(inert) popover 로 맨 위에 남겨 보여 준다. popover 가 없는 브라우저에서는 바로 사라진다
 function closeTop(now) {
   const dlg = stack.pop();
   if (!dlg) return;
-  homeToast(); // 닫히는 층에 있던 알림을 남는 층으로 옮긴다
-  const done = () => { clearTimeout(timer); dlg.closing = null; dlg.classList.remove('out'); if (dlg.open) dlg.close(); };
-  const timer = now ? 0 : setTimeout(done, 260); // --t-exit
-  if (now) return done();
+  for (const v of dlg.querySelectorAll('video')) v.pause(); // 닫히는 동안 소리가 나지 않게
+  dlg.close(); // 초점도 연 곳으로 바로 돌아간다
+  const f = document.activeElement;
+  let fade = !now && !!dlg.showPopover;
+  if (fade) {
+    try { dlg.inert = true; dlg.classList.add('out'); dlg.popover = 'manual'; dlg.showPopover(); } catch { fade = false; }
+    // popover 를 띄우면 Chromium 이 그 안으로 초점을 옮기고, WebKit 은 close 뒤에도 초점을 안에 둔다. 닫히는 층에 남기지 않는다
+    if (dlg.contains(document.activeElement)) { if (f && !dlg.contains(f)) f.focus({ preventScroll: true }); else document.activeElement.blur(); }
+  }
+  homeToast(); // 닫히는 층에 있던 알림을 남는 층으로 옮긴다(닫히는 판보다 위에 뜬다)
+  const done = () => {
+    clearTimeout(timer); dlg.closing = null;
+    if (dlg.matches(':popover-open')) dlg.hidePopover();
+    dlg.removeAttribute('popover'); dlg.inert = false; dlg.classList.remove('out');
+    dlg.dispatchEvent(new Event('close')); // 다 닫혔다(closed 가 받는다)
+  };
+  const timer = fade ? setTimeout(done, 260) : 0; // --t-exit
+  if (!fade) return done();
   dlg.closing = done;
-  dlg.classList.add('out');
 }
+// 다 닫힌 뒤에 한 번 치운다. 브라우저의 close 이벤트는 움직이는 중이나 다시 연 뒤에 늦게 오므로 그때는 거른다
+const closed = (dlg, fn) => dlg.addEventListener('close', () => { if (!dlg.open && !dlg.classList.contains('out')) fn(); });
 window.addEventListener('popstate', () => { backs = Math.max(0, backs - 1); closeTop(); });
 for (const d of document.querySelectorAll('dialog')) {
   d.addEventListener('cancel', (e) => { e.preventDefault(); back(); }); // Esc
-  d.addEventListener('click', (e) => { if (e.target === d) back(); }); // 바깥을 누름
+  d.addEventListener('click', (e) => { if (e.target === d) back(e); }); // 바깥을 누름
 }
 for (const b of document.querySelectorAll('[data-back]')) b.addEventListener('click', back);
 
@@ -374,6 +401,19 @@ $('v-talk').addEventListener('scroll', (e) => { if (nearEnd(e.target)) talkNew.h
 $('v-review').append(writer('review', '회고에 대해 Claude에게', '예: 다음 편 가설 골라 줘', async (text) => (await request(text, 'review')) && (reviewTalk(), true), 'composer'));
 
 // ---- 읽기 ----
+// 자동 읽기의 다시 그리기는 손가락이 닿은 동안 미룬다. iOS WebKit 은 닿은 노드가 그사이 바뀌면 그 탭을 버린다.
+// 떼고 click 이 처리된 뒤에 그린다(click 이 안 오면 500ms 뒤, 스크롤하면 바로, touchend 를 못 받아도 5초 뒤)
+let holdT = 0;
+const later = new Set();
+function hold(ms) {
+  clearTimeout(holdT);
+  holdT = setTimeout(() => { holdT = 0; const fns = [...later]; later.clear(); for (const f of fns) f(); }, ms);
+}
+const drawSoon = (...fns) => { for (const f of fns) if (holdT) later.add(f); else f(); };
+addEventListener('touchstart', () => hold(5000), { capture: true, passive: true });
+for (const k of ['touchend', 'touchcancel']) addEventListener(k, (e) => { if (!e.touches.length) hold(500); }, { capture: true, passive: true });
+addEventListener('click', () => { if (holdT) hold(0); }, true); // 0ms 타이머라 click 처리기가 다 돈 뒤에 그린다
+addEventListener('scroll', () => { if (holdT) hold(0); }, { capture: true, passive: true }); // 스크롤이면 탭이 아니다
 // own: 내가 방금 한 일 때문에 다시 읽는 것(알림을 띄우지 않는다)
 async function load(own) {
   try {
@@ -384,8 +424,9 @@ async function load(own) {
     if (!same) { // 바뀐 것이 없으면 다시 그리지 않는다
       const prev = state;
       thumbs = stale ? { at: Date.now(), urls } : { at: thumbs.at, urls: { ...urls, ...thumbs.urls } };
-      snap = v; state = next; render();
-      if (entered && !own) notice(prev, next);
+      snap = v; state = next;
+      if (entered && !own) drawSoon(render, () => notice(prev, next)); // 자동 읽기: 손가락을 뗀 뒤에
+      else render();
     }
     if (!entered) enter();
     return true;
@@ -429,13 +470,13 @@ const finished = (x) => state.history.some((y) => y.kind === 'reply' && y.re ===
 const openReq = () => state.history.some((x) => x.kind === 'request' && Date.now() - new Date(x.at) < 600e3 && !finished(x));
 (function tick() {
   setTimeout(async () => {
-    if (!document.hidden && entered) { await load(); if (openReq()) { renderTalk(); renderReview(); } }
+    if (!document.hidden && entered) { await load(); if (openReq()) drawSoon(renderTalk, renderReview); }
     tick();
   }, entered && openReq() ? 8000 : 20000);
 })();
 
 // 화면 파일이 새로 배포됐으면 다음에 앱으로 돌아올 때 다시 읽는다(홈 화면 앱은 며칠씩 떠 있다). 쓰던 글은 기기에 남아 있어 잃지 않는다
-const getVersion = () => fetch('version.txt', { cache: 'no-store' }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
+const getVersion = () => fetch('version.txt', { cache: 'no-store', signal: AbortSignal.timeout?.(TIMEOUT_MS) }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
 let version = null;
 getVersion().then((v) => { version = v; });
 document.addEventListener('visibilitychange', async () => {
@@ -1024,6 +1065,7 @@ function fileChip(key, text) {
 let full = false; // 영상을 원본으로 보는 중인가(편을 열 때마다 축소본부터)
 function openDetail(kind, id) {
   if (!(kind === 'episode' ? state.episodes : state.topics).some((x) => x.id === id)) return;
+  $('detail').closing?.(); // 닫히는 중이면 먼저 끝낸다(다 닫힐 때 치우는 것이 새로 연 내용을 지우지 않게)
   openId = { kind, id };
   full = false;
   sessionStorage.setItem('open', JSON.stringify(openId));
@@ -1093,7 +1135,7 @@ function renderDetail() {
   const memo = h('button', { type: 'button', class: `bb gray press${btns.length ? ' sq' : ''}`, 'aria-label': '메모 남기기', onclick: () => decide(kind, item, 'note') }, btns.length ? icon(ICON.pen) : '메모 남기기');
   $('d-foot').replaceChildren(memo, ...btns);
 }
-$('detail').addEventListener('close', () => { openId = null; sessionStorage.removeItem('open'); $('d-body').replaceChildren(); }); // 영상도 멈춘다
+closed($('detail'), () => { openId = null; sessionStorage.removeItem('open'); $('d-body').replaceChildren(); }); // 영상도 치운다
 
 // 시트는 머리(손잡이·제목)를 잡고 아래로 끌어 닫을 수 있다
 {
@@ -1105,7 +1147,7 @@ $('detail').addEventListener('close', () => { openId = null; sessionStorage.remo
   const end = () => { if (!from) return; const d = from.d; from = null; if (d > 80) back(); else move(0, true); };
   $('sheet-grab').addEventListener('touchend', end);
   $('sheet-grab').addEventListener('touchcancel', end);
-  $('sheet').addEventListener('close', () => { sh.style.transition = ''; sh.style.transform = ''; });
+  closed($('sheet'), () => { sh.style.transition = ''; sh.style.transform = ''; });
 }
 
 // 홈 화면에 추가 안내: 휴대폰 브라우저 탭으로 열었을 때 한 번만. 막지 않는다

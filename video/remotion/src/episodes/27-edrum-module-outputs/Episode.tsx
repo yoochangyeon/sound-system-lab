@@ -31,6 +31,7 @@ import {
   type TagSpec,
   type VState,
 } from './Pics27';
+import {E_CTR, L_EQ, PicE, PicK, PicL, grAt, type EState, type KState, type LState} from './Mix27';
 import './episode.css';
 
 // 27 전자드럼, 킥만 키우는 법. 기획서 · 스토리보드: video/episodes/27-edrum-module-outputs/
@@ -49,13 +50,22 @@ const A = 'episodes/27-edrum-module-outputs/assets/';
 // s7 다이렉트 0.25 · 아웃은 0.81 · 소리 1.53 · 하나를 1.77 · 따로 2.37 · 내보내는 2.65 · 구멍이에요 3.21 · 이 4.33 · 구멍이 4.57 · 있는 4.97 · 모듈은 5.13 · 킥만 5.93 · 따로 6.57 · 믹서로 6.97 · 보낼 7.45 · 있어요 7.77~8.33
 // s8 그때는 0.25 · 그 1.05 · 킥이 1.33 · 메인 1.77 · 두 2.17 · 줄에도 2.33 · 남아 2.73 · 있는지 2.89 · 모듈 3.77 · 설정에서 4.09 · 확인해요 4.73~5.45
 // s9 드럼 0.25 · 안의 0.65 · 크기는 0.97 · 모듈에서 1.45 · 드럼 2.49 · 전체 2.81 · 크기는 3.21 · 믹서에서 3.89 · 맞춰요 4.45~4.97
+// s11 (1.05배로 다듬은 녹음) 믹서에서 0.25 · 다듬을 0.94 · 때는 1.24 · 두 1.77 · 채널을 2.00 · 링크로 2.50 · 묶어 2.99 · 같은 3.49 · 값을 3.75 · 걸어요 4.06 · 이큐의 5.01 · 낮은 5.47 · 쪽은 5.74 · 주로 6.19 · 킥을 6.54 · 높은 7.26 · 쪽은 7.53 · 주로 7.95 · 심벌을 8.25 · 바꿔요 8.71~9.24
+// s12 (1.05배) 그래서 0.25 · 로우컷을 0.94 · 높이 1.55 · 올리면 1.85 · 킥이 2.54 · 사라져요 2.76 · 컴프레서는 3.83 · 킥이 4.67 · 세게 4.90 · 칠 5.28 · 때 5.51 · 심벌까지 5.89 · 같이 6.54 · 누르니까 6.80 · 살짝만 7.72 · 걸어요 8.17~8.71
 // s10 궁금한 0.25 · 주제가 0.77 · 있으면 1.05 · 댓글로 1.69 · 남겨 2.17 · 주세요 2.41~3.13
 /** s2에서 왼손 스틱이 스네어 패드에 닿는 시각(장면 시작부터) */
 const HITS = [0.9, 1.35, 1.8];
 const S1_VOICE = A + 'voice/s1.mp3';
+/** s12 K에서 킥이 치는 시각(장면 시작부터)과 살짝인지 */
+const KHITS: [number, boolean][] = [
+  [4.67, false],
+  [5.5, false],
+  [7.8, true],
+];
 export const SCRIPT: SceneSpec[] = [
   {id: 's1', length: 5.4}, // 나레이션은 아래에서 2프레임부터 직접 튼다(질문이 일찍 끝나게)
-  ...[2, 3, 4, 5, 6, 7, 8, 9].map((i) => ({id: `s${i}`, voice: A + `voice/s${i}.mp3`})),
+  // 고침 1: s11 · s12(믹서에서 두 채널 다듬기)를 s6 뒤 · s7 앞에 넣었다. 번호는 밀지 않는다
+  ...[2, 3, 4, 5, 6, 11, 12, 7, 8, 9].map((i) => ({id: `s${i}`, voice: A + `voice/s${i}.mp3`})),
   {id: 's10', voice: A + 'voice/s10.mp3', length: 6.0}, // 끝 화면(뮤와 계정 이름)을 3초 보인다
 ];
 // 효과음: [파일, 장면 id, 장면 시작부터 초, 크기]
@@ -82,7 +92,17 @@ const SFX: [string, string, number, number?][] = [
   ['click', 's6', 1.7], // 모듈 손잡이
   ['click', 's6', 4.9], // V 킥 막대
   ['ding', 's6', 7.73],
-  ['whoosh', 's7', 0.0, 0.6], // V → D
+  ['whoosh', 's11', 0.0, 0.6], // V → L
+  ['click', 's11', 2.5], // LINK 단추
+  ['click', 's11', 3.5], // EQ 손잡이 둘
+  ['pop', 's11', 6.4, 0.7], // 낮은 쪽 → 킥
+  ['pop', 's11', 8.1, 0.7], // 높은 쪽 → 심벌
+  ['click', 's12', 1.0], // 로우컷 비탈이 밀림
+  ['pop', 's12', 2.54, 0.7], // 킥이 사라짐
+  ...KHITS.map(([h], i): [string, string, number, number] => ['kick', 's12', h, i === 2 ? 0.7 : 1]), // 킥 「둥」
+  ['click', 's12', 6.8], // 누르는 양 → 살짝
+  ['ding', 's12', 8.2, 0.8], // 살짝만
+  ['whoosh', 's7', -0.3, 0.6], // K → D(먹색 띠)
   ['click', 's7', 5.6], // DIRECT OUT 선
   ['pop', 's7', 7.0, 0.7], // 킥이 믹서에
   ['whoosh', 's8', 0.0, 0.6], // D → T
@@ -166,7 +186,7 @@ const Bundle: React.FC<{cx: number; cy: number; sc: number}> = ({cx, cy, sc}) =>
     </g>
   );
 
-type Pic = 'M' | 'A' | 'T' | 'B' | 'J' | 'C' | 'V' | 'D' | 'S';
+type Pic = 'M' | 'A' | 'T' | 'B' | 'J' | 'C' | 'V' | 'L' | 'E' | 'K' | 'D' | 'S';
 type Kind = 'fade' | 'grow' | 'shrink';
 /** [시작, 그림, 넘어가는 방식, 길이, 기준점(grow: 새 그림이 커져 나오는 자리 · shrink: 앞 그림이 줄어 들어가는 자리), 맞는 점, 배율] */
 type Seg = [number, Pic, Kind, number, ([number, number] | null)?, ([number, number] | null)?, number?];
@@ -189,6 +209,10 @@ export const Episode: React.FC<TimedProps> = ({scenes, script}) => {
   const S8 = sec('s8');
   const S9 = sec('s9');
   const S10 = sec('s10');
+  const S11 = sec('s11');
+  const S12 = sec('s12');
+  const E_AT = S11 + 5.0; // L → E(「이큐의」)
+  const K_AT = S12 + 3.83; // E → K(「컴프레서는」)
 
   // ── 3D 카메라와 움직이는 값 ──
   const aCam = camLerp(KIT_CAM, KIT_MOD, ease(t, S2 + 2.3, 1.3));
@@ -229,7 +253,10 @@ export const Episode: React.FC<TimedProps> = ({scenes, script}) => {
     [S5, 'J', 'fade', 0.5],
     [S6, 'C', 'fade', 0.5],
     [V_AT, 'V', 'grow', 0.6, project(REH_CAM, MOD_FACE), ctr(V_BOX), 0.1],
-    [S7, 'D', 'fade', 0.5],
+    [S11, 'L', 'fade', 0.5],
+    [E_AT, 'E', 'grow', 0.6, L_EQ(0), E_CTR, 0.15],
+    [K_AT, 'K', 'fade', 0.5],
+    [S7, 'D', 'fade', 0], // 먹색 띠가 덮은 동안 바꾼다(주제 전환)
     [S8, 'T', 'fade', 0.5],
     [S9, 'S', 'shrink', 0.6, ctr(S_L), T_C, S_L.w / T_BOX.w],
   ];
@@ -245,7 +272,16 @@ export const Episode: React.FC<TimedProps> = ({scenes, script}) => {
     [S5 + 3.8, 0.6, 1.1, 300, 640], // L/MONO
     [S6 - 0.7, 0.5, 1, 540, 840],
     [V_AT + 0.7, 0.6, 1.08, 400, 840], // 킥 막대
-    [S7 - 0.6, 0.5, 1, 540, 840],
+    [S11 - 0.6, 0.5, 1, 540, 840],
+    [S11 + 0.45, 1.95, 1.05, 540, 780], // 두 채널을 천천히 당김(멈춤 없게)
+    [S11 + 2.9, 0.5, 1.12, 540, 780], // 링크 · EQ 손잡이 둘
+    [S11 + 4.3, 0.5, 1, 540, 840],
+    [S11 + 6.6, 0.6, 1.05, 540, 800], // 곡선 전체를 조금 당김
+    [S11 + 7.2, 2.6, 1.08, 540, 800], // 높은 쪽이 내려가는 동안 천천히 당김(멈춤 없게)
+    [S12 + 0.3, 0.5, 1.1, 300, 840], // 곡선 왼쪽 · 킥
+    [S12 + 3.0, 0.5, 1, 540, 840],
+    [S12 + 6.1, 0.6, 1.08, 690, 840], // 누르는 양 손잡이
+    [S12 + 8.1, 0.4, 1, 540, 840],
     [S7 + 0.4, 0.8, 1.2, 600, 640], // DIRECT OUT(축 x 600: 판 왼끝이 L/MONO 글자 왼쪽에 와서 반쯤 잘리지 않는다)
     [S7 + 4.0, 0.6, 1, 540, 840],
     [S7 + 5.3, 0.8, 1.06, 620, 900], // 셋째 칸으로 가는 선
@@ -339,6 +375,40 @@ export const Episode: React.FC<TimedProps> = ({scenes, script}) => {
     tags: [tg(t, '헤드폰과 본당 소리는 다를 수 있어요', 'white', 540 - tagW('헤드폰과 본당 소리는 다를 수 있어요', 30) / 2, 990, S6 + 6.25, 1e9, 30)],
   };
 
+  // ════════ L · E · K(고침 1) ════════
+  const lState: LState = {
+    link: ease(t, S11 + 2.5, 0.25),
+    eq: kf(t, 0.5, [[S11 + 3.5, 0.8, 0.85]]),
+    hot: t >= S11 + 3.5 && t < S11 + 4.4 ? 1 : 0,
+    tags: [tg(t, '스테레오 링크: 두 채널에 같은 값', 'yellow', 540 - tagW('스테레오 링크: 두 채널에 같은 값', 34) / 2, 1100, S11 + 2.99, 1e9, 34)],
+  };
+  const eReset = ease(t, S12 + 0.3, 0.5); // s12 앞에서 셸프를 0으로 돌리고 로우컷만 본다
+  const eState: EState = {
+    eq: {
+      low: lerp(kf(t, 0, [[S11 + 5.6, 0.6, 3], [S11 + 6.4, 0.6, -3]]), 0, eReset), // 고침 2: 올렸다 내리기 ±3 dB(「킥을 키운다」로 읽히지 않게)
+      high: lerp(kf(t, 0, [[S11 + 7.3, 0.6, -3]]), 0, eReset),
+      hpf: 8 * (150 / 8) ** ease(t, S12 + 1.0, 1.0), // s11 동안 8 Hz: 곡선 칸(20 Hz~) 밖
+    },
+    voice: ease(t, S12 + 0.9, 0.3),
+    red: pop(t, S12 + 2.54),
+    tags: [
+      tg(t, '킥 크기는 모듈에서, EQ는 살짝 다듬기', 'white', 540 - tagW('킥 크기는 모듈에서, EQ는 살짝 다듬기', 32) / 2, 950, S11 + 5.5, S12 + 0.6, 32),
+      tg(t, '로우컷(HPF): 낮은 소리를 잘라요', 'yellow', 540 - tagW('로우컷(HPF): 낮은 소리를 잘라요', 32) / 2, 950, S12 + 1.0, 1e9, 32),
+    ],
+  };
+  const khits = KHITS.map(([h, soft]): [number, boolean] => [S12 + h, soft]);
+  const gr = grAt(t, khits);
+  const kState: KState = {
+    gr,
+    amt: 1 - ease(t, S12 + 6.8, 0.6),
+    kick: khits.reduce((v, [h]) => Math.max(v, t >= h ? Math.exp(-(t - h) / 0.12) : 0), 0),
+    red: t < S12 + 6.8 ? pop(t, S12 + 5.89) : Math.max(0, 1 - (t - S12 - 6.8) / 0.3),
+    tags: [
+      tg(t, '컴프레서: 큰 소리를 눌러 주는 장치', 'white', 540 - tagW('컴프레서: 큰 소리를 눌러 주는 장치', 30) / 2, 890, K_AT + 0.1, S12 + 7.9, 30),
+      tg(t, '누른 양(GR)이 몇 dB만', 'yellow', 540 - tagW('누른 양(GR)이 몇 dB만', 34) / 2, 886, S12 + 7.9, 1e9, 34),
+    ],
+  };
+
   // ════════ S ════════
   const sState: SState = {
     bar: kf(t, 0.45, [[S9 + 1.5, 0.6, 0.85]]),
@@ -412,6 +482,12 @@ export const Episode: React.FC<TimedProps> = ({scenes, script}) => {
         return draw2d(<PicJ s={jState} />);
       case 'V':
         return draw2d(<PicV s={vState} />);
+      case 'L':
+        return draw2d(<PicL s={lState} />);
+      case 'E':
+        return draw2d(<PicE s={eState} />);
+      case 'K':
+        return draw2d(<PicK s={kState} />);
       case 'S':
         return draw2d(<PicS s={sState} />);
       case 'A':
@@ -459,6 +535,9 @@ export const Episode: React.FC<TimedProps> = ({scenes, script}) => {
     }
   } else L(cur, false, {});
 
+  // ── 먹색 띠(K → D 주제 전환, shared/motion.ts의 wipe와 같은 움직임) ──
+  const wipeX = t < S7 - 0.35 || t > S7 + 0.42 ? null : t < S7 ? tween(t, S7 - 0.35, 0.35, 0, 1640, 'power2.in') : tween(t, S7, 0.42, 1640, 3300, 'power2.out');
+
   // ── 끝 화면 ──
   const panelOut = tween(t, S10 + 0.25, 0.5, 0, 1, 'power2.in');
   const pillOp = fade(t, S10 + 0.8, S10 + 3.0, 0.3);
@@ -472,6 +551,11 @@ export const Episode: React.FC<TimedProps> = ({scenes, script}) => {
     [S4, cap('드럼 페이더는', <>섞인 <M>드럼 전체</M>를 키워요</>)],
     [S5, cap(<>두 줄이면 믹서 <M>두 채널</M>로 받고</>, <>한 줄이면 <M>L/MONO</M> 구멍에 꽂아요</>)],
     [S6, cap(<>리허설 때 킥 크기는 <M>모듈</M>에서</>, <><M>본당 스피커</M>로 들으며 맞춰요</>)],
+    [S11, cap(<>믹서에서는 두 채널을 <M>링크</M>로 묶어</>, '같은 값을 걸어요')],
+    [S11 + 4.9, cap(<>EQ의 낮은 쪽은 주로 <M>킥</M>을</>, <>높은 쪽은 주로 <M>심벌</M>을 바꿔요</>)],
+    [S12, cap('로우컷을 높이 올리면', <><M>킥</M>이 사라져요</>)],
+    [S12 + 3.73, cap('컴프레서는 킥을 세게 칠 때', <><M>심벌</M>까지 같이 눌러요</>)],
+    [S12 + 6.7, cap('그래서 컴프레서는', <><M>살짝만</M> 걸어요</>)],
     [S7, cap(<><M>다이렉트 아웃</M>은 소리 하나만 따로 보내요</>, '이 구멍이 있는 모듈만 킥을 따로 보내요', 44)],
     [S8, cap(<>그 킥이 <M>메인 두 줄</M>에도</>, '남아 있는지 확인해요')],
     [S9, cap(<>안의 크기는 <M>모듈</M></>, <>전체 크기는 <M>믹서</M></>)],
@@ -507,6 +591,8 @@ export const Episode: React.FC<TimedProps> = ({scenes, script}) => {
           </div>
         </div>
       ) : null}
+
+      {wipeX !== null ? <div className="wipe" style={{backgroundColor: INK, transform: `translateX(${wipeX}px) skewX(-12deg)`}} /> : null}
 
       {pillOp > 0 ? (
         <div className="pill-end" style={{opacity: pillOp, transform: `scale(${0.9 + 0.1 * Math.min(1, pillOp * 1.5)})`}}>

@@ -14,7 +14,7 @@ import {
 } from './Pics';
 import './episode.css';
 
-// 25 어택·홀드·릴리즈는 문의 시간. 기획서·스토리보드: video/episodes/25-gate-expander-word-ends/ (게이트 시간 설정 편, 2026-12-17 기획 승인)
+// 25 어택·홀드·릴리즈는 열고 닫는 시간. 기획서·스토리보드: video/episodes/25-gate-expander-word-ends/ (게이트 시간 설정 편, 2026-12-17 기획 승인)
 // 그림 11개(같은 그림 4~10초): K 게이트 칸 → D 문 시간표 → B 문과 문턱 → 3D 드럼 가까이 → A 첫머리 → H 울림 끝 → R 전체 →
 // 3D 드럼 가까이 → K → 3D 방송실 → D → 끝 화면. 모든 파형과 「문 열림」 띠는 Gate.ts의 한 소리·한 계산에서 나온다.
 // 넘어갈 때는 앞 그림의 띠·파형이 다음 그림의 띠·파형 자리로 옮겨 가고(보는 창도 같이 바뀐다), s8·s9 앞만 먹색 띠로 쓴다.
@@ -500,7 +500,7 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     [S8 + 7.29, cap(<>울림이 <Y>자연스럽게</Y> 줄고</>)],
     [S8 + 9.13, cap('다음 스네어 소리 전에', <>문이 <Y>닫히면</Y></>)],
     [S8 + 11.53, cap(<>거기서 <Y>멈추면</Y> 돼요</>)],
-    [S9, cap('게이트의 시간 설정은', <><Y>문의 시간</Y></>)],
+    [S9, cap('게이트의 시간 설정은', <><Y>열고 닫는 시간</Y></>)],
     [S9 + 1.93, cap('문이 열리고, 열려 있고,', <><Y>닫히는 시간</Y>이에요</>)],
     [S10, cap('궁금한 주제가 있으면', <><Y>댓글</Y>로 남겨 주세요</>)],
   ]);
@@ -514,14 +514,14 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
     <div className="ep aa e25" ref={scope}>
       <Defs />
 
-      {/* 제목: 불빛 점 + 라벨 + 흰 질문, 「문의 시간」 노랑. 소리가 망가지는 컷에서 점이 빨강 */}
+      {/* 제목: 불빛 점 + 라벨 + 흰 질문, 「열고 닫는 시간」 노랑. 소리가 망가지는 컷에서 점이 빨강 */}
       <div id="title" style={{opacity: 1 - titleOut}}>
         <div className="lab">
           <span id="tdot" style={{background: red ? '#f0443c' : '#ffbe1a'}} />
           {lab}
         </div>
         <div className="q">
-          어택·홀드·릴리즈는 <span className="u">문의 시간</span>
+          어택·홀드·릴리즈는 <span className="u">열고 닫는 시간</span>
         </div>
       </div>
 

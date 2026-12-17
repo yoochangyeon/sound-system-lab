@@ -117,6 +117,37 @@ reels-studio/                     비공개
 | 네이버 클립 | Aside. 공식 업로드 API를 찾지 못했다 |
 | 남의 게시물 조사 | Aside |
 
+### 인스타그램 연결 방식: Unified Login
+
+Meta의 [공식 문서](https://developers.facebook.com/documentation/instagram-platform/overview)에 있는 연결 방식 셋 가운데 [Unified Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login)을 쓴다.
+
+| 기준 | Unified Login | Instagram Login | Facebook Login |
+|---|---|---|---|
+| Meta의 권장 | 새로 만드는 앱. 새 기능도 여기에만 나온다 | 이미 쓰던 앱 | 이미 쓰던 앱 |
+| 게시·댓글·수치 | 모두 된다 | 모두 되지만 일부 수치가 빠진다 | 모두 된다 |
+| 계정 10개 | 같은 비즈니스 포트폴리오에 있으면 토큰 하나 | 계정마다 토큰 하나 | 계정마다 Facebook 페이지 |
+| 토큰 기한 | 설정에서 정한다. 기본은 만료 없음 | 60일마다 갱신 | 토큰 종류에 따라 다르다 |
+| 따로 필요한 것 | 비즈니스 포트폴리오 | 없음 | Facebook 페이지 |
+
+- 본인이 소유하거나 관리하는 계정만 쓰면 [앱 심사가 필요 없다](https://developers.facebook.com/documentation/instagram-platform/app-review).
+- 권한은 `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments`, `instagram_manage_insights` 넷만 남긴다. 기본 구성에 들어 있는 광고 권한은 뺀다. 메시지 권한은 필수로 묶여 있다고 적혀 있어, 뺄 수 있는지 앱 화면에서 본다.
+- 해시태그 검색은 심사가 따로 필요하다. 조사는 Aside로 계속한다.
+- 토큰 하나가 모든 채널을 움직이므로, 새면 모든 채널이 위험하다. 게시 함수 밖에서는 읽지 못하게 한다.
+
+### 인스타그램 파일 규격
+
+지금 파일을 [릴스 규격](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media)과 맞춰 봤다(28편).
+
+| 항목 | 규격 | 지금 | 할 일 |
+|---|---|---|---|
+| 영상 | H.264, 가로 1920 이하, 23~60fps, 25Mbps 이하 | H.264, 1440×2560, 30fps, 6.8Mbps | 없음 |
+| 길이·크기 | 3초~15분, 300MB 이하 | 93초, 81MB | 없음 |
+| 소리 | AAC 128kbps | AAC 195kbps | 128kbps로 바꾼다 |
+| 파일 구조 | 편집 목록(edit list) 없음 | 있음 | 없앤다 |
+| 커버 | JPEG, 8MB 이하 | PNG | JPEG로 바꾼다 |
+
+세 가지는 게시 준비 도구가 한 번에 바꾼다. 28편으로 시험하니 영상을 다시 압축하지 않고 1초 걸렸고, 평균 음량은 -14.0 LUFS 그대로였다. 변환한 파일에는 승인한 원본의 해시를 같이 적는다.
+
 ### 게시 프로그램
 
 ```
@@ -126,17 +157,19 @@ reels-studio/                     비공개
 - 검사 넷은 계정, 승인, 승인한 파일과 같은지, 이미 올렸는지다.
 - 게시가 됐는지 알 수 없으면 다시 올리지 않는다. 실제 게시물을 먼저 찾아보고, 그래도 모르면 상황판에 알린다.
 - 상황판 API와 함수·권한을 나눈다. 토큰은 게시 함수만 읽는다.
-- 새로 만들 AWS 자원은 함수 하나, 1분 예약 하나, 채널마다 비밀 하나다. 예약 실행은 한 달 약 43,000번이라 [무료 한도](https://aws.amazon.com/eventbridge/pricing/) 안이다. 비밀은 개수만큼 월 요금이 붙으므로 만들기 전에 금액을 확인한다.
+- 새로 만들 AWS 자원은 함수 하나, 1분 예약 하나, 비밀 몇 개다. 인스타그램은 모든 채널에 하나, 유튜브는 채널마다 하나로 잡는다. 예약 실행은 한 달 약 43,000번이라 [무료 한도](https://aws.amazon.com/eventbridge/pricing/) 안이다. 비밀은 개수만큼 월 요금이 붙으므로 만들기 전에 금액을 확인한다.
+- 영상은 시간이 지나면 닫히는 S3 서명 주소로 넘긴다. 파일을 공개로 열어 두지 않는다.
+- 인스타그램 수치는 최대 48시간 늦을 수 있다. 첫 수치는 잰 시각과 함께 적고 이틀 뒤에 한 번 더 읽는다.
 - 자원은 `course` 저장소의 `infra/studio.yaml`에 더한다.
 
 ### 사용자가 직접 할 일
 
 1. 휴대폰 앱에서 인스타그램 계정이 프로 계정(비즈니스·크리에이터)인지 본다. API는 프로 계정만 된다.
-2. Meta 개발자 앱을 만들고 계정을 연결한다. 권한은 기본 정보, 게시, 댓글, 수치 넷이다.
+2. Meta 비즈니스 포트폴리오를 만들고 인스타그램 계정을 넣는다. 그 포트폴리오 소유로 개발자 앱을 만들고, 사용 사례 「Manage messaging & content on Instagram」의 「API setup with Unified login」에서 계정을 연결한다.
 3. Google Cloud에서 YouTube Data API와 YouTube Analytics API를 켜고 채널을 연결한다. 앱 상태는 「프로덕션」으로 둔다. 「테스트」에 두면 연결이 7일마다 끊긴다.
 4. 받은 토큰은 AWS Secrets Manager에 직접 넣는다. 채팅이나 저장소에는 붙이지 않는다.
 
-Meta 문서는 본인 계정이면 기본 접근 권한으로 된다고 하고, Google 문서는 사용자 100명 미만인 개인용 앱은 심사 대상이 아니라고 한다(연결할 때 경고 화면은 나온다). 실제로 심사를 요구하는지는 앱을 만들 때 확인한다. 인스타그램 토큰은 60일이면 끝나므로 프로그램이 30일마다 갱신한다.
+Google 문서는 사용자 100명 미만인 개인용 앱은 심사 대상이 아니라고 한다. 연결할 때 경고 화면은 나온다.
 
 ## 7. 옮기는 순서
 
@@ -218,7 +251,9 @@ Meta 문서는 본인 계정이면 기본 접근 권한으로 된다고 하고, 
 ## 9. 확인하지 못한 것
 
 - 인스타그램 계정이 프로 계정인지. 웹에서 수치가 보이므로 그럴 것으로 본다.
-- 우리 영상(1440×2560, 약 80MB)과 PNG 커버를 인스타그램 API가 그대로 받는지. 5단계 첫 게시 전에 문서의 규격과 맞춰 본다.
+- 규격에 맞춘 파일을 인스타그램 API가 실제로 받는지와, S3 서명 주소를 읽어 가는지. 5단계 첫 게시에서 본다.
+- 앱 화면에서 바로 만든 토큰도 만료가 없는지. 만료가 있으면 연결 화면을 한 번 거쳐 받는다.
+- 포트폴리오 하나에 인스타그램 계정을 10개까지 넣을 수 있는지.
 - 유튜브 채널이 여럿일 때 연결 화면에서 채널을 고르는 방식과, 스레드 토큰의 유효 기간.
 - 새 폴더 깊이 그대로의 전체 렌더와 음량 마무리. 실험은 정지 화면과 길이까지만 봤다.
 - 배포된 AWS 권한과 DB·S3의 실제 내용.
@@ -230,6 +265,6 @@ Meta 문서는 본인 계정이면 기본 접근 권한으로 된다고 하고, 
 
 2026-12-17에 봤다.
 
-- 게시와 수치: [Instagram 게시](https://developers.facebook.com/docs/instagram-platform/content-publishing), [Instagram 수치](https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights), [Instagram 댓글](https://developers.facebook.com/documentation/instagram-platform/comment-moderation.md), [Instagram 권한과 토큰](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/business-login), [YouTube 업로드](https://developers.google.com/youtube/v3/docs/videos/insert), [YouTube 변경 기록](https://developers.google.com/youtube/data/revision_history), [YouTube 시청 수치](https://developers.google.com/youtube/analytics/metrics), [Google 앱 심사 예외](https://support.google.com/cloud/answer/13464323), [Google 앱 상태와 7일 만료](https://support.google.com/cloud/answer/15549945?hl=en), [Threads 게시](https://developers.facebook.com/docs/threads/posts)
+- 게시와 수치: [Instagram Platform 개요](https://developers.facebook.com/documentation/instagram-platform/overview), [Unified Login 시작](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/get-started), [Unified Login 토큰](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/authentication), [비즈니스용 로그인과 토큰 기한](https://developers.facebook.com/documentation/facebook-login/facebook-login-for-business), [Instagram 게시](https://developers.facebook.com/documentation/instagram-platform/content-publishing), [Instagram 수치](https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights), [Instagram 댓글](https://developers.facebook.com/documentation/instagram-platform/comment-moderation.md), [YouTube 업로드](https://developers.google.com/youtube/v3/docs/videos/insert), [YouTube 변경 기록](https://developers.google.com/youtube/data/revision_history), [YouTube 시청 수치](https://developers.google.com/youtube/analytics/metrics), [Google 앱 심사 예외](https://support.google.com/cloud/answer/13464323), [Google 앱 상태와 7일 만료](https://support.google.com/cloud/answer/15549945?hl=en), [Threads 게시](https://developers.facebook.com/docs/threads/posts)
 - 가격: [일레븐랩스](https://elevenlabs.io/pricing), [Higgsfield](https://higgsfield.ai/blog/higgsfield-pricing-explained), [Gemini API](https://ai.google.dev/gemini-api/docs/pricing), [Splice](https://splice.com/plans)
 - 연결: [Higgsfield와 Claude](https://higgsfield.ai/creator-hub/help-center/integrations/how-do-i-connect-higgsfield-to-ai-agent)

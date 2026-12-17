@@ -102,7 +102,7 @@ export const W4: WeekQuiz = {
     },
     {
       kind: 'choice',
-      q: '예배당 뒤가 큰 유리벽이라 그쪽으로 스피커 소리가 부딪친다. 그림의 하울링 원인 셋 가운데 어느 것인가?',
+      q: '본당 뒤가 큰 유리벽이라 그쪽으로 스피커 소리가 부딪친다. 그림의 하울링 원인 셋 가운데 어느 것인가?',
       fig: 'G16-1',
       hideLabels: false,
       options: [{ text: '2 반사', correct: true }, { text: '1 자리' }, { text: '3 게인·EQ 과다' }],

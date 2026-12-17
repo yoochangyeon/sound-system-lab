@@ -90,7 +90,7 @@ export const FX: Quiz[] = [
         prompt: '설교 뒤 찬양. 이번엔 보컬 가사가 뭉개진다. 리버브를 연다.',
         inspect: [
           { label: '잔향 길이', reading: '4.5초' },
-          { label: '예배당', reading: '빈 예배당에서 손뼉을 치면 울림이 한참 남는다' },
+          { label: '본당', reading: '빈 본당에서 손뼉을 치면 울림이 한참 남는다' },
           { label: '보컬 센드', reading: '−10 dB 근처. 크지 않다' },
         ],
         options: [

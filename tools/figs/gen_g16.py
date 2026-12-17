@@ -39,7 +39,7 @@ s56=svg(560,336,"가운데 위 빨간 하울링에서 세 갈래. 1 자리: 스�
 # ---------- P99 날씨와 방 ----------
 p=[]
 p.append(gpanel(10,10,262,264)); p.append(gpanel(288,10,262,264))
-for i,(x,title,people,hum) in enumerate([(10,"리허설 · 텅 빈 예배당",0,"건조"),(288,"예배 · 사람이 가득",1,"습함")]):
+for i,(x,title,people,hum) in enumerate([(10,"리허설 · 텅 빈 본당",0,"건조"),(288,"예배 · 사람이 가득",1,"습함")]):
     p.append(f'<text x="{x+131}" y="38" text-anchor="middle" class="l b">{title}</text>')
     p.append(f'<rect x="{x+20}" y="54" width="222" height="160" rx="6" fill="url(#g2-floor)" stroke="#d1d6db"/>')
     for r in range(4):
@@ -53,7 +53,7 @@ for i,(x,title,people,hum) in enumerate([(10,"리허설 · 텅 빈 예배당",0,
     p.append(f'<text x="{x+131}" y="260" text-anchor="middle" class="c">{"온도·습도도 그날그날 다르다" if not people else "온도·습도도 올라간다"}</text>')
 p.append(f'<text x="280" y="302" text-anchor="middle" class="l b" style="fill:{RED}">어제 괜찮던 설정이 오늘 울 수 있다</text>')
 p.append(f'<text x="280" y="322" text-anchor="middle" class="c">예배 전 링아웃을 그날 다시 한다</text>')
-s99=svg(560,336,"두 장면. 왼쪽 리허설 때 텅 빈 예배당은 울림이 오래 남는다. 오른쪽 예배 때 사람이 가득하면 사람과 옷이 소리를 먹고 온도와 습도도 올라간다. 어제 괜찮던 설정이 오늘 울 수 있으니 예배 전 링아웃을 그날 다시 한다",p)
+s99=svg(560,336,"두 장면. 왼쪽 리허설 때 텅 빈 본당은 울림이 오래 남는다. 오른쪽 예배 때 사람이 가득하면 사람과 옷이 소리를 먹고 온도와 습도도 올라간다. 어제 괜찮던 설정이 오늘 울 수 있으니 예배 전 링아웃을 그날 다시 한다",p)
 
 # ---------- P55a 돌 때마다 커지는 고리와 미터 ----------
 p=[]

@@ -54,7 +54,7 @@ p.append(f'<text x="70" y="244" class="c b" style="fill:{PUR}">딜레이 스피�
 p.append(f'<rect x="200" y="262" width="300" height="50" rx="10" fill="#f3efff" stroke="{PUR}"/>')
 p.append(f'<text x="350" y="282" text-anchor="middle" class="c b" style="fill:{PUR}">10 m × 약 3 ms = 약 29 ms 늦춘다</text>')
 p.append(f'<text x="350" y="300" text-anchor="middle" class="c">소리는 1초에 약 343 m, 1 ms에 약 34 cm</text>')
-s43=svg(560,336,"위에서 본 예배당. 강단 양옆 메인 스피커에서 10m 뒤 양쪽 벽에 딜레이 스피커가 있다. 10m 곱하기 약 3ms로 약 29ms 늦춘다. 소리는 1초에 약 343m, 1ms에 약 34cm 간다",p)
+s43=svg(560,336,"위에서 내려다본 본당. 강단 양옆 메인 스피커에서 10m 뒤 양쪽 벽에 딜레이 스피커가 있다. 10m 곱하기 약 3ms로 약 29ms 늦춘다. 소리는 1초에 약 343m, 1ms에 약 34cm 간다",p)
 
 # ---------- P43 보강 두 번 도착 vs 한 번 ----------
 p=[]

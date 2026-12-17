@@ -5,45 +5,50 @@ import {staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {camAt, camXf, tween, type CamStep} from '../../shared/motion';
 import {Defs, Voices} from '../../shared/parts';
 import type {SceneSpec, TimedProps} from '../../shared/timing';
-import {Church3D, project, type Cam, type V3} from './Church3Dnc'; // 10편 Church3D 사본: 회중을 끌 수 있다(crowd)
-import {Singer3D} from './Singer3D'; // 09편 Singer3D 사본: 셔츠를 무대 보컬 색으로
-import {Check, lerp, lerpRect, life, pop, RED, smooth, Tag, YEL, type Rect} from '../18-noise-gate/Draw';
-import {Arc, BAND_HI, BAND_LO, BandBg, DRUM_TOP, EW, GW, Hit, KPV, MIC_HEAD, MicBox, PicK, PicR, PicT, R_LINE, R_THR, Row, SINGER, T_LINE_X, WW} from './Pics';
-import {U_CROSS, U_TAIL_END, Wave} from './Wave';
+import {Check, LBL, lerp, lerpRect, life, pop, RED, smooth, Speaker, Tag, Txt, type Rect} from '../18-noise-gate/Draw';
+import {Church3D, FTOM_TOP, project, SNARE_TOP, TOM_MIC, type Cam, type V3} from './Church3Dnc'; // 10편 Church3D 사본: 회중을 끌 수 있고, 플로어 탐 가죽·탐 마이크를 더했다
+import {ATT, attLit, DEF, DIAG, HOLD, holdLit, REL, relLit, U_SNARE, type GP} from './Gate';
+import {
+  Arc, B_ROW, B_WAVE, Band, BandBg, BIG_BAND, BIG_WAVE, Door, DOOR_B, DOOR_D, HI_BAND, HI_WAVE, Hit, K_BAND, K_BOX_X, K_PANEL, K_WAVE, KnobRow, Lead, LO_BAND, LO_WAVE,
+  ONE_BOX, openAt, outAt, PicKPanel, SnareMark, SrcTom, thrY, Wave, waveAt, type Win,
+} from './Pics';
 import './episode.css';
 
-// 25 게이트, 익스팬더 뭐가 달라요? 기획서·스토리보드: video/episodes/25-gate-expander-word-ends/ (고침 1, 2026-12-17 기획 승인)
-// 그림 13개(같은 그림 10초 안): P 두 칸 → 3D 무대 → W 보컬 채널 → P → 3D 보컬 → P → 3D 무대 → R 비율 눈금 → T 비율 그래프 →
-// K 채널의 게이트 칸 → 3D 방송실 → P → 끝 화면. 넘어갈 때 앞 그림의 파형 칸이 다음 그림의 파형 칸(3D에서는 아래·위 띠)으로 옮겨 가고,
-// 무대 → R, T → K, 방송실 → P만 먹색 띠로 쓸고 지나간다. 3D는 10편 Church3D·09편 Singer3D를 고치지 않고 불러 쓴다.
-// 모든 값은 시각 t의 식이다. 장면 안 시각은 나레이션의 낱말 시각(일레븐랩스 media[].words + 앞 여백 0.25초)에 맞췄다.
+// 25 어택·홀드·릴리즈는 문의 시간. 기획서·스토리보드: video/episodes/25-gate-expander-word-ends/ (게이트 시간 설정 편, 2026-12-17 기획 승인)
+// 그림 11개(같은 그림 4~10초): K 게이트 칸 → D 문 시간표 → B 문과 문턱 → 3D 드럼 가까이 → A 첫머리 → H 울림 끝 → R 전체 →
+// 3D 드럼 가까이 → K → 3D 방송실 → D → 끝 화면. 모든 파형과 「문 열림」 띠는 Gate.ts의 한 소리·한 계산에서 나온다.
+// 넘어갈 때는 앞 그림의 띠·파형이 다음 그림의 띠·파형 자리로 옮겨 가고(보는 창도 같이 바뀐다), s8·s9 앞만 먹색 띠로 쓴다.
+// 모든 값은 시각 t의 식이다. 장면 안 시각은 나레이션 낱말 시각(일레븐랩스 words + 앞 여백 0.25초)에 맞췄다.
 
 const AS = 'episodes/25-gate-expander-word-ends/assets/';
 export const SCRIPT: SceneSpec[] = [
-  ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({id: `s${n}`, voice: `${AS}voice/s${n}.mp3`})),
-  {id: 's9', voice: `${AS}voice/s9.mp3`, length: 5.2},
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({id: `s${n}`, voice: `${AS}voice/s${n}.mp3`})),
+  {id: 's10', voice: `${AS}voice/s10.mp3`, length: 5.6},
 ];
-// 효과음: [파일, 장면 번호(0부터), 장면 시작부터 초, 음량]. 툭은 편 폴더의 tuk.mp3(공용 click을 낮추고 무디게 만든 것)
+// 효과음: [파일, 장면 번호(0부터), 장면 시작부터 초, 음량]. 툭은 편 폴더의 tuk.mp3
 const SFX: [string, number, number, number?][] = [
   ['pop', 0, 0.0],
-  ['tuk', 0, 1.5, 0.6],
-  ['whoosh', 1, -0.1, 0.5],
-  ['tuk', 1, 5.0, 0.6],
-  ['whoosh', 2, 3.3],
-  ['tuk', 3, 3.0, 0.6],
-  ['tuk', 3, 9.1, 0.6],
-  ['whoosh', 4, -0.1, 0.5],
-  ['whoosh', 5, -0.3],
-  ['pop', 5, 3.7],
-  ['pop', 5, 5.7],
-  ['pop', 5, 6.9],
-  ['whoosh', 6, -0.3],
-  ['click', 6, 4.8],
-  ['click', 6, 7.0],
-  ['ding', 6, 12.5],
+  ['click', 0, 1.13, 0.45],
+  ['click', 0, 2.09, 0.45],
+  ['click', 0, 2.81, 0.45],
+  ['whoosh', 1, 3.4, 0.45],
+  ['whoosh', 2, -0.1],
+  ['whoosh', 3, -0.1, 0.45],
+  ['whoosh', 4, -0.1, 0.45],
+  ['click', 4, 1.0],
+  ['click', 4, 6.6],
+  ['whoosh', 5, -0.1, 0.45],
+  ['click', 5, 1.3],
+  ['whoosh', 6, -0.1, 0.45],
+  ['click', 6, 1.4],
+  ['tuk', 6, 2.73, 0.6],
   ['whoosh', 7, -0.3],
-  ['ding', 7, 5.5],
-  ['pop', 8, 0.2],
+  ['click', 7, 2.5],
+  ['click', 7, 4.3, 0.45],
+  ['ding', 7, 11.6],
+  ['whoosh', 8, -0.3],
+  ['ding', 8, 4.65],
+  ['pop', 9, 0.2],
 ];
 const sfxSrc = (nm: string) => staticFile(nm === 'tuk' ? `${AS}sfx/tuk.mp3` : `shared/audio/sfx/${nm}.mp3`);
 
@@ -59,31 +64,22 @@ const cap = (a: React.ReactNode, b?: React.ReactNode) => (
   </>
 );
 const Y: React.FC<{children: React.ReactNode}> = ({children}) => <mark>{children}</mark>;
+/** 딱지 폭(Draw.Tag와 같은 식). 판 안 딱지의 오른쪽 끝을 x 880 안에 두려고 쓴다 */
+const tagW = (s: string, size = 32) => [...s].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? size * 0.98 : size * 0.58), 0) + 44;
+const tagX = (cx: number, s: string, size = 32) => Math.min(880 - tagW(s, size), Math.max(100, cx - tagW(s, size) / 2));
 
 // ---- 3D 카메라(정지 화면으로 맞춘 값) ----
-const rad = (d: number) => (d * Math.PI) / 180;
-const fovK = (fov: number, k: number) => (2 * Math.atan(Math.tan(rad(fov / 2)) / k) * 180) / Math.PI;
 const lerp3 = (a: V3, b: V3, u: number): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
-const camLerp = (a: Cam, b: Cam, u: number): Cam => ({pos: lerp3(a.pos, b.pos, u), at: lerp3(a.at, b.at, u), fov: lerp(a.fov, b.fov, u)});
-// 뒤 벽 십자가가 판 위에서 잘리지 않게 조금 올려 보고 물렸다(고침 1)
-export const STAGE_A: Cam = {pos: [2.4, 3.5, 13.2], at: [-0.6, 2.1, 2.8], fov: 34};
-export const STAGE_B: Cam = {pos: [2.2, 3.3, 12.2], at: [-0.6, 2.1, 2.8], fov: 34};
+export const DRUM_CAM: Cam = {pos: [-2.3, 2.7, 6.6], at: [-3.2, 1.25, 2.0], fov: 31}; // 앞 바닥 모니터(검은 쐐기)가 아래 띠 뒤로 들어가게 올려 본다
 export const BOOTH_STAGE: Cam = {pos: [-4.3, 1.7, 22.0], at: [1.0, 0.2, 3.4], fov: 40};
-// 09편 POSES.ok: 입 (300, 700)에서 27° 140px에 마이크 머리
-const M: [number, number] = [300, 700];
-const HEAD: [number, number] = [M[0] + Math.cos(rad(27)) * 140, M[1] + Math.sin(rad(27)) * 140];
-const B09 = {x: 30, y: 380, w: 1020, h: 720};
 
 const PANEL: Rect = [60, 400, 960, 880];
-/** 딱지 모서리 a에서 3D 물건 b로 잇는 짧은 선(끝에 점) */
-const Lead: React.FC<{a: [number, number]; b: [number, number]; op: number}> = ({a, b, op}) =>
-  op <= 0 ? null : (
-    <g opacity={Math.min(1, op)}>
-      <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#15171a" strokeWidth={5} strokeLinecap="round" />
-      <circle cx={b[0]} cy={b[1]} r={9} fill="#ffbe1a" stroke="#15171a" strokeWidth={4} />
-    </g>
-  );
 const inset = (r: Rect, rr: number) => `inset(${r[1]}px ${1080 - r[0] - r[2]}px ${1920 - r[1] - r[3]}px ${r[0]}px round ${rr}px)`;
+const lerpWin = (a: Win, b: Win, u: number): Win => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+const lerpGP = (a: GP, b: GP, u: number): GP => ({att: lerp(a.att, b.att, u), hold: lerp(a.hold, b.hold, u), rel: lerp(a.rel, b.rel, u)});
+const FULL: Win = [0, 1];
+const A_WIN: Win = [0.02, 0.24];
+const H_WIN: Win = [0.36, 0.6]; // 끝을 0.6에서 끊어 「보통」일 때 닫히는 벽(0.68)이 창에 들지 않게
 
 /** 먹색 띠: T에 판을 다 덮고 오른쪽으로 빠진다(판 안에서만) */
 const Wipe: React.FC<{t: number; T: number}> = ({t, T}) => {
@@ -91,6 +87,8 @@ const Wipe: React.FC<{t: number; T: number}> = ({t, T}) => {
   const x = t < T ? tween(t, T - 0.35, 0.35, -1700, -80, 'power2.in') : tween(t, T, 0.42, -80, 1700, 'power2.out');
   return <div className="wipe" style={{transform: `translateX(${x}px) skewX(-12deg)`}} />;
 };
+/** 손잡이를 살짝 돌렸다 돌아오는 양(at부터 0.6초) */
+const nudge = (t: number, at: number) => (t < at || t > at + 0.6 ? 0 : Math.sin((Math.PI * (t - at)) / 0.6));
 
 export const Episode: React.FC<TimedProps> = ({scenes}) => {
   const {fps} = useVideoConfig();
@@ -99,386 +97,431 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
   // 타임라인은 비워 둔다: 모든 움직임을 t의 식으로 계산한다(18편과 같다)
   const scope = useGsapTimeline<HTMLDivElement>(() => undefined, {dependencies: [scenes]});
   if (!ready) return <div className="ep aa e25" ref={scope} />;
-  const [S1, S2, S3, S4, S5, S6, S7, S8, S9] = scenes.map((s) => s.from / fps);
+  const [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10] = scenes.map((s) => s.from / fps);
 
   // ---- 그림 경계(초) ----
-  const W_AT = S2 + 4.3; // 무대 → W(「말끝이」)
-  const SPLIT = S3 + 3.3; // W → P(「그 문턱보다」)
-  const SG_AT = S4 + 6.25; // P → 3D 보컬(「그래서」)
-  const ST2_AT = S5 + 5.3; // P → 3D 무대(「문턱 바로 아래의」)
-  const T_AT = S6 + 8.5; // R → T(「2 dB 작게 나가요」 끝, 「비율을 키울수록」 앞. T가 4초 넘게 머물게)
-  const BT_AT = S7 + 8.95; // K → 3D 방송실(「리허설」)
+  const D_AT = S2 + 3.5; // K → D(「정해요」)
+  const R3_AT = S7 + 4.0; // R → 3D 드럼(「너무 길면」)
+  const BT_AT = S8 + 8.4; // K → 3D 방송실(「울림이 자연스럽게」)
   const D = 0.6; // 띠 잇기 길이
   const uOf = (a: number, d = D) => tween(t, a, d, 0, 1, 'power2.inOut');
-
-  // ---- 2D 카메라: 2~3초마다 말하는 곳으로 당겼다가 돌아온다. 넘어가기 전에는 늘 1배 ----
-  const steps: CamStep[] = [
-    // 축은 당긴 그림이 판(x 60~1020) 안에 다 들도록 고른 값이다: 축 c = (540 − 그림 가운데·k) / (1 − k)
-    // P 두 칸은 이름(x 100)과 「줄이는 양」(~926)이 다 들게 1.06배까지만
-    [1.2, 0.5, 1.06, 500, 637],
-    [3.0, 0.5, 1, 540, 840],
-    [S2 + 5.0, 0.5, 1.1, 430, 760],
-    [S2 + 6.8, 0.5, 1, 540, 840],
-    [S3 + 0.2, 3.0, 1.04, 430, 760],
-    [S3 + 4.2, 2.4, 1.06, 500, 637],
-    [S4 + 0.0, 0.6, 1.06, 500, 637],
-    [S4 + 5.3, 0.6, 1, 540, 840],
-    [S5 + 0.7, 0.6, 1.06, 500, 760],
-    [S5 + 4.6, 0.6, 1, 540, 840],
-    [S6 + 5.4, 0.5, 1.1, 720, 933],
-    [S6 + 6.0, 1.9, 1.11, 720, 933],
-    [S6 + 7.9, 0.5, 1, 540, 840],
-    [S6 + 9.0, 3.4, 1.04, 540, 840],
-    [S7 + 0.3, 3.6, 1.04, 430, 675],
-    [S7 + 4.0, 0.5, 1.08, 430, 675],
-    [S7 + 8.0, 0.6, 1, 540, 840],
-    [S8 + 0.3, 6.2, 1.05, 500, 637],
-  ];
-  const cam2 = camAt(t, steps);
-
-  // ---- 2D 그림 ----
-  const g2: React.ReactNode[] = [];
-  let three: {kind: 'stage' | 'singer' | 'booth'; op: number} | null = null;
   const fadeOut = (a: number, d = 0.35) => 1 - tween(t, a, d, 0, 1);
   const fadeIn = (a: number, d = 0.35) => tween(t, a, d, 0, 1);
 
-  const P1_OUT = S2 - 0.15; // P1 → 3D 무대: 흰 띠가 먼저 깔리고 아래 칸이 띠로 옮겨 간다
-  if (t < P1_OUT + D) {
-    // P1: 같은 말소리를 두 기능에 넣었다(0초가 썸네일). 재생 선이 말끝에 닿으면 위 막대는 한 번에, 아래 막대는 조금
-    const op = fadeOut(P1_OUT, 0.3);
-    const u1 = uOf(P1_OUT);
-    const play = t < 0.3 ? null : t < 1.5 ? tween(t, 0.3, 1.2, 0, U_CROSS) : tween(t, 1.5, 1.0, U_CROSS, 0.86, 'power1.out');
-    const pl = t < 3.0 ? play : null;
-    const mk = tween(t, 3.0, 0.3, 0, 1);
+  // ---- 게이트 설정(손잡이 값). 그림마다 이 값으로 띠와 파형을 계산한다 ----
+  const attA = t < S5 + 6.6 ? tween(t, S5 + 1.0, 0.8, ATT.short, ATT.long, 'power1.inOut') : tween(t, S5 + 6.6, 0.6, ATT.long, ATT.short, 'power1.inOut');
+  const holdH = tween(t, S6 + 1.3, 0.6, HOLD.normal, HOLD.short, 'power1.inOut');
+  const relR = t < R3_AT - 0.1 ? tween(t, S7 + 1.4, 0.4, REL.good, REL.short, 'power1.inOut') : tween(t, R3_AT - 0.1, 0.7, REL.short, REL.long, 'power1.inOut');
+  const att8 = tween(t, S8 + 2.4, 0.4, ATT.short, ATT.min, 'power1.inOut');
+  const rel8 = tween(t, S8 + 4.3, 3.7, REL.short, REL.good, 'power1.inOut');
+  const H_GP: GP = {att: ATT.short, hold: holdH, rel: 0.012};
+  const gA: GP = {...DEF, att: attA};
+  const gR: GP = {...DEF, rel: relR};
+  const g8: GP = {att: att8, hold: HOLD.normal, rel: rel8};
+
+  // ---- 2D 카메라: 2~3초마다 말하는 곳으로 당겼다가 돌아온다. 넘어가기 전에는 늘 1배 ----
+  // 축(x, y)은 늘이는 가운데다. 1.06배면 판 안 그림(x 100~960)이 어디를 축으로 해도 판 밖으로 나가지 않는다
+  const steps: CamStep[] = [
+    [0.9, 0.6, 1.05, 540, 600],
+    [3.2, 0.5, 1, 540, 840],
+    [S2 + 0.4, 2.4, 1.04, 540, 1000],
+    [S2 + 2.9, 0.5, 1, 540, 840],
+    [S2 + 4.4, 0.6, 1.07, 160, 760],
+    [S2 + 6.6, 0.6, 1.07, 660, 760],
+    [S2 + 8.6, 0.6, 1.07, 760, 760],
+    [S2 + 10.4, 0.5, 1, 540, 840],
+    [S3 + 1.4, 0.6, 1.06, 540, 1000],
+    [S3 + 4.3, 0.6, 1.06, 820, 1100],
+    [S3 + 6.3, 0.5, 1, 540, 840],
+    [S5 + 3.0, 0.6, 1.07, 300, 900],
+    [S5 + 6.0, 0.5, 1, 540, 840],
+    [S6 + 2.6, 1.2, 1.06, 540, 960],
+    [S6 + 7.6, 0.6, 1, 540, 840],
+    [S7 + 2.0, 0.6, 1.06, 620, 900],
+    [S7 + 3.4, 0.5, 1, 540, 840],
+    [S8 + 1.4, 0.6, 1.05, 200, 700],
+    [S8 + 3.6, 0.8, 1.05, 860, 700],
+    [S8 + 7.4, 0.6, 1, 540, 840],
+    [S9 + 1.9, 2.4, 1.05, 540, 800],
+    [S9 + 4.6, 0.6, 1, 540, 840],
+  ];
+  const cam2 = camAt(t, steps);
+
+  const g2: React.ReactNode[] = []; // 카메라 층(판 안 그림)
+  const fix: React.ReactNode[] = []; // 고정 층(그림 이름·손잡이 상자: 당길 때 잘리지 않게)
+  let three: {kind: 'drum' | 'booth'; op: number; k: number} | null = null;
+
+  // ===== K 게이트 칸(s1~s2): 0초가 썸네일. 손잡이 셋이 차례로 살짝 돌고 미리 보기 재생 선이 지나간다 =====
+  if (t < D_AT + D) {
+    const u = uOf(D_AT);
+    const play = t < 0.5 ? null : tween(t, 0.5, 4.2, 0, 0.82, 'power1.inOut');
+    const ring = t >= 1.0 && t < 1.95 ? 0 : t >= 1.95 && t < 2.7 ? 1 : t >= 2.7 && t < 3.5 ? 2 : null;
+    const ringOp = ring === null ? 0 : 1;
+    const lits: [number, number, number] = [attLit(ATT.short) + Math.round(3 * nudge(t, 1.13)), holdLit(HOLD.normal) + Math.round(3 * nudge(t, 2.09)), relLit(REL.good) + Math.round(3 * nudge(t, 2.81))];
+    const g = lerpGP(DEF, DIAG, u);
     g2.push(
-      <g key="p1">
-        <Row r={GW} name="게이트" mode="gate" play={pl} mark={mk} op={op} />
-        {u1 > 0 ? <BandBg top={false} name="보컬 채널" op={1} /> : null}
-        {u1 <= 0 ? (
-          <Row r={EW} name="익스팬더" mode="exp" play={pl} mark={mk} />
-        ) : (
-          <>
-            <Wave r={lerpRect(EW, BAND_LO, u1)} mode="exp" op={1 - u1} />
-            <Wave r={lerpRect(EW, BAND_LO, u1)} mode="raw" thr={0} op={u1} />
-          </>
-        )}
-        <Tag x={560} y={808} s="무엇이 다를까?" kind="yellow" size={32} sc={t < P1_OUT ? pop(t, 3.3) : 0} />
-        <text x={540} y={1256} fontSize={26} fontWeight={700} fill="#555b64" textAnchor="middle" opacity={1 - tween(t, 1.0, 0.2, 0, 1)}>
-          같은 말소리를 두 기능에 넣었어요
-        </text>
+      <g key="k1">
+        <g transform={`translate(0 ${-60 * u})`} opacity={1 - smooth(0, 0.6, u)}>
+          <PicKPanel lits={lits} vals={['짧게', '보통', '보통']} ring={ring} ringOp={ringOp} />
+        </g>
+        <Band r={lerpRect(K_BAND, BIG_BAND, u)} win={FULL} g={g} />
+        <Wave r={lerpRect(K_WAVE, BIG_WAVE, u)} win={FULL} g={g} ghost={u} play={t < D_AT ? play : null} />
+        <Tag x={tagX(620, '셋 다 = 문이 움직이는 시간', 34)} y={776} s="셋 다 = 문이 움직이는 시간" kind="yellow" size={34} sc={life(t, S2 + 2.3, D_AT + 0.1)} />
       </g>,
     );
   }
-  // 3D 무대(s2): 보컬 채널의 띠는 처음부터 아래에 있다
-  if (t >= P1_OUT && t < W_AT + D) {
-    three = {kind: 'stage', op: Math.min(fadeIn(P1_OUT + 0.2, 0.4), fadeOut(W_AT, 0.35))};
-    const u = uOf(W_AT);
-    const r = lerpRect(BAND_LO, WW, u);
+
+  // ===== D 문 시간표(s2 뒤, s9): 띠의 오르막·평지·내리막에 이름 =====
+  const picD = (key: string, a: number, br: [number, number, number], play: number | null, extra?: React.ReactNode) => {
+    const op = fadeIn(a, 0.3);
+    const dOpen = play === null ? 1 : openAt(DIAG, play);
     g2.push(
-      <g key="st1band">
-        {t >= P1_OUT + D ? (
-          <>
-            <BandBg top={false} name="보컬 채널" op={1 - smooth(0, 0.5, u)} />
-            <Wave r={r} mode="raw" thr={0} />
-          </>
-        ) : null}
+      <g key={key}>
+        <Band r={BIG_BAND} win={FULL} g={DIAG} br={br} />
+        <Wave r={BIG_WAVE} win={FULL} g={DIAG} play={play} thr={0.35} />
+        {extra}
       </g>,
     );
-  }
-  // W: 보컬 채널에 들어온 말소리. 게이트를 켜면 말끝이 빨간 벽에 잘린다 → s3에서 처리 전으로 돌아오고 문턱 선이 그어진다
-  if (t >= W_AT && t < SPLIT + D) {
-    const inOp = fadeIn(W_AT + 0.25);
-    const u = uOf(SPLIT);
-    const gate = t >= S2 + 5.0 && t < S3;
-    const thr = t < S3 ? 0 : tween(t, S3 + 0.6, 1.0, 0, 1, 'power1.inOut');
-    const lab = Math.min(inOp, 1 - smooth(0, 0.4, u));
-    g2.push(
-      <g key="w">
-        <MicBox op={lab} />
-        <text x={100} y={745} fontSize={30} fontWeight={700} fill="#555b64" opacity={lab}>
-          보컬 채널에 들어온 말소리
-        </text>
-        {t < SPLIT ? (
-          t >= W_AT + D ? <Wave r={WW} mode={gate ? 'gate' : 'raw'} thr={thr} /> : null
-        ) : (
-          <>
-            <Row r={lerpRect(WW, GW, u)} name="게이트" mode="raw" label={smooth(0.5, 1, u)} meter={smooth(0.5, 1, u)} />
-            <Row r={lerpRect(WW, EW, u)} name="익스팬더" mode="raw" label={smooth(0.5, 1, u)} meter={smooth(0.5, 1, u)} />
-          </>
-        )}
-        <Tag x={600} y={1162} s="말끝 잘림" kind="red" size={32} sc={life(t, S2 + 5.2, S2 + 6.8)} />
-        <Tag x={150} y={1162} s="게이트 대신 무엇을? → 두 기능의 차이" kind="yellow" size={32} sc={life(t, S2 + 6.9, S3 + 0.1)} />
-        <Tag x={520} y={1162} s="문턱 = 스레시홀드" kind="red" size={32} sc={life(t, S3 + 1.5, SPLIT)} />
+    fix.push(
+      <g key={`${key}f`} opacity={op}>
+        <Door r={DOOR_D} open={dOpen} />
+        <Txt x={DOOR_D[0] + DOOR_D[2] + 22} y={DOOR_D[1] + 56} s="문(게이트)이 열린 정도 = 초록 띠" size={30} w={700} fill={LBL} />
       </g>,
     );
-  }
-  // P2: 둘 다 같은 문턱(s3) → 게이트(s4): 재생 선 왼쪽은 처리된 모양, 문턱을 지나는 순간 막대가 한 번에
-  if (t >= SPLIT + D && t < SG_AT + D) {
-    const s4 = t >= S4;
-    const play = !s4 ? null : t < S4 + 3.0 ? tween(t, S4 + 0.4, 2.6, 0, U_CROSS) : tween(t, S4 + 3.0, 1.6, U_CROSS, 1);
-    const u = uOf(SG_AT);
-    const low = s4 ? Math.max(0.3, 1 - tween(t, S4, 0.4, 0, 0.7)) : 1;
-    g2.push(
-      <g key="p2">
-        <Row r={EW} name="익스팬더" mode="raw" mark={s4 ? 0 : fadeIn(S3 + 3.9)} op={low * (1 - smooth(0, 0.5, u))} />
-        <BandBg top={false} name="보컬 채널 · 게이트" op={smooth(0.3, 1, u)} />
-        <Row
-          r={lerpRect(GW, BAND_LO, u)}
-          name="게이트"
-          mode={s4 ? 'gate' : 'raw'}
-          proc={s4 ? (play ?? 0) : 1}
-          play={t < SG_AT ? play : null}
-          mark={s4 ? 0 : fadeIn(S3 + 3.9)}
-          label={1 - smooth(0, 0.4, u)}
-          meter={1 - smooth(0, 0.4, u)}
-        />
-        <Tag x={530} y={545} s="레인지만큼 한 번에" kind="red" size={32} sc={life(t, S4 + 3.3, SG_AT - 0.2)} />
-      </g>,
-    );
-  }
-  // 3D 보컬(가슴 위): 띠 위 재생 선이 말끝 벽에 닿아 툭
-  if (t >= SG_AT && t < S5 + D) {
-    three = {kind: 'singer', op: Math.min(fadeIn(SG_AT + 0.15, 0.45), fadeOut(S5, 0.35))};
-    const u = uOf(S5);
-    const play = t < SG_AT + 0.6 ? null : t < S4 + 9.1 ? tween(t, SG_AT + 0.6, S4 + 9.1 - SG_AT - 0.6, 0.3, U_CROSS) : tween(t, S4 + 9.1, 0.9, U_CROSS, 0.78, 'power1.out');
-    const r = lerpRect(BAND_LO, GW, u);
-    g2.push(
-      <g key="sg">
-        {/* 띠 바탕은 P2가 옮기는 동안 그린다(여기서 먼저 그리면 내려오는 파형을 덮는다) */}
-        {t >= SG_AT + D ? <BandBg top={false} name="보컬 채널 · 게이트" op={1 - smooth(0, 0.5, u)} /> : null}
-        {t < SG_AT + D ? null : t < S5 ? <Wave r={r} mode="gate" play={play} /> : <Row r={r} name="게이트" mode="gate" label={smooth(0.5, 1, u)} meter={smooth(0.5, 1, u)} op={lerp(1, 0.3, u)} />}
-        {t >= S5 ? <Row r={EW} name="익스팬더" mode="exp" proc={0} op={fadeIn(S5, 0.45)} /> : null}
-        <Tag x={560} y={1020} s="말끝이 뚝" kind="red" size={34} sc={life(t, S4 + 9.2, S5 - 0.1)} />
-      </g>,
-    );
-  }
-  // P3: 익스팬더(s5): 재생 선이 꼬리를 따라가는 동안 막대가 조금씩 찬다
-  if (t >= S5 + D && t < ST2_AT + D) {
-    const play = t < S5 + 0.6 ? null : t < S5 + 3.0 ? tween(t, S5 + 0.6, 2.4, 0, U_CROSS) : tween(t, S5 + 3.0, 2.0, U_CROSS, U_TAIL_END);
-    const u = uOf(ST2_AT);
-    g2.push(
-      <g key="p3">
-        <Row r={GW} name="게이트" mode="gate" op={0.3 * (1 - smooth(0, 0.5, u))} />
-        <BandBg top={false} name="보컬 채널 · 익스팬더" op={smooth(0.3, 1, u)} />
-        <Row r={lerpRect(EW, BAND_LO, u)} name="익스팬더" mode="exp" proc={play ?? 0} play={t < ST2_AT ? play : null} label={1 - smooth(0, 0.4, u)} meter={1 - smooth(0, 0.4, u)} />
-        <Tag x={470} y={958} s="많이 내려갈수록 더 많이" kind="yellow" size={32} sc={life(t, S5 + 3.3, ST2_AT - 0.2)} />
-      </g>,
-    );
-  }
-  // 3D 무대(s5): 띠에 익스팬더를 지난 보컬 채널. 말끝은 조금만, 드럼 소리는 많이
-  if (t >= ST2_AT && t < S6 + 0.05) {
-    three = {kind: 'stage', op: fadeIn(ST2_AT + 0.15, 0.45)};
-    const play = t < ST2_AT + D ? null : tween(t, ST2_AT + D, S6 - 0.2 - ST2_AT - D, 0.5, 1, 'none');
-    g2.push(
-      <g key="st2band">
-        {t >= ST2_AT + D ? (
-          <>
-            <BandBg top={false} name="보컬 채널 · 익스팬더" op={1} />
-            <Wave r={BAND_LO} mode="exp" play={play} />
-          </>
-        ) : null}
-      </g>,
-    );
-  }
-  // R 비율 눈금(s6)
-  if (t >= S6 && t < T_AT + D) {
-    const u = uOf(T_AT);
-    g2.push(
-      <g key="r" opacity={1 - smooth(0, 0.5, u)}>
-        <PicR t={t} at={[S6 + 3.7, S6 + 5.7, S6 + 6.6]} line={t < T_AT ? 1 : 0} />
-      </g>,
-    );
-    if (t >= T_AT) {
-      // 문턱 줄이 가로에서 세로로 서며 그래프가 된다
-      const cx = lerp(540, T_LINE_X, u);
-      const cy = lerp(R_THR, 825, u);
-      const len = lerp(R_LINE[1] - R_LINE[0], 690, u);
-      g2.push(
-        <line key="rt" x1={cx - len / 2} y1={cy} x2={cx + len / 2} y2={cy} stroke={RED} strokeWidth={5} strokeDasharray="16 10" transform={`rotate(${90 * u} ${cx} ${cy})`} opacity={u < 1 ? 1 : 0} />,
+  };
+  if (t >= D_AT && t < S3 + D) {
+    // 재생 선이 띠를 따라간다: 「어택은」에 오르막, 「홀드는」에 평지, 「릴리즈는」에 내리막
+    const play = t < S2 + 4.2 ? null : t < S2 + 5.2 ? tween(t, S2 + 4.2, 1.0, 0, 0.075) : t < S2 + 7.0 ? tween(t, S2 + 5.2, 1.8, 0.075, 0.62) : t < S2 + 8.9 ? tween(t, S2 + 7.0, 1.9, 0.62, 0.666) : tween(t, S2 + 8.9, 1.6, 0.666, 0.78);
+    const br: [number, number, number] = [fadeIn(S2 + 4.6, 0.3), fadeIn(S2 + 6.8, 0.3), fadeIn(S2 + 8.8, 0.3)];
+    if (t >= D_AT + D) picD('d1', D_AT + 0.2, br, t < S3 ? play : null);
+    else {
+      // 옮겨 오는 동안 이름만 먼저 나온다
+      const op = smooth(0.3, 1, uOf(D_AT));
+      fix.push(
+        <g key="d1f0" opacity={op}>
+          <Door r={DOOR_D} open={1} />
+          <Txt x={DOOR_D[0] + DOOR_D[2] + 22} y={DOOR_D[1] + 56} s="문(게이트)이 열린 정도 = 초록 띠" size={30} w={700} fill={LBL} />
+        </g>,
       );
     }
   }
-  if (t >= T_AT && t < S7 + 0.05) {
+
+  // ===== B 문과 문턱(s3): 탐 마이크 → 문 → 메인 스피커. 파형에 빨간 문턱 선, 닫혔을 때 줄이는 양 화살표 =====
+  if (t >= S3 && t < S4 + D) {
+    const uIn = uOf(S3);
+    const uOut = uOf(S4);
+    const play = t < S3 + 0.4 ? null : tween(t, S3 + 0.4, 5.0, 0.02, 0.88, 'power1.inOut');
+    const dOpen = play === null ? 0 : openAt(DEF, play);
+    const doorR = lerpRect(DOOR_D, DOOR_B, uIn);
+    const rowOp = smooth(0.4, 1, uIn) * (1 - smooth(0, 0.3, uOut));
+    const wr = t < S4 ? lerpRect(BIG_WAVE, B_WAVE, uIn) : lerpRect(B_WAVE, LO_WAVE, uOut);
+    const [ax, ayTop] = waveAt(B_WAVE, FULL, 0.78);
+    const [, ayBot] = outAt(B_WAVE, FULL, DEF, 0.78);
     g2.push(
-      <g key="t" opacity={smooth(0.3, 1, uOf(T_AT))}>
-        <PicT t={t} a={T_AT} line={t >= T_AT + D ? 1 : 0} />
-      </g>,
-    );
-  }
-  // K 채널의 게이트 칸(s7): 모드 딸깍 → 익스팬더, 비율 딸깍 → 1:2. 그다음 K가 내려가며 방송실이 되고 미리 보기 띠가 위에 남는다
-  if (t >= S7 && t < BT_AT + 0.8) {
-    const m = tween(t, S7 + 4.8, 0.4, 0, 1);
-    const ratio = t >= S7 + 7.0;
-    const rr = tween(t, S7 + 7.0, 0.4, 0, 1);
-    const ring = t >= S7 + 4.1 && t < S7 + 5.6 ? 1 : t >= S7 + 6.5 && t < S7 + 7.9 ? 2 : null;
-    const ringOp = ring === 1 ? life(t, S7 + 4.1, S7 + 5.6) : ring === 2 ? life(t, S7 + 6.5, S7 + 7.9) : 0;
-    const u = uOf(BT_AT, 0.7);
-    const pv = lerpRect(KPV, BAND_HI, u);
-    const play = t < BT_AT + 0.8 ? null : 0;
-    g2.push(
-      <g key="k">
-        <g transform={`translate(0 ${u * 260}) translate(540 840) scale(${1 - 0.4 * u}) translate(-540 -840)`} opacity={1 - smooth(0, 0.6, u)}>
-          <PicK m={m} ratio={ratio} r={rr} ring={ring} ringOp={ringOp} pv={KPV} pvOp={1} play={play} wave={u <= 0} />
+      <g key="b">
+        {t >= S4 ? <BandBg top={false} name="탐 채널 · 게이트" op={smooth(0.3, 1, uOut)} /> : null}
+        {t >= S4 ? <Band r={LO_BAND} win={FULL} g={DEF} reveal={0} op={smooth(0.4, 1, uOut)} /> : null}
+        <Band r={BIG_BAND} win={FULL} g={DIAG} op={1 - smooth(0, 0.5, uIn)} />
+        <g opacity={rowOp}>
+          <path d={`M300 ${B_ROW} H${DOOR_B[0]} M${DOOR_B[0] + DOOR_B[2]} ${B_ROW} H760`} stroke="#3a3f45" strokeWidth={10} strokeLinecap="round" />
+          <SrcTom x={240} row={B_ROW} />
+          <Speaker x={760} y={B_ROW - 110} w={140} h={220} />
+          <Txt x={215} y={B_ROW + 148} s="탐 마이크" size={28} w={700} fill={LBL} anchor="middle" />
+          <Txt x={830} y={B_ROW + 148} s="메인 스피커" size={28} w={700} fill={LBL} anchor="middle" />
         </g>
-        {u > 0 ? (
-          <>
-            <BandBg top name="보컬 채널 · 익스팬더 1:2" op={smooth(0.3, 1, u)} />
-            <Wave r={pv} mode="exp" />
-          </>
+        <g opacity={1 - smooth(0, 0.5, uOut)}>
+          <Door r={doorR} open={t < S3 + 0.3 ? lerp(1, 0, uIn) : dOpen} />
+        </g>
+        <Wave r={wr} win={FULL} g={DEF} ghost={t < S4 ? 1 : 1 - 0.4 * uOut} thr={t < S4 ? fadeIn(S3 + 1.6, 0.5) : 1 - uOut} play={t < S4 ? play : null} reveal={t < S4 ? 1 : 1 - uOut} bg={t < S4 || uOut > 0.5} />
+        {t < S4 ? (
+          <g opacity={fadeIn(S3 + 5.3, 0.3)}>
+            <line x1={ax} y1={ayTop - 4} x2={ax} y2={ayBot - 26} stroke={RED} strokeWidth={10} strokeLinecap="round" />
+            <path d={`M${ax - 22} ${ayBot - 40} L${ax} ${ayBot - 4} L${ax + 22} ${ayBot - 40} Z`} fill={RED} />
+          </g>
         ) : null}
+        <Tag x={120} y={782} s="스레시홀드(문턱) = 언제 열지" kind="red" size={32} sc={life(t, S3 + 1.7, S4)} />
+        <Tag x={tagX(ax - 120, '레인지 = 얼마나 줄일지')} y={1160} s="레인지 = 얼마나 줄일지" kind="ink" size={32} sc={life(t, S3 + 5.5, S4)} />
       </g>,
     );
   }
-  // 3D 방송실(s7 뒤): 재생 선이 말끝 비탈을 지나고 체크
-  if (t >= BT_AT && t < S8 + 0.05) {
-    three = {kind: 'booth', op: fadeIn(BT_AT + 0.2, 0.5)};
-    const play = t < BT_AT + 0.8 ? null : tween(t, BT_AT + 0.8, S7 + 12.3 - BT_AT - 0.8, 0.42, U_TAIL_END, 'power1.inOut');
-    if (t >= BT_AT + 0.8)
+
+  // ===== 3D 드럼 가까이(s4, s7 뒤) =====
+  const drumPart = (key: string, a: number, end: number, g: GP, playAt: [number, number, number, number], full: boolean, name: string) => {
+    three = {kind: 'drum', op: Math.min(fadeIn(a + 0.15, 0.45), fadeOut(end, 0.35)), k: tween(t, a + 0.5, end - a, 1, 1.04, 'power1.inOut')};
+    const [p0, p1, u0, u1] = playAt;
+    const play = t < p0 ? null : tween(t, p0, p1 - p0, u0, u1, 'none');
+    if (t >= a + D)
       g2.push(
-        <g key="btband">
-          <BandBg top name="보컬 채널 · 익스팬더 1:2" op={1} />
-          <Wave r={BAND_HI} mode="exp" play={play} />
-          <Check x={100 + U_TAIL_END * 820 + 60} y={512} r={34} sc={pop(t, S7 + 12.4)} />
+        <g key={key}>
+          <BandBg top={false} name={name} op={1} />
+          <Band r={LO_BAND} win={FULL} g={g} reveal={full ? 1 : (play ?? 0)} />
+          <Wave r={LO_WAVE} win={FULL} g={g} ghost={0.6} play={t < end ? play : null} reveal={full ? 1 : (play ?? 0)} bg />
         </g>,
       );
+  };
+  if (t >= S4 && t < S5 + D) {
+    drumPart('dr1', S4, S5, DEF, [S4 + 2.2, S4 + 6.4, 0.0, 0.82], false, '탐 채널 · 게이트');
   }
-  // P4 정리(s8)
-  if (t >= S8 && t < S9 + 0.6) {
-    const s8b = t >= S8 + 3.45;
-    const up = s8b ? lerp(1, 0.35, tween(t, S8 + 3.45, 0.4, 0, 1)) : 1;
-    const lo = s8b ? lerp(0.35, 1, tween(t, S8 + 3.45, 0.4, 0, 1)) : 0.35;
+  if (t >= R3_AT && t < S8 + 0.05) {
+    drumPart('dr2', R3_AT, S8, {...DEF, rel: REL.long}, [R3_AT + 0.5, S7 + 8.3, 0.5, 1.0], true, '탐 채널 · 게이트 · 릴리즈 아주 길게');
+  }
+
+  // ===== A·H·R: 같은 소리를 크게 보는 창 =====
+  // 3D → A: 아래 띠가 크게 올라오며 창이 첫머리로 좁아진다
+  const big = (key: string, win: Win, g: GP, opts: {thr?: number; play?: number | null; br?: [number, number, number]; ghost?: number}) =>
     g2.push(
-      <g key="p4">
-        <Row r={GW} name="게이트" mode="gate" op={up} play={t < S8 + 0.3 ? null : tween(t, S8 + 0.3, 2.0, 0.3, 0.72, 'power1.inOut')} />
-        <Row r={EW} name="익스팬더" mode="exp" op={lo} play={t < S8 + 3.6 ? null : tween(t, S8 + 3.6, 2.0, 0.3, U_TAIL_END, 'power1.inOut')} />
-        <Tag x={600} y={545} s="한 번에" kind="red" size={34} sc={life(t, S8 + 2.1, S9 + 0.6)} />
-        <Tag x={430} y={958} s="작아진 만큼 조금씩" kind="green" size={34} sc={life(t, S8 + 5.3, S9 + 0.6)} />
+      <g key={key}>
+        <Band r={BIG_BAND} win={win} g={g} br={opts.br} />
+        <Wave r={BIG_WAVE} win={win} g={g} thr={opts.thr ?? 0} play={opts.play ?? null} ghost={opts.ghost ?? 1} />
       </g>,
+    );
+  if (t >= S5 && t < S6) {
+    const u = uOf(S5);
+    if (u < 1) {
+      g2.push(
+        <g key="a-in">
+          <BandBg top={false} name="탐 채널 · 게이트" op={1 - smooth(0, 0.5, u)} />
+          <Band r={lerpRect(LO_BAND, BIG_BAND, u)} win={lerpWin(FULL, A_WIN, u)} g={gA} />
+          <Wave r={lerpRect(LO_WAVE, BIG_WAVE, u)} win={lerpWin(FULL, A_WIN, u)} g={gA} ghost={u} />
+        </g>,
+      );
+    } else {
+      const play = t < S5 + 1.9 ? null : t < S5 + 3.8 ? tween(t, S5 + 1.9, 1.9, 0.03, 0.2, 'power1.inOut') : null;
+      big('a', A_WIN, gA, {play, br: [fadeIn(S5 + 2.0, 0.3), 0, 0]});
+      g2.push(
+        <g key="a-t">
+          <Tag x={tagX(720, '탁 첫소리가 깎여요')} y={1150} s="탁 첫소리가 깎여요" kind="red" size={32} sc={life(t, S5 + 4.1, S5 + 6.5)} />
+          <Tag x={tagX(720, '드럼은 짧게')} y={1150} s="드럼은 짧게" kind="green" size={32} sc={life(t, S5 + 7.3, S6 + 0.1)} />
+        </g>,
+      );
+    }
+    const long = attA > 0.03 && t < S5 + 6.6; // 되돌리기 시작하면 값표는 바로 「짧게」
+    fix.push(
+      <g key="a-f" opacity={fadeIn(S5 + 0.2, 0.35)}>
+        <Txt x={100} y={480} s="탐 첫머리 크게" size={30} w={700} fill={LBL} />
+        <KnobRow x={ONE_BOX.x} y={ONE_BOX.y} name="어택" lit={attLit(attA)} val={long ? '길게' : '짧게'} on={(t > S5 + 0.9 && t < S5 + 2.2) || (t > S5 + 6.5 && t < S5 + 7.6)} />
+      </g>,
+    );
+  }
+  // A → H: 창이 첫머리에서 울림 끝으로 미끄러진다
+  if (t >= S6 && t < S7) {
+    const u = uOf(S6);
+    const play = t < S6 + 2.0 ? null : tween(t, S6 + 2.0, 4.6, 0.38, 0.6, 'none');
+    big('h', lerpWin(A_WIN, H_WIN, u), lerpGP(gA, H_GP, u), {thr: fadeIn(S6 + 0.4, 0.4), play});
+    g2.push(<Tag key="h-thr" x={tagX(840, '문턱', 28)} y={thrY(BIG_WAVE) - 27} s="문턱" kind="red" size={28} sc={fadeIn(S6 + 0.6, 0.3)} />);
+    g2.push(<Tag key="h-t" x={tagX(560, '덜컹 덜컹')} y={1150} s="덜컹 덜컹" kind="red" size={34} sc={life(t, S6 + 6.9, S7 + 0.1)} />);
+    fix.push(
+      <g key="h-f">
+        <Txt x={100} y={480} s="탐 울림 끝 크게" size={30} w={700} fill={LBL} op={fadeIn(S6 + 0.2)} />
+        <KnobRow x={ONE_BOX.x} y={ONE_BOX.y} name="홀드" lit={holdLit(holdH)} val={holdH < 0.03 ? '아주 짧게' : '보통'} on={t > S6 + 1.2 && t < S6 + 2.4} op={fadeIn(S6 + 0.1, 0.3)} />
+        <g opacity={1 - fadeIn(S6, 0.2)}>
+          <KnobRow x={ONE_BOX.x} y={ONE_BOX.y} name="어택" lit={attLit(attA)} val="짧게" />
+        </g>
+      </g>,
+    );
+  }
+  // H → R: 창이 전체로 넓어진다. 릴리즈 아주 짧게 → 울림이 툭
+  if (t >= S7 && t < R3_AT + D) {
+    const u = uOf(S7);
+    const uo = uOf(R3_AT);
+    const g = lerpGP(H_GP, gR, u);
+    const play = t < S7 + 1.9 ? null : t < R3_AT ? tween(t, S7 + 1.9, 1.3, 0.45, 0.72, 'none') : null;
+    if (t < R3_AT) big('r', lerpWin(H_WIN, FULL, u), g, {thr: 1 - u, play, br: [0, 0, fadeIn(S7 + 1.0, 0.3)]});
+    else
+      g2.push(
+        <g key="r-out">
+          <BandBg top={false} name="탐 채널 · 게이트 · 릴리즈 아주 길게" op={smooth(0.3, 1, uo)} />
+          <Band r={lerpRect(BIG_BAND, LO_BAND, uo)} win={FULL} g={gR} />
+          <Wave r={lerpRect(BIG_WAVE, LO_WAVE, uo)} win={FULL} g={gR} ghost={1 - 0.4 * uo} />
+        </g>,
+      );
+    g2.push(<Tag key="r-t" x={tagX(640, '울림이 툭')} y={1150} s="울림이 툭" kind="red" size={34} sc={life(t, S7 + 2.8, R3_AT)} />);
+    fix.push(
+      <g key="r-f">
+        <Txt x={100} y={480} s="탐 한 번 친 전체" size={30} w={700} fill={LBL} op={fadeIn(S7 + 0.2) * (1 - smooth(0, 0.6, uo))} />
+        <g opacity={1 - fadeIn(S7, 0.2)}>
+          <KnobRow x={ONE_BOX.x} y={ONE_BOX.y} name="홀드" lit={holdLit(holdH)} val="아주 짧게" />
+        </g>
+      </g>,
+    );
+  }
+  // 릴리즈 상자는 R과 뒤의 3D 드럼에 같이 남는다
+  if (t >= S7 && t < S8) {
+    fix.push(
+      <KnobRow
+        key="rel-box"
+        x={ONE_BOX.x}
+        y={ONE_BOX.y}
+        name="릴리즈"
+        lit={relLit(relR)}
+        val={relR > 0.2 ? '아주 길게' : relR < 0.03 ? '아주 짧게' : '보통'}
+        on={(t > S7 + 1.3 && t < S7 + 2.5) || (t > R3_AT - 0.1 && t < R3_AT + 1.2)}
+        op={Math.min(fadeIn(S7 + 0.1, 0.3), fadeOut(S8 - 0.3, 0.3))}
+      />,
+    );
+  }
+
+  // ===== K 다시(s8): 어택 가장 짧게 → 릴리즈를 짧은 쪽에서 천천히 =====
+  if (t >= S8 && t < BT_AT + 0.8) {
+    const u = uOf(BT_AT, 0.7);
+    const ring = t >= S8 + 1.8 && t < S8 + 3.4 ? 0 : t >= S8 + 3.8 && t < S8 + 8.2 ? 2 : null;
+    const relVal = t < S8 + 4.3 ? '아주 짧게' : '조금씩 →'; // 「여기서 멈춤」은 나레이션 「멈추면」(S8+11.5) 뒤라 K에는 없다
+    const lits: [number, number, number] = [attLit(att8), holdLit(HOLD.normal), relLit(rel8)];
+    const pv = lerpRect(K_WAVE, HI_WAVE, u);
+    const pb = lerpRect(K_BAND, HI_BAND, u);
+    g2.push(
+      <g key="k2">
+        <g transform={`translate(0 ${u * 260}) translate(540 840) scale(${1 - 0.4 * u}) translate(-540 -840)`} opacity={1 - smooth(0, 0.6, u)}>
+          <PicKPanel lits={lits} vals={[t < S8 + 2.5 ? '짧게' : '가장 짧게', '보통', relVal]} ring={ring} ringOp={ring === null ? 0 : 1} dim={[0, 0.7, 0]} />
+        </g>
+        {u > 0 ? <BandBg top name="탐 채널 · 게이트" op={smooth(0.3, 1, u)} /> : null}
+        <Band r={pb} win={FULL} g={g8} />
+        <Wave r={pv} win={FULL} g={g8} ghost={1 - u} />
+        <SnareMark r={pv} />
+      </g>,
+    );
+  }
+  // 3D 방송실(s8 뒤): 위 띠의 재생 선이 스네어 자리를 지나고 체크
+  if (t >= BT_AT && t < S9 + 0.05) {
+    three = {kind: 'booth', op: fadeIn(BT_AT + 0.2, 0.5), k: tween(t, BT_AT + 0.5, 3.5, 1, 1.08, 'power2.inOut')};
+    const play = t < BT_AT + 0.8 ? null : tween(t, BT_AT + 0.8, S8 + 11.2 - BT_AT - 0.8, 0.45, 0.96, 'power1.inOut');
+    if (t >= BT_AT + 0.8) {
+      const sx = HI_WAVE[0] + U_SNARE * HI_WAVE[2];
+      g2.push(
+        <g key="bt">
+          <BandBg top name={t < S8 + 11.5 ? '탐 채널 · 게이트 · 릴리즈 조금씩 →' : '탐 채널 · 게이트 · 릴리즈 여기서 멈춤'} op={1} />
+          <Band r={HI_BAND} win={FULL} g={{...DEF, att: ATT.min}} />
+          <Wave r={HI_WAVE} win={FULL} g={{...DEF, att: ATT.min}} ghost={1} play={play} />
+          <SnareMark r={HI_WAVE} />
+          <Tag x={tagX(sx - 120, '스네어 전에 닫힘')} y={660} s="스네어 전에 닫힘" kind="green" size={32} sc={life(t, S8 + 10.4, S9)} />
+          <Check x={Math.min(sx, 930)} y={HI_WAVE[1] + 60} r={34} sc={pop(t, S8 + 11.5)} />
+        </g>,
+      );
+    }
+  }
+
+  // ===== D 정리(s9): 세 구간이 낱말에 맞춰 한 번씩 =====
+  if (t >= S9 && t < S10 + 0.6) {
+    picD(
+      'd2',
+      S9,
+      [1, 1, 1],
+      null,
+      <>
+        <Tag x={tagX(540, '열리고 · 열려 있고 · 닫히는 시간')} y={1160} s="열리고 · 열려 있고 · 닫히는 시간" kind="yellow" size={32} sc={t < S10 + 0.1 ? pop(t, S9 + 2.2) : 0} />
+        <Check x={tagX(540, '열리고 · 열려 있고 · 닫히는 시간') + tagW('열리고 · 열려 있고 · 닫히는 시간') + 40} y={1189} r={30} sc={t < S10 + 0.1 ? pop(t, S9 + 4.65) : 0} />
+      </>,
     );
   }
 
   // ---- 3D ----
-  const stageCam: Cam = t < W_AT + D ? camLerp(STAGE_A, STAGE_B, tween(t, S2, W_AT - S2, 0, 1, 'power1.inOut')) : STAGE_B;
-  const boothK = tween(t, S7 + 10.8, 1.2, 1, 1.1, 'power2.inOut');
-  const boothC = project(BOOTH_STAGE, [0.2, 1.5, 3.4]);
   const threeNode = (() => {
     if (!three || three.op <= 0) return null;
-    let body: React.ReactNode = null;
-    let xf = 'none';
-    if (three.kind === 'stage') {
-      const c = stageCam;
-      if (t >= ST2_AT) {
-        // s5 무대: 드럼과 보컬 사이를 가운데로 아주 느리게 당긴다(1 → 1.04, 보컬이 판 밖으로 나가지 않게)
-        const k = tween(t, ST2_AT + 0.6, 6.0, 1, 1.04, 'power1.inOut');
-        const m = project(c, lerp3(DRUM_TOP, MIC_HEAD, 0.5));
-        xf = `translate(${(m[0] * (1 - k)).toFixed(2)}px, ${(m[1] * (1 - k)).toFixed(2)}px) scale(${k.toFixed(4)})`;
+    const cam = three.kind === 'drum' ? DRUM_CAM : BOOTH_STAGE;
+    const fc = project(cam, three.kind === 'drum' ? lerp3(FTOM_TOP, SNARE_TOP, 0.5) : [-3.2, 1.4, 2.0]);
+    const k = three.k;
+    const xf = `translate(${(fc[0] * (1 - k)).toFixed(2)}px, ${(fc[1] * (1 - k)).toFixed(2)}px) scale(${k.toFixed(4)})`;
+    const ov: React.ReactNode[] = [];
+    if (three.kind === 'drum') {
+      const tom = project(cam, FTOM_TOP);
+      const sn = project(cam, SNARE_TOP);
+      const mic = project(cam, TOM_MIC);
+      if (t < S5 + 0.1) {
+        // s4: 이름 셋 → 탐을 친다
+        ov.push(
+          <Lead key="l1" a={[sn[0] - 20, sn[1] + 72]} b={sn} op={life(t, S4 + 0.4, S4 + 2.2)} />,
+          <Tag key="t1" x={sn[0] - 70} y={sn[1] + 70} s="스네어" kind="ink" size={30} sc={life(t, S4 + 0.4, S4 + 2.2)} />,
+          <Lead key="l2" a={[mic[0] + 60, mic[1] - 80]} b={mic} op={life(t, S4 + 0.3, S4 + 4.6)} />,
+          <Tag key="t2" x={mic[0] + 30} y={mic[1] - 140} s="탐 마이크" kind="yellow" size={30} sc={life(t, S4 + 0.3, S4 + 4.6)} />,
+          <Lead key="l3" a={[tom[0] + 70, tom[1] + 70]} b={tom} op={life(t, S4 + 0.6, S4 + 2.2)} />,
+          <Tag key="t3" x={tom[0] + 50} y={tom[1] + 70} s="탐" kind="ink" size={30} sc={life(t, S4 + 0.6, S4 + 2.2)} />,
+          <Hit key="h" cam={cam} p={FTOM_TOP} t={t} at={S4 + 2.33} tween={tween} />,
+          <Tag key="t4" x={tagX(540, '열림 → 닫힘')} y={880} s="열림 → 닫힘" kind="green" size={32} sc={life(t, S4 + 5.3, S5)} />,
+        );
+      } else {
+        // s7 뒤: 스네어를 치면 회색 곡선이 탐 마이크로, 반쯤 열린 문으로 들어온다
+        ov.push(
+          <Lead key="l1" a={[sn[0] - 20, sn[1] + 72]} b={sn} op={life(t, R3_AT + 0.5, S7 + 6.3)} />,
+          <Tag key="t1" x={sn[0] - 70} y={sn[1] + 70} s="스네어" kind="ink" size={30} sc={life(t, R3_AT + 0.5, S7 + 6.3)} />,
+          <Hit key="h" cam={cam} p={SNARE_TOP} t={t} at={S7 + 6.35} tween={tween} />,
+          <Arc key="a" cam={cam} a={SNARE_TOP} b={TOM_MIC} w={8} op={1 - tween(t, S8 - 0.5, 0.4, 0, 1)} upto={tween(t, S7 + 6.45, 0.8, 0, 1, 'power1.inOut')} />,
+          <Tag key="t4" x={tagX(540, '닫히는 동안 들어와요')} y={880} s="닫히는 동안 들어와요" kind="red" size={32} sc={life(t, S7 + 7.3, S8)} />,
+        );
       }
-      const s2 = t < W_AT + D;
-      const mic = project(c, MIC_HEAD);
-      const drum = project(c, DRUM_TOP);
-      const sing = project(c, SINGER);
-      body = (
-        <>
-          <div className="tc">
-            <Church3D cam={c} />
-          </div>
-          <svg className="layer" width={1080} height={1920} viewBox="0 0 1080 1920">
-            {s2 ? (
-              <>
-                <Hit cam={c} t={t} at={S2 + 1.6} />
-                <Arc cam={c} a={DRUM_TOP} b={MIC_HEAD} w={9} op={1} upto={tween(t, S2 + 1.7, 0.8, 0, 1, 'power1.inOut')} />
-                <Lead a={[mic[0] - 50, mic[1] - 64]} b={[mic[0] - 4, mic[1] - 4]} op={life(t, S2 + 0.5, S2 + 2.3)} />
-                <Tag x={mic[0] - 250} y={mic[1] - 120} s="보컬 마이크" kind="yellow" size={32} sc={life(t, S2 + 0.5, S2 + 2.3)} />
-                <Tag x={(drum[0] + mic[0]) / 2 - 150} y={Math.min(drum[1], mic[1]) - 250} s="새어 든 드럼 소리" kind="ink" size={32} sc={life(t, S2 + 2.5, W_AT + 0.3)} />
-              </>
-            ) : (
-              <>
-                <Lead a={[sing[0] - 70, sing[1] - 194]} b={[sing[0] - 6, sing[1] - 40]} op={life(t, S5 + 6.6, S5 + 8.5)} />
-                <Tag x={sing[0] - 300} y={sing[1] - 250} s="말끝은 조금만" kind="green" size={32} sc={life(t, S5 + 6.6, S5 + 8.5)} />
-                <Hit cam={c} t={t} at={S5 + 8.6} />
-                <Arc cam={c} a={DRUM_TOP} b={MIC_HEAD} w={4} op={0.45 * (1 - tween(t, S5 + 9.4, 0.5, 0, 1))} upto={tween(t, S5 + 8.7, 0.7, 0, 0.8, 'power1.inOut')} />
-                <Tag x={drum[0] - 60} y={drum[1] - 230} s="드럼 소리는 많이" kind="ink" size={32} sc={life(t, S5 + 9.8, S6 + 0.3)} />
-              </>
-            )}
-          </svg>
-        </>
-      );
-    } else if (three.kind === 'singer') {
-      const k = tween(t, SG_AT + 0.6, 1.6, 1, 1.1, 'power2.inOut');
-      body = <Singer3D t={t} head={HEAD} deg={27} handS={135} squeeze={0} ventRed={false} ventFlash={0} red={RED} yel={YEL} zoom={{cx: M[0], cy: M[1], k}} box={B09} />;
-    } else {
-      xf = `translate(${(boothC[0] * (1 - boothK)).toFixed(2)}px, ${(boothC[1] * (1 - boothK)).toFixed(2)}px) scale(${boothK.toFixed(4)})`;
-      body = (
-        <div className="tc">
-          <Church3D cam={BOOTH_STAGE} crowd={false} />
-        </div>
-      );
     }
     return (
       <div className="three" style={{clipPath: inset(PANEL, 40), opacity: three.op}}>
         <div className="three-in" style={{transform: xf}}>
-          {body}
+          <div className="tc">
+            <Church3D cam={cam} crowd={false} />
+          </div>
+          <svg className="layer" width={1080} height={1920} viewBox="0 0 1080 1920">
+            {ov}
+          </svg>
         </div>
       </div>
     );
   })();
 
   // ---- 제목 라벨·자막 ----
-  const red = (t >= S2 + 5.0 && t < S3) || (t >= S4 + 3.0 && t < S5);
+  const red = (t >= S5 + 0.9 && t < S5 + 6.6) || (t >= S6 + 1.3 && t < S7) || (t >= S7 + 1.4 && t < R3_AT) || (t >= S7 + 6.3 && t < S8);
   const [, lab] = pick<string>(t, [
-    [0, '같은 말끝, 두 기능'],
-    [S2, '말끝이 뚝뚝'],
-    [S3, '같은 점'],
-    [S4, '게이트'],
-    [S5, '익스팬더'],
-    [S6, '비율'],
-    [S7, '주일에 할 일'],
-    [S8, '정리'],
-    [S9, '궁금한 주제'],
+    [0, '게이트 · 시간 설정'],
+    [S5, '게이트 · 어택'],
+    [S6, '게이트 · 홀드'],
+    [S7, '게이트 · 릴리즈'],
+    [S8, '주일에 할 일'],
+    [S9, '정리'],
+    [S10, '궁금한 주제'],
   ]);
   const [capAt, capNode] = pick<React.ReactNode>(t, [
-    [0, cap(<>게이트와 <Y>익스팬더</Y></>, '둘 다 작은 소리를 줄여요')],
-    [S1 + 3.9, cap('두 기능은', <Y>무엇이 다를까요?</Y>)],
-    [S2, cap('보컬 마이크에', <><Y>드럼 소리</Y>가 새어 들어요</>)],
-    [S2 + 2.9, cap(<><Y>게이트</Y>를 걸었더니</>, <>말끝이 <Y>뚝뚝</Y> 끊겨요</>)],
-    [S2 + 6.5, cap('이럴 때 알아야 할', <Y>두 기능의 차이</Y>)],
-    [S3, cap(<>둘 다 <Y>스레시홀드</Y>라는</>, '문턱을 정해 둬요')],
-    [S3 + 3.8, cap('그 문턱보다', <><Y>작은 소리</Y>를 줄여요</>)],
-    [S4, cap(<><Y>게이트</Y>는 소리가</>, '문턱 아래로 내려가면')],
-    [S4 + 3.0, cap(<><Y>레인지</Y>로 정해 둔 양만큼</>, <><Y>한 번에</Y> 줄여요</>)],
-    [S4 + 6.25, cap(<>작아지는 <Y>말끝</Y>도</>, '뚝 줄어들어요')],
-    [S5, cap(<><Y>익스팬더</Y>는 소리가 문턱</>, '아래로 많이 내려갈수록')],
-    [S5 + 3.8, cap('그 소리를', <><Y>더 많이</Y> 줄여요</>)],
-    [S5 + 5.4, cap(<>문턱 바로 아래 <Y>말끝</Y>은 조금,</>, <>훨씬 작은 <Y>드럼 소리</Y>는 많이</>)],
-    [S6, cap('얼마나 더 줄일지는', <><Y>비율</Y>로 정해요</>)],
-    [S6 + 4.9, cap(<>문턱보다 <Y>1 dB</Y> 작게 들어오면</>, <><Y>2 dB</Y> 작게 나가요</>)],
-    [S6 + 9.6, cap(<><Y>비율</Y>을 키울수록</>, <><Y>게이트</Y>에 가까워져요</>)],
-    [S7, cap(<><Y>말끝</Y>이 뚝뚝 끊기면</>, <>그 채널의 <Y>게이트 칸</Y>에서</>)],
-    [S7 + 4.3, cap(<>모드를 <Y>익스팬더</Y>로</>, '바꾸고')],
-    [S7 + 6.3, cap(<>비율은 <Y>1:2</Y>부터</>, '시작해 보세요')],
-    [S7 + 9.0, cap('리허설 때 가장 작게 말한', <><Y>말끝</Y>이 남는지 들어 보세요</>)],
-    [S8, cap('게이트는 문턱 아래 소리를', <><Y>한 번에</Y> 줄이고</>)],
-    [S8 + 3.45, cap('익스팬더는 작아진 만큼', <><Y>조금씩</Y> 줄여요</>)],
-    [S9, cap('궁금한 주제가 있으면', <><Y>댓글</Y>로 남겨 주세요</>)],
+    [0, cap('게이트 안의', <Y>어택·홀드·릴리즈</Y>)],
+    [S1 + 3.77, cap('무엇을 정하는', <><Y>손잡이</Y>일까요?</>)],
+    [S2, cap('세 손잡이는 모두', <>문이 움직이는 <Y>시간</Y></>)],
+    [S2 + 4.53, cap(<><Y>어택</Y>은</>, '문이 열리는 시간')],
+    [S2 + 6.73, cap(<><Y>홀드</Y>는</>, '문을 열어 두는 시간')],
+    [S2 + 8.73, cap(<><Y>릴리즈</Y>는</>, '문이 닫히는 시간')],
+    [S3, cap('언제 열지는', <><Y>스레시홀드</Y>가</>)],
+    [S3 + 3.05, cap('닫혔을 때 얼마나 줄일지는', <><Y>레인지</Y>가 정해요</>)],
+    [S4, cap(<><Y>탐 마이크</Y>의</>, '게이트는')],
+    [S4 + 1.97, cap('탐을 치면 열리고', <>울림이 작아지면 <Y>닫혀요</Y></>)],
+    [S5, cap(<><Y>어택</Y>이 길면</>, '문이 늦게 열려서')],
+    [S5 + 2.93, cap(<>탐의 <Y>탁</Y> 하는 첫소리가</>, '깎여요')],
+    [S5 + 5.65, cap('그래서 드럼은', <>어택을 <Y>짧게</Y></>)],
+    [S6, cap(<><Y>홀드</Y>가 너무 짧으면</>)],
+    [S6 + 2.09, cap('문턱 언저리의 울림에', <>문이 <Y>여닫히기</Y>를 되풀이</>)],
+    [S6 + 6.57, cap('그래서 소리가', <><Y>덜컹거려요</Y></>)],
+    [S7, cap(<><Y>릴리즈</Y>가</>, '너무 짧으면')],
+    [S7 + 2.01, cap('탐 울림이', <><Y>툭</Y> 끊기고</>)],
+    [S7 + 3.93, cap('너무 길면 탐 마이크에', <>새어 든 <Y>스네어</Y> 소리가</>)],
+    [S7 + 6.65, cap('문이 닫히는 동안', <><Y>따라 들어와요</Y></>)],
+    [S8, cap('리허설 때 탐 채널의', <><Y>어택</Y>은 가장 짧게</>)],
+    [S8 + 3.93, cap('릴리즈를 짧은 쪽에서', <><Y>천천히</Y> 늘려 보세요</>)],
+    [S8 + 7.29, cap(<>울림이 <Y>자연스럽게</Y> 줄고</>)],
+    [S8 + 9.13, cap('다음 스네어 소리 전에', <>문이 <Y>닫히면</Y></>)],
+    [S8 + 11.53, cap(<>거기서 <Y>멈추면</Y> 돼요</>)],
+    [S9, cap('게이트의 시간 설정은', <><Y>문의 시간</Y></>)],
+    [S9 + 1.93, cap('문이 열리고, 열려 있고,', <><Y>닫히는 시간</Y>이에요</>)],
+    [S10, cap('궁금한 주제가 있으면', <><Y>댓글</Y>로 남겨 주세요</>)],
   ]);
 
-  const panelOut = tween(t, S9 + 0.1, 0.35, 0, 1, 'power2.in');
-  const titleOut = tween(t, S9 + 2.7, 0.3, 0, 1);
-  const endIn = tween(t, S9 + 2.9, 0.35, 0, 1);
-  const wipes = [S6, S7, S8];
+  const panelOut = tween(t, S10 + 0.1, 0.35, 0, 1, 'power2.in');
+  const titleOut = tween(t, S10 + 3.2, 0.3, 0, 1);
+  const endIn = tween(t, S10 + 3.4, 0.35, 0, 1);
+  const wipes = [S8, S9];
 
   return (
     <div className="ep aa e25" ref={scope}>
       <Defs />
 
-      {/* 제목: 불빛 점 + 라벨 + 흰 질문, 익스팬더 노랑. 말끝이 잘리는 동안 점이 빨강 */}
+      {/* 제목: 불빛 점 + 라벨 + 흰 질문, 「문의 시간」 노랑. 소리가 망가지는 컷에서 점이 빨강 */}
       <div id="title" style={{opacity: 1 - titleOut}}>
         <div className="lab">
           <span id="tdot" style={{background: red ? '#f0443c' : '#ffbe1a'}} />
           {lab}
         </div>
         <div className="q">
-          게이트, <span className="u">익스팬더</span> 뭐가 달라요?
+          어택·홀드·릴리즈는 <span className="u">문의 시간</span>
         </div>
       </div>
 
@@ -491,6 +534,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
               <svg className="layer zl" width={1080} height={1920} viewBox="0 0 1080 1920" style={{transform: camXf(cam2)}}>
                 {g2}
               </svg>
+              <svg className="layer" width={1080} height={1920} viewBox="0 0 1080 1920">
+                {fix}
+              </svg>
               {wipes.map((T) => (
                 <Wipe key={T} t={t} T={T} />
               ))}
@@ -499,9 +545,9 @@ export const Episode: React.FC<TimedProps> = ({scenes}) => {
         </div>
       ) : null}
 
-      {/* s9: 판이 걷히고 바탕 위 딱지 → 끝 화면(뮤와 계정 이름, 사이트 주소 없음) */}
+      {/* s10: 판이 걷히고 바탕 위 딱지 → 끝 화면(뮤와 계정 이름, 사이트 주소 없음) */}
       <svg className="layer" width={1080} height={1920} viewBox="0 0 1080 1920" style={{opacity: 1 - titleOut}}>
-        <Tag x={222} y={780 + 6 * Math.sin(2 * Math.PI * 0.6 * (t - S9))} s="궁금한 주제를 댓글로 알려 주세요" kind="yellow" size={40} sc={t < S9 ? 0 : pop(t, S9 + 0.2)} />
+        <Tag x={222} y={780 + 6 * Math.sin(2 * Math.PI * 0.6 * (t - S10))} s="궁금한 주제를 댓글로 알려 주세요" kind="yellow" size={40} sc={t < S10 ? 0 : pop(t, S10 + 0.2)} />
       </svg>
       {endIn > 0 ? (
         <div className="end" style={{opacity: endIn, transform: `translateY(${(1 - endIn) * 30}px)`}}>

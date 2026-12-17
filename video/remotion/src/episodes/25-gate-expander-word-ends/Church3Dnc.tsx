@@ -4,7 +4,7 @@ import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {Human} from '../10-livestream-headphone-check/People3D';
 
-// 10 본당: three.js로 코드에서 빚은 툰 셰이딩 3D(외부 모델·텍스처 파일 없음, 09-mic-grip/Singer3D.tsx와 같은 방식).
+// 10 본당(25편 사본: 플로어 탐 가죽과 탐 마이크를 더했다, 회중을 끌 수 있다): three.js로 코드에서 빚은 툰 셰이딩 3D(외부 모델·텍스처 파일 없음, 09-mic-grip/Singer3D.tsx와 같은 방식).
 // 좌표는 미터: x 왼쪽(-) ~ 오른쪽(+), y 바닥 0에서 위로, z 앞벽 0에서 뒤로 25. 무대는 z 0~4.6, 장의자는 z 7~18, 방송실은 뒤 왼쪽.
 // 카메라와 모든 값은 시각 t로만 정한다(useFrame·시계 없음). 판 위의 2D 그림(물결·막대)은 project()로 같은 카메라의 화면 자리를 받는다.
 // 멀리 있는 회중·무대의 사람은 자리표시(Person)다. 크게 보이는 두 사람(앉아서 듣는 사람, 방송실 봉사자)은 People3D.tsx의 Human이다.
@@ -200,6 +200,13 @@ const Stage: React.FC = () => (
 
 /** 드럼 세트(가운데 바닥 x, z). 관객 쪽(+z)을 본다 */
 export const DRUM: V3 = [-3.2, STAGE_Y, 2.0];
+// 25편 덧그림용 점(세계 좌표): 스네어 가죽, 플로어 탐 가죽, 탐 마이크 머리
+const TOM_MIC_LOCAL: V3 = [0.44, 0.68, 0.2];
+const TOM_MIC_DIR = new THREE.Vector3(0.11, -0.09, -0.15).normalize();
+const TOM_MIC_Q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), TOM_MIC_DIR);
+export const SNARE_TOP: V3 = [DRUM[0] - 0.48, STAGE_Y + 0.67, DRUM[2] + 0.12];
+export const FTOM_TOP: V3 = [DRUM[0] + 0.55, STAGE_Y + 0.6, DRUM[2] + 0.05];
+export const TOM_MIC: V3 = [DRUM[0] + TOM_MIC_LOCAL[0] + TOM_MIC_DIR.x * 0.06, STAGE_Y + TOM_MIC_LOCAL[1] + TOM_MIC_DIR.y * 0.06, DRUM[2] + TOM_MIC_LOCAL[2] + TOM_MIC_DIR.z * 0.06];
 const Drums: React.FC = () => {
   const [x, y, z] = DRUM;
   return (
@@ -211,6 +218,13 @@ const Drums: React.FC = () => {
       <Solid g={CYL} p={[-0.17, 0.78, 0.0]} r={[0.35, 0, 0.12]} s={[0.24, 0.17, 0.24]} c={C.ink2} w={0.015} />
       <Solid g={CYL} p={[0.17, 0.78, 0.0]} r={[0.35, 0, -0.12]} s={[0.27, 0.19, 0.27]} c={C.ink2} w={0.015} />
       <Solid g={CYL} p={[0.55, 0.42, 0.05]} s={[0.36, 0.34, 0.36]} c={C.ink2} w={0.015} />
+      {/* 25편: 플로어 탐 가죽 + 테에 단 탐 마이크(머리가 가죽 가운데를 본다) */}
+      <mesh geometry={new THREE.CircleGeometry(0.17, 36)} position={[0.55, 0.592, 0.05]} rotation={[-Math.PI / 2, 0, 0]} material={toon(C.head)} />
+      <group position={TOM_MIC_LOCAL} quaternion={TOM_MIC_Q}>
+        <Solid g={CAP} p={[0, 0.04, 0]} s={[0.05, 0.15, 0.05]} c={C.ink} w={0.01} />
+        <Solid g={SPH} p={[0, -0.06, 0]} s={[0.062, 0.062, 0.062]} c={C.metal} w={0.008} />
+      </group>
+      <Solid g={BOX} p={[0.4, 0.6, 0.2]} s={[0.05, 0.06, 0.04]} c={C.ink} w={0.008} />
       <Solid g={CYL} p={[-0.48, 0.6, 0.12]} r={[0.15, 0, 0]} s={[0.34, 0.13, 0.34]} c={C.shell} w={0.015} />
       <Solid g={CYL} p={[-0.48, 0.3, 0.12]} s={[0.025, 0.6, 0.025]} c={C.metal} w={0.008} />
       {/* 하이햇 */}

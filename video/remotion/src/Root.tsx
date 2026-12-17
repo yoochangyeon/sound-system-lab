@@ -46,6 +46,10 @@ import {Cover as Cover25} from './episodes/25-gate-expander-word-ends/Cover';
 import {Episode as Episode25, SCRIPT as SCRIPT25} from './episodes/25-gate-expander-word-ends/Episode';
 import {Cover as Cover26} from './episodes/26-ring-out-narrow-cut/Cover';
 import {Episode as Episode26, SCRIPT as SCRIPT26} from './episodes/26-ring-out-narrow-cut/Episode';
+import {Cover as Cover27} from './episodes/27-edrum-module-outputs/Cover';
+import {Episode as Episode27, SCRIPT as SCRIPT27} from './episodes/27-edrum-module-outputs/Episode';
+import {Cover as Cover28} from './episodes/28-audience-absorption/Cover';
+import {Episode as Episode28, SCRIPT as SCRIPT28} from './episodes/28-audience-absorption/Episode';
 import {FPS, timeScenes} from './shared/timing';
 
 // 편마다 영상(<편 id>)과 커버(<편 id>-cover)를 한 줄씩 건다.
@@ -98,5 +102,9 @@ export const Root: React.FC = () => (
     <Still id="25-gate-expander-word-ends-cover" component={Cover25} width={1080} height={1920} />
     <Composition id="26-ring-out-narrow-cut" component={Episode26} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT26, scenes: []}} calculateMetadata={timeScenes} />
     <Still id="26-ring-out-narrow-cut-cover" component={Cover26} width={1080} height={1920} />
+    <Composition id="27-edrum-module-outputs" component={Episode27} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT27, scenes: []}} calculateMetadata={timeScenes} />
+    <Still id="27-edrum-module-outputs-cover" component={Cover27} width={1080} height={1920} />
+    <Composition id="28-audience-absorption" component={Episode28} width={1080} height={1920} fps={FPS} durationInFrames={1} defaultProps={{script: SCRIPT28, scenes: []}} calculateMetadata={timeScenes} />
+    <Still id="28-audience-absorption-cover" component={Cover28} width={1080} height={1920} />
   </>
 );

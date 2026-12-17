@@ -3,7 +3,7 @@ import {tween} from '../../shared/motion';
 import {AMP, type Cam, DRUM, EAR_L, EAR_R, HEAD_Y, LISTENER, MIXER_CORNERS, MON, project, SPK_L, SPK_R, type V3, VOL_HEAD} from './Church3D';
 import {bump, Cap, Check, GRN, GRY, Go, Hand, INK, kf, LBL, Lbl, life, Meter, type P, pointer, pop, type Rect, RED, Tag, waves, YEL} from './Draw';
 
-// 10 그림(고침 3): 3D 예배당 하나를 카메라 셋(위, 앉은 자리, 방송실 어깨 너머)으로 오가고, 2D 셋(페이더, 소리 꼬리, 송출 믹스)은 3D의 그 자리에서 창으로 열린다.
+// 10 그림(고침 3): 3D 본당 하나를 카메라 셋(위, 앉은 자리, 방송실 어깨 너머)으로 오가고, 2D 셋(페이더, 소리 꼬리, 송출 믹스)은 3D의 그 자리에서 창으로 열린다.
 // 좌표는 스토리보드(video/episodes/10-livestream-headphone-check/tools/make_sb10.py)의 값에서 왔다. 모든 모습은 시각 t와 장면 시작 S[0..9](s1~s10, 초)의 식이다.
 // 장면 안 시각은 나레이션의 쉼(silencedetect)과 글자 수로 잰 말의 자리에 맞췄다(스토리보드의 컷 시각은 예상값이었다).
 
@@ -131,7 +131,7 @@ export const Overlay3D: React.FC<PicProps & {cam: Cam}> = ({t, S, cam}) => {
   const pj = (p: V3) => project(cam, p);
   const out: React.ReactNode[] = [];
 
-  // s1·s9 위에서 본 예배당: 앉은 사람 고리, 「온라인으로 보는 사람」 칸
+  // s1·s9 위에서 본 본당: 앉은 사람 고리, 「온라인으로 보는 사람」 칸
   if (t < s2 + 0.25) {
     const head = pj([LISTENER[0], HEAD_Y, LISTENER[2]]);
     const ring = (1 + 0.25 * bump(t, s1 + 0.05, 0.5)) * Math.min(1, tween(t, s1, 0.01, 0, 1)) * (1 - tween(t, s2 + 0.05, 0.2, 0, 1));

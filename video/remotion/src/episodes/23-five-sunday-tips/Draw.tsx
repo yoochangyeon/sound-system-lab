@@ -7,7 +7,7 @@ import {Floor, INK, GRN, RED, YEL, LBL} from '../15-phantom-power-48v/Draw';
 export {INK, GRN, RED, YEL, LBL};
 export type R4 = [number, number, number, number];
 
-/** 판 안의 칸(목차 칸 · 예배당 구역): 옅은 회색 면 + 윗 테두리 안쪽 흰 빛줄. ring: 노랑(다음) · 초록(끝냄) */
+/** 판 안의 칸(목차 칸 · 본당 구역): 옅은 회색 면 + 윗 테두리 안쪽 흰 빛줄. ring: 노랑(다음) · 초록(끝냄) */
 export const Zone: React.FC<{r: R4; fill?: string; ring?: string; ringOp?: number; rx?: number}> = ({r, fill = '#eef0f2', ring, ringOp = 1, rx = 26}) => (
   <g>
     <rect x={r[0]} y={r[1]} width={r[2]} height={r[3]} rx={rx} fill={fill} />

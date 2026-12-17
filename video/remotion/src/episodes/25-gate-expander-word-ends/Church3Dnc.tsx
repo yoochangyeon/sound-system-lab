@@ -4,7 +4,7 @@ import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {Human} from '../10-livestream-headphone-check/People3D';
 
-// 10 예배당: three.js로 코드에서 빚은 툰 셰이딩 3D(외부 모델·텍스처 파일 없음, 09-mic-grip/Singer3D.tsx와 같은 방식).
+// 10 본당: three.js로 코드에서 빚은 툰 셰이딩 3D(외부 모델·텍스처 파일 없음, 09-mic-grip/Singer3D.tsx와 같은 방식).
 // 좌표는 미터: x 왼쪽(-) ~ 오른쪽(+), y 바닥 0에서 위로, z 앞벽 0에서 뒤로 25. 무대는 z 0~4.6, 장의자는 z 7~18, 방송실은 뒤 왼쪽.
 // 카메라와 모든 값은 시각 t로만 정한다(useFrame·시계 없음). 판 위의 2D 그림(물결·막대)은 project()로 같은 카메라의 화면 자리를 받는다.
 // 멀리 있는 회중·무대의 사람은 자리표시(Person)다. 크게 보이는 두 사람(앉아서 듣는 사람, 방송실 봉사자)은 People3D.tsx의 Human이다.
@@ -454,7 +454,7 @@ const Booth: React.FC<{hp: number | null}> = ({hp}) => {
   );
 };
 
-/** 예배당 전체(움직이지 않는 것). 방송실은 헤드폰이 움직여 따로 그린다 */
+/** 본당 전체(움직이지 않는 것). 방송실은 헤드폰이 움직여 따로 그린다 */
 const Scene: React.FC<{crowd: boolean}> = ({crowd}) => (
   <group>
     <Room />

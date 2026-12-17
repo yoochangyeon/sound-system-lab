@@ -11,7 +11,7 @@ import './episode.css';
 import {camAt, earZone, mixerZone, Overlay3D, PhoneCheck, PicFader, PicSend, PicTail, Stripes} from './Pics';
 
 // 10 왜 온라인은 작고 밋밋할까요? 기획서·스토리보드: video/episodes/10-livestream-headphone-check/ (고침 3, 2026-12-13)
-// 흰 판 안은 3D 예배당 하나(Church3D.tsx)와 2D 그림 셋(Pics.tsx)이다. 3D끼리는 카메라가 옮겨 가고(camAt), 2D는 3D의 그 자리(믹서, 귀)가
+// 흰 판 안은 3D 본당 하나(Church3D.tsx)와 2D 그림 셋(Pics.tsx)이다. 3D끼리는 카메라가 옮겨 가고(camAt), 2D는 3D의 그 자리(믹서, 귀)가
 // 노란 점선으로 둘린 뒤 0.6초에 판 크기의 창으로 커졌다가 그 자리로 줄어든다. 창 밖의 3D(와 그 위 2D)는 같은 비율로 커지며 옅어진다.
 // 3D는 SVG 안에 못 넣으므로 판 자리의 HTML 층으로 두고, 창이 열리는 동안 위 SVG와 같은 변환(CSS transform)을 준다.
 // 층 순서: 흰 판 → 3D → SVG(3D 위 2D, 창, 노란 테두리). 모든 모습은 시각 t의 식이다(타임라인을 쓰지 않는다)

@@ -49,7 +49,7 @@ import './episode.css';
 
 // 26 PEQ의 Q, 무엇을 정할까요? 기획서 · 스토리보드: video/episodes/26-ring-out-narrow-cut/
 // 그림: 2D 일곱(P PEQ 화면 · G 종 그래프 · K 게인 손잡이 · W Q 비교판 · O 폭 표기 두 가지 · H 무대 2D와 높이 띠 · V 목소리판)과
-// 3D 셋(A 방송실 · B 리허설 무대 · C 무대 위에서 방송실까지, 모두 Church26 = 10편 예배당의 복사본). 그림을 바꿀 때마다 앞 그림의 물건 · 색 · 자리 하나를 이어받는다(script.md 「화면 전환 표」).
+// 3D 셋(A 방송실 · B 리허설 무대 · C 무대 위에서 방송실까지, 모두 Church26 = 10편 본당의 복사본). 그림을 바꿀 때마다 앞 그림의 물건 · 색 · 자리 하나를 이어받는다(script.md 「화면 전환 표」).
 // s6(옥타브)은 떼어 낼 수 있다: SCRIPT에서 s6 줄을 빼면 그림 O와 그 소리 · 자막이 빠지고 W에서 3D-B로 바로 넘어간다(장면은 번호가 아니라 id로 찾는다).
 // 모든 값은 시각 t의 식이다. 장면 안 시각은 일레븐랩스 낱말 시각(+0.25초 앞 여백)에 맞췄다(아래 주석).
 
@@ -214,13 +214,13 @@ export const Episode: React.FC<TimedProps> = ({scenes, script}) => {
   const A_END = S2 + 4.0; // 「종 모양」 앞
   const W_AT = S5 + 6.75; // 「작을수록」 앞(G에 10초 넘게 머물지 않게 비교판으로)
   const H_AT = S7 + 4.8; // 「다시 들어가 도는」 앞
-  const P2_AT = S9 + 2.2; // 「하고」 뒤: 빈 예배당(회중 없는 리허설)을 보인 다음 믹서 윗면에서 P
+  const P2_AT = S9 + 2.2; // 「하고」 뒤: 빈 본당(회중 없는 리허설)을 보인 다음 믹서 윗면에서 P
   const G2_AT = S9 + 5.9; // 「큐를 크게」 앞
   const B2_AT = S10 + 0.9; // 봉우리가 1k에 닿는 순간
   const K2_AT = S10 + 3.75; // 「바로」 앞
   const V_AT = S11 + 3.5; // 「종이 좁아서」 앞
   const mixA = mixZone(A13);
-  const C1 = S8 + 3.1; // 3D-C 무대 위 → 예배당 위(겹쳐 바꾸기)
+  const C1 = S8 + 3.1; // 3D-C 무대 위 → 본당 위(겹쳐 바꾸기)
   const mixB = mixZone(D_END);
   const mix0 = mixZone(BOOTHC);
   const PC = ctr(P_GRAPH);
@@ -239,7 +239,7 @@ export const Episode: React.FC<TimedProps> = ({scenes, script}) => {
     [S7, 'B', 'wipe', 0.7],
     [H_AT, 'H', 'fade', 0.5],
     [S8, 'C', 'fade', 0.5],
-    [C1, 'D', 'fade', 0.45], // 카메라를 무대 위에서 예배당 위로 곧게 옮기면 0.4초 만에 뒤집혀 보여 겹쳐 바꾼다
+    [C1, 'D', 'fade', 0.45], // 카메라를 무대 위에서 본당 위로 곧게 옮기면 0.4초 만에 뒤집혀 보여 겹쳐 바꾼다
     [P2_AT, 'P', 'grow', 0.6, mixB.c, [540, 840], mixB.w / 960],
     [G2_AT, 'G', 'grow', 0.5, PC, GC, P_GRAPH.w / G_GRAPH.w],
     [B2_AT, 'B', 'fade', 0.45],

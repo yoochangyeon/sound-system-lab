@@ -22,6 +22,7 @@
 | `tools/blender/` | Blender 3D 시험 기록과 스크립트(편 제작에는 쓰지 않았다, `README.md`) |
 | `tools/finish.sh` | 렌더 뒤 마무리: 배경음악 섞기(덕킹), 음량 맞춤, 컨택트 시트 |
 | `tools/cover.sh` | 커버(썸네일)를 찍고 프로필 격자 미리보기를 만든다 |
+| `tools/first-look.mjs` | 첫 화면 시안: 실제 썸네일·첫 화면·첫 문장을 스토리보드 맨 위에 넣는다 |
 | `tools/channel-art.sh` | 유튜브 채널(@unmute_please)의 프로필 사진과 배너를 찍는다(`out/channel-avatar.png`, `out/channel-banner.png`) |
 | `tools/phone-overlay.py` | 렌더 프레임에 휴대폰 인스타 UI 자리(머리줄·버튼 기둥·캡션)를 겹쳐 검수 이미지를 만든다 |
 | `posts/<날짜>-<형식>-<주제>/` | 릴스가 아닌 게시글(인스타그램 캐러셀·스레드 글) 한 건: `post.md`(형식·근거·글·사진 목록·게시 기록), `img-NN.png`. `post-uploader`가 쓴다(스킬 `post-upload`) |
@@ -44,8 +45,8 @@
 
 | status | 화면 표시 | 뜻 | 이 상태로 바꾸는 쪽 |
 |---|---|---|---|
-| `planning` | 기획 중 | 구성안(사용자가 고르는 안 2~3개)이나 기획서·스토리보드를 쓰거나 고치는 중 | `video-planner` |
-| `drafted` | 기획 승인 대기 | 기획서와 스토리보드가 다 됐다. **사용자 차례** | `video-planner` |
+| `planning` | 기획 중 | 구성안(사용자가 고르는 안 2~3개)이나 기획서·스토리보드·첫 화면 시안을 만들거나 고치는 중 | `video-planner` |
+| `drafted` | 기획 승인 대기 | 기획서·스토리보드와 첫 화면 시안(실제 썸네일·첫 화면·첫 문장)이 다 됐다. **사용자 차례** | `video-editor`(시안을 넣은 뒤) |
 | `scripted` | 편집 대기 | 사용자가 기획을 승인했다 | 메인 세션(사용자 승인 뒤) |
 | `editing` | 편집 중 | 나레이션·장면·렌더·커버를 만들거나 고치는 중 | `video-editor` |
 | `rendered` | 검수 대기 | 영상과 커버가 다 됐다. **사용자 차례** | `video-editor` |
@@ -119,7 +120,8 @@
 | 단계 | 에이전트 | 붙여 둔 스킬 | 결과 | 다음으로 넘어가는 조건 |
 |---|---|---|---|---|
 | 주제 조사 | `video-scout` | `video-topic-research`, `video-board` | `topics.json`의 주제 후보와 레퍼런스 | 사용자가 주제를 고른다 |
-| 기획(1~2단계) | `video-planner` | `video-storyboard`, `video-screen-rules`, `video-board`(후킹은 `social`·`marketing-psychology`·`copywriting`, 윤문은 `humanize-korean`) | 구성안, 기획서 `script.md`(이론 검토 포함), 스토리보드 `storyboard.html` | 사용자가 구성안을 고른다 → 기획을 승인한다(`scripted`) |
+| 기획(1~2단계) | `video-planner` | `video-storyboard`, `video-screen-rules`, `video-board`(후킹은 `social`·`marketing-psychology`·`copywriting`, 윤문은 `humanize-korean`) | 구성안, 기획서 `script.md`(이론 검토 포함), 스토리보드 `storyboard.html` | 사용자가 구성안을 고른다 → 첫 화면 시안 |
+| 첫 화면 시안(2단계 끝) | `video-editor` | `video-thumbnail`, `video-screen-rules`, `video-remotion` | 스토리보드 맨 위의 실제 썸네일·첫 화면·첫 문장 | 사용자가 보고 기획을 승인한다(`scripted`) |
 | 편집(3~9단계) | `video-editor` | `video-screen-rules`, `video-remotion`, `video-narration`, `video-render`, `video-thumbnail`, `video-edit-rules`, `video-board` | `out/<편>/<편>.mp4`, 커버, 자체 검수 결과, 바꾼 배치와 까닭 | 자체 검수를 마친다 → 검수 |
 | 검수(렌더 뒤) | `video-reviewer` | 없음(읽기만) | 걸린 것 목록(시각·근거): 나레이션·자막 한국어, 사실·수치, 기획 의도 | 걸린 것을 편집자가 고치고 `rendered` → 사용자가 영상을 승인한다(`ready`) |
 | 업로드(10~12단계) | `video-uploader` | `instagram-upload`, `youtube-upload`, `naver-clip-upload`, `video-board` | 게시 확인서, 릴스·쇼츠·클립 주소 | 사용자가 확인서를 보고 게시를 승인한다(인스타그램과 유튜브 따로) |
@@ -134,11 +136,11 @@
 
 | 승인 | 상황판 | 누가 받나 |
 |---|---|---|
-| ① 기획 승인 | `drafted` → `scripted` | 기획자가 기획서·스토리보드를 끝낸 뒤 |
+| ① 기획 승인 | `drafted` → `scripted` | 기획자가 기획서·스토리보드를 끝내고 편집자가 첫 화면 시안을 넣은 뒤 |
 | ② 영상 승인 | `rendered` → `ready` | 편집자가 끝까지 만들고 검수자 검수를 고친 뒤 |
 | ③ 게시 승인 | 그 편의 `postApprovedAt` 또는 「이 편 올려」. 파일럿 편은 사용자가 앱으로 직접 올리고, 웹 「파일럿 해제했어요」가 유튜브·네이버 클립 게시 승인이다(2026-12-16) | 업로더가 게시 확인서를 돌려준 뒤(인스타그램과 유튜브 따로) |
 
-- **편집자는 끝까지 만들고 사용자의 ② 영상 승인 한 번만 받는다. 중간에 확인을 받지 않는다**. 사람이 주인공인 편의 사람 시안을 먼저 보이는 규칙(스킬 `video-screen-rules` 8절)은 그대로다
+- **편집자는 끝까지 만들고 사용자의 ② 영상 승인 한 번만 받는다. 중간에 확인을 받지 않는다**. 첫 화면 시안과 사람이 주인공인 편의 사람 시안(스킬 `video-screen-rules` 8절)은 그 앞의 ① 기획 승인에 들어간다
 - **편집은 두 편까지 동시에 한다**(2026-12-15 사용자 결정. 그 전에는 한 편씩). 렌더·일레븐랩스는 그래도 한 번에 한 편만 쓰고, Aside는 병렬로 쓰고(루트 `CLAUDE.md` 「브라우저」), `Root.tsx`·`episodes.json`은 자기 편 줄만 고친다
 
 ### 공통 금지
@@ -151,14 +153,14 @@
 ### 순서
 
 1. 주제를 고르고 구성안 2~3개를 쓴다. 사용자가 하나를 고른다(기획자). 웹에 구성안 버튼이 없으므로 메인 세션이 구성안 요약을 채팅과 웹 「대화」(`board.mjs say`)로 전하고, 사용자가 고른 안을 적어 기획자를 다시 부른다
-2. 고른 안으로 기획서 `script.md`와 스토리보드 `storyboard.html`을 쓰고 사용자 승인(`scripted`)을 받는다(기획자)
+2. 고른 안으로 기획서 `script.md`와 스토리보드 `storyboard.html`을 쓴다(기획자). 편집자가 실제 썸네일·첫 화면·첫 문장을 스토리보드 맨 위에 넣고(`video-editor.md` 「첫 화면 시안」, 2026-12-17 사용자 결정) 사용자 승인(`scripted`)을 받는다
 3. 나레이션과 소리를 만든다(스킬 `video-narration`)
 4. 화면 코드 폴더를 만든다(스킬 `video-remotion`). **편 폴더를 비우거나 지우지 않는다**
 5. 장면을 짜고 `npm run check`·`npm run list`로 검사한다(스킬 `video-remotion`)
 6. 정지 화면을 보고 고친다(스킬 `video-remotion`, 기준은 스킬 `video-screen-rules`)
 7. 렌더하고 `finish.sh`로 마무리한다(스킬 `video-render`)
 8. 컨택트 시트로 자체 검수하고(스킬 `video-render`), 메인 세션이 검수자 `video-reviewer`를 부른다. 걸린 것을 편집자가 고친 뒤 `rendered`. 그다음 사용자가 영상을 직접 보고 듣고 검수한다
-9. 커버(썸네일)를 만든다(스킬 `video-thumbnail`)
+9. 커버(썸네일)는 2단계에서 승인받은 것을 쓴다. 고쳤으면 다시 찍는다(스킬 `video-thumbnail`)
 10. 인스타그램에 올린다: 준비(게시 확인서) → 사용자 게시 승인 → 게시 → 기록(스킬 `instagram-upload`). 캡션은 `video-planner.md` 「캡션 틀」대로다. 첫 줄(약 125자 안)은 봉사자가 검색창에 칠 낱말이 든 질문 한 문장이다(인스타그램 검색은 캡션의 낱말을 맞춰 본다). 다 쓴 캡션은 스킬 `humanize-korean:humanize-korean`(light)으로 다듬고 수치가 그대로인지 다시 본다
 11. 유튜브에 쇼츠로 올린다: `posted`인 편만, 같은 파일과 같은 설명으로, 게시 승인은 인스타그램과 따로(스킬 `youtube-upload`)
 12. 네이버 클립에 올린다: `posted`인 편만, 같은 파일과 캡션으로(스킬 `naver-clip-upload`, 조사 기록 `docs/research/naver-clip.md`)

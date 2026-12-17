@@ -54,6 +54,7 @@ describe('video/episodes.json', () => {
       // 기획이 끝난 편에는 기획서와 스토리보드가 있다(스토리보드를 쓰기 전에 게시한 01편들은 보지 않는다)
       if (PLAN_DONE.includes(e.status as string))
         for (const f of ['script.md', 'storyboard.html']) expect(at(`${e.folder}/${f}`), f).toBe(true);
+      if (e.status === 'drafted') expect(readFileSync(`${e.folder}/storyboard.html`, 'utf8'), '첫 화면 시안이 없다(video/tools/first-look.mjs)').toContain('먼저 볼 것');
       // 파일럿으로 올린 날. posted 가 된 뒤에도 남겨 둘 수 있다
       if (e.status === 'pilot') expect(e.pilotAt).toMatch(DATE);
       if (e.pilotAt) expect(['pilot', 'posted']).toContain(e.status);

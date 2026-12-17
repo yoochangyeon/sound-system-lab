@@ -82,6 +82,7 @@ cp .claude/skills/video-storyboard/storyboard-template.html video/episodes/<편>
 - 그림을 완성하지 않는다. 무엇이 어디에 얼마나 크게 놓이는지, 판 안에 무엇을 그리는지를 이름으로 적는다
 - 컷 아래 `<dl>`에 나레이션(기획서 문장 그대로, 이어지면 「앞 컷에서 이어짐」), 움직임(장면 시작부터 잰 시각과 바뀌는 것), 소리, 근거를 적는다
 - 머리의 막 표와 예상 길이·컷 수를 채운다
+- 맨 위 「먼저 볼 것」(실제 썸네일·첫 화면·첫 문장)은 편집자가 `video/tools/first-look.mjs`로 넣는다. 손으로 쓰지 않는다. 첫 문장은 컷 1의 나레이션 칸에서 가져가므로 그 칸에는 기획서 첫 문장을 그대로 적는다
 
 쓸 수 있는 요소:
 
@@ -126,8 +127,8 @@ cp .claude/skills/video-storyboard/storyboard-template.html video/episodes/<편>
 - 컷 1만 보고 무슨 영상인지 안다
 - 장면 하나가 컷 하나로 3초 넘게 서 있지 않다
 
-상황판을 `drafted`로 고친 뒤 `node video/tools/board.mjs push`를 돌리면 기획서와 스토리보드가 웹 상황판(reels.changyeon.dev)의 「내 차례」에 올라가고, 사용자는 거기서 열어 보고 승인한다. 로컬에서는 `npm run board`에서 그 편을 눌러 「스토리보드 열기」로 본다.
+편집자가 첫 화면 시안을 넣고 상황판을 `drafted`로 고친 뒤 `node video/tools/board.mjs push`를 돌리면 기획서와 스토리보드가 웹 상황판(reels.changyeon.dev)의 「내 차례」에 올라가고, 사용자는 거기서 열어 보고 승인한다. 로컬에서는 `npm run board`에서 그 편을 눌러 「스토리보드 열기」로 본다.
 
 ## 5. 상황판
 
-시작할 때 그 편을 `planning`(+ `folder`)으로 바꾸고, 1단계 구성안을 쓰는 동안은 그대로 둔다. 2단계에서 두 파일을 다 쓰고 확인까지 끝나면 `drafted`로 바꾼다(`video-board` 스킬). `scripted`는 사용자가 승인한 뒤 메인 세션이 바꾼다.
+시작할 때 그 편을 `planning`(+ `folder`)으로 바꾸고, 1단계 구성안을 쓰는 동안은 그대로 둔다. 2단계를 마쳐도 `planning`이다. 편집자가 첫 화면 시안을 넣고 `drafted`로 바꾼다(`video-editor.md` 「첫 화면 시안」). `scripted`는 사용자가 승인한 뒤 메인 세션이 바꾼다.

@@ -266,6 +266,8 @@
 
 ## 캡션
 
+게시: 2026-12-17 video-uploader가 Aside로 올렸다. https://www.instagram.com/reel/DhC3QH_hIPc/
+
 ```
 교회 방송실에서 이번 주 예배 때 해 볼 음향 팁 5가지, 객석 걷기·팬(pan)·솔로(solo)·뮤트(mute) 하나씩 해 볼까요?
 리허설에서 셋, 라이브 중에 둘. 이번 주일엔 하나만 골라 해 보세요.

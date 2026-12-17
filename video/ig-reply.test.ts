@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 // @ts-expect-error 타입 없는 도구 스크립트
-import { fixReply, mediaId } from './tools/ig-reply.mjs';
+import { checkBase, fixReply, mediaId } from './tools/ig-reply.mjs';
 
 const PK = '18111767111526155';
 const TEXT = '@someone 첫 줄 "따옴표" & 더하기+\n둘째 줄 🙌';
@@ -29,4 +29,12 @@ test('다른 댓글, 번호 없음, 다른 글은 막는다', () => {
 test('댓글이 아닌 요청은 건드리지 않는다', () => {
   expect(fixReply('', PK, TEXT)).toBeNull();
   expect(fixReply('doc_id=1&variables=%7B%7D', PK, TEXT)).toBeNull();
+});
+
+test('기본 댓글: 맨 바깥에 같은 글일 때만 내보낸다', () => {
+  expect(checkBase(body('null'), TEXT)).toEqual({ ok: true });
+  expect(checkBase('comment_text=' + encodeURIComponent(TEXT), TEXT)).toEqual({ ok: true });
+  expect(checkBase(body('null', '딴 글'), TEXT).ok).toBe(false);
+  expect(checkBase(body(PK), TEXT).ok).toBe(false);
+  expect(checkBase('doc_id=1', TEXT)).toBeNull();
 });

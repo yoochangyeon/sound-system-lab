@@ -4,6 +4,7 @@
 //   node video/tools/ig-reply.mjs list <편 id|게시물 주소>...            댓글과 답글 여부를 읽는다(읽기만)
 //   node video/tools/ig-reply.mjs reply <편 id|게시물 주소> <댓글 번호> <글 파일>          시험: 전송 직전에 막는다
 //   node video/tools/ig-reply.mjs reply <편 id|게시물 주소> <댓글 번호> <글 파일> --send   실제로 달고 자리를 확인한다
+//   node video/tools/ig-reply.mjs base <편 id|게시물 주소> [--send]      기본 댓글(video/shared/base-comment.txt)을 맨 바깥에 단다. 이미 있으면 건너뛴다
 //
 // 왜 필요한가: 인스타그램 웹은 답글을 보낼 때 댓글 번호(17~18자리)를 숫자로 바꿔 반올림한다(…155 → …156).
 // 없는 댓글을 가리키게 되어 답글이 맨 바깥 댓글로 저장된다. 나가는 요청의 번호를 진짜 번호로 바로잡는다.
@@ -37,6 +38,17 @@ export function fixReply(body, pk, text) {
   const fixed = body.split(rounded).join(pk);
   if (id(decodeURIComponent(fixed.replace(/\+/g, ' '))) !== pk) return { ok: false, before, why: '번호를 바로잡지 못했다' };
   return { ok: true, before, body: fixed };
+}
+
+/** 나가는 요청이 이 글을 맨 바깥에 다는 댓글인지 본다. 댓글 요청이 아니면 null. 브라우저 쪽에도 글자로 넣는다 */
+export function checkBase(body, text) {
+  let dec;
+  try { dec = decodeURIComponent(body.replace(/\+/g, ' ')); } catch { dec = body; }
+  if (!dec.includes('comment_text')) return null;
+  if (/"?replied_to_comment_id"?[:=]"?\d/.test(dec)) return { ok: false, why: '다른 댓글에 다는 답글이다' };
+  const json = /"comment_text":("(?:[^"\\]|\\.)*")/.exec(dec);
+  const out = json ? JSON.parse(json[1]) : new URLSearchParams(body).get('comment_text');
+  return out === text ? { ok: true } : { ok: false, why: '나가는 글이 다르다' };
 }
 
 /** 편 id 나 주소 → 게시물 코드 */
@@ -178,8 +190,49 @@ try {
 } finally { await closeTab(t); }
 `;
 
+const BASE = `
+const t = await openPost(A.code);
+try {
+  const mine = (o) => o.comments.filter((c) => c.user === A.account && c.text.trim() === A.text);
+  const before = await readComments(t, A.media);
+  if (before.owner !== A.account || before.me !== before.ownerId) throw new Error('우리 게시물이 아니거나 ' + A.account + ' 계정으로 로그인돼 있지 않다');
+  if (mine(before).length) done({ already: true });
+  else if (before.partial) throw new Error('댓글을 일부만 읽어 이미 달렸는지 알 수 없다');
+  else {
+    // 글이 정확할 때만, 한 번만 내보낸다. 시험이면 모두 막는다
+    const cdp = await t.newCDPSession();
+    const log = [];
+    let sent = false;
+    cdp.on('Fetch.requestPaused', async (p) => {
+      const r = checkBase(p.request.postData || '', A.text);
+      if (!r) return cdp.send('Fetch.continueRequest', { requestId: p.requestId }).catch(() => {});
+      const go = r.ok && A.send && !sent;
+      log.push({ ok: r.ok, why: r.why, sent: go });
+      if (!go) return cdp.send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'Aborted' });
+      sent = true;
+      await cdp.send('Fetch.continueRequest', { requestId: p.requestId });
+    });
+    await cdp.send('Fetch.enable', { patterns: [{ urlPattern: '*instagram.com/*', requestStage: 'Request' }] });
+    const box = t.locator('form textarea').first();
+    await box.click();
+    if ((await box.inputValue()) !== '') throw new Error('댓글 칸이 비어 있지 않다');
+    await cdp.send('Input.insertText', { text: A.text });
+    await t.waitForTimeout(800);
+    if ((await box.inputValue()) !== A.text) throw new Error('입력된 글이 다르다');
+    await t.locator('form').getByRole('button', { name: '게시', exact: true }).click();
+    for (let i = 0; i < 10 && !log.length; i++) await t.waitForTimeout(500);
+    let placed = false;
+    for (let i = 0; sent && !placed && i < 15; i++) {
+      await t.waitForTimeout(2000);
+      placed = mine(await readComments(t, A.media)).length === 1;
+    }
+    done({ log, sent, placed });
+  }
+} finally { await closeTab(t); }
+`;
+
 function aside(title, args, code) {
-  const src = `const A = ${JSON.stringify(args)};\n${fixReply.toString()}\n${READ}\n${code}`;
+  const src = `const A = ${JSON.stringify(args)};\n${fixReply.toString()}\n${checkBase.toString()}\n${READ}\n${code}`;
   let out;
   try {
     out = execFileSync('aside', ['repl', '--agent', 'claude-code', '--title', title, '--file', '-'], { input: src, encoding: 'utf8', timeout: 180_000, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -221,7 +274,18 @@ function main([cmd, ...rest]) {
     if (!r.placed) throw new Error(r.outside ? `맨 바깥 댓글로 달렸다(번호 ${r.outside}). 지우기 전에 사용자에게 묻는다` : '보냈지만 답글 자리에서 찾지 못했다. 다시 보내지 말고 list 로 확인한다');
     return console.log(`답글이 ${r.to} 댓글 아래에 달렸다\n${r.text}`);
   }
-  throw new Error('쓰는 법: ig-reply.mjs list <편|주소>... | reply <편|주소> <댓글 번호> <글 파일> [--send]');
+  if (cmd === 'base' && args.length === 1) {
+    const code = codeOf(args[0]);
+    const text = readFileSync(join(ROOT, 'video/shared/base-comment.txt'), 'utf8').trim();
+    const r = aside(send ? '기본 댓글 달기' : '기본 댓글 시험(전송 막음)', { code, media: mediaId(code), text, send, account: ACCOUNT }, BASE);
+    if (r.already) return console.log(`${args[0]}: 기본 댓글이 이미 있다`);
+    if (!r.log.length) throw new Error('댓글 요청이 나가지 않았다');
+    if (!r.log[0].ok) throw new Error(`보내지 않고 막았다: ${r.log[0].why}`);
+    if (!send) return console.log(`${args[0]}: 시험 통과(올리지 않음)`);
+    if (!r.placed) throw new Error('보냈지만 찾지 못했다. 다시 보내지 말고 list 로 확인한다');
+    return console.log(`${args[0]}: 기본 댓글을 달았다`);
+  }
+  throw new Error('쓰는 법: ig-reply.mjs list <편|주소>... | reply <편|주소> <댓글 번호> <글 파일> [--send] | base <편|주소> [--send]');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

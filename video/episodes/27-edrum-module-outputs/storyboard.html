@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>스토리보드 · 27 전자드럼, 킥만 키우는 법</title>
+<style>
+/* 릴스 스토리보드 틀. 원본은 .claude/skills/video-storyboard/storyboard-template.html이고,
+   편 폴더(video/episodes/<편>/storyboard.html)에 복사해 채운다. 이 <style>은 고치지 않는다.
+   화면 좌표는 영상과 같은 1080×1920이다. 틀이 1/4로 줄여 보여 준다. 영역은 스킬 video-screen-rules 1절 표와 같다. */
+@font-face {
+  font-family: 'Pretendard Variable';
+  src: url('../../shared/fonts/PretendardVariable.woff2') format('woff2-variations');
+  font-weight: 45 920;
+  font-display: swap;
+}
+:root { --green: #262b31; /* 바탕은 그 편 시리즈 색으로 바꾼다: 스킬 video-thumbnail 시리즈 표 */ --ink: #15171a; --yellow: #ffbe1a; --mint: rgba(255, 255, 255, 0.78); --red: #f0443c; --line: #e0e0e0; --bg: #f9f9f9; --muted: #555b64; --faint: #666c75; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink); font: 14px/1.55 'Pretendard Variable', Pretendard, -apple-system, system-ui, 'Apple SD Gothic Neo', sans-serif; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: break-word; }
+.doc h1 { margin: 0 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+.doc p { margin: 0; color: var(--muted); }
+.plan { margin: 14px 0 8px; border-collapse: collapse; background: #fff; }
+.plan th, .plan td { padding: 6px 10px; text-align: left; vertical-align: top; border: 1px solid var(--line); }
+.plan th { font-size: 12px; color: var(--faint); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 20px; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
+.key i { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: 3px; }
+
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.cut { display: grid; gap: 10px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; break-inside: avoid; }
+.cut > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cut > header b { font-size: 15px; font-weight: 800; }
+.cut > header span { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cut dl { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 4px 8px; margin: 0; font-size: 13px; }
+.cut dt { color: var(--faint); }
+.cut dd { margin: 0; }
+
+/* 화면 한 장: 1080×1920을 1/4(270×480)로 줄인다 */
+.frame { position: relative; width: 270px; height: 480px; margin: 0 auto; overflow: hidden; background: var(--green); border-radius: 8px; }
+.canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform: scale(0.25); transform-origin: 0 0; color: #fff; }
+.canvas > * { position: absolute; }
+/* 안내선: 빗금 = 위·아래 데드존(0~220, 1480~1920), 점선 = 오른쪽 버튼 기둥(960~1080) */
+.canvas::before { content: ''; position: absolute; z-index: 5; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.24) 0 14px, rgba(0, 0, 0, 0.1) 14px 28px) top / 100% 220px no-repeat,
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.24) 0 14px, rgba(0, 0, 0, 0.1) 14px 28px) bottom / 100% 440px no-repeat; }
+.canvas::after { content: ''; position: absolute; z-index: 5; left: 960px; top: 220px; width: 120px; height: 1260px; pointer-events: none; border-left: 4px dashed rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.06); }
+
+/* 제목: 편 내내 위에 남는 질문. 자리는 고정이다(라벨 y 240, 질문 y 284) */
+.t-label { left: 120px; top: 240px; display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 700; line-height: 1.2; color: var(--mint); }
+.t-label::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--yellow); }
+.t-label.problem::before { background: var(--red); }
+.t-q { left: 120px; top: 284px; font-size: 60px; font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; white-space: nowrap; }
+/* 자막: 두 줄. 자리는 고정이다(y 1310~1450) */
+.sub { left: 120px; width: 840px; top: 1310px; height: 140px; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 50px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; }
+.canvas mark { background: none; color: var(--yellow); }
+/* 그림 자리: style에 left·top·width·height를 1080×1920 좌표로 준다. 주 그림 영역은 x 60~1020, y 400~1280 */
+.panel, .dark, .obj, .note { display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: 40px; font-weight: 700; line-height: 1.3; }
+.panel { align-items: flex-start; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 40px; }
+.dark { align-items: flex-start; color: #fff; background: var(--ink); border-radius: 40px; }
+.obj { color: var(--ink); background: rgba(255, 255, 255, 0.75); border: 5px dashed #8a8a8a; border-radius: 28px; }
+.note { color: #fff; font-size: 34px; font-weight: 600; border: 4px dashed rgba(255, 255, 255, 0.65); border-radius: 24px; }
+.dot { border-radius: 50%; background: #14c476; }
+.dot.red { background: var(--red); }
+.dot.yellow { background: var(--yellow); }
+img.mue { object-fit: contain; }
+</style>
+</head>
+<body>
+
+<header class="doc">
+  <h1>27 전자드럼, 킥만 키우는 법</h1>
+  <p>스토리보드 · 예상 길이 약 65~70초(그린 값 67.3초) · 컷 24개 · 기획서 <code>script.md</code> · 작성 2026-12-17 · 시리즈 실전 음향(바탕 #262b31) · 시각은 영상 처음부터 잰 값</p>
+  <table class="plan">
+    <thead><tr><th>막</th><th>장면</th><th>시간</th><th>이 막이 하는 일</th><th>그림(2D/3D)</th></tr></thead>
+    <tbody>
+      <tr><td>1 어긋남</td><td>s1</td><td>0~6.6초</td><td>페이더를 올렸더니 심벌까지 커진다</td><td>M 믹서 채널 + 악기 줄(2D)</td></tr>
+      <tr><td>2 까닭</td><td>s2~s4</td><td>6.6~25.5초</td><td>모듈이 소리를 만들고 먼저 섞어 두 줄로. 페이더는 드럼 전체</td><td>3D-A 무대 · T 모듈 속(2D) · 3D-B 방송실 → 스피커</td></tr>
+      <tr><td>3 받는 법</td><td>s5</td><td>25.5~31.9초</td><td>두 줄이면 두 채널, 한 줄이면 L/MONO</td><td>J 모듈 뒷면(2D)</td></tr>
+      <tr><td>4 할 일</td><td>s6</td><td>31.9~40.8초</td><td>킥 크기는 모듈 패드 볼륨, 본당 스피커로 들으며</td><td>3D-C 리허설 · V 패드 볼륨(2D)</td></tr>
+      <tr><td>5 따로 빼기</td><td>s7~s8</td><td>40.8~55.9초</td><td>다이렉트 아웃, 메인에도 남는지 확인</td><td>D 다이렉트 아웃(2D) · T 되돌아옴(2D)</td></tr>
+      <tr><td>6 정리</td><td>s9</td><td>55.9~61.4초</td><td>안은 모듈, 전체는 믹서</td><td>S 정리(2D)</td></tr>
+      <tr><td>7 끝</td><td>s10</td><td>61.4~67.3초</td><td>댓글 한 줄 + 계정 이름</td><td>끝 화면</td></tr>
+    </tbody>
+  </table>
+  <ul class="key">
+    <li><i style="background: repeating-linear-gradient(135deg, #1b1f24 0 3px, #262b31 3px 6px)"></i>빗금: 데드존. 비운다</li>
+    <li><i style="background: #262b31; border-right: 2px dashed #fff"></i>점선 오른쪽: 버튼 기둥. 글자와 뮤 얼굴을 두지 않는다</li>
+    <li><i style="background: #fff; border: 1px solid #cecece"></i>흰 판: 그림을 그리는 판</li>
+    <li><i style="background: #fff; border: 2px dashed #8a8a8a"></i>점선 상자: 물건 그림 자리</li>
+    <li><i style="background: #ffbe1a"></i>노란 글자: 핵심 단어</li>
+    <li>3D 컷은 자리와 이름만 그렸다(편집 때 10편 본당 3D 복사본에 전자드럼 세트를 새로 만든다)</li>
+  </ul>
+</header>
+
+<main>
+  <section class="cut">
+    <header><b>컷 1</b><span>s1 · 0.0~1.4초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">M: 믹서 채널 둘 + 악기 줄</div><div class="dark" style="left: 200px; top: 500px; width: 260px; height: 440px">채널 L<br>DRUM<br>페이더 아래</div><div class="dark" style="left: 620px; top: 500px; width: 260px; height: 440px">채널 R<br>DRUM<br>페이더 아래</div><div class="obj" style="left: 300px; top: 840px; width: 120px; height: 90px">손가락</div><div class="obj" style="left: 130px; top: 1010px; width: 150px; height: 140px">킥</div><div class="obj" style="left: 335px; top: 1010px; width: 190px; height: 180px">스네어</div><div class="obj" style="left: 540px; top: 1010px; width: 190px; height: 180px">하이햇</div><div class="obj" style="left: 745px; top: 1010px; width: 190px; height: 180px">심벌</div>
+      <div class="sub"><span>킥만 키우려고 <mark>페이더</mark>를 올렸더니</span><span>심벌까지 같이 커졌어요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>킥만 키우려고 드럼 페이더를 올렸는데, 심벌까지 같이 커져요. 왜 그럴까요?</dd>
+      <dt>움직임</dt><dd>0.0 제목 · 채널 둘 · 악기 줄 · 손가락이 페이더 캡 위에 이미 있다(킥만 작다) → 0.6 두 페이더가 같이 올라간다</dd>
+      <dt>카메라</dt><dd>1배</dd>
+      <dt>소리</dt><dd>톡(0.0), 슬라이더(0.6), 배경음악 시작</dd>
+      <dt>근거</dt><dd>이론 #1(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 2</b><span>s1 · 1.4~4.0초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">M: 믹서 채널 둘 + 악기 줄</div><div class="dark" style="left: 200px; top: 500px; width: 260px; height: 440px">채널 L<br>페이더 위</div><div class="dark" style="left: 620px; top: 500px; width: 260px; height: 440px">채널 R<br>페이더 위</div><div class="obj" style="left: 130px; top: 1010px; width: 230px; height: 220px">킥</div><div class="obj" style="left: 335px; top: 1010px; width: 230px; height: 220px">스네어</div><div class="obj" style="left: 540px; top: 1010px; width: 230px; height: 220px">하이햇</div><div class="dot red" style="left: 740px; top: 990px; width: 50px; height: 50px"></div><div class="obj" style="left: 745px; top: 1010px; width: 230px; height: 220px">심벌</div><div class="dot red" style="left: 945px; top: 990px; width: 50px; height: 50px"></div>
+      <div class="sub"><span>킥만 키우려고 <mark>페이더</mark>를 올렸더니</span><span>심벌까지 같이 커졌어요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>1.4 악기 넷이 한꺼번에 커지고 하이햇 · 심벌에 빨간 동심원이 퍼진다(움직이는 것: 악기 묶음 하나)</dd>
+      <dt>카메라</dt><dd>2.0 악기 줄 쪽으로 1.15배</dd>
+      <dt>소리</dt><dd>심벌 「칙」(1.4, 새 효과음)</dd>
+      <dt>근거</dt><dd>이론 #1(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 3</b><span>s1 · 4.0~6.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">M: 믹서 채널 둘 + 악기 줄</div><div class="dark" style="left: 200px; top: 500px; width: 260px; height: 440px">채널 L</div><div class="dark" style="left: 620px; top: 500px; width: 260px; height: 440px">채널 R</div><div class="obj" style="left: 130px; top: 1010px; width: 230px; height: 220px">킥</div><div class="obj" style="left: 335px; top: 1010px; width: 230px; height: 220px">스네어</div><div class="obj" style="left: 540px; top: 1010px; width: 230px; height: 220px">하이햇</div><div class="dot red" style="left: 740px; top: 990px; width: 50px; height: 50px"></div><div class="obj" style="left: 745px; top: 1010px; width: 230px; height: 220px">심벌</div><div class="dot red" style="left: 945px; top: 990px; width: 50px; height: 50px"></div><div class="note" style="left: 380px; top: 580px; width: 320px; height: 140px">왜 다 같이?</div>
+      <div class="sub"><span>킥만 키우려고 <mark>페이더</mark>를 올렸더니</span><span>심벌까지 같이 커졌어요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>4.6 판 가운데 「왜 다 같이?」 딱지가 톡 하고 나온다. 동심원은 멈춘다</dd>
+      <dt>카메라</dt><dd>4.0 1배로 돌아온다</dd>
+      <dt>소리</dt><dd>톡(4.6)</dd>
+      <dt>근거</dt><dd>이론 #1(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 4</b><span>s2 · 6.6~9.4초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 840px">3D-A: 본당 무대의 전자드럼(툰 3D)</div><div class="obj" style="left: 200px; top: 620px; width: 460px; height: 420px">전자드럼 세트<br>+ 드러머(10편 사람)</div><div class="obj" style="left: 700px; top: 700px; width: 220px; height: 200px">모듈</div><div class="note" style="left: 120px; top: 1100px; width: 330px; height: 110px">패드: 치는 판</div>
+      <div class="sub"><span>패드를 치면</span><span><mark>모듈</mark>이 소리를 만들어요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>전자드럼은 패드를 치면, 모듈이라는 기계가 그 소리를 만들어요.</dd>
+      <dt>움직임</dt><dd>6.6 무대 전체(M의 악기 넷이 패드 넷 위 딱지로 남아 있다) → 7.6 드러머가 스네어 패드를 친다, 패드에서 모듈로 신호 구슬 하나</dd>
+      <dt>카메라</dt><dd>6.6 1배 → 8.4부터 모듈 쪽으로 1.2배(0.7초)</dd>
+      <dt>소리</dt><dd>휙(6.6), 킥 「둥」(7.6, 새 효과음)</dd>
+      <dt>근거</dt><dd>이론 #14(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 5</b><span>s2 · 9.4~12.3초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 840px">3D-A: 모듈로 다가간 카메라</div><div class="obj" style="left: 320px; top: 560px; width: 460px; height: 420px">모듈(앞면: 화면 칸 · 손잡이)<br>로고 · 모델명 없음</div><div class="note" style="left: 250px; top: 1080px; width: 520px; height: 120px">모듈: 소리를 만드는 기계</div>
+      <div class="sub"><span>패드를 치면</span><span><mark>모듈</mark>이 소리를 만들어요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>9.8 딱지 「모듈: 소리를 만드는 기계」. 움직이는 것: 딱지 하나</dd>
+      <dt>카메라</dt><dd>모듈 1.2배 유지 → 12.0 그 자리에서 T로 겹쳐 바뀜</dd>
+      <dt>소리</dt><dd>톡(9.8)</dd>
+      <dt>근거</dt><dd>이론 #14(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 6</b><span>s3 · 12.3~15.0초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">T: 모듈 속(투명)</div><div class="obj" style="left: 130px; top: 520px; width: 170px; height: 120px">킥</div><div class="obj" style="left: 330px; top: 520px; width: 170px; height: 120px">스네어</div><div class="obj" style="left: 530px; top: 520px; width: 170px; height: 120px">하이햇</div><div class="obj" style="left: 730px; top: 520px; width: 170px; height: 120px">심벌</div><div class="dark" style="left: 380px; top: 760px; width: 320px; height: 240px">섞는 통</div>
+      <div class="sub"><span>모듈이 먼저 <mark>하나로 섞어서</mark></span><span>두 줄(L·R)로 믹서에 보내요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>모듈은 킥, 스네어, 심벌 소리를 먼저 하나로 섞어서, 메인 출력 두 줄로 믹서에 보내요.</dd>
+      <dt>움직임</dt><dd>12.3 모듈 몸통이 투명해진다 → 13.0부터 악기 구슬 넷이 차례로 통에 떨어진다(한 번에 하나)</dd>
+      <dt>카메라</dt><dd>1배</dd>
+      <dt>소리</dt><dd>톡 넷(13.0 · 13.5 · 14.1 · 14.6)</dd>
+      <dt>근거</dt><dd>이론 #1(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 7</b><span>s3 · 15.0~17.2초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">T: 모듈 속(투명)</div><div class="dark" style="left: 300px; top: 560px; width: 320px; height: 300px">섞는 통<br>(구슬 넷이 섞임)</div><div class="obj" style="left: 720px; top: 600px; width: 220px; height: 90px">L 줄</div><div class="obj" style="left: 720px; top: 740px; width: 220px; height: 90px">R 줄</div>
+      <div class="sub"><span>모듈이 먼저 <mark>하나로 섞어서</mark></span><span>두 줄(L·R)로 믹서에 보내요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>15.0 통 속 구슬이 한 덩어리로 섞인다 → 16.0 통에서 두 줄이 오른쪽으로 나간다(구슬 묶음이 두 줄을 따라 감)</dd>
+      <dt>카메라</dt><dd>15.0 통 쪽으로 1.15배 → 16.6 1배</dd>
+      <dt>소리</dt><dd>—</dd>
+      <dt>근거</dt><dd>이론 #1 · #3(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 8</b><span>s3 · 17.2~19.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">T: 모듈 속(투명)</div><div class="dark" style="left: 240px; top: 600px; width: 320px; height: 280px">섞는 통</div><div class="obj" style="left: 640px; top: 600px; width: 300px; height: 90px">L 줄</div><div class="obj" style="left: 640px; top: 740px; width: 300px; height: 90px">R 줄</div><div class="note" style="left: 430px; top: 960px; width: 500px; height: 180px">MASTER OUT L · R<br>(메인 출력)</div>
+      <div class="sub"><span>모듈이 먼저 <mark>하나로 섞어서</mark></span><span>두 줄(L·R)로 믹서에 보내요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>17.2 두 줄 끝에 이름표 「MASTER OUT L · R(메인 출력)」</dd>
+      <dt>카메라</dt><dd>1배 → 19.3 두 줄 끝으로 밀며 3D-B로</dd>
+      <dt>소리</dt><dd>딸깍(17.2)</dd>
+      <dt>근거</dt><dd>이론 #1 · #3(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 9</b><span>s4 · 19.6~22.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 840px">3D-B: 방송실 믹서(10편 방송실)</div><div class="obj" style="left: 260px; top: 560px; width: 560px; height: 380px">믹서 윗면<br>드럼 채널 페이더 둘</div><div class="obj" style="left: 380px; top: 980px; width: 320px; height: 120px">두 줄이 들어옴</div>
+      <div class="sub"><span>드럼 페이더는</span><span>섞인 <mark>드럼 전체</mark>를 키워요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>그래서 믹서의 드럼 페이더는 이미 섞인 드럼 전체를 한꺼번에 키워요.</dd>
+      <dt>움직임</dt><dd>19.6 T의 두 줄이 3D 믹서 두 채널 칸으로 이어진다 → 20.6 페이더 둘이 같이 올라간다</dd>
+      <dt>카메라</dt><dd>믹서 1.2배 → 22.0부터 물러남</dd>
+      <dt>소리</dt><dd>휙(19.6), 슬라이더(20.6)</dd>
+      <dt>근거</dt><dd>이론 #1(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 10</b><span>s4 · 22.6~25.5초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label problem">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 840px">3D-B: 본당 양쪽 스피커</div><div class="obj" style="left: 110px; top: 520px; width: 220px; height: 360px">왼쪽 스피커</div><div class="obj" style="left: 750px; top: 520px; width: 220px; height: 360px">오른쪽 스피커</div><div class="obj" style="left: 130px; top: 960px; width: 230px; height: 220px">킥</div><div class="obj" style="left: 335px; top: 960px; width: 230px; height: 220px">스네어</div><div class="obj" style="left: 540px; top: 960px; width: 230px; height: 220px">하이햇</div><div class="obj" style="left: 745px; top: 960px; width: 230px; height: 220px">심벌</div>
+      <div class="sub"><span>드럼 페이더는</span><span>섞인 <mark>드럼 전체</mark>를 키워요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>22.6 카메라가 방송실에서 본당 스피커 쪽으로 물러난다 → 23.0 스피커 앞에서 악기 딱지 넷이 한 묶음으로 커진다</dd>
+      <dt>카메라</dt><dd>1배(물러난 자리) → 25.2 J로 겹쳐 바뀜</dd>
+      <dt>소리</dt><dd>톡(23.0)</dd>
+      <dt>근거</dt><dd>이론 #1(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 11</b><span>s5 · 25.5~28.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">J: 모듈 뒷면과 믹서 입력</div><div class="dark" style="left: 130px; top: 520px; width: 360px; height: 600px">모듈 뒷면<br>MASTER OUT L/MONO · R<br>PHONES · DIRECT OUT</div><div class="obj" style="left: 560px; top: 560px; width: 380px; height: 120px">55라인(TS) L</div><div class="obj" style="left: 560px; top: 720px; width: 380px; height: 120px">55라인(TS) R</div><div class="dark" style="left: 640px; top: 900px; width: 300px; height: 200px">믹서 입력<br>L · R</div>
+      <div class="sub"><span>두 줄이면 <mark>두 채널</mark>로</span><span>한 줄이면 <mark>L/MONO</mark> 구멍에</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>두 줄은 믹서 두 채널로 받고, 한 줄만 쓸 때는 엘 모노라고 적힌 구멍에 꽂아요.</dd>
+      <dt>움직임</dt><dd>25.5 3D-B의 두 채널 칸이 J 오른쪽 믹서 입력 칸으로 → 26.2 · 26.8 55라인 두 줄이 차례로 꽂힌다(이름표 「55라인」 처음)</dd>
+      <dt>카메라</dt><dd>1배</dd>
+      <dt>소리</dt><dd>딸깍(26.2), 딸깍(26.8)</dd>
+      <dt>근거</dt><dd>이론 #3(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 12</b><span>s5 · 28.6~31.9초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">J: 한 줄만 쓸 때</div><div class="dark" style="left: 130px; top: 520px; width: 360px; height: 600px">모듈 뒷면<br><b>L/MONO</b> 노란 고리<br>R 비어 있음</div><div class="obj" style="left: 560px; top: 600px; width: 380px; height: 120px">55라인 한 줄</div><div class="note" style="left: 170px; top: 1150px; width: 600px; height: 90px">LINE 입력 · DI 박스로</div>
+      <div class="sub"><span>두 줄이면 <mark>두 채널</mark>로</span><span>한 줄이면 <mark>L/MONO</mark> 구멍에</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>28.6 R 선이 빠지고 L/MONO 잭이 노랗게 → 29.4 딱지 「한 줄이면 L/MONO(또는 L)」 → 30.4 판 아래 알약 「LINE 입력 · DI 박스로」</dd>
+      <dt>카메라</dt><dd>28.6 L/MONO 잭으로 1.2배 → 30.2 1배</dd>
+      <dt>소리</dt><dd>플러그 빼는 딸깍(28.6), 톡(29.4)</dd>
+      <dt>근거</dt><dd>이론 #2 · #4(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 13</b><span>s6 · 31.9~34.4초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 840px">3D-C: 리허설(본당 무대)</div><div class="obj" style="left: 220px; top: 560px; width: 420px; height: 440px">드러머 손이<br>모듈 손잡이를 돌림</div><div class="obj" style="left: 680px; top: 600px; width: 240px; height: 200px">모듈</div>
+      <div class="sub"><span>킥 크기는 <mark>모듈</mark>에서</span><span>리허설 때 <mark>본당 스피커</mark>로 들으며</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>킥만 키우려면 모듈에서 킥 패드의 볼륨을 올려요. 리허설 때 드러머와 같이 본당 스피커로 들으면서 맞춰요.</dd>
+      <dt>움직임</dt><dd>31.9 J의 모듈 몸통이 3D 무대의 모듈로 → 33.0 드러머 손이 모듈 손잡이를 돌린다</dd>
+      <dt>카메라</dt><dd>모듈 1.2배</dd>
+      <dt>소리</dt><dd>휙(31.9), 딸깍(33.0)</dd>
+      <dt>근거</dt><dd>이론 #6(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 14</b><span>s6 · 34.4~36.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 60px; top: 420px; width: 960px; height: 840px">3D-C: 무대에서 본당 스피커로</div><div class="obj" style="left: 140px; top: 520px; width: 260px; height: 360px">본당 스피커</div><div class="obj" style="left: 560px; top: 700px; width: 360px; height: 300px">무대의 드러머 · 모듈(작게)</div>
+      <div class="sub"><span>킥 크기는 <mark>모듈</mark>에서</span><span>리허설 때 <mark>본당 스피커</mark>로 들으며</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>34.4 카메라가 무대에서 물러나 본당 스피커가 화면에 들어온다(「본당 스피커로 들으며」)</dd>
+      <dt>카메라</dt><dd>1.2배 → 1배로 물러남 → 36.4 모듈 앞면으로 겹쳐 바뀜</dd>
+      <dt>소리</dt><dd>—</dd>
+      <dt>근거</dt><dd>이론 #5(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 15</b><span>s6 · 36.6~38.8초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">V: 모듈 패드 볼륨(일반 그림)</div><div class="dark" style="left: 180px; top: 500px; width: 720px; height: 420px">KICK ▮ · SNARE ▮ · HI-HAT ▮ · CYMBAL ▮<br>(킥 막대만 올라감)</div><div class="obj" style="left: 130px; top: 1010px; width: 150px; height: 140px">킥</div><div class="obj" style="left: 335px; top: 1010px; width: 190px; height: 180px">스네어</div><div class="obj" style="left: 540px; top: 1010px; width: 190px; height: 180px">하이햇</div><div class="obj" style="left: 745px; top: 1010px; width: 190px; height: 180px">심벌</div>
+      <div class="sub"><span>킥 크기는 <mark>모듈</mark>에서</span><span>리허설 때 <mark>본당 스피커</mark>로 들으며</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>37.4 킥 막대 하나만 올라가고 판 아래 악기 줄에서 킥만 커진다(움직이는 것: 킥 막대 + 킥 딱지)</dd>
+      <dt>카메라</dt><dd>킥 막대로 1.15배</dd>
+      <dt>소리</dt><dd>딸깍(37.4)</dd>
+      <dt>근거</dt><dd>이론 #6(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 16</b><span>s6 · 38.8~40.8초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">V: 모듈 패드 볼륨</div><div class="dark" style="left: 180px; top: 500px; width: 720px; height: 420px">KICK ▮▮ · SNARE ▮ · HI-HAT ▮ · CYMBAL ▮</div><div class="obj" style="left: 130px; top: 1010px; width: 230px; height: 220px">킥</div><div class="obj" style="left: 335px; top: 1010px; width: 190px; height: 180px">스네어</div><div class="obj" style="left: 540px; top: 1010px; width: 190px; height: 180px">하이햇</div><div class="obj" style="left: 745px; top: 1010px; width: 190px; height: 180px">심벌</div><div class="note" style="left: 170px; top: 1150px; width: 740px; height: 90px">헤드폰과 본당 소리는 다를 수 있어요</div>
+      <div class="sub"><span>킥 크기는 <mark>모듈</mark>에서</span><span>리허설 때 <mark>본당 스피커</mark>로 들으며</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>39.6 딱지 「헤드폰과 본당 소리는 다를 수 있어요」. 킥만 커진 악기 줄이 그대로 남는다</dd>
+      <dt>카메라</dt><dd>1배</dd>
+      <dt>소리</dt><dd>딩(39.6)</dd>
+      <dt>근거</dt><dd>이론 #5(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 17</b><span>s7 · 40.8~44.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">D: 모듈 뒷면 · DIRECT OUT</div><div class="dark" style="left: 130px; top: 520px; width: 500px; height: 600px">모듈 뒷면(J와 같은 그림)<br><b>DIRECT OUT 1 · 2</b> 노란 고리</div><div class="note" style="left: 660px; top: 560px; width: 280px; height: 180px">소리 하나만<br>따로</div>
+      <div class="sub"><span><mark>다이렉트 아웃</mark> = 소리 하나만 따로</span><span>이 구멍이 있는 모듈만 돼요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>다이렉트 아웃은 소리 하나를 따로 내보내는 구멍이에요. 이 구멍이 있는 모듈은 킥만 따로 믹서로 보낼 수 있어요.</dd>
+      <dt>움직임</dt><dd>40.8 J의 뒷면 그림에서 DIRECT OUT 잭 쪽으로 당긴다 → 42.2 딱지 「소리 하나만 따로」</dd>
+      <dt>카메라</dt><dd>DIRECT OUT으로 1.2배</dd>
+      <dt>소리</dt><dd>휙(40.8)</dd>
+      <dt>근거</dt><dd>이론 #7(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 18</b><span>s7 · 44.6~47.2초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">D: 킥만 따로 믹서로</div><div class="dark" style="left: 130px; top: 520px; width: 360px; height: 600px">모듈 뒷면<br>MASTER OUT L · R<br>DIRECT OUT 1</div><div class="obj" style="left: 540px; top: 560px; width: 400px; height: 100px">L · R 두 줄</div><div class="obj" style="left: 540px; top: 760px; width: 400px; height: 100px">DIRECT OUT 1 → 선 하나</div><div class="dark" style="left: 600px; top: 900px; width: 340px; height: 200px">믹서 셋째 칸<br>KICK</div>
+      <div class="sub"><span><mark>다이렉트 아웃</mark> = 소리 하나만 따로</span><span>이 구멍이 있는 모듈만 돼요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>44.6 1배로 돌아오며 45.0 DIRECT OUT 1에 선 하나가 꽂힌다 → 46.0 킥 딱지만 그 선을 따라 믹서 셋째 칸 「KICK」으로</dd>
+      <dt>카메라</dt><dd>1배</dd>
+      <dt>소리</dt><dd>딸깍(45.0)</dd>
+      <dt>근거</dt><dd>이론 #7(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 19</b><span>s7 · 47.2~50.0초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">D: 킥만 따로 믹서로</div><div class="dark" style="left: 130px; top: 520px; width: 360px; height: 600px">모듈 뒷면</div><div class="dark" style="left: 600px; top: 900px; width: 340px; height: 200px">믹서 셋째 칸<br>KICK</div><div class="note" style="left: 170px; top: 1150px; width: 600px; height: 90px">없는 모듈도 많아요</div>
+      <div class="sub"><span><mark>다이렉트 아웃</mark> = 소리 하나만 따로</span><span>이 구멍이 있는 모듈만 돼요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>47.2 판 아래 알약 「없는 모듈도 많아요」</dd>
+      <dt>카메라</dt><dd>1배 → 49.7 킥 선을 따라 T로 밀어 넘김</dd>
+      <dt>소리</dt><dd>톡(47.2)</dd>
+      <dt>근거</dt><dd>이론 #7(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 20</b><span>s8 · 50.0~52.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">T: 모듈 속(되돌아옴)</div><div class="dark" style="left: 160px; top: 560px; width: 300px; height: 260px">섞는 통</div><div class="obj" style="left: 560px; top: 520px; width: 380px; height: 100px">킥 → DIRECT OUT 길</div><div class="obj" style="left: 560px; top: 700px; width: 380px; height: 100px">킥 → 메인 두 줄 길?</div><div class="note" style="left: 820px; top: 840px; width: 120px; height: 100px">?</div>
+      <div class="sub"><span>그 킥이 <mark>메인 두 줄</mark>에도</span><span>남아 있는지 확인해요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>그때는 그 킥이 메인 두 줄에도 남아 있는지, 모듈 설정에서 확인해요.</dd>
+      <dt>움직임</dt><dd>50.0 D의 킥 선이 T의 킥 구슬 길로 이어진다 → 51.0 킥 구슬이 두 길로 나뉘고 메인 길 위에 노란 「?」</dd>
+      <dt>카메라</dt><dd>1배</dd>
+      <dt>소리</dt><dd>휙(50.0), 톡(51.0)</dd>
+      <dt>근거</dt><dd>이론 #8(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 21</b><span>s8 · 52.6~55.9초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">T: 모듈 설정 칸</div><div class="dark" style="left: 220px; top: 560px; width: 640px; height: 360px">출력 지정(일반 그림)<br>KICK: MAIN □ · DIRECT ■</div>
+      <div class="sub"><span>그 킥이 <mark>메인 두 줄</mark>에도</span><span>남아 있는지 확인해요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>52.6 모듈 설정 칸 그림이 판 가운데로 나오고 MAIN 칸에 노란 테두리가 깜빡 한 번</dd>
+      <dt>카메라</dt><dd>설정 칸으로 1.2배 → 55.4 1배</dd>
+      <dt>소리</dt><dd>딸깍(52.6)</dd>
+      <dt>근거</dt><dd>이론 #8(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 22</b><span>s9 · 55.9~58.6초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">S: 정리 한 장</div><div class="dark" style="left: 130px; top: 520px; width: 380px; height: 640px">모듈<br>(킥 패드 볼륨 막대)<br>= 안의 크기</div><div class="dark" style="left: 570px; top: 520px; width: 380px; height: 640px">믹서<br>(드럼 페이더 둘)<br>= 전체 크기</div>
+      <div class="sub"><span>안의 크기는 <mark>모듈</mark></span><span>전체 크기는 <mark>믹서</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>드럼 안의 크기는 모듈에서, 드럼 전체 크기는 믹서에서 맞춰요.</dd>
+      <dt>움직임</dt><dd>55.9 T가 왼쪽 「모듈」 칸으로, M의 페이더가 오른쪽 「믹서」 칸으로 → 57.0 왼쪽 킥 막대가 움직인다</dd>
+      <dt>카메라</dt><dd>1배</dd>
+      <dt>소리</dt><dd>딩(55.9), 딸깍(57.0)</dd>
+      <dt>근거</dt><dd>이론 #9(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 23</b><span>s9 · 58.6~61.4초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 90px; top: 420px; width: 900px; height: 840px">S: 정리 한 장</div><div class="dark" style="left: 130px; top: 520px; width: 380px; height: 640px">모듈 = 안의 크기</div><div class="dark" style="left: 570px; top: 520px; width: 380px; height: 640px">믹서 = 전체 크기<br>(페이더가 움직임)</div>
+      <div class="sub"><span>안의 크기는 <mark>모듈</mark></span><span>전체 크기는 <mark>믹서</mark></span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>앞 컷에서 이어짐</dd>
+      <dt>움직임</dt><dd>59.0 오른쪽 페이더 둘이 같이 움직인다(왼쪽은 멈춤)</dd>
+      <dt>카메라</dt><dd>1배</dd>
+      <dt>소리</dt><dd>슬라이더(59.0)</dd>
+      <dt>근거</dt><dd>이론 #9(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+  <section class="cut">
+    <header><b>컷 24</b><span>s10 · 61.4~67.3초</span></header>
+    <div class="frame"><div class="canvas">
+      <div class="t-label">실전 음향 · 전자드럼</div>
+      <div class="t-q">전자드럼, <mark>킥만</mark> 키우는 법</div>
+      <div class="panel" style="left: 270px; top: 560px; width: 540px; height: 420px">S를 작게 줄인 그림</div><div class="note" style="left: 240px; top: 1040px; width: 600px; height: 110px">unmute_please_</div><img class="mue" src="../../shared/character/mue-base.svg" alt="뮤(기본, 선택)" style="left: 760px; top: 820px; width: 180px; height: 170px">
+      <div class="sub"><span>궁금한 주제는</span><span><mark>댓글</mark>로 남겨 주세요</span></div>
+    </div></div>
+    <dl>
+      <dt>나레이션</dt><dd>궁금한 주제가 있으면 댓글로 남겨 주세요.</dd>
+      <dt>움직임</dt><dd>61.4 S가 가운데로 작아지고 계정 이름이 나온다(뮤는 넣어도 된다, 얼굴이 x 960 안)</dd>
+      <dt>카메라</dt><dd>1배</dd>
+      <dt>소리</dt><dd>톡(61.4), 배경음악 줄어들며 끝</dd>
+      <dt>근거</dt><dd>video-planner.md 「구성」(<code>script.md</code> 「이론 검토」)</dd>
+    </dl>
+  </section>
+</main>
+
+</body>
+</html>

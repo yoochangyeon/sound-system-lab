@@ -437,19 +437,20 @@
     },
     {
       "id": "27-edrum-module-outputs",
-      "status": "planning",
+      "status": "drafted",
       "updatedAt": "2026-12-17",
-      "title": "전자드럼 소리, 믹서 페이더로만 잡고 있었다면",
-      "keyword": "전자드럼 출력",
-      "explains": "전자드럼 모듈의 메인 L·R 출력은 모듈 안에서 킥·스네어·심벌을 이미 섞어 보낸 한 덩어리라, 믹서의 두 채널로는 그 안의 한 소리만 따로 키울 수 없다. 안의 크기는 모듈에서 맞추고, 따로 만질 소리는 다이렉트 아웃이 있는 모듈에서만 따로 뺀다",
-      "action": "리허설 때 본당 스피커로 들으며 드러머와 같이 킥·스네어 크기를 모듈에서(패드 볼륨) 맞추고, 믹서의 드럼 두 채널은 전체 크기만 맡긴다",
+      "title": "전자드럼, 킥만 키우는 법",
+      "keyword": "전자드럼 모듈",
+      "explains": "전자드럼의 메인 출력 두 줄(MASTER OUT L·R)은 모듈이 킥·스네어·하이햇·심벌 크기를 패드마다 정해 이미 섞어 보낸 드럼 전체라, 믹서 드럼 페이더는 드럼 전체를 한꺼번에 키운다. 한 줄만 쓸 때는 L/MONO에 꽂고, 킥만 따로 만지려면 다이렉트 아웃이 있는 모듈에서 따로 빼되 메인에도 남는지 확인한다",
+      "action": "킥만 작으면 믹서 페이더 대신, 리허설 때 본당 스피커로 들으면서 드러머와 같이 모듈의 킥 패드 볼륨을 올린다. 믹서의 드럼 두 채널은 전체 크기만 맡긴다",
       "lessons": ["src/content/lessons/w2/03-wireless-instruments.mdx", "src/content/lessons/w5/01-eq.mdx"],
       "folder": "video/episodes/27-edrum-module-outputs",
       "postedAt": null,
       "instagramUrl": null,
       "youtubeUrl": null,
       "replaces": null,
-      "notes": "2026-12-17 사용자 채팅 「전자드럼은 이미 잘 설명해주는 릴스나 이론들이 있을거야 전자드럼 음향에 대해서 한 편 기획해주고」. 주제 후보 drum-sound-basics(시청자 댓글 요청, 답글로 영상 제작 약속)에서 올림. 1단계 구성안 세 개 작성, 제목·할 일은 추천 안 B 기준의 임시 값"
+      "hypothesis": "hook-contrast-why-first-line",
+      "notes": "2026-12-17 사용자 채팅 「전자드럼은 이미 잘 설명해주는 릴스나 이론들이 있을거야 전자드럼 음향에 대해서 한 편 기획해주고」. 주제 후보 drum-sound-basics(시청자 댓글 요청, 답글로 영상 제작 약속)에서 올림. 1단계 구성안 세 개 작성, 제목·할 일은 그때 임시 값 / 2026-12-17 사용자가 웹에서 안 B를 고름(교회 건물을 뜻하는 한 낱말은 어디에도 쓰지 않기로). 2단계 기획서·스토리보드 완료(약 65~70초, 컷 24, 3D 셋, 같은 그림 가장 길게 9.2초). 가설 hook-contrast-why-first-line 시험 편"
     },
     {
       "id": "28-audience-absorption",

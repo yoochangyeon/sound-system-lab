@@ -1,5 +1,0 @@
-/* 07 커버. 틀은 shared/cover.css, 수치는 스킬 video-thumbnail. 그림은 Cover.tsx의 SVG 하나(채널 줄은 04편 Cover.tsx) */
-/* 뿌리 이름은 e07-cv: episode.css가 .e07-cover의 svg를 넘치게(overflow: visible) 두기 때문 */
-.e07-cv {
-  .cv-art svg text { letter-spacing: -0.02em; }
-}

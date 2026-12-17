@@ -1,5 +1,0 @@
-/* 14 커버. 틀은 shared/cover.css, 수치는 스킬 video-thumbnail. 그림의 규칙은 episode.css에 있다 */
-.e14-cover {
-  /* 그림 S의 콘솔 화면(x 50~1030, y 404~1276)을 0.98배로 줄여 그림 칸(x 60~1020) 폭에 맞추고 칸 위에서 40px 내려 둔다 */
-  .cv-screen { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform: translate(-49px, -355.9px) scale(0.98); transform-origin: 0 0; }
-}

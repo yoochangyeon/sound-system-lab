@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""파비콘·홈 화면 아이콘은 캐릭터 「뮤」(video/shared/character/mue-base.svg)로, OG 이미지는 로고 「뮤」 글자로 만든다(기획서 10장 '로고').
+"""파비콘·홈 화면 아이콘은 캐릭터 「뮤」(tools/mue-base.svg)로, OG 이미지는 로고 「뮤」 글자로 만든다(기획서 10장 '로고').
 
 사용법(저장소 루트에서): python3 tools/make-brand.py          # 아이콘 전부와 og/default.png
                          python3 tools/make-brand.py --og     # og/default.png만
-                         python3 tools/make-brand.py --reels  # 릴스 상황판 웹앱 아이콘만(video/studio/web/icons/, icon.svg)
 필요한 것: Google Chrome(헤드리스로 찍는다), macOS sips(작은 PNG로 줄인다), 컴퓨터에 설치된 Pretendard 글꼴.
 레슨·퀴즈마다 따로 쓰는 OG 이미지는 tools/make-og.py가 만든다(이 파일의 glyph·색을 가져다 쓴다).
 헤더의 마크(src/layouts/BaseLayout.astro)는 같은 도형을 직접 적어 두었으니 도형을 고치면 같이 고친다.
@@ -30,7 +29,7 @@ def glyph(fg, led=SIGNAL):
             f'<circle cx="32" cy="21" r="3.8" fill="{led}"/>')
 
 
-MUE = (Path(__file__).resolve().parent.parent / 'video/shared/character/mue-base.svg').read_text()
+MUE = (Path(__file__).resolve().parent.parent / 'tools/mue-base.svg').read_text()
 MUE_BODY = MUE[MUE.index('>') + 1:MUE.rindex('</svg>')]
 
 
@@ -59,18 +58,6 @@ def mue_full():
             f'<g transform="translate(256 262) scale(1.75) translate(-100 -110)">{MUE_BODY}</g></svg>\n')
 
 
-XMAS = (Path(__file__).resolve().parent.parent / 'video/shared/character/mue-xmas.svg').read_text()
-
-
-def mue_profile(scale):
-    """릴스 상황판 웹앱 아이콘: 인스타그램 unmute_please_ 프로필 사진(mue-xmas.svg)에서 뮤만 키운다.
-    뮤(모자 방울~발, 눈금 192×234)의 가운데를 (256, 258)에 둔다. 1.9는 iOS 둥근 모서리 안, 1.65는 maskable 80% 원 안."""
-    old = 'translate(256 268) scale(1.55) translate(-100 -78)'
-    assert old in XMAS, 'mue-xmas.svg의 뮤 자리(transform)가 바뀌었다'
-    svg = XMAS.replace(old, f'translate(256 258) scale({scale}) translate(-100 -65)')
-    return svg.replace(' width="1024" height="1024"', '')
-
-
 def png(svg, size, out=None, transparent=False):
     """SVG를 Chrome으로 512px에 찍고 sips로 size까지 줄인다."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -82,7 +69,7 @@ def png(svg, size, out=None, transparent=False):
             subprocess.run(['sips', '-z', str(size), str(size), str(shot)], capture_output=True, check=True)
         data = shot.read_bytes()
     if out:
-        (PUBLIC / out).write_bytes(data)  # out 이 절대 경로면 그 자리에 쓴다
+        (PUBLIC / out).write_bytes(data)
     return data
 
 
@@ -114,15 +101,6 @@ def render_og(svg, out):
 
 
 if __name__ == '__main__':
-    if '--reels' in sys.argv:
-        icons = PUBLIC.parent / 'video/studio/web/icons'
-        icons.mkdir(exist_ok=True)
-        for size, name in [(180, 'apple-touch-icon.png'), (192, 'icon-192.png'), (512, 'icon-512.png')]:
-            png(mue_profile(1.9), size, icons / name)
-        png(mue_profile(1.65), 512, icons / 'icon-maskable-512.png')
-        (icons.parent / 'icon.svg').write_text(mue_profile(1.9) + '\n')
-        print('만들었다: video/studio/web/icon.svg, icons/ apple-touch-icon.png, icon-192.png, icon-512.png, icon-maskable-512.png')
-        sys.exit()
     if '--og' in sys.argv:
         render_og(og(), PUBLIC / 'og' / 'default.png')
         print('만들었다: og/default.png')

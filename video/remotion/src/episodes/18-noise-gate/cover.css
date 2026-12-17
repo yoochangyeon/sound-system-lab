@@ -1,4 +1,0 @@
-/* 18 커버. 틀은 shared/cover.css, 수치는 스킬 video-thumbnail. 그림의 규칙은 episode.css에 있다 */
-.e18-cover {
-  .cv-shadow { filter: drop-shadow(0 14px 30px rgba(3, 40, 24, 0.4)); }
-}

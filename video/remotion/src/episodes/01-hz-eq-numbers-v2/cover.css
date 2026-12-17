@@ -1,4 +1,0 @@
-/* 01-v2 커버. 틀은 shared/cover.css, 수치는 스킬 video-thumbnail. 그림은 Cover.tsx의 SVG 하나 */
-.e01-cv {
-  .cv-art svg text { letter-spacing: -0.02em; }
-}

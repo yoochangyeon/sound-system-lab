@@ -2,26 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "video-board",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": [
-        "-m",
-        "http.server",
-        "4330",
-        "--bind",
-        "127.0.0.1",
-        "--directory",
-        "video"
-      ],
-      "port": 4330
-    },
-    {
-      "name": "studio-dev",
-      "runtimeExecutable": "node",
-      "runtimeArgs": ["video/studio/dev.mjs"],
-      "port": 4331
-    },
-    {
       "name": "site-preview",
       "runtimeExecutable": "npx",
       "runtimeArgs": [

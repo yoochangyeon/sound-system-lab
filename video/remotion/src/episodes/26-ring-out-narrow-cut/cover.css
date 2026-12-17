@@ -1,5 +1,0 @@
-/* 26 커버. 틀은 shared/cover.css, 수치는 스킬 video-thumbnail(커버에는 그림자를 쓰지 않는다). 그림의 규칙은 episode.css에 있다 */
-.e26-cv {
-  [filter='url(#sh-lift)'], [filter='url(#sh-press)'] { filter: none; }
-  [filter='url(#sh-soft)'], [filter='url(#sh-contact)'] { display: none; }
-}

@@ -9,7 +9,7 @@
 - 대상은 교회 방송실 봉사자처럼 음향을 전공하지 않고 현장에서 일하는 사람이다. 이론보다 "주일 예배에서 이 소리가 나면 무엇을 만지나"처럼 현장 상황에서 출발한다.
 - 용어는 처음 나올 때 한 줄로 풀어 쓴다.
 - **「예배당」이라는 낱말을 어디에도 쓰지 않는다**(2026-12-17 사용자 결정: 「‘예배당’단어는 아예 어디에서도 쓰면 안돼 안쓸거야.」). 예배드리는 공간은 「본당」, 건물이나 공동체는 「교회」로 쓴다. 사이트·영상·캡션·게시글·댓글·기획서·코드 주석이 모두 해당한다.
-- 문서와 레슨 본문(개념 설명·그림 설명·용어 풀이·퀴즈 문항과 해설)은 '~한다' 체로 쓴다. 수강생에게 말을 거는 안내(홈 소개, 주차 설명, 레슨 목표, 퀴즈 안내·정답 알림·결과)는 '~합니다' 체로 쓰고, 조작을 시킬 때는 '~하세요'를 쓴다. '~요' 체는 등장인물 대사와 릴스 나레이션(스킬 `video-narration`)에만 쓴다.
+- 문서와 레슨 본문(개념 설명·그림 설명·용어 풀이·퀴즈 문항과 해설)은 '~한다' 체로 쓴다. 수강생에게 말을 거는 안내(홈 소개, 주차 설명, 레슨 목표, 퀴즈 안내·정답 알림·결과)는 '~합니다' 체로 쓰고, 조작을 시킬 때는 '~하세요'를 쓴다. '~요' 체는 등장인물 대사에만 쓴다.
 - 레슨과 퀴즈는 휴대폰에서 먼저 읽히게 만든다.
 - 화면은 밝고 깔끔하게 만들되 토스를 닮지 않게 한다(5차 「불빛」: 회백 바탕 #f9f9f9, Pretendard, 먹색 글자와 버튼, 색은 초록·빨강·노랑 불빛으로만, 파란 강조 없음). 규칙은 `docs/prd.md` 10장, 토큰은 `src/styles/tokens.css`.
 - 레슨은 카드형이다. 원고의 `---`(앞뒤 빈 줄)로 카드를 나누고, 카드 하나에 개념 하나, 글은 2~3줄 안쪽으로 쓴다. 설명은 `src/components/lesson/`의 그림 컴포넌트(신호 흐름도, 주파수 지도, 비교 카드, O/X 퀴즈 등)를 먼저 쓴다.
@@ -52,8 +52,7 @@
 | `tools/make-brand.py` | 로고 「뮤」로 파비콘·홈 화면 아이콘·OG 이미지를 만드는 도구. 헤더 마크(`BaseLayout.astro`)는 같은 도형을 직접 적어 둔다 |
 | `tools/make-og.py` | 레슨·퀴즈마다 공유 미리보기(OG) 이미지를 만든다(`public/og/`). 사이트 전체용 `og/default.png`는 `make-brand.py`가 만든다 |
 | `infra/` | 인프라 그림(`architecture.svg`·`.png`)과 설명. 자원 정의는 `course` 저장소 `infra/`에 있다(「배포」) |
-| `video/` | 인스타그램 릴스 영상(Remotion + 일레븐랩스 나레이션. 화면 코드는 `video/remotion/`. 01·01-v2 편 폴더의 HyperFrames 프로젝트는 기록이고, 01-v2는 Remotion 코드도 있다). 사이트 빌드와 따로 돈다. 작업 규칙은 `video/CLAUDE.md`. 상황판(`video/episodes.json`·`topics.json`)은 `npm run board`로 본다 |
-| `.claude/agents/`, `.claude/skills/` | 서브에이전트(QA 셋, 릴스 여섯, 게시글 하나)와 프로젝트 스킬(릴스용 열다섯, 게시글용 하나 + 밖에서 들인 영상·대본 스킬) |
+| `.claude/agents/` | 서브에이전트(QA 셋) |
 
 파일·폴더 이름은 영문 소문자와 하이픈(kebab-case)으로 짓는다. 한글 파일명은 쓰지 않는다. 내용(본문·제목)은 한국어로 쓴다.
 
@@ -86,12 +85,11 @@ npm run dev      # http://localhost:4321
 npm run build    # dist/ 정적 빌드
 npx astro check  # 타입 검사
 npm test         # Vitest 전체(unit + browser)
-npm run test:unit     # Node 테스트만: src/**/*.test.ts와 video/*.test.ts·video/studio/**/*.test.mjs(vitest.config.ts). 상황판 JSON을 고치면 깨질 수 있다
+npm run test:unit     # Node 테스트만: src/**/*.test.ts(vitest.config.ts)
 npm run test:browser  # Chromium·WebKit 엔진 테스트만(*.browser.test.ts). 처음 한 번 npx playwright install chromium webkit
-npm run board    # 릴스 상황판 http://localhost:4330 (video/ 폴더를 127.0.0.1에만 내준다. 사이트와 상관없다)
 ```
 
-개발 서버는 `npx astro dev --background`로 띄우고 `npx astro dev stop`으로 끈다. `.claude/launch.json`에는 이름으로 띄우는 서버 셋이 있다: `site-preview`(4329, QA용 미리보기), `video-board`(4330), `studio-dev`(4331). 화면 확인은 Aside에서 `http://localhost:4321`을 바로 연다(휴대폰 폭 확인도 Aside로 한다, 아래 「브라우저」).
+개발 서버는 `npx astro dev --background`로 띄우고 `npx astro dev stop`으로 끈다. `.claude/launch.json`에는 이름으로 띄우는 서버 `site-preview`(4329, QA용 미리보기)가 있다. 화면 확인은 Aside에서 `http://localhost:4321`을 바로 연다(휴대폰 폭 확인도 Aside로 한다, 아래 「브라우저」).
 
 레슨 파일을 새로 만들었는데 퀴즈 테스트가 레슨 수를 하나 적게 세면 Vitest 변환 캐시(`node_modules/.vitest-cache`)를 지우고 다시 돌린다.
 
@@ -101,7 +99,7 @@ Astro 문서: https://docs.astro.build
 
 - 모든 브라우저 작업(웹 조사, 로컬·공개 사이트 화면 확인, 휴대폰 폭 확인, 인스타그램·유튜브 읽기·올리기)은 Aside로 한다. 내장 브라우저(`mcp__Claude_Browser__*`)와 Claude in Chrome(`mcp__claude-in-chrome__*`)은 쓰지 않는다. 쓰는 법은 스킬 `aside-browser`와 `aside guide`.
 - **Aside는 최대한 병렬로 쓴다**(2026-12-16 사용자 결정. 그 전에는 한 번에 한 세션). 서로 기다릴 것이 없는 일은 `aside exec`·`aside repl`을 따로 동시에 띄운다(명령마다 세션이 따로 생긴다). 다른 세션이 Aside를 쓰고 있어도 기다리지 않는다. Aside가 동시 실행을 거절했을 때만 `aside session queue <id>`로 줄 세우는 것을 생각한다. 한 작업의 이어지는 단계(채우기 → 게시)는 같은 세션에서 차례로 한다.
-- 사람이 보는 브라우저가 아닌 스크립트는 예외다: Vitest 브라우저 모드, `tools/qa/`의 Playwright, 스토리보드·인프라 그림을 찍는 Chrome 헤드리스.
+- 사람이 보는 브라우저가 아닌 스크립트는 예외다: Vitest 브라우저 모드, `tools/qa/`의 Playwright, 인프라 그림을 찍는 Chrome 헤드리스.
 
 ## QA
 
@@ -121,15 +119,12 @@ Astro 문서: https://docs.astro.build
 
 ## 릴스 영상
 
-- 레슨 내용을 1분 안팎의 세로 영상으로 만들어 올린다. 릴스 작업은 **`video/CLAUDE.md`가 정본이다**(단계, 에이전트·스킬, 승인, 상황판). 영상 작업 전에 먼저 읽는다.
-- 릴스는 비공개 저장소 `../reels-studio`로 옮기는 중이다. **2026-12-19 22:30 이후 전환하기 전까지는 여기서 만들고 올린다.** 편과 자료는 전환 때 다시 복사하지만, 에이전트·스킬·도구를 고치면 새 저장소에도 손으로 옮겨야 한다(`docs/reels-studio-structure.md` 7절 「진행」).
-- 사이트와 같이 지키는 것: 무료·비상업이므로 광고·협찬을 넣지 않는다. 렌더 결과(`video/out/`)는 Git·배포에 넣지 않는다.
-- 밖에서 들인 스킬(Remotion·일레븐랩스·모션·대본 등)의 출처·커밋은 `skills-lock.json`. 영어권 기준이라 참고로만 쓰고 이 문서와 `video/CLAUDE.md`가 먼저다. `ffmpeg-skill`은 시연·사이트·테스트 폴더를 지운 판이다(갱신하면 다시 지운다). Blender MCP는 `.mcp.json`의 `blender`(Blender가 켜져 있어야 붙는다).
+릴스·쇼츠 제작과 상황판은 비공개 저장소 `../reels-studio`(첫 채널 `channels/unmute/`)에서 한다. 이 저장소에는 두지 않는다. 릴스가 인용하는 레슨 주소와 `docs/research/console-params.md`를 옮기거나 지우면 그쪽에도 알린다.
 
 ## Git
 
 - 브랜치를 만들지 않는다. `main`에 바로 커밋하며 작업한다. PR도 만들지 않는다.
-- 작업이 끝나면 묻지 않고 커밋하고 `origin main`에 푸시한다. 이번 작업에서 고친 파일만 담고, 다른 작업이 남긴 변경은 건드리지 않는다. 강제 푸시와 이력 고치기는 하지 않는다. 릴스 서브에이전트 여섯과 `post-uploader`는 지금처럼 커밋하지 않고, 메인 세션이 한다.
+- 작업이 끝나면 묻지 않고 커밋하고 `origin main`에 푸시한다. 이번 작업에서 고친 파일만 담고, 다른 작업이 남긴 변경은 건드리지 않는다. 강제 푸시와 이력 고치기는 하지 않는다.
 
 ## 배포
 

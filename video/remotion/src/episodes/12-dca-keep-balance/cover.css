@@ -1,5 +1,0 @@
-/* 12 커버. 틀은 shared/cover.css, 수치는 스킬 video-thumbnail. 그림은 Cover.tsx의 SVG 하나 */
-/* 뿌리 이름은 e12-cv: episode.css의 .e12-cover 규칙을 받지 않게 */
-.e12-cv {
-  .cv-art svg text { letter-spacing: -0.02em; }
-}

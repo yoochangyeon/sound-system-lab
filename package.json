@@ -12,8 +12,7 @@
     "astro": "astro",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
-    "test:browser": "vitest run --project browser",
-    "board": "python3 -m http.server 4330 --bind 127.0.0.1 --directory video"
+    "test:browser": "vitest run --project browser"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.4",

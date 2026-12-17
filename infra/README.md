@@ -13,4 +13,4 @@
 cd infra && "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --window-size=1440,960 --screenshot="$PWD/architecture.png" "file://$PWD/architecture.svg"
 ```
 
-배포 명령: 사이트는 루트 `CLAUDE.md` 「배포」, 상황판은 `bash video/studio/deploy.sh [api|web]`.
+배포 명령: 사이트는 루트 `CLAUDE.md` 「배포」, 상황판은 릴스 저장소(`../reels-studio`)의 `bash engine/studio/deploy.sh [api|web]`.

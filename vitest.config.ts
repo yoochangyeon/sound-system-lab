@@ -11,7 +11,7 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'node',
-          include: ['src/**/*.test.ts', 'video/*.test.ts', 'video/studio/**/*.test.mjs'],
+          include: ['src/**/*.test.ts'],
           exclude: ['src/**/*.browser.test.ts'],
         },
       },

@@ -1,5 +1,0 @@
-/* 09 커버. 틀은 shared/cover.css, 수치는 스킬 video-thumbnail. 그림은 Cover.tsx의 SVG 하나(마이크는 06편 Cover.tsx의 Sm58) */
-/* 뿌리 이름은 e09-cv: episode.css가 .e09-cover의 svg를 넘치게(overflow: visible) 두기 때문 */
-.e09-cv {
-  .cv-art svg text { letter-spacing: -0.02em; }
-}

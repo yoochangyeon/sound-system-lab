@@ -66,7 +66,7 @@
   <g transform="translate(1000 230)"><rect width="380" height="150" rx="8" fill="#f3f8e8" stroke="#7AA116" stroke-width="1.5"/>
     <text x="16" y="26" class="lb b">changyeon-sites-179686849380</text>
     <text x="16" y="52" class="lb">sites/sound/ — 학습 사이트(Astro 빌드)</text>
-    <text x="16" y="74" class="lb">sites/reels/ — 상황판 화면(video/studio/web)</text>
+    <text x="16" y="74" class="lb">sites/reels/ — 상황판 화면(reels-studio engine/studio/web)</text>
     <text x="16" y="96" class="lb">studio/reels/ — 기획서·스토리보드·영상·커버·캡션</text>
     <text x="16" y="116" class="s">   CloudFront로는 안 나간다. 5분 서명 주소로만 연다</text>
     <text x="16" y="138" class="s">deploy/ — Lambda 코드 zip</text></g>

@@ -566,7 +566,15 @@
       "references": [
         { "url": "https://www.instagram.com/p/DgWuypgJY49/", "platform": "instagram", "account": "kimsungbin1119", "note": "작은 공연장 드럼을 마이크 3개로 잡는 최소 구성을 번호 목록으로 푼다. 조회 20,307", "checkedAt": "2026-12-17" },
         { "url": "https://www.youtube.com/shorts/d56dYVNP7N4", "platform": "youtube", "account": "성필문테크", "note": "드럼 마이크를 두는 자리와 소리의 관계를 규칙으로 설명한다. 조회 7,800", "checkedAt": "2026-12-17" },
-        { "url": "https://www.youtube.com/shorts/uzSr7gjL7OY", "platform": "youtube", "account": "엘사운드 Elsound", "note": "드럼 게인을 어디까지 올릴지를 잡음과의 차이로 설명한다. 조회 4,151", "checkedAt": "2026-12-17" }
+        { "url": "https://www.youtube.com/shorts/uzSr7gjL7OY", "platform": "youtube", "account": "엘사운드 Elsound", "note": "드럼 게인을 어디까지 올릴지를 잡음과의 차이로 설명한다. 조회 4,151", "checkedAt": "2026-12-17" },
+        { "url": "https://www.instagram.com/reel/DEWhB-mzMmw/", "platform": "instagram", "account": "seongpilmoon.tech", "note": "전자드럼은 한 스테레오 트랙으로 와서 믹서에서 할 것이 적다는 문제로 열고, 모듈 안 밸런스(메인 스피커로 같이 들으며)·어두운 톤·전체 컴프 셋을 실사로 푼다. 우리 안 B의 할 일과 같은 결이라 같은 말을 되풀이하지 않고 그림(왜 묶음인가)으로 다르게 간다. 조회 88,092(유튜브 쇼츠 mK-IHk0LQEg 12,913)", "checkedAt": "2026-12-17" },
+        { "url": "https://www.youtube.com/watch?v=9xNmUdmWQJ4", "platform": "youtube", "account": "소리곰", "note": "보급형 모듈(TD 계열) 화면에서 악기·튜닝·머플링·패드 EQ 순서로 모듈 안에서 소리를 잡는다. 두 트랙으로만 나가니 모듈에서 먼저라는 까닭을 참고. 8:52, 조회 17,008", "checkedAt": "2026-12-17" },
+        { "url": "https://www.youtube.com/watch?v=h_Yj1si44Ns", "platform": "youtube", "account": "소리곰", "note": "밸런스 출력이 있는 건반·고급 드럼 모듈도 DI를 쓰는 까닭(라인 레벨 게인, 그라운드, 팬텀). 받는 법 한 컷의 근거 실마리. 3:40, 조회 5,858", "checkedAt": "2026-12-17" },
+        { "url": "https://www.youtube.com/shorts/jxl-r-e_dZM", "platform": "youtube", "account": "inMusic Brands Support", "note": "제조사 지원 채널이 모듈 뒤 잭을 차례로 짚는다: 헤드폰, AUX 입력, 출력은 L 한 줄이면 모노, 두 줄이면 스테레오. 안 C의 잭 점검 꼴을 참고. 0:58, 조회 186,155", "checkedAt": "2026-12-17" },
+        { "url": "https://www.youtube.com/watch?v=UQobvOLDTzY", "platform": "youtube", "account": "Collaborate Worship", "note": "교회가 전자드럼으로 바꿀 때 흔한 실수로 열고 7단계(모듈에서 먼저, 킥·스네어 다이렉트 + 나머지 L·R, 드러머 볼륨 손잡이 고정, 가벼운 EQ·컴프)를 준다. 실수로 여는 구성(안 B)을 참고. 4:09, 조회 12,265", "checkedAt": "2026-12-17" },
+        { "url": "https://www.youtube.com/shorts/bMKIBip0eWg", "platform": "youtube", "account": "Churchfront", "note": "전자드럼은 샘플이 이미 다듬어져 봉사자가 틀릴 곳이 게인뿐이라는 쇼츠. 믹서 화면으로 연다. 0:48, 조회 27,950", "checkedAt": "2026-12-17" },
+        { "url": "https://www.youtube.com/watch?v=wFM-Sq1M0vY", "platform": "youtube", "account": "Dustin Radtke Sound", "note": "출력이 둘뿐인 모듈에서 킥만 왼쪽, 나머지를 오른쪽으로 보내 킥을 따로 받는 방법을 보인다(드러머 헤드폰도 갈린다는 약점이 있어 확인할 것으로 둔다). 7:17, 조회 15,940", "checkedAt": "2026-12-17" },
+        { "url": "https://www.youtube.com/watch?v=2xlT_tFs7jk", "platform": "youtube", "account": "Hello Drum Grades - Mike Keane", "note": "TD 계열 모듈에서 킥·스네어를 다이렉트 아웃으로, 탐·심벌을 메인으로 나누는 출력 지정 순서. 안 B s5의 근거 실마리. 2:48, 조회 5,143", "checkedAt": "2026-12-17" }
       ],
       "episode": "27-edrum-module-outputs",
       "notes": "2026-12-17 사용자 결정으로 영상을 따로 만든다고 답글에서 알렸다. 질문은 전자드럼이다: 모듈에서 L·R로만 받을 때 전체 소리를 잡는 법, 킥·스네어를 따로 받을 때. 이 둘로 좁힌다(제목·레퍼런스는 생드럼 기준이라 기획 때 다시 본다). 한 편에 드럼 전체는 넓다. 레슨에는 킥에 HPF를 똑같이 걸지 않기, 드럼 채널 게이트, 어택까지만 있고 드럼 악기별 소리 잡는 법은 없어 기획 때 밖의 출처가 필요하다. 탐 게이트는 18편에서 다뤘다. 레퍼런스 셋은 계정 알고리즘 작업 중에 담았고(2026-12-17) 설명이 맞는지는 확인 전이다"
@@ -586,6 +594,22 @@
       ],
       "episode": null,
       "notes": "레슨 없음(자리·도착 시간 부분). w1/03에는 서브우퍼가 아주 낮은 소리만 맡고 회중석을 향한다까지만 있다. 자리에 따른 저음 변화와 메인·서브의 시간 맞춤은 기획 때 밖의 출처로 확인해야 하고, 레퍼런스 설명이 맞는지도 확인 전이다. 설치된 스피커는 봉사자가 옮기기 어려우니 주일에 할 일 하나를 찾을 수 있는지부터 본다. 두 소리가 어긋나 얇아지는 원리는 콤 필터 편(two-mics-comb-filter)과 이어진다"
+    },
+    {
+      "id": "audience-absorption",
+      "status": "picked",
+      "addedAt": "2026-12-17",
+      "title": "리허설 땐 좋았는데, 사람이 들어오니 소리가 달라요",
+      "why": "주일 아침 빈 예배당에서 리허설로 맞춘 소리가 회중이 앉은 뒤에는 울림·밝기가 달라진다. 사람의 몸과 옷이 소리를 먹기 때문이고, 나무 장의자일수록 빈 때와 찬 때의 차이가 크다(Carvalho & Pino 2012, Schroeder 1979). 사용자가 2026-12-17 웹 상황판에서 직접 제안했다. 유튜브에 같은 질문의 짧은 쇼츠(@사운드추노, 조회 456)가 있으나 까닭을 그림으로 풀지 않았고, 「흡음」 검색은 흡음재 시공 영상(교회음향청년, 조회 2,781~11,679)이 대부분이다. 인스타그램에는 같은 주제의 외국어 릴스가 재생 23만(labtecheaudio)·3.9만(som.hertz)으로 반응이 크고 한국어 릴스는 찾지 못했다(2026-12-17)",
+      "action": "리허설 때 맞춘 리버브 리턴과 고음 EQ 값을 빈 방 값으로 적어 두고, 예배 첫 찬양 첫 절에 회중석 소리를 다시 들어 그 둘만 조금씩 고친다(게인은 그대로)",
+      "lessons": ["src/content/lessons/w6/01-groups-reverb.mdx", "src/content/lessons/advanced/03-reverb-delay.mdx", "src/content/lessons/w6/02-rehearsal.mdx"],
+      "references": [
+        { "url": "https://www.youtube.com/shorts/ESWfNb5t8C4", "platform": "youtube", "account": "@사운드추노", "note": "같은 질문을 까닭 한 줄과 할 일 두 줄로 끝내는 아주 짧은 쇼츠(조회 456). 까닭을 그림으로 풀지 않은 자리를 우리는 소리 구슬·잔향 막대·의자 비교로 채운다. 문장은 가져오지 않는다", "checkedAt": "2026-12-17" },
+        { "url": "https://www.instagram.com/p/De9uwofxG1d/", "platform": "instagram", "account": "labtecheaudio", "note": "포르투갈어 교회 음향 릴스(43초, 재생 230,502, 좋아요 9,397). 결론을 먼저 말하고 빈 교회 반사 → 찬 교회 흡음 → 리허설 팁 순서다. 이 주제에 사람이 많이 반응한다는 근거로만 본다", "checkedAt": "2026-12-17" },
+        { "url": "https://www.instagram.com/p/DgYbY-UBJ_U/", "platform": "instagram", "account": "som.hertz", "note": "포르투갈어(62초, 재생 38,858). 같은 도면에 사람을 채워 넣어 빈 때와 찬 때를 견주는 구성을 참고한다. 그림·문장은 가져오지 않는다", "checkedAt": "2026-12-17" }
+      ],
+      "episode": "28-audience-absorption",
+      "notes": "레슨 없음(흡음·사람 수에 따른 차이). 닿는 레슨은 w6/01(방 울림 위에 리버브가 얹힌다), advanced/03(잔향·RT60), w6/02(리허설). 21편(리허설 게인)과 할 일이 부딪치지 않게 게인은 그대로 둔다. 시리즈 실전 음향"
     }
   ]
 }

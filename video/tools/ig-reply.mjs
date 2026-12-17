@@ -135,15 +135,23 @@ try {
     }
     return false;
   }, { user: target.user, text: target.text });
-  if (target !== thread) {
-    for (const b of await t.getByRole('button', { name: /답글 \\d+개 (모두 )?보기/ }).all()) await b.click().catch(() => {});
-  }
-  let found = await mark();
+  // 답글 묶음은 하나가 펼쳐진 것을 보고 다음을 누른다. 좌표로 누르면 둘째부터 닿지 않아 요소를 직접 누른다
+  const find = async () => {
+    const folded = t.getByRole('button', { name: /답글 \\d+개 (모두 )?보기/ });
+    const open = t.getByRole('button', { name: '답글 모두 숨기기' });
+    for (let n = target === thread ? 0 : await folded.count(); n > 0 && !(await mark()); n--) {
+      const was = await open.count();
+      await folded.first().evaluate((b) => b.click());
+      for (let i = 0; i < 10 && (await open.count()) <= was; i++) await t.evaluate(() => new Promise((r) => setTimeout(r, 500)));
+    }
+    return mark();
+  };
+  let found = await find();
   for (let i = 0; !found && i < 10; i++) {
     const more = t.getByRole('button', { name: /댓글 더 (읽어들이기|보기)/ }).first();
     if (!(await more.count())) break;
     await more.click();
-    found = await mark();
+    found = await find();
   }
   if (!found) throw new Error('화면에서 그 댓글의 「답글 달기」를 찾지 못했다');
   await t.locator('[data-ig-reply]').first().click();
